@@ -62,6 +62,12 @@ check((await list()).filter(p=>p.url.includes('browser-divider.html')).length===
  check(back&&back.w>300&&gone&&(gone.w<=2||gone.vis==='hidden'||(shot('5b-zurueck'),true)),'zurückwechseln zeigt den ersten Tab, versteckt den zweiten',JSON.stringify([back,gone]));
  await act({kind:'panel',panel:'history'});await wait(1500);shot('6-verlauf-panel');await act({kind:'panel',panel:''});
  await act({kind:'select',id:same.find(x=>x.id!==prev).id});await wait(1500);}
+// 29.11.2026: move a tab into another pane and back (right click / drag use the same action).
+{const act=a=>s.bar.ev(`window.browserTabs.action(${JSON.stringify(a)}).then(v=>JSON.stringify(v)).catch(e=>'ERR '+e.message)`);
+ const st=JSON.parse(await act({kind:'state'})),id=st.active,from=st.tabs.find(x=>x.id===id).pane,other=st.panes.find(p=>p!==from);
+ const moved=await act({kind:'move-tab',id,pane:other});say('move-tab',String(moved).slice(0,200));const m=JSON.parse(moved.startsWith('ERR')?'{}':moved);
+ check(m.tabs?.find(x=>x.id===id)?.pane===other&&m.panes?.length===st.panes.length,'Tab in anderen Bereich verschoben',moved.slice(0,120));await wait(1500);shot('7-tab-verschoben');
+ const back=JSON.parse(await act({kind:'move-tab',id,pane:from}));check(back.tabs?.find(x=>x.id===id)?.pane===from,'Tab zurück in seinen Bereich');await wait(1000);}
 const sig=list=>JSON.stringify(list.map(x=>[x.url.replace(/[?#].*/,''),x.w,x.h]).sort());const layoutBefore=sig(w.filter(x=>!x.url.startsWith('file:')));
 await wait(3000);
 // Restart: does the arrangement come back?
