@@ -32,8 +32,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ROOM_KEY: ${{ secrets.ROOM_KEY }}
-          FILE: ${{ matrix.flavor == 'legacy' && '8020-Connect-0.2.69-windows-7-8-x64.exe' || '8020-Connect-0.2.69-x64.exe' }}
-          SHA: ${{ matrix.flavor == 'legacy' && 'dc2ef4c9b9e7e9a0d0e7a449fec96ff9f089b80dcbdc93e327a4bb0ae6957cb2' || '7533ba1fe2f9d7a72244c40c8ac7b40bbcb8a7b867b77dd2c030362b40e6814f' }}
+          FILE: ${{ matrix.flavor == 'legacy' && '8020-Connect-0.2.70-windows-7-8-x64.exe' || '8020-Connect-0.2.70-x64.exe' }}
+          SHA: ${{ matrix.flavor == 'legacy' && '692a1c33c039bc910a5daeef98d2e3e2df4b359ac1c5e4a28cf668230331eee4' || 'cfb00e63cdebf9cc3b2b5647eb2323114e8282c785f78153fdff01b25b1cbf68' }}
         run: |
           if(-not $env:ROOM_KEY){throw 'ROOM_KEY fehlt'}
           gh release download test-build -R ${{ github.repository }} -p $env:FILE
