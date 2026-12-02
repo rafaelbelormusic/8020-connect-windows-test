@@ -24,7 +24,8 @@ await wait(15000);say('Start',JSON.stringify(await H.ev('__stat()')),JSON.string
 await H.ev("document.getElementById('record-start').click()");await wait(5000);const rec0=Date.now();say('Aufnahme',await H.ev("document.getElementById('record-status')?.textContent"));
 const rows=[];let last=Date.now(),outN=0;const end=Date.now()+MIN*60000;let nextOut=P.outage?Date.now()+P.outage[0]*1000:Infinity;
 while(Date.now()<end){await wait(15000);
- if(Date.now()>=nextOut){outN++;say('ABRISS',Date.now());tc('qdisc change dev lo parent 1:4 handle 40: '+netem(100));await wait(P.outage[1]*1000);tc('qdisc change dev lo parent 1:4 handle 40: '+netem(P.l));say('WIEDER',Date.now());nextOut+=P.outage[0]*1000;}
+ if(Date.now()>=nextOut){outN++;say('ABRISS',Date.now());{// One sudo call for cut, wait and restore: with UDP on loopback cut, a second sudo hung ~40 s on name resolution (3.12.2026).
+  const q='tc qdisc change dev lo parent 1:4 handle 40: ';await new Promise((res,rej)=>{const c=spawn('sudo',['sh','-c',q+netem(100)+' && sleep '+P.outage[1]+' ; '+q+netem(P.l)],{stdio:'inherit'});c.on('exit',code=>code===0?res():rej(Error('tc '+code)));});}say('WIEDER',Date.now());nextOut+=P.outage[0]*1000;}
  const row={t:Math.round((Date.now()-rec0)/1000)};for(const c of[H,G]){row[c.name]=await c.ev('__stat()');row[c.name+'E']=await c.ev('__err.length');}
  row.st=await H.ev("document.getElementById('app-status-message')?.textContent");row.m=await H.ev("document.getElementById('mode')?.value");rows.push(row);fs.appendFileSync(path.join(out,'rows.jsonl'),JSON.stringify(row)+'\n');
  if(rows.length%20===1)say(row.t+'s',row.m,JSON.stringify(row.Host),JSON.stringify(row.Gast),row.st);}
