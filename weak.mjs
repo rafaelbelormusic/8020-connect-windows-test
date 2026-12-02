@@ -1,10 +1,10 @@
 // One hour call over a disturbed network: two Chromes on one Linux runner, media over
 // loopback shaped with netem (UDP only), picture, sound and a host recording.
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
-const [profile,room,minutesArg]=process.argv.slice(2),MIN=Number(minutesArg),B='https://connect.8020musicschool.com',out=path.resolve('out');fs.mkdirSync(out,{recursive:true});
+const [profile,room,minutesArg]=process.argv.slice(2),MIN=Number(minutesArg),B=process.env.BASE||'https://connect.8020musicschool.com',out=path.resolve('out');fs.mkdirSync(out,{recursive:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),t0=Date.now(),say=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 // delay ms / jitter ms / loss % / rate kbit for each direction; outage [every s, length s]
-const P={schwach:{d:20,j:12,l:1,r:4000},engpass:{d:30,j:5,l:.3,r:1200},fern:{d:150,j:15,l:.5,r:6000},gut:{d:10,j:1,l:0,r:40000},mittel:{d:30,j:3,l:.1,r:20000},abrisse:{d:15,j:3,l:.1,r:8000,outage:[Number(process.env.EVERY||300),5]}}[profile];
+const P={schwach:{d:20,j:12,l:1,r:4000},engpass:{d:30,j:5,l:.3,r:1200},fern:{d:150,j:15,l:.5,r:6000},gut:{d:10,j:1,l:0,r:40000},mittel:{d:30,j:3,l:.1,r:20000},abrisse:{d:15,j:3,l:.1,r:8000,outage:[Number(process.env.EVERY||300),Number(process.env.OUTLEN||5)]}}[profile];
 const tc=a=>execFileSync('sudo',['tc',...a.split(' ')]),netem=(loss,dly=P.d)=>`netem delay ${dly}ms ${P.j}ms distribution normal loss ${loss}% rate ${P.r}kbit limit 400`;
 tc('qdisc add dev lo root handle 1: prio bands 4 priomap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0');tc('qdisc add dev lo parent 1:4 handle 40: '+netem(P.l));tc('filter add dev lo parent 1: protocol ip prio 2 u32 match ip protocol 17 0xff flowid 1:4');
 execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','sine=frequency=440:duration=20:sample_rate=48000','-ac','1','tone.wav']);execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','sine=frequency=587:duration=20:sample_rate=48000','-ac','1','tone2.wav']);execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','testsrc2=size=640x360:rate=25:duration=20','-pix_fmt','yuv420p','cam.y4m']);
