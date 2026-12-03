@@ -1,0 +1,18 @@
+name: prejoin-probe
+on:
+  workflow_dispatch:
+    inputs:
+      base: {default: "https://connect.8020musicschool.com:8443"}
+permissions: {contents: read}
+jobs:
+  probe:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-24.04, windows-2025], grant: ["1", "0"]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - shell: bash
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", GRANT: "${{ matrix.grant }}"}
+        run: npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null && test -n "$ROOM_KEY" && node prejoin-probe.mjs "qa-e2e-$ROOM_KEY-${{ github.run_id }}-pre-${{ strategy.job-index }}"
