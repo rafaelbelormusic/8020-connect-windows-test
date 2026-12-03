@@ -106,9 +106,16 @@ L.est=async remote=>{try{const pc=__pc.find(p=>p.connectionState==='connected'),
 // ---------- browsers
 async function chrome(name,port,role){const p=spawn(process.env.CHROME,['--no-sandbox','--headless=new','--remote-debugging-port='+port,'--user-data-dir=/tmp/lat'+name,'--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--no-first-run','--mute-audio','--window-size=1280,900',...(process.env.CHROME_ARGS||'').split(' ').filter(Boolean),'about:blank'],{stdio:'ignore'});
  let t;for(let i=0;i<60&&!t;i++){await wait(1000);try{t=(await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x=>x.type==='page');}catch{}}
- const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const m=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);m.get(d.id)?.(d.result);m.delete(d.id);};
+ const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const m=new Map(),on=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.method){on.get(d.method)?.(d.params);return;}m.get(d.id)?.(d.result);m.delete(d.id);};
  const send=(method,params={})=>new Promise(r=>{m.set(++id,r);ws.send(JSON.stringify({id,method,params}));setTimeout(()=>r({}),30000);});
- await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}))}catch{}`});await send('Page.navigate',{url:B+'/'});
+ await send('Page.enable');
+ // TWEAK guestassets=<origin>: the guest's page files (html, js, css, worklets) come from that origin, the room service
+ // (/api, /signal, service-config.js) stays at BASE. That is an older client (e.g. live) in a room of the BASE service.
+ if(role==='guest'&&TW.guestassets){const alt=TW.guestassets.replace(/\/$/,''),served=new Map();on.set('Fetch.requestPaused',async q=>{try{const u=new URL(q.request.url);
+  if(q.request.method!=='GET'||u.pathname.startsWith('/api/')||u.pathname==='/signal'||u.pathname==='/service-config.js'){send('Fetch.continueRequest',{requestId:q.requestId});return;}
+  const r=await fetch(alt+u.pathname+u.search),b=Buffer.from(await r.arrayBuffer());served.set(u.pathname,r.status);
+  send('Fetch.fulfillRequest',{requestId:q.requestId,responseCode:r.status,responseHeaders:[{name:'Content-Type',value:r.headers.get('content-type')||'application/octet-stream'},{name:'Cache-Control',value:'no-store'}],body:b.toString('base64')});}catch(e){send('Fetch.continueRequest',{requestId:q.requestId});}});
+  await send('Fetch.enable',{patterns:[{urlPattern:B+'/*',requestStage:'Request'}]});globalThis.__served=served;}await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}))}catch{}`});await send('Page.navigate',{url:B+'/'});
  const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});return r.result?.value??r.exceptionDetails?.exception?.description;};
  return{name,p,ev,json:async e=>{const v=await ev(`(async()=>JSON.stringify(await (${e})))()`);try{return JSON.parse(v);}catch{return null;}}};}
 // The first phase is set before the call starts: its buffers never see a step in the delay.
@@ -121,11 +128,15 @@ say('START',JSON.stringify({mode,route,phases:phases.map(p=>p.name),base:B,burst
 say('modus',await H.ev(`(async()=>{if(document.getElementById('mode')?.value==='${mode}')return 'schon ${mode}';const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'${mode}'})});if(r.ok)return 'gesetzt '+v;}return 'nicht'})()`));
 const admit=setInterval(()=>H.ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),4000);
 say('gast',await join(G));clearInterval(admit);
+if(TW.guestassets)say('GASTDATEIEN von',TW.guestassets,JSON.stringify([...(globalThis.__served??new Map())].slice(0,12)),'Version',await G.ev("fetch('/build-commit.txt').then(r=>r.text()).catch(e=>String(e))"));
+// PCM channel policy per side: [message lifetime ms, what the other side announced] (0.2.82: 250 only if announced)
+const kanal=async()=>{for(const c of[H,G])say('KANAL',c.name,await c.ev("JSON.stringify(connectAudioDebug()?.peers?.map(p=>[p.lifetime??null,p.peerAccepts??null,p.pcm]))"));};
 // from the guest's arrival on: the host's HD state every 2-3 s (empty playout, overload window, fallback timing)
 const early=[],t0=Date.now(),sampleEarly=async()=>{const d=await H.json('connectAudioDebug()'),p=d?.peers?.[0],po=p?.workerStats?.playout,h=p?.health;early.push([Math.round((Date.now()-t0)/1000),d?.mode,po?Math.round(po.underrunMs/100)/10:null,po?.underrunEpisodes??null,h?.overload?[h.overload.backlogShare,h.overload.underrunShare,h.overload.over]:null,h?.fallback?[h.fallback.hdForMs,h.fallback.detectedAfterMs,h.fallback.switchedAfterMs]:null]);};
 // (the room mode was set before the guest joined: a later write would undo the app's own switch to Opus)
 if(VIDEO)for(const c of[H,G])if(!await c.ev("(async()=>{const s=__pc.find(p=>p.connectionState==='connected');return s?.getSenders().some(x=>x.track?.kind==='video')})()"))say(c.name,'Kamera',await c.ev("(()=>{document.getElementById('start-camera')?.click();return 'Start'})()"));
 for(let i=0;i<4;i++){await wait(3000);await sampleEarly();say('WARM',JSON.stringify((await H.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])),JSON.stringify((await G.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])));}
+await kanal();
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 say('HAKEN Host',await H.ev('JSON.stringify(__lat.ev.slice(0,60))'));say('HAKEN Gast',await G.ev('JSON.stringify(__lat.ev.slice(0,60))'));
 
