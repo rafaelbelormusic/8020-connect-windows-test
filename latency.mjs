@@ -98,7 +98,9 @@ L.est=async remote=>{try{const pc=__pc.find(p=>p.connectionState==='connected'),
  L.mod??=await import(performance.getEntriesByType('resource').map(r=>r.name).find(n=>/browser-sync-delay\\.js/.test(n))??'/browser-sync-delay.js');L.prev??=new Map();
  const reports=[...(await pc.getStats()).values()],base={baseLatency:m.ctx.baseLatency??.01,outputLatency:m.ctx.outputLatency??.01},alone={},pair={},p1=new Map(L.prev);
  const a=L.mod.syncDelayFromStats(reports,{...base,previous:p1,parts:alone,remote:null}),b=L.mod.syncDelayFromStats(reports,{...base,previous:L.prev,parts:pair,remote:remote?{...remote,at:Date.now()}:null});
- return{alone:a,pair:remote?b:null,parts:remote?pair:alone};}catch(e){return{error:String(e?.message??e)};}};
+ // the app's own value (its own timer, its own path per audio mode, the guest's report) where the app exposes it
+ let own=null;try{own=globalThis.connectSyncDebug?.()??null;}catch{}
+ return{alone:a,pair:remote?b:null,parts:remote?pair:alone,app:Number.isFinite(own?.measuredMs)&&Date.now()-own.at<6000?own.measuredMs:null,appParts:own?.parts??null};}catch(e){return{error:String(e?.message??e)};}};
 })()`;
 
 // ---------- browsers
@@ -178,7 +180,8 @@ for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP
  // drift: straight line through delay over time
  let drift=null;if(ok.length>3){const mt=avg(ok.map(b=>b.t)),mv=avg(v);let sxy=0,sxx=0;for(const b of ok){sxy+=(b.t-mt)*(b.ms-mv);sxx+=(b.t-mt)**2;}drift=sxx?sxy/sxx*60:null;}
  const h=side(R.a,R.b,R.rows,'h'),g=side(R.a,R.b,R.rows,'g'),eh=R.est.map(e=>e.h).filter(e=>e&&!e.error),num=f=>r1(q(eh.map(f).filter(Number.isFinite),.5));
- const appEst={allein:num(e=>e.alone),mitGast:num(e=>e.pair),gastAusgabeMs:num(e=>e.parts?.remoteOutputMs),eigeneAusgabeMs:num(e=>e.parts?.outputMs),fehler:R.est.find(e=>e.h?.error)?.h.error??null};
+ // like with like: the measured loop has no guest output device and no guest microphone; the app's real value includes both
+ const appEst={app:num(e=>e.app),appOhneGastGeraete:num(e=>Number.isFinite(e.app)&&e.appParts?e.app-(e.appParts.remoteOutputMs??0)-(e.appParts.remoteInputUsedMs??0):null),appMode:eh.map(e=>e.appParts?.mode).filter(Boolean).at(-1)??null,appParts:eh.map(e=>e.appParts).filter(Boolean).at(-1)??null,allein:num(e=>e.alone),mitGast:num(e=>e.pair),gastAusgabeMs:num(e=>e.parts?.remoteOutputMs),eigeneAusgabeMs:num(e=>e.parts?.outputMs),fehler:R.est.find(e=>e.h?.error)?.h.error??null};
  // what the statistics explain: network both ways + jitter buffer and playout on both receiving sides
  const stats=h&&g&&[h.rttMs,h.jbMs,g.jbMs].every(Number.isFinite)?h.rttMs+h.jbMs+g.jbMs+(h.playoutMs??0)+(g.playoutMs??0):null;
  report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,schleifePlusMs:R.ph.loop??0,unbrauchbar:inPhase.length-mine.length,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
@@ -188,7 +191,7 @@ for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP
 {const n=Math.min(len,24*SR),w=Buffer.alloc(44+n*4);w.write('RIFF',0);w.writeUInt32LE(36+n*4,4);w.write('WAVEfmt ',8);w.writeUInt32LE(16,16);w.writeUInt16LE(1,20);w.writeUInt16LE(2,22);w.writeUInt32LE(SR,24);w.writeUInt32LE(SR*4,28);w.writeUInt16LE(4,32);w.writeUInt16LE(16,34);w.write('data',36);w.writeUInt32LE(n*4,40);const s=Math.max(0,len-n);for(let i=0;i<n;i++){w.writeInt16LE(Math.round(ref[s+i]*32767),44+4*i);w.writeInt16LE(Math.round(tap[s+i]*32767),46+4*i);}fs.writeFileSync(path.join(out,`latenz-${mode}-${route}.wav`),w);}
 console.log('LATENZ '+JSON.stringify(report));
 const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung'],
- line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')'].map(x=>x??'-');
+ line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.app!==null?'App '+p.appEst.app+' / ohne Gast-Geräte '+p.appEst.appOhneGastGeraete+' ('+(p.appEst.appMode??'?')+')':(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')')].map(x=>x??'-');
 const md=[`### Latenz ${mode} · ${route}${process.env.TWEAK?' · '+process.env.TWEAK:''}${process.env.CHROME_ARGS?' · '+process.env.CHROME_ARGS:''} · ${report.phases[0]?.host?.weg??'?'} · ${B.replace('https://','')}`,'','| '+cols.join(' | ')+' |','|'+cols.map(()=>'---').join('|')+'|',...report.phases.map(p=>'| '+line(p).join(' | ')+' |'),'',`Alle Werte in ms, Hin und zurück. Aufnahmelücken: ${glitches} (betroffene Bursts nicht gewertet: ${report.phases.reduce((a,p)=>a+p.unbrauchbar,0)}). Abgezogen: ${r1(loopMs)} ms Schleifenverzögerung im Gast.`,''].join('\n');
 console.log(md);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md+'\n');
 for(const p of report.phases)say('DETAIL',p.netem,'HOST',JSON.stringify(p.host),'GAST',JSON.stringify(p.gast));
