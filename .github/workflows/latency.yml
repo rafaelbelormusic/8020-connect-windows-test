@@ -12,7 +12,7 @@ on:
       runs: {default: "[1,2,3]"}
       video: {default: "1"}
       chrome_args: {default: "", description: 'extra browser switches, e.g. --audio-buffer-size=256'}
-      tweak: {default: "", description: 'what-if of the harness, no app change: jbt=<ms> (jitter buffer target on both audio receivers), ptime=<10|20> (Opus packet time both ways), rate=48000 (sample rate of the audio contexts of the app; the device of the runner has 44100), guestassets=<origin> (the guest's page files from that origin, e.g. live = older client, room service stays at base)'}
+      tweak: {default: "", description: 'what-if of the harness, no app change: jbt=<ms> (jitter buffer target on both audio receivers), ptime=<10|20> (Opus packet time both ways), rate=48000 (sample rate of the audio contexts of the app; the device of the runner has 44100), guestassets=<origin> (page files of the guest from that origin, e.g. live = older client, room service stays at base)'}
 permissions: {contents: read}
 jobs:
   latency:
