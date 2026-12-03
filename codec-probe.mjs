@@ -3,7 +3,7 @@
 import {chromium,firefox} from 'playwright';
 const B=process.env.BROWSER||'chrome',eng=B==='firefox'?firefox:chromium;
 const b=await eng.launch(B==='firefox'?{firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true}}:{channel:B==='edge'?'msedge':'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
-const p=await (await b.newContext()).newPage();await p.goto('https://connect.8020musicschool.com:8443/build-commit.txt');
+const p=await (await b.newContext()).newPage();await p.goto('https://connect.8020musicschool.com:8443/download.html');
 const out=await p.evaluate(async()=>{
  const log=[],wait=ms=>new Promise(r=>setTimeout(r,ms)),stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:360}});
  const a=new RTCPeerConnection(),c=new RTCPeerConnection();a.onicecandidate=e=>e.candidate&&c.addIceCandidate(e.candidate);c.onicecandidate=e=>e.candidate&&a.addIceCandidate(e.candidate);
