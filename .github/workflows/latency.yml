@@ -11,6 +11,7 @@ on:
       settle: {default: "12", description: 'seconds before each phase is measured'}
       runs: {default: "[1,2,3]"}
       video: {default: "1"}
+      chrome_args: {default: "", description: 'extra browser switches, e.g. --audio-buffer-size=256'}
 permissions: {contents: read}
 jobs:
   latency:
@@ -22,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: sudo modprobe sch_netem || { sudo apt-get update -qq && sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe sch_netem; }; sudo tc qdisc show dev lo
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", BURSTS: "${{ inputs.bursts }}", SETTLE: "${{ inputs.settle }}", VIDEO: "${{ inputs.video }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", BURSTS: "${{ inputs.bursts }}", SETTLE: "${{ inputs.settle }}", VIDEO: "${{ inputs.video }}", CHROME_ARGS: "${{ inputs.chrome_args }}"}
         run: test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node latency.mjs "${{ matrix.mode }}" "${{ matrix.route }}" "${{ matrix.netem }}" "qa-lat-$ROOM_KEY-${{ github.run_id }}-${{ matrix.mode }}-${{ matrix.route }}-${{ strategy.job-index }}"
       - if: always()
         uses: actions/upload-artifact@v4
