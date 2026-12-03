@@ -46,11 +46,13 @@ D.getUserMedia=async o=>{const s=await gum(o);for(const t of s.getAudioTracks())
 const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect,S=new WeakMap();
 const state=ctx=>{let s=S.get(ctx);if(!s){s={id:L.ctx.length,ctx,sr:ctx.sampleRate,blocks:[],conn:0,inj:0,n:0,e2:0,pk:0,dropped:0};
  // everything the app connects to the context's output is also summed here (mono)
- s.tap=new GainNode(ctx,{channelCount:1,channelCountMode:'explicit',channelInterpretation:'speakers'});S.set(ctx,s);L.ctx.push(s);EV('ctx',s.id,ctx.sampleRate);}return s;};
-const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfInputs:2}),sp=ctx.createScriptProcessor(4096,2,1),z=new GainNode(ctx,{gain:0});
- if(ref)oc.call(ref,m,0,0);oc.call(s.tap,m,0,1);oc.call(m,sp);oc.call(sp,z);oc.call(z,ctx.destination);
- sp.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.getChannelData(1),n=b.length;let q=0,pk=0;for(let i=0;i<n;i++){q+=b[i]*b[i];const v=Math.abs(b[i]);if(v>pk)pk=v;}s.e2=q/n;s.pk=Math.max(s.pk*.9,pk);s.n++;
-  if(L.rec&&ROLE==='host'){const o=new Int16Array(2*n);for(let i=0;i<n;i++){o[2*i]=Math.max(-32767,Math.min(32767,a[i]*32767));o[2*i+1]=Math.max(-32767,Math.min(32767,b[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>600){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
+ const mono={channelCount:1,channelCountMode:'explicit',channelInterpretation:'speakers'};s.tap=new GainNode(ctx,mono);
+ // two more points inside the app's graph: what enters a stream destination (the Opus sender's input) and what arrives from the network (remote track, HD player)
+ s.send=new GainNode(ctx,mono);s.recv=new GainNode(ctx,mono);S.set(ctx,s);L.ctx.push(s);EV('ctx',s.id,ctx.sampleRate);}return s;};
+const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfInputs:4}),sp=ctx.createScriptProcessor(4096,4,1),z=new GainNode(ctx,{gain:0});
+ if(ref)oc.call(ref,m,0,0);oc.call(s.tap,m,0,1);oc.call(s.send,m,0,2);oc.call(s.recv,m,0,3);oc.call(m,sp);oc.call(sp,z);oc.call(z,ctx.destination);
+ sp.onaudioprocess=e=>{const ch=[0,1,2,3].map(i=>e.inputBuffer.getChannelData(i)),b=ch[1],n=b.length;let q=0,pk=0;for(let i=0;i<n;i++){q+=b[i]*b[i];const v=Math.abs(b[i]);if(v>pk)pk=v;}s.e2=q/n;s.pk=Math.max(s.pk*.9,pk);s.n++;
+  if(L.rec&&ROLE==='host'){const o=new Int16Array(4*n);for(let c=0;c<4;c++){const x=ch[c];for(let i=0;i<n;i++)o[4*i+c]=Math.max(-32767,Math.min(32767,x[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>600){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
 const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
  if(ROLE==='host'){// 4 s loop: upward chirp at 0 s, downward chirp at 2 s, quiet 200 Hz bed so the sender never sees silence
   const n=Math.round(2*GAP*sr),buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0),m=Math.round(CHIRP*sr),T=m/sr;
@@ -60,10 +62,11 @@ const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
  }else{// exactly one render quantum of delay: the smallest a loop inside one audio graph may have; subtracted from the result
   const dl=new DelayNode(ctx,{delayTime:LOOP/sr,maxDelayTime:1});oc.call(s.tap,dl);s.feed=dl;recorder(s,null);}
  return s.feed;};
-AudioNode.prototype.connect=function(d,...r){const x=oc.call(this,d,...r);try{if(d instanceof AudioDestinationNode){const s=state(d.context);s.conn++;EV('ziel',s.id,this.constructor.name);oc.call(this,s.tap,r[0]??0);}}catch(e){EV('fehler connect',String(e));}return x;};
+AudioNode.prototype.connect=function(d,...r){const x=oc.call(this,d,...r);try{if(d instanceof AudioDestinationNode){const s=state(d.context);s.conn++;EV('ziel',s.id,this.constructor.name);oc.call(this,s.tap,r[0]??0);}else if(d instanceof MediaStreamAudioDestinationNode){EV('strom',state(d.context).id,this.constructor.name);oc.call(this,state(d.context).send,r[0]??0);}}catch(e){EV('fehler connect',String(e));}return x;};
 AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const t=S.get(a[0].context)?.tap;if(t)od.call(this,t,...(a.length>1?[a[1]]:[]));}}catch{}return od.apply(this,a);};
 const cms=AudioContext.prototype.createMediaStreamSource;
-AudioContext.prototype.createMediaStreamSource=function(stream){try{if(stream.getAudioTracks().some(t=>mic.has(t))){const s=state(this);s.inj++;EV('mikrofon',s.id);const n=new GainNode(this);oc.call(feed(s),n);n.mediaStream=stream;return n;}}catch(e){EV('fehler quelle',String(e));}return cms.call(this,stream);};
+AudioContext.prototype.createMediaStreamSource=function(stream){try{if(stream.getAudioTracks().some(t=>mic.has(t))){const s=state(this);s.inj++;EV('mikrofon',s.id);const n=new GainNode(this);oc.call(feed(s),n);n.mediaStream=stream;return n;}}catch(e){EV('fehler quelle',String(e));}const n=cms.call(this,stream);try{EV('fern',state(this).id);oc.call(n,state(this).recv);}catch{}return n;};
+{const W=window.AudioWorkletNode;window.AudioWorkletNode=class extends W{constructor(c,name,o){super(c,name,o);if(name==='pcm-playback')try{EV('hd',state(c).id);oc.call(this,state(c).recv);}catch{}}};}
 L.info=()=>L.ctx.map(s=>({id:s.id,state:s.ctx.state,sr:s.sr,base:s.ctx.baseLatency,out:s.ctx.outputLatency,ziel:s.conn,mik:s.inj,rms:+Math.sqrt(s.e2).toFixed(5),peak:+s.pk.toFixed(4),bloecke:s.n,verworfen:s.dropped,t0:s.t0??null,now:s.ctx.currentTime}));
 L.main=()=>{let b=null;for(const s of L.ctx)if(s.ctx.state==='running'&&s.inj&&(!b||s.conn>b.conn))b=s;return b;};
 L.drain=()=>{const s=L.main();if(!s)return null;const bl=s.blocks.splice(0);let n=0;for(const b of bl)n+=b[1].length;const all=new Int16Array(n),t=[];let o=0;for(const [pt,d] of bl){all.set(d,o);o+=d.length;t.push(pt);}
@@ -108,9 +111,9 @@ say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE 
 say('HAKEN Host',await H.ev('JSON.stringify(__lat.ev.slice(0,60))'));say('HAKEN Gast',await G.ev('JSON.stringify(__lat.ev.slice(0,60))'));
 
 // ---------- measurement: record, per phase take statistics at start and end
-let SR=48000,ctxId=null;const chunks=[];let glitches=0,nextPos=null;
+let SR=48000,ctxId=null;const chunks=[],gapLog=[];let glitches=0,nextPos=null;
 async function drain(){const d=await H.json('__lat.drain()');if(!d||!d.t.length)return;if(ctxId===null)ctxId=d.id;if(d.id!==ctxId){say('KONTEXT GEWECHSELT',ctxId,'->',d.id);ctxId=d.id;nextPos=null;}SR=d.sr;const raw=Buffer.from(d.b,'base64'),all=new Int16Array(raw.buffer,raw.byteOffset,raw.length/2),per=all.length/d.t.length;
- d.t.forEach((pt,i)=>{const pos=Math.round(pt*SR);if(nextPos!==null&&pos!==nextPos)glitches++;nextPos=pos+per/2;chunks.push({pos,data:all.subarray(i*per,(i+1)*per)});});}
+ d.t.forEach((pt,i)=>{const pos=Math.round(pt*SR);const fr=per/4;let at=pos;if(nextPos!==null){if(Math.abs(pos-nextPos)<=8)at=nextPos;else{glitches++;gapLog.push([at,pos-nextPos]);}}nextPos=at+fr;chunks.push({pos:at,data:all.subarray(i*per,(i+1)*per)});});}
 const snap=async()=>{const g=await G.json('__lat.stat()'),h=await H.json('__lat.stat()');return{h,g};};
 const estimates=[];async function estimate(){const g=await G.json('__lat.est(null)'),gp=g?.parts,h=await H.json(`__lat.est(${JSON.stringify(gp&&Number.isFinite(gp.outputMs)?{jitterBufferMs:gp.jitterBufferMs,playoutMs:gp.playoutMs,outputMs:gp.outputMs,inputMs:null}:null)})`);return{h,g};}
 await H.ev('__lat.rec=true');await estimate();const results=[];
@@ -125,8 +128,8 @@ for(const c of[H,G])c.p.kill('SIGKILL');if(SHAPE){fs.writeFileSync('/tmp/lat-end
 
 // ---------- analysis
 if(!chunks.length){say('LATENZ',JSON.stringify({mode,route,error:'keine Aufnahme (kein laufender Audiokontext mit Mikrofonpfad am Host)'}));process.exit(1);}
-const p0=chunks[0].pos,len=chunks.at(-1).pos+chunks.at(-1).data.length/2-p0,ref=new Float32Array(len),tap=new Float32Array(len);
-for(const c of chunks){const o=c.pos-p0;for(let i=0;i<c.data.length/2;i++){if(o+i<0||o+i>=len)continue;ref[o+i]=c.data[2*i]/32767;tap[o+i]=c.data[2*i+1]/32767;}}
+const p0=chunks[0].pos,len=chunks.at(-1).pos+chunks.at(-1).data.length/4-p0,[ref,tap,snd,rcv]=[0,1,2,3].map(()=>new Float32Array(len));
+for(const c of chunks){const o=c.pos-p0;for(let i=0;i<c.data.length/4;i++){if(o+i<0||o+i>=len)continue;ref[o+i]=c.data[4*i]/32767;tap[o+i]=c.data[4*i+1]/32767;snd[o+i]=c.data[4*i+2]/32767;rcv[o+i]=c.data[4*i+3]/32767;}}
 const M=Math.round(CHIRP*SR),tpl=[0,1].map(k=>{const a=k?F1:F0,b=k?F0:F1,T=M/SR,v=new Float32Array(M);for(let i=0;i<M;i++){const t=i/SR;v[i]=Math.sin(2*Math.PI*(a*t+(b-a)*t*t/(2*T)))*Math.sin(Math.PI*i/M)**2;}return v;}),tplE=Math.sqrt(tpl[0].reduce((s,x)=>s+x*x,0));
 // correlation of a template with x over lags [a,b): position of the largest absolute value (parabola between samples), strength against the rest
 function find(x,t,a,b){a=Math.max(0,a);b=Math.min(x.length-M,b);if(b<=a)return null;const c=new Float32Array(b-a);let best=0,bi=-1;for(let l=a;l<b;l++){let s=0;for(let i=0;i<M;i++)s+=t[i]*x[l+i];c[l-a]=s;if(Math.abs(s)>best){best=Math.abs(s);bi=l-a;}}
@@ -137,9 +140,12 @@ function find(x,t,a,b){a=Math.max(0,a);b=Math.min(x.length-M,b);if(b<=a)return n
 let first=-1;for(let i=0;i<len;i++)if(Math.abs(ref[i])>.12){first=i;break;}
 const bursts=[];if(first>=0){const r0=[0,1].map(k=>find(ref,tpl[k],first-M,first+M)),kind0=r0[1]&&(!r0[0]||r0[1].rho>r0[0].rho)?1:0;let pos=r0[kind0].pos;
  for(let k=0;pos+GAP*SR<len;k++){const kind=(kind0+k)%2,e=find(ref,tpl[kind],Math.round(pos)-64,Math.round(pos)+64);if(!e||e.rho<.9){pos+=GAP*SR;bursts.push({k,kind,emit:pos-GAP*SR,bad:true});continue;}
-  const r=find(tap,tpl[kind],Math.round(e.pos+.012*SR),Math.round(e.pos+(GAP-.1)*SR));bursts.push({k,kind,emit:e.pos,ret:r});pos=e.pos+GAP*SR;}}
+  const r=find(tap,tpl[kind],Math.round(e.pos+.012*SR),Math.round(e.pos+(GAP-.1)*SR)),sd=find(snd,tpl[kind],Math.round(e.pos)-8,Math.round(e.pos+.2*SR)),rc=r?find(rcv,tpl[kind],Math.round(r.pos-.25*SR),Math.round(r.pos)+8):null;bursts.push({k,kind,emit:e.pos,ret:r,sd,rc});pos=e.pos+GAP*SR;}}
 const PSR=Number(process.env.PSR||8),RHO=Number(process.env.RHO||.25),loopMs=LOOP_FRAMES/SR*1000;
-for(const b of bursts){b.t=(b.emit+p0)/SR;b.found=!!b.ret&&b.ret.psr>=PSR&&b.ret.rho>=RHO;b.ms=b.ret?(b.ret.pos-b.emit)/SR*1000-loopMs:null;}
+for(const b of bursts){b.t=(b.emit+p0)/SR;b.found=!!b.ret&&b.ret.psr>=PSR&&b.ret.rho>=RHO;b.ms=b.ret?(b.ret.pos-b.emit)/SR*1000-loopMs:null;
+ // inside the host's own graph: probe -> input of the Opus sender; arrival from the network -> output
+ b.sendMs=b.sd&&b.sd.psr>=PSR&&b.sd.rho>=.5?(b.sd.pos-b.emit)/SR*1000:null;b.outMs=b.found&&b.rc&&b.rc.psr>=PSR&&b.rc.rho>=RHO?(b.ret.pos-b.rc.pos)/SR*1000:null;}
+say('BURSTS [nr, ms, Spitze/Rest, Ähnlichkeit, Sendegraph ms, Ausgabegraph ms]',JSON.stringify(bursts.map(b=>b.bad?[b.k,'Referenz fehlt']:[b.k,b.found?+b.ms.toFixed(2):'VERLOREN',b.ret?Math.round(b.ret.psr):null,b.ret?+b.ret.rho.toFixed(2):null,b.sendMs===null?null:+b.sendMs.toFixed(2),b.outMs===null?null:+b.outMs.toFixed(2)])));
 const q=(v,p)=>{if(!v.length)return null;const s=[...v].sort((a,b)=>a-b),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(s.length-1,l+1)]-s[l])*(i-l);},r1=x=>x===null||x===undefined||!Number.isFinite(x)?null:Math.round(x*10)/10,avg=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
 const delta=(a,b,f)=>{const x=f(a),y=f(b);return Number.isFinite(x)&&Number.isFinite(y)?y-x:null;},ratio=(n,d,k=1000)=>Number.isFinite(n)&&d>0?k*n/d:null;
 const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFinite),A=a[n],Z=b[n];if(!A||!Z)return null;const sec=(Z.at-A.at)/1000;return{
@@ -148,8 +154,8 @@ const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFini
  playoutMs:r1(ratio(delta(A,Z,x=>x.play?.d),delta(A,Z,x=>x.play?.n))),concProz:r1(ratio(delta(A,Z,x=>x.rx?.conc),delta(A,Z,x=>x.rx?.tot),100)),verlust:delta(A,Z,x=>x.rx?.lost),
  beschleunigtMs:r1(ratio(delta(A,Z,x=>x.rx?.rem),SR)),gedehntMs:r1(ratio(delta(A,Z,x=>x.rx?.ins),SR)),rxPps:r1(delta(A,Z,x=>x.rx?.pk)/sec),txPps:r1(delta(A,Z,x=>x.tx?.pk)/sec),txKbit:r1(delta(A,Z,x=>x.tx?.bytes)/sec/125),
  sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
-const report={mode,route,base:B,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,phases:[]};
-for(const R of results){const mine=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
+const report={mode,route,base:B,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,gapSamples:gapLog.slice(0,12).map(g=>g[1]),refBad:bursts.filter(b=>b.bad).length,phases:[]};
+for(const R of results){const mine=bursts.filter(b=>!b.bad&&b.t>=R.from&&b.t<R.to-GAP),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
  // drift: straight line through delay over time
  let drift=null;if(ok.length>3){const mt=avg(ok.map(b=>b.t)),mv=avg(v);let sxy=0,sxx=0;for(const b of ok){sxy+=(b.t-mt)*(b.ms-mv);sxx+=(b.t-mt)**2;}drift=sxx?sxy/sxx*60:null;}
  const h=side(R.a,R.b,R.rows,'h'),g=side(R.a,R.b,R.rows,'g'),eh=R.est.map(e=>e.h).filter(e=>e&&!e.error),num=f=>r1(q(eh.map(f).filter(Number.isFinite),.5));
@@ -158,9 +164,9 @@ for(const R of results){const mine=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),o
  const stats=h&&g&&[h.rttMs,h.jbMs,g.jbMs].every(Number.isFinite)?h.rttMs+h.jbMs+g.jbMs+(h.playoutMs??0)+(g.playoutMs??0):null;
  report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
   sdMs:r1(v.length>1?Math.sqrt(avg(v.map(x=>(x-avg(v))**2))):null),driftMsPerMin:r1(drift),psrMedian:r1(q(mine.map(b=>b.ret?.psr).filter(Number.isFinite),.5)),rhoMedian:r1(q(mine.map(b=>b.ret?.rho).filter(Number.isFinite),.5)),
-  statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
+  sendeGraphMs:r1(q(mine.map(b=>b.sendMs).filter(Number.isFinite),.5)),ausgabeGraphMs:r1(q(mine.map(b=>b.outMs).filter(Number.isFinite),.5)),statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
 // short excerpt of the recording for listening / inspection: left = probe, right = what came back
-{const n=Math.min(len,30*SR),w=Buffer.alloc(44+n*4);w.write('RIFF',0);w.writeUInt32LE(36+n*4,4);w.write('WAVEfmt ',8);w.writeUInt32LE(16,16);w.writeUInt16LE(1,20);w.writeUInt16LE(2,22);w.writeUInt32LE(SR,24);w.writeUInt32LE(SR*4,28);w.writeUInt16LE(4,32);w.writeUInt16LE(16,34);w.write('data',36);w.writeUInt32LE(n*4,40);const s=Math.max(0,len-n);for(let i=0;i<n;i++){w.writeInt16LE(Math.round(ref[s+i]*32767),44+4*i);w.writeInt16LE(Math.round(tap[s+i]*32767),46+4*i);}fs.writeFileSync(path.join(out,`latenz-${mode}-${route}.wav`),w);}
+{const n=Math.min(len,24*SR),w=Buffer.alloc(44+n*4);w.write('RIFF',0);w.writeUInt32LE(36+n*4,4);w.write('WAVEfmt ',8);w.writeUInt32LE(16,16);w.writeUInt16LE(1,20);w.writeUInt16LE(2,22);w.writeUInt32LE(SR,24);w.writeUInt32LE(SR*4,28);w.writeUInt16LE(4,32);w.writeUInt16LE(16,34);w.write('data',36);w.writeUInt32LE(n*4,40);const s=Math.max(0,len-n);for(let i=0;i<n;i++){w.writeInt16LE(Math.round(ref[s+i]*32767),44+4*i);w.writeInt16LE(Math.round(tap[s+i]*32767),46+4*i);}fs.writeFileSync(path.join(out,`latenz-${mode}-${route}.wav`),w);}
 console.log('LATENZ '+JSON.stringify(report));
 const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung'],
  line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')'].map(x=>x??'-');
