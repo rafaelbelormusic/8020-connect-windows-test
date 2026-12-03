@@ -14,11 +14,11 @@
 //
 // usage: node latency.mjs <mode speech|opus|lossless> <route direct|relay> <netem phases> <room>
 //   netem phases: comma list, one phase each: "0" | "<delay ms>" | "<delay>:<jitter>:<loss %>:<rate kbit>" | weak.mjs profile name
-//   env: BASE, CHROME, BURSTS (per phase, 25), SETTLE (s before each phase is measured, 12), VIDEO (1), NETEM=off (no tc),
+//   env: BASE, CHROME, BURSTS (per phase, 35: at least 20 remain after the recorder's own gaps are taken out), SETTLE (s before each phase is measured, 12), VIDEO (1), NETEM=off (no tc),
 //        CHROME_ARGS (extra browser switches, e.g. --audio-buffer-size=256), TWEAK (what-if of the harness: jbt=<ms> jitter buffer target, ptime=<10|20> Opus packet time)
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
 const [mode='opus',route='direct',phaseArg='0',room='qa-lat-local']=process.argv.slice(2);
-const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(process.env.BURSTS||25),SETTLE=Number(process.env.SETTLE||12),VIDEO=process.env.VIDEO!=='0',SHAPE=process.env.NETEM!=='off';
+const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(process.env.BURSTS||35),SETTLE=Number(process.env.SETTLE||12),VIDEO=process.env.VIDEO!=='0',SHAPE=process.env.NETEM!=='off';
 const GAP=2,CHIRP=.04,F0=600,F1=3500,LOOP_FRAMES=128,out=path.resolve('out');fs.mkdirSync(out,{recursive:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 const PROFILES={handy:[120,60,3,300],schwach:[20,12,1,4000],engpass:[30,5,.3,1200],fern:[150,15,.5,6000],gut:[10,1,0,40000],mittel:[30,3,.1,20000],wlan:[20,5,3,5000]};

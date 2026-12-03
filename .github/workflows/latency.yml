@@ -7,7 +7,7 @@ on:
       modes: {default: '["opus","lossless"]', description: 'speech | opus | lossless'}
       routes: {default: '["direct","relay"]', description: 'direct | relay'}
       netem: {default: '["0"]', description: 'one job per entry; an entry is a comma list of phases: 0 | <ms> | d:j:l:r | profile (fern, gut, mittel, schwach, wlan, engpass, handy). Calibration: "0,50,150,0"'}
-      bursts: {default: "25", description: 'bursts per phase (2 s each)'}
+      bursts: {default: "35", description: 'bursts per phase (2 s each)'}
       settle: {default: "12", description: 'seconds before each phase is measured'}
       runs: {default: "[1,2,3]"}
       video: {default: "1"}
