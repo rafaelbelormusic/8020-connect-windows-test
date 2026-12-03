@@ -10,23 +10,27 @@ on:
       myvol: {default: "0"}
       pin: {default: ""}  # 0-4 = link-adapt-Stufe fest (Testschalter)
       h264: {default: ""}  # force = Kamera überall als H.264 (auch ohne Hardware-Encoder), force-mac = dasselbe mit der Mac-Profilreihenfolge (64001f, 4d001f, 42001f), off = nie; leer = wie ausgeliefert
+      only: {default: ""}  # leer = alle Bahnen; sonst Komma-Liste von Gästen (z. B. safari oder safari,chrome) für gezielte Wiederholungen
       host_scale: {default: "0.5"}  # Host und Gast teilen sich einen Runner; 4K-Host (1) blockiert sonst den Gast (28.11.)
 permissions: {contents: read}
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {lanes: "${{ steps.l.outputs.lanes }}"}
+    steps:
+      - id: l
+        env: {ONLY: "${{ inputs.only }}"}
+        run: |
+          all='[{"os":"macos-15","guest":"chrome"},{"os":"macos-15","guest":"safari"},{"os":"macos-15","guest":"firefox"},{"os":"macos-15","guest":"webkit"},{"os":"windows-2025","guest":"chrome"},{"os":"windows-2025","guest":"edge"},{"os":"windows-2025","guest":"firefox"}]'
+          echo "lanes=$(jq -c --arg o "$ONLY" 'if $o=="" then . else map(select(.guest as $g|($o|split(",")|index($g)))) end' <<<"$all")" >> "$GITHUB_OUTPUT"
   guest:
+    needs: plan
     strategy:
       fail-fast: false
       max-parallel: 14
       matrix:
         n: [1, 2]
-        lane:
-          - {os: macos-15, guest: chrome}
-          - {os: macos-15, guest: safari}
-          - {os: macos-15, guest: firefox}
-          - {os: macos-15, guest: webkit}
-          - {os: windows-2025, guest: chrome}
-          - {os: windows-2025, guest: edge}
-          - {os: windows-2025, guest: firefox}
+        lane: ${{ fromJSON(needs.plan.outputs.lanes) }}
     runs-on: ${{ matrix.lane.os }}
     timeout-minutes: 15
     steps:
@@ -34,7 +38,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - shell: bash
-        run: npm init -y >/dev/null && npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null && npx playwright install ${{ matrix.lane.guest == 'firefox' && 'firefox' || matrix.lane.guest == 'webkit' && 'webkit' || '' }} >/dev/null 2>&1 || true
+        run: npm init -y >/dev/null && (npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null || (sleep 15 && npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null)) && npx playwright install ${{ matrix.lane.guest == 'firefox' && 'firefox' || matrix.lane.guest == 'webkit' && 'webkit' || '' }} >/dev/null 2>&1 || true
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
