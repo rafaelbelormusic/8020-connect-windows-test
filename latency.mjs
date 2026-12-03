@@ -89,7 +89,7 @@ L.stat=async()=>{const pc=__pc.find(p=>p.connectionState==='connected');if(!pc)r
   if(r.type==='outbound-rtp'&&r.kind==='audio'&&(r.packetsSent??0)>(o.tx?.pk??-1))o.tx={pk:r.packetsSent,bytes:r.bytesSent,delay:r.totalPacketSendDelay,codec:st.get(r.codecId)?.mimeType,fmtp:st.get(r.codecId)?.sdpFmtpLine};
   if(r.type==='media-playout'&&r.kind==='audio')o.play={d:r.totalPlayoutDelay,n:r.totalSamplesCount,synth:r.synthesizedSamplesDuration,dur:r.totalSamplesDuration};
   if(r.type==='media-source'&&r.kind==='audio')o.src={lvl:r.audioLevel,dur:r.totalSamplesDuration};
-  if(r.type==='data-channel'){o.dc??={rx:0,tx:0,n:0};o.dc.rx+=r.bytesReceived??0;o.dc.tx+=r.bytesSent??0;o.dc.n++;}}
+  if(r.type==='data-channel'){o.dc??={rx:0,tx:0,n:0,mrx:0,mtx:0};o.dc.rx+=r.bytesReceived??0;o.dc.tx+=r.bytesSent??0;o.dc.mrx+=r.messagesReceived??0;o.dc.mtx+=r.messagesSent??0;o.dc.n++;}}
  try{o.ptime=/a=ptime:(\\d+)/.exec(pc.localDescription?.sdp??'')?.[1]??null;}catch{}
  try{o.app=globalThis.connectAudioDebug?.();}catch{}o.mode=document.getElementById('mode')?.value;
  const m=L.main();if(m)o.ctx={id:m.id,base:m.ctx.baseLatency,out:m.ctx.outputLatency,sr:m.sr,same:globalThis.connectAudioDebug?.()?.ctxSame??null};return o;};
@@ -171,7 +171,8 @@ const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFini
  jbMs:r1(ratio(delta(A,Z,x=>x.rx?.jb),delta(A,Z,x=>x.rx?.em))),jbZielMs:r1(ratio(delta(A,Z,x=>x.rx?.jbT),delta(A,Z,x=>x.rx?.em))),jbMinMs:r1(ratio(delta(A,Z,x=>x.rx?.jbM),delta(A,Z,x=>x.rx?.em))),
  playoutMs:r1(ratio(delta(A,Z,x=>x.play?.d),delta(A,Z,x=>x.play?.n))),concProz:r1(ratio(delta(A,Z,x=>x.rx?.conc),delta(A,Z,x=>x.rx?.tot),100)),verlust:delta(A,Z,x=>x.rx?.lost),
  beschleunigtMs:r1(ratio(delta(A,Z,x=>x.rx?.rem),SR)),gedehntMs:r1(ratio(delta(A,Z,x=>x.rx?.ins),SR)),rxPps:r1(delta(A,Z,x=>x.rx?.pk)/sec),txPps:r1(delta(A,Z,x=>x.tx?.pk)/sec),txKbit:r1(delta(A,Z,x=>x.tx?.bytes)/sec/125),
- sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
+ sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),dcTxKbit:r1(delta(A,Z,x=>x.dc?.tx)/sec/125),dcRxPps:r1(delta(A,Z,x=>x.dc?.mrx)/sec),dcTxPps:r1(delta(A,Z,x=>x.dc?.mtx)/sec),
+ hdTx:(()=>{const t=x=>x.app?.peers?.[0]?.tx;const a=t(A),z=t(Z);if(!z)return null;const d=k=>Number.isFinite(z[k])&&Number.isFinite(a?.[k])?r1((z[k]-a[k])/sec):null;return{requestedPps:d('requested'),acceptedPps:d('accepted'),backlogPps:d('backlog'),blockedPps:d('blocked'),skippedPps:d('skipped'),peakBuffered:z.peakBuffered,buffered:z.buffered,rttMs:z.rttMs,budget:z.budget??null,mode:Z.app?.mode};})(),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
 const report={mode,route,base:B,tweak:process.env.TWEAK||null,chromeArgs:process.env.CHROME_ARGS||null,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,recordingShifts:bursts.filter(b=>Math.abs(b.shift??0)>2).map(b=>b.shift).slice(0,12),refBad:bursts.filter(b=>b.bad).length,phases:[]};
 for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),mine=inPhase.filter(b=>!b.bad&&!b.cut),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
  // drift: straight line through delay over time
