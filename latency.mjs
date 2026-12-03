@@ -45,7 +45,7 @@ window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListe
 // peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
 const P=RTCPeerConnection;window.__pc=[];window.RTCPeerConnection=function(c,...r){if(RELAY)c={...(c||{}),iceTransportPolicy:'relay'};const p=new P(c,...r);__pc.push(p);if(RELAY){const sc=p.setConfiguration.bind(p);p.setConfiguration=v=>sc({...v,iceTransportPolicy:'relay'});}
  // what-if: the Opus packet time this browser sends with is what the other side asks for in its description
- if(PTIME){const sr=p.setRemoteDescription.bind(p);p.setRemoteDescription=d=>{try{if(d?.sdp){const parts=d.sdp.split(/(?=^m=)/m).map(sec=>/^m=audio/.test(sec)&&/opus\/48000/i.test(sec)?sec.replace(/^a=(?:max)?ptime:.*\r?\n/gm,'')+'a=ptime:'+PTIME+'\r\na=maxptime:'+PTIME+'\r\n':sec);d={type:d.type,sdp:parts.join('')};}}catch(e){EV('fehler ptime',String(e));}return sr(d);};}
+ if(PTIME){const sr=p.setRemoteDescription.bind(p);p.setRemoteDescription=d=>{try{if(d?.sdp){const parts=d.sdp.split(/(?=^m=)/m).map(sec=>/^m=audio/.test(sec)&&/opus.48000/i.test(sec)?sec.replace(/^a=(?:max)?ptime:.*\\r?\\n/gm,'')+'a=ptime:'+PTIME+'\\r\\na=maxptime:'+PTIME+'\\r\\n':sec);d={type:d.type,sdp:parts.join('')};}}catch(e){EV('fehler ptime',String(e));}return sr(d);};}
  return p;};RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(RTCPeerConnection,P);
 // microphone tracks are remembered; their place in the app's audio graph is taken by the probe (host) or the loop (guest)
 const mic=new WeakSet(),mark=t=>{mic.add(t);const c=t.clone.bind(t);t.clone=()=>{const n=c();mark(n);return n;};},D=navigator.mediaDevices,gum=D.getUserMedia.bind(D);
