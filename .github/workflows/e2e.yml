@@ -9,7 +9,7 @@ on:
       admit_delay: {default: "0"}
       myvol: {default: "0"}
       pin: {default: ""}  # 0-4 = link-adapt-Stufe fest (Testschalter)
-      h264: {default: ""}  # force = Kamera überall als H.264 (auch ohne Hardware-Encoder), off = nie; leer = wie ausgeliefert
+      h264: {default: ""}  # force = Kamera überall als H.264 (auch ohne Hardware-Encoder), force-mac = dasselbe mit der Mac-Profilreihenfolge (64001f, 4d001f, 42001f), off = nie; leer = wie ausgeliefert
       host_scale: {default: "0.5"}  # Host und Gast teilen sich einen Runner; 4K-Host (1) blockiert sonst den Gast (28.11.)
 permissions: {contents: read}
 jobs:
