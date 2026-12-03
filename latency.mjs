@@ -1,0 +1,170 @@
+// Round-trip audio latency ("Hin und zurück") of a Connect call, measured acoustically inside the two pages.
+//
+//   host: probe (chirp every 2 s) -> the app's microphone path -> network -> guest
+//   guest: what the app sends to its audio output -> looped into the guest's microphone path -> network -> host
+//   host: what the app sends to its audio output is recorded next to the probe, sample-synchronous
+//
+// The delay between probe and return is found by cross-correlation per burst. No app change: everything is
+// installed with Page.addScriptToEvaluateOnNewDocument before the app loads.
+//
+// Included: the app's capture graph (leveler, gain, peak guard), Opus encode / PCM packets, the network, the
+// jitter buffer (NetEq) or the HD playback worklet, decode, the app's mix and output guard - on both sides.
+// Not included: microphone and loudspeaker hardware (driver, converter, air), the browser's own
+// echo canceller / noise suppression, the Mac app's native audio path.
+//
+// usage: node latency.mjs <mode speech|opus|lossless> <route direct|relay> <netem phases> <room>
+//   netem phases: comma list, one phase each: "0" | "<delay ms>" | "<delay>:<jitter>:<loss %>:<rate kbit>" | weak.mjs profile name
+//   env: BASE, CHROME, BURSTS (per phase, 25), SETTLE (s before each phase is measured, 12), VIDEO (1), NETEM=off (no tc)
+import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
+const [mode='opus',route='direct',phaseArg='0',room='qa-lat-local']=process.argv.slice(2);
+const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(process.env.BURSTS||25),SETTLE=Number(process.env.SETTLE||12),VIDEO=process.env.VIDEO!=='0',SHAPE=process.env.NETEM!=='off';
+const GAP=2,CHIRP=.04,F0=600,F1=3500,LOOP_FRAMES=128,out=path.resolve('out');fs.mkdirSync(out,{recursive:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
+const PROFILES={handy:[120,60,3,300],schwach:[20,12,1,4000],engpass:[30,5,.3,1200],fern:[150,15,.5,6000],gut:[10,1,0,40000],mittel:[30,3,.1,20000],wlan:[20,5,3,5000]};
+const phases=phaseArg.split(',').map(name=>{const v=PROFILES[name]??name.split(':').map(Number);if(v.some(x=>!Number.isFinite(x)))throw Error('netem phase '+name);const [d,j=0,l=0,r=0]=v;
+ return{name,d,j,l,r,tc:`delay ${d}ms${j?` ${j}ms distribution normal`:''}${l?` loss ${l}%`:''}${r?` rate ${r}kbit`:''} limit 2000`};});
+
+// ---------- network shaping: one sudo shell for the whole run (a later sudo can hang on name resolution over a shaped loopback)
+const flag=i=>'/tmp/lat-step-'+i;let step=0,shaper=null;
+if(SHAPE){for(let i=0;i<40;i++)try{fs.rmSync(flag(i));}catch{}try{fs.rmSync('/tmp/lat-end');}catch{}
+ let dev='';try{dev=/dev (\S+)/.exec(execFileSync('ip',['route','show','default'],{encoding:'utf8'}))?.[1]??'';}catch{}
+ // relay: the media leaves through the default interface (to the TURN server), so shape UDP there as well (not DNS).
+ const devs=route==='relay'&&dev?['lo',dev]:['lo'];say('netem auf',devs.join(' + '));
+ shaper=spawn('sudo',['sh','-c',`for d in ${devs.join(' ')}; do tc qdisc add dev $d root handle 1: prio bands 4 priomap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 && tc qdisc add dev $d parent 1:4 handle 40: netem delay 0ms limit 2000 && tc filter add dev $d parent 1: protocol ip prio 1 u32 match ip protocol 17 0xff match ip dport 53 0xffff flowid 1:1 && tc filter add dev $d parent 1: protocol ip prio 2 u32 match ip protocol 17 0xff flowid 1:4; done; echo netem bereit
+i=0; while [ ! -f /tmp/lat-end ]; do if [ -f /tmp/lat-step-$i ]; then for d in ${devs.join(' ')}; do tc qdisc change dev $d parent 1:4 handle 40: netem $(cat /tmp/lat-step-$i) || echo "tc FEHLER $d"; done; echo "netem $i: $(cat /tmp/lat-step-$i)"; i=$((i+1)); fi; sleep 0.2; done; for d in ${devs.join(' ')}; do tc qdisc del dev $d root; done`],{stdio:'inherit'});}
+const shape=p=>{if(SHAPE)fs.writeFileSync(flag(step++),p.tc);};
+
+// ---------- the page hook
+const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
+const L=window.__lat={ev:[],ctx:[],rec:false};const EV=(...a)=>{if(L.ev.length<400)L.ev.push([Math.round(performance.now()),...a]);};
+window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason?.message??e.reason)));
+// peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
+const P=RTCPeerConnection;window.__pc=[];window.RTCPeerConnection=function(c,...r){if(RELAY)c={...(c||{}),iceTransportPolicy:'relay'};const p=new P(c,...r);__pc.push(p);if(RELAY){const sc=p.setConfiguration.bind(p);p.setConfiguration=v=>sc({...v,iceTransportPolicy:'relay'});}return p;};RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(RTCPeerConnection,P);
+// microphone tracks are remembered; their place in the app's audio graph is taken by the probe (host) or the loop (guest)
+const mic=new WeakSet(),mark=t=>{mic.add(t);const c=t.clone.bind(t);t.clone=()=>{const n=c();mark(n);return n;};},D=navigator.mediaDevices,gum=D.getUserMedia.bind(D);
+D.getUserMedia=async o=>{const s=await gum(o);for(const t of s.getAudioTracks())mark(t);return s;};
+const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect,S=new WeakMap();
+const state=ctx=>{let s=S.get(ctx);if(!s){s={id:L.ctx.length,ctx,sr:ctx.sampleRate,blocks:[],conn:0,inj:0,n:0,e2:0,pk:0,dropped:0};
+ // everything the app connects to the context's output is also summed here (mono)
+ s.tap=new GainNode(ctx,{channelCount:1,channelCountMode:'explicit',channelInterpretation:'speakers'});S.set(ctx,s);L.ctx.push(s);EV('ctx',s.id,ctx.sampleRate);}return s;};
+const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfInputs:2}),sp=ctx.createScriptProcessor(4096,2,1),z=new GainNode(ctx,{gain:0});
+ if(ref)oc.call(ref,m,0,0);oc.call(s.tap,m,0,1);oc.call(m,sp);oc.call(sp,z);oc.call(z,ctx.destination);
+ sp.onaudioprocess=e=>{const a=e.inputBuffer.getChannelData(0),b=e.inputBuffer.getChannelData(1),n=b.length;let q=0,pk=0;for(let i=0;i<n;i++){q+=b[i]*b[i];const v=Math.abs(b[i]);if(v>pk)pk=v;}s.e2=q/n;s.pk=Math.max(s.pk*.9,pk);s.n++;
+  if(L.rec&&ROLE==='host'){const o=new Int16Array(2*n);for(let i=0;i<n;i++){o[2*i]=Math.max(-32767,Math.min(32767,a[i]*32767));o[2*i+1]=Math.max(-32767,Math.min(32767,b[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>600){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
+const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
+ if(ROLE==='host'){// 4 s loop: upward chirp at 0 s, downward chirp at 2 s, quiet 200 Hz bed so the sender never sees silence
+  const n=Math.round(2*GAP*sr),buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0),m=Math.round(CHIRP*sr),T=m/sr;
+  for(let k=0;k<2;k++){const a=k?F1:F0,b=k?F0:F1;for(let i=0;i<m;i++){const t=i/sr;d[k*GAP*sr+i]=.5*Math.sin(2*Math.PI*(a*t+(b-a)*t*t/(2*T)))*Math.sin(Math.PI*i/m)**2;}}
+  for(let i=0;i<n;i++)d[i]+=.02*Math.sin(2*Math.PI*200*i/sr);
+  const src=new AudioBufferSourceNode(ctx,{buffer:buf,loop:true}),g=new GainNode(ctx);oc.call(src,g);s.t0=ctx.currentTime+.2;src.start(s.t0);s.feed=g;recorder(s,g);
+ }else{// exactly one render quantum of delay: the smallest a loop inside one audio graph may have; subtracted from the result
+  const dl=new DelayNode(ctx,{delayTime:LOOP/sr,maxDelayTime:1});oc.call(s.tap,dl);s.feed=dl;recorder(s,null);}
+ return s.feed;};
+AudioNode.prototype.connect=function(d,...r){const x=oc.call(this,d,...r);try{if(d instanceof AudioDestinationNode){const s=state(d.context);s.conn++;EV('ziel',s.id,this.constructor.name);oc.call(this,s.tap,r[0]??0);}}catch(e){EV('fehler connect',String(e));}return x;};
+AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const t=S.get(a[0].context)?.tap;if(t)od.call(this,t,...(a.length>1?[a[1]]:[]));}}catch{}return od.apply(this,a);};
+const cms=AudioContext.prototype.createMediaStreamSource;
+AudioContext.prototype.createMediaStreamSource=function(stream){try{if(stream.getAudioTracks().some(t=>mic.has(t))){const s=state(this);s.inj++;EV('mikrofon',s.id);const n=new GainNode(this);oc.call(feed(s),n);n.mediaStream=stream;return n;}}catch(e){EV('fehler quelle',String(e));}return cms.call(this,stream);};
+L.info=()=>L.ctx.map(s=>({id:s.id,state:s.ctx.state,sr:s.sr,base:s.ctx.baseLatency,out:s.ctx.outputLatency,ziel:s.conn,mik:s.inj,rms:+Math.sqrt(s.e2).toFixed(5),peak:+s.pk.toFixed(4),bloecke:s.n,verworfen:s.dropped,t0:s.t0??null,now:s.ctx.currentTime}));
+L.main=()=>{let b=null;for(const s of L.ctx)if(s.ctx.state==='running'&&s.inj&&(!b||s.conn>b.conn))b=s;return b;};
+L.drain=()=>{const s=L.main();if(!s)return null;const bl=s.blocks.splice(0);let n=0;for(const b of bl)n+=b[1].length;const all=new Int16Array(n),t=[];let o=0;for(const [pt,d] of bl){all.set(d,o);o+=d.length;t.push(pt);}
+ const u=new Uint8Array(all.buffer);let str='';for(let i=0;i<u.length;i+=32768)str+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{id:s.id,sr:s.sr,t,b:btoa(str)};};
+// statistics of the connected peer connection, raw counters (the harness takes differences per phase)
+L.stat=async()=>{const pc=__pc.find(p=>p.connectionState==='connected');if(!pc)return null;const st=await pc.getStats(),v=[...st.values()],o={at:Date.now()};
+ const c=st.get(v.find(x=>x.type==='transport'&&x.selectedCandidatePairId)?.selectedCandidatePairId)??v.find(x=>x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded');
+ if(c){const l=st.get(c.localCandidateId),r=st.get(c.remoteCandidateId);o.rtt=c.currentRoundTripTime??null;o.rttSum=c.totalRoundTripTime??null;o.rttN=c.responsesReceived??null;o.local=l?.candidateType;o.remote=r?.candidateType;o.proto=l?.protocol;o.relayProto=l?.relayProtocol??null;o.remoteLoop=/^127\\.|^::1$/.test(r?.address??'');}
+ for(const r of v){if(r.type==='inbound-rtp'&&r.kind==='audio'&&(r.packetsReceived??0)>(o.rx?.pk??-1))o.rx={pk:r.packetsReceived,lost:r.packetsLost,jb:r.jitterBufferDelay,jbT:r.jitterBufferTargetDelay,jbM:r.jitterBufferMinimumDelay,em:r.jitterBufferEmittedCount,conc:r.concealedSamples,tot:r.totalSamplesReceived,ins:r.insertedSamplesForDeceleration,rem:r.removedSamplesForAcceleration,jit:r.jitter,codec:st.get(r.codecId)?.mimeType,fmtp:st.get(r.codecId)?.sdpFmtpLine};
+  if(r.type==='outbound-rtp'&&r.kind==='audio'&&(r.packetsSent??0)>(o.tx?.pk??-1))o.tx={pk:r.packetsSent,bytes:r.bytesSent,delay:r.totalPacketSendDelay,codec:st.get(r.codecId)?.mimeType,fmtp:st.get(r.codecId)?.sdpFmtpLine};
+  if(r.type==='media-playout'&&r.kind==='audio')o.play={d:r.totalPlayoutDelay,n:r.totalSamplesCount,synth:r.synthesizedSamplesDuration,dur:r.totalSamplesDuration};
+  if(r.type==='media-source'&&r.kind==='audio')o.src={lvl:r.audioLevel,dur:r.totalSamplesDuration};
+  if(r.type==='data-channel'){o.dc??={rx:0,tx:0,n:0};o.dc.rx+=r.bytesReceived??0;o.dc.tx+=r.bytesSent??0;o.dc.n++;}}
+ try{o.ptime=/a=ptime:(\\d+)/.exec(pc.localDescription?.sdp??'')?.[1]??null;}catch{}
+ try{o.app=globalThis.connectAudioDebug?.();}catch{}o.mode=document.getElementById('mode')?.value;
+ const m=L.main();if(m)o.ctx={id:m.id,base:m.ctx.baseLatency,out:m.ctx.outputLatency,sr:m.sr,same:globalThis.connectAudioDebug?.()?.ctxSame??null};return o;};
+// the app's own estimate for its "browser sync" delay, computed with the app's module from the same statistics
+L.est=async remote=>{try{const pc=__pc.find(p=>p.connectionState==='connected'),m=L.main();if(!pc||!m)return null;
+ L.mod??=await import(performance.getEntriesByType('resource').map(r=>r.name).find(n=>/browser-sync-delay\\.js/.test(n))??'/browser-sync-delay.js');L.prev??=new Map();
+ const reports=[...(await pc.getStats()).values()],base={baseLatency:m.ctx.baseLatency??.01,outputLatency:m.ctx.outputLatency??.01},alone={},pair={},p1=new Map(L.prev);
+ const a=L.mod.syncDelayFromStats(reports,{...base,previous:p1,parts:alone,remote:null}),b=L.mod.syncDelayFromStats(reports,{...base,previous:L.prev,parts:pair,remote:remote?{...remote,at:Date.now()}:null});
+ return{alone:a,pair:remote?b:null,parts:remote?pair:alone};}catch(e){return{error:String(e?.message??e)};}};
+})()`;
+
+// ---------- browsers
+async function chrome(name,port,role){const p=spawn(process.env.CHROME,['--no-sandbox','--headless=new','--remote-debugging-port='+port,'--user-data-dir=/tmp/lat'+name,'--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--no-first-run','--mute-audio','--window-size=1280,900','about:blank'],{stdio:'ignore'});
+ let t;for(let i=0;i<60&&!t;i++){await wait(1000);try{t=(await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x=>x.type==='page');}catch{}}
+ const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const m=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);m.get(d.id)?.(d.result);m.delete(d.id);};
+ const send=(method,params={})=>new Promise(r=>{m.set(++id,r);ws.send(JSON.stringify({id,method,params}));setTimeout(()=>r({}),30000);});
+ await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}))}catch{}`});await send('Page.navigate',{url:B+'/'});
+ const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});return r.result?.value??r.exceptionDetails?.exception?.description;};
+ return{name,p,ev,json:async e=>{const v=await ev(`(async()=>JSON.stringify(await (${e})))()`);try{return JSON.parse(v);}catch{return null;}}};}
+const H=await chrome('Host',9511,'host'),G=await chrome('Gast',9512,'guest');
+async function join(c){for(let i=0;i<8&&!await c.ev("document.body.classList.contains('in-call')");i++){await wait(3000);await c.ev(`(()=>{for(const [k,v] of [['name','${c.name}'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);await wait(9000);}return c.ev("document.body.classList.contains('in-call')");}
+say('START',JSON.stringify({mode,route,phases:phases.map(p=>p.name),base:B,bursts:BURSTS,settle:SETTLE,video:VIDEO}),'host',await join(H));
+const admit=setInterval(()=>H.ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),4000);
+say('gast',await join(G));clearInterval(admit);
+say('modus',await H.ev(`(async()=>{if(document.getElementById('mode')?.value==='${mode}')return 'schon ${mode}';const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'${mode}'})});if(r.ok)return 'gesetzt '+v;}return 'nicht'})()`));
+if(VIDEO)for(const c of[H,G])if(!await c.ev("(async()=>{const s=__pc.find(p=>p.connectionState==='connected');return s?.getSenders().some(x=>x.track?.kind==='video')})()"))say(c.name,'Kamera',await c.ev("(()=>{document.getElementById('start-camera')?.click();return 'Start'})()"));
+for(let i=0;i<4;i++){await wait(3000);say('WARM',JSON.stringify((await H.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])),JSON.stringify((await G.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])));}
+say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
+say('HAKEN Host',await H.ev('JSON.stringify(__lat.ev.slice(0,60))'));say('HAKEN Gast',await G.ev('JSON.stringify(__lat.ev.slice(0,60))'));
+
+// ---------- measurement: record, per phase take statistics at start and end
+let SR=48000,ctxId=null;const chunks=[];let glitches=0,nextPos=null;
+async function drain(){const d=await H.json('__lat.drain()');if(!d||!d.t.length)return;if(ctxId===null)ctxId=d.id;if(d.id!==ctxId){say('KONTEXT GEWECHSELT',ctxId,'->',d.id);ctxId=d.id;nextPos=null;}SR=d.sr;const raw=Buffer.from(d.b,'base64'),all=new Int16Array(raw.buffer,raw.byteOffset,raw.length/2),per=all.length/d.t.length;
+ d.t.forEach((pt,i)=>{const pos=Math.round(pt*SR);if(nextPos!==null&&pos!==nextPos)glitches++;nextPos=pos+per/2;chunks.push({pos,data:all.subarray(i*per,(i+1)*per)});});}
+const snap=async()=>{const g=await G.json('__lat.stat()'),h=await H.json('__lat.stat()');return{h,g};};
+const estimates=[];async function estimate(){const g=await G.json('__lat.est(null)'),gp=g?.parts,h=await H.json(`__lat.est(${JSON.stringify(gp&&Number.isFinite(gp.outputMs)?{jitterBufferMs:gp.jitterBufferMs,playoutMs:gp.playoutMs,outputMs:gp.outputMs,inputMs:null}:null)})`);return{h,g};}
+await H.ev('__lat.rec=true');await estimate();const results=[];
+for(const ph of phases){shape(ph);say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
+ const a=await snap(),from=(await H.json('__lat.main()?.ctx.currentTime'))??0,est=[],rows=[];
+ for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
+ const b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est});}
+await drain();await H.ev('__lat.rec=false');
+say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
+say('Fehlertexte',await H.ev('JSON.stringify([...new Set(__err)].slice(0,8))'),await G.ev('JSON.stringify([...new Set(__err)].slice(0,8))'));
+for(const c of[H,G])c.p.kill('SIGKILL');if(SHAPE){fs.writeFileSync('/tmp/lat-end','1');await wait(1500);}
+
+// ---------- analysis
+if(!chunks.length){say('LATENZ',JSON.stringify({mode,route,error:'keine Aufnahme (kein laufender Audiokontext mit Mikrofonpfad am Host)'}));process.exit(1);}
+const p0=chunks[0].pos,len=chunks.at(-1).pos+chunks.at(-1).data.length/2-p0,ref=new Float32Array(len),tap=new Float32Array(len);
+for(const c of chunks){const o=c.pos-p0;for(let i=0;i<c.data.length/2;i++){if(o+i<0||o+i>=len)continue;ref[o+i]=c.data[2*i]/32767;tap[o+i]=c.data[2*i+1]/32767;}}
+const M=Math.round(CHIRP*SR),tpl=[0,1].map(k=>{const a=k?F1:F0,b=k?F0:F1,T=M/SR,v=new Float32Array(M);for(let i=0;i<M;i++){const t=i/SR;v[i]=Math.sin(2*Math.PI*(a*t+(b-a)*t*t/(2*T)))*Math.sin(Math.PI*i/M)**2;}return v;}),tplE=Math.sqrt(tpl[0].reduce((s,x)=>s+x*x,0));
+// correlation of a template with x over lags [a,b): position of the largest absolute value (parabola between samples), strength against the rest
+function find(x,t,a,b){a=Math.max(0,a);b=Math.min(x.length-M,b);if(b<=a)return null;const c=new Float32Array(b-a);let best=0,bi=-1;for(let l=a;l<b;l++){let s=0;for(let i=0;i<M;i++)s+=t[i]*x[l+i];c[l-a]=s;if(Math.abs(s)>best){best=Math.abs(s);bi=l-a;}}
+ if(bi<0)return null;let q=0,n=0;const guard=Math.round(.004*SR);for(let i=0;i<c.length;i++)if(Math.abs(i-bi)>guard){q+=c[i]*c[i];n++;}const floor=Math.sqrt(q/Math.max(1,n));
+ let e=0;for(let i=0;i<M;i++){const v=x[a+bi+i];e+=v*v;}let frac=0;if(bi>0&&bi<c.length-1){const y0=Math.abs(c[bi-1]),y1=Math.abs(c[bi]),y2=Math.abs(c[bi+1]),den=y0-2*y1+y2;if(den<0)frac=.5*(y0-y2)/den;}
+ return{pos:a+bi+frac,psr:floor>0?best/floor:Infinity,rho:e>0?best/(tplE*Math.sqrt(e)):0,amp:best/(tplE*tplE)};}
+// bursts in the reference channel: every GAP seconds, alternating upward / downward
+let first=-1;for(let i=0;i<len;i++)if(Math.abs(ref[i])>.12){first=i;break;}
+const bursts=[];if(first>=0){const r0=[0,1].map(k=>find(ref,tpl[k],first-M,first+M)),kind0=r0[1]&&(!r0[0]||r0[1].rho>r0[0].rho)?1:0;let pos=r0[kind0].pos;
+ for(let k=0;pos+GAP*SR<len;k++){const kind=(kind0+k)%2,e=find(ref,tpl[kind],Math.round(pos)-64,Math.round(pos)+64);if(!e||e.rho<.9){pos+=GAP*SR;bursts.push({k,kind,emit:pos-GAP*SR,bad:true});continue;}
+  const r=find(tap,tpl[kind],Math.round(e.pos+.012*SR),Math.round(e.pos+(GAP-.1)*SR));bursts.push({k,kind,emit:e.pos,ret:r});pos=e.pos+GAP*SR;}}
+const PSR=Number(process.env.PSR||8),RHO=Number(process.env.RHO||.25),loopMs=LOOP_FRAMES/SR*1000;
+for(const b of bursts){b.t=(b.emit+p0)/SR;b.found=!!b.ret&&b.ret.psr>=PSR&&b.ret.rho>=RHO;b.ms=b.ret?(b.ret.pos-b.emit)/SR*1000-loopMs:null;}
+const q=(v,p)=>{if(!v.length)return null;const s=[...v].sort((a,b)=>a-b),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(s.length-1,l+1)]-s[l])*(i-l);},r1=x=>x===null||x===undefined||!Number.isFinite(x)?null:Math.round(x*10)/10,avg=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+const delta=(a,b,f)=>{const x=f(a),y=f(b);return Number.isFinite(x)&&Number.isFinite(y)?y-x:null;},ratio=(n,d,k=1000)=>Number.isFinite(n)&&d>0?k*n/d:null;
+const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFinite),A=a[n],Z=b[n];if(!A||!Z)return null;const sec=(Z.at-A.at)/1000;return{
+ weg:`${Z.local}/${Z.remote}`+(Z.relayProto?` relay-${Z.relayProto}`:'')+(Z.local==='host'&&Z.remoteLoop?' (loopback)':''),rttMs:r1(1000*avg(rtts)),
+ jbMs:r1(ratio(delta(A,Z,x=>x.rx?.jb),delta(A,Z,x=>x.rx?.em))),jbZielMs:r1(ratio(delta(A,Z,x=>x.rx?.jbT),delta(A,Z,x=>x.rx?.em))),jbMinMs:r1(ratio(delta(A,Z,x=>x.rx?.jbM),delta(A,Z,x=>x.rx?.em))),
+ playoutMs:r1(ratio(delta(A,Z,x=>x.play?.d),delta(A,Z,x=>x.play?.n))),concProz:r1(ratio(delta(A,Z,x=>x.rx?.conc),delta(A,Z,x=>x.rx?.tot),100)),verlust:delta(A,Z,x=>x.rx?.lost),
+ beschleunigtMs:r1(ratio(delta(A,Z,x=>x.rx?.rem),SR)),gedehntMs:r1(ratio(delta(A,Z,x=>x.rx?.ins),SR)),rxPps:r1(delta(A,Z,x=>x.rx?.pk)/sec),txPps:r1(delta(A,Z,x=>x.tx?.pk)/sec),txKbit:r1(delta(A,Z,x=>x.tx?.bytes)/sec/125),
+ sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
+const report={mode,route,base:B,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,phases:[]};
+for(const R of results){const mine=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
+ // drift: straight line through delay over time
+ let drift=null;if(ok.length>3){const mt=avg(ok.map(b=>b.t)),mv=avg(v);let sxy=0,sxx=0;for(const b of ok){sxy+=(b.t-mt)*(b.ms-mv);sxx+=(b.t-mt)**2;}drift=sxx?sxy/sxx*60:null;}
+ const h=side(R.a,R.b,R.rows,'h'),g=side(R.a,R.b,R.rows,'g'),eh=R.est.map(e=>e.h).filter(e=>e&&!e.error),num=f=>r1(q(eh.map(f).filter(Number.isFinite),.5));
+ const appEst={allein:num(e=>e.alone),mitGast:num(e=>e.pair),gastAusgabeMs:num(e=>e.parts?.remoteOutputMs),eigeneAusgabeMs:num(e=>e.parts?.outputMs),fehler:R.est.find(e=>e.h?.error)?.h.error??null};
+ // what the statistics explain: network both ways + jitter buffer and playout on both receiving sides
+ const stats=h&&g&&[h.rttMs,h.jbMs,g.jbMs].every(Number.isFinite)?h.rttMs+h.jbMs+g.jbMs+(h.playoutMs??0)+(g.playoutMs??0):null;
+ report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
+  sdMs:r1(v.length>1?Math.sqrt(avg(v.map(x=>(x-avg(v))**2))):null),driftMsPerMin:r1(drift),psrMedian:r1(q(mine.map(b=>b.ret?.psr).filter(Number.isFinite),.5)),rhoMedian:r1(q(mine.map(b=>b.ret?.rho).filter(Number.isFinite),.5)),
+  statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
+// short excerpt of the recording for listening / inspection: left = probe, right = what came back
+{const n=Math.min(len,30*SR),w=Buffer.alloc(44+n*4);w.write('RIFF',0);w.writeUInt32LE(36+n*4,4);w.write('WAVEfmt ',8);w.writeUInt32LE(16,16);w.writeUInt16LE(1,20);w.writeUInt16LE(2,22);w.writeUInt32LE(SR,24);w.writeUInt32LE(SR*4,28);w.writeUInt16LE(4,32);w.writeUInt16LE(16,34);w.write('data',36);w.writeUInt32LE(n*4,40);const s=Math.max(0,len-n);for(let i=0;i<n;i++){w.writeInt16LE(Math.round(ref[s+i]*32767),44+4*i);w.writeInt16LE(Math.round(tap[s+i]*32767),46+4*i);}fs.writeFileSync(path.join(out,`latenz-${mode}-${route}.wav`),w);}
+console.log('LATENZ '+JSON.stringify(report));
+const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung'],
+ line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')'].map(x=>x??'-');
+const md=[`### Latenz ${mode} · ${route} · ${report.phases[0]?.host?.weg??'?'} · ${B.replace('https://','')}`,'','| '+cols.join(' | ')+' |','|'+cols.map(()=>'---').join('|')+'|',...report.phases.map(p=>'| '+line(p).join(' | ')+' |'),'',`Alle Werte in ms, Hin und zurück. Aufnahmelücken: ${glitches}. Abgezogen: ${r1(loopMs)} ms Schleifenverzögerung im Gast.`,''].join('\n');
+console.log(md);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md+'\n');
+for(const p of report.phases)say('DETAIL',p.netem,'HOST',JSON.stringify(p.host),'GAST',JSON.stringify(p.gast));
+process.exit(0);
