@@ -15,7 +15,7 @@
 // usage: node latency.mjs <mode speech|opus|lossless> <route direct|relay> <netem phases> <room>
 //   netem phases: comma list, one phase each: "0" | "<delay ms>" | "<delay>:<jitter>:<loss %>:<rate kbit>" | weak.mjs profile name
 //   env: BASE, CHROME, BURSTS (per phase, 25), SETTLE (s before each phase is measured, 12), VIDEO (1), NETEM=off (no tc),
-//        CHROME_ARGS (extra browser switches, e.g. --audio-buffer-size=256), TWEAK (what-if of the harness: jbt=<ms> jitter buffer target)
+//        CHROME_ARGS (extra browser switches, e.g. --audio-buffer-size=256), TWEAK (what-if of the harness: jbt=<ms> jitter buffer target, ptime=<10|20> Opus packet time)
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
 const [mode='opus',route='direct',phaseArg='0',room='qa-lat-local']=process.argv.slice(2);
 const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(process.env.BURSTS||25),SETTLE=Number(process.env.SETTLE||12),VIDEO=process.env.VIDEO!=='0',SHAPE=process.env.NETEM!=='off';
@@ -36,12 +36,17 @@ if(SHAPE){for(let i=0;i<40;i++)try{fs.rmSync(flag(i));}catch{}try{fs.rmSync('/tm
 i=0; while [ ! -f /tmp/lat-end ]; do if [ -f /tmp/lat-step-$i ]; then for d in ${devs.join(' ')}; do tc qdisc change dev $d parent 1:4 handle 40: netem $(cat /tmp/lat-step-$i) || echo "tc FEHLER $d"; done; echo "netem $i: $(cat /tmp/lat-step-$i)"; i=$((i+1)); fi; sleep 0.2; done; for d in ${devs.join(' ')}; do tc qdisc del dev $d root; done`],{stdio:'inherit'});}
 const shape=p=>{if(SHAPE)fs.writeFileSync(flag(step++),p.tc);};
 
+// What-if switches of the harness (no app change): jbt=<ms> jitter buffer target on the audio receivers, ptime=<10|20> Opus packet time both ways.
+const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
 // ---------- the page hook
-const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
+const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
 const L=window.__lat={ev:[],ctx:[],rec:false};const EV=(...a)=>{if(L.ev.length<400)L.ev.push([Math.round(performance.now()),...a]);};
 window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason?.message??e.reason)));
 // peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
-const P=RTCPeerConnection;window.__pc=[];window.RTCPeerConnection=function(c,...r){if(RELAY)c={...(c||{}),iceTransportPolicy:'relay'};const p=new P(c,...r);__pc.push(p);if(RELAY){const sc=p.setConfiguration.bind(p);p.setConfiguration=v=>sc({...v,iceTransportPolicy:'relay'});}return p;};RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(RTCPeerConnection,P);
+const P=RTCPeerConnection;window.__pc=[];window.RTCPeerConnection=function(c,...r){if(RELAY)c={...(c||{}),iceTransportPolicy:'relay'};const p=new P(c,...r);__pc.push(p);if(RELAY){const sc=p.setConfiguration.bind(p);p.setConfiguration=v=>sc({...v,iceTransportPolicy:'relay'});}
+ // what-if: the Opus packet time this browser sends with is what the other side asks for in its description
+ if(PTIME){const sr=p.setRemoteDescription.bind(p);p.setRemoteDescription=d=>{try{if(d?.sdp){const parts=d.sdp.split(/(?=^m=)/m).map(sec=>/^m=audio/.test(sec)&&/opus\/48000/i.test(sec)?sec.replace(/^a=(?:max)?ptime:.*\r?\n/gm,'')+'a=ptime:'+PTIME+'\r\na=maxptime:'+PTIME+'\r\n':sec);d={type:d.type,sdp:parts.join('')};}}catch(e){EV('fehler ptime',String(e));}return sr(d);};}
+ return p;};RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(RTCPeerConnection,P);
 // microphone tracks are remembered; their place in the app's audio graph is taken by the probe (host) or the loop (guest)
 const mic=new WeakSet(),mark=t=>{mic.add(t);const c=t.clone.bind(t);t.clone=()=>{const n=c();mark(n);return n;};},D=navigator.mediaDevices,gum=D.getUserMedia.bind(D);
 D.getUserMedia=async o=>{const s=await gum(o);for(const t of s.getAudioTracks())mark(t);return s;};
@@ -123,8 +128,6 @@ async function drain(){const d=await H.json('__lat.drain()');if(!d||!d.t.length)
   const fr=per/4,at=nextPos??pos;nextPos=at+fr;chunks.push({pos:at,data:all.subarray(i*per,(i+1)*per)});});}
 const snap=async()=>{const g=await G.json('__lat.stat()'),h=await H.json('__lat.stat()');return{h,g};};
 const estimates=[];async function estimate(){const g=await G.json('__lat.est(null)'),gp=g?.parts,h=await H.json(`__lat.est(${JSON.stringify(gp&&Number.isFinite(gp.outputMs)?{jitterBufferMs:gp.jitterBufferMs,playoutMs:gp.playoutMs,outputMs:gp.outputMs,inputMs:null}:null)})`);return{h,g};}
-// What-if switches of the harness (no app change): TWEAK=jbt=<ms> asks both browsers for this jitter buffer target on the audio receivers.
-const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
 const tweak=async()=>{if(TW.jbt===undefined)return;for(const c of[H,G])say('TWEAK',c.name,'jitterBufferTarget',await c.ev(`(()=>{const r=[];clearInterval(window.__jbt);const f=()=>{for(const p of __pc)if(p.connectionState==='connected')for(const x of p.getReceivers())if(x.track?.kind==='audio'){try{x.jitterBufferTarget=${Number(TW.jbt)};}catch(e){r.push(String(e));}r.push(x.jitterBufferTarget);}};f();window.__jbt=setInterval(f,1000);return JSON.stringify(r)})()`));};
 await H.ev('__lat.rec=true');await estimate();const results=[];
 for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await G.ev(`__lat.loop(${ph.loop??0})`);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
