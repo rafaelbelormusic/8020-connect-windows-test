@@ -15,7 +15,7 @@
 // usage: node latency.mjs <mode speech|opus|lossless> <route direct|relay> <netem phases> <room>
 //   netem phases: comma list, one phase each: "0" | "<delay ms>" | "<delay>:<jitter>:<loss %>:<rate kbit>" | weak.mjs profile name
 //   env: BASE, CHROME, BURSTS (per phase, 25), SETTLE (s before each phase is measured, 12), VIDEO (1), NETEM=off (no tc),
-//        CHROME_ARGS (extra browser switches, e.g. --audio-buffer-size=256)
+//        CHROME_ARGS (extra browser switches, e.g. --audio-buffer-size=256), TWEAK (what-if of the harness: jbt=<ms> jitter buffer target)
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
 const [mode='opus',route='direct',phaseArg='0',room='qa-lat-local']=process.argv.slice(2);
 const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(process.env.BURSTS||25),SETTLE=Number(process.env.SETTLE||12),VIDEO=process.env.VIDEO!=='0',SHAPE=process.env.NETEM!=='off';
@@ -50,10 +50,10 @@ const state=ctx=>{let s=S.get(ctx);if(!s){s={id:L.ctx.length,ctx,sr:ctx.sampleRa
  const mono={channelCount:1,channelCountMode:'explicit',channelInterpretation:'speakers'};s.tap=new GainNode(ctx,mono);
  // two more points inside the app's graph: what enters a stream destination (the Opus sender's input) and what arrives from the network (remote track, HD player)
  s.send=new GainNode(ctx,mono);s.recv=new GainNode(ctx,mono);S.set(ctx,s);L.ctx.push(s);EV('ctx',s.id,ctx.sampleRate);}return s;};
-const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfInputs:4}),sp=ctx.createScriptProcessor(4096,4,1),z=new GainNode(ctx,{gain:0});
+const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfInputs:4}),sp=ctx.createScriptProcessor(16384,4,1),z=new GainNode(ctx,{gain:0});
  if(ref)oc.call(ref,m,0,0);oc.call(s.tap,m,0,1);oc.call(s.send,m,0,2);oc.call(s.recv,m,0,3);oc.call(m,sp);oc.call(sp,z);oc.call(z,ctx.destination);
  sp.onaudioprocess=e=>{const ch=[0,1,2,3].map(i=>e.inputBuffer.getChannelData(i)),b=ch[1],n=b.length;let q=0,pk=0;for(let i=0;i<n;i++){q+=b[i]*b[i];const v=Math.abs(b[i]);if(v>pk)pk=v;}s.e2=q/n;s.pk=Math.max(s.pk*.9,pk);s.n++;
-  if(L.rec&&ROLE==='host'){const o=new Int16Array(4*n);for(let c=0;c<4;c++){const x=ch[c];for(let i=0;i<n;i++)o[4*i+c]=Math.max(-32767,Math.min(32767,x[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>600){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
+  if(L.rec&&ROLE==='host'){const o=new Int16Array(4*n);for(let c=0;c<4;c++){const x=ch[c];for(let i=0;i<n;i++)o[4*i+c]=Math.max(-32767,Math.min(32767,x[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>200){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
 const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
  if(ROLE==='host'){// 4 s loop: upward chirp at 0 s, downward chirp at 2 s, quiet 200 Hz bed so the sender never sees silence
   const n=Math.round(2*GAP*sr),buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0),m=Math.round(CHIRP*sr),T=m/sr;
@@ -100,6 +100,8 @@ async function chrome(name,port,role){const p=spawn(process.env.CHROME,['--no-sa
  await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}))}catch{}`});await send('Page.navigate',{url:B+'/'});
  const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});return r.result?.value??r.exceptionDetails?.exception?.description;};
  return{name,p,ev,json:async e=>{const v=await ev(`(async()=>JSON.stringify(await (${e})))()`);try{return JSON.parse(v);}catch{return null;}}};}
+// The first phase is set before the call starts: its buffers never see a step in the delay.
+if(SHAPE){shape(phases[0]);await wait(1500);}
 const H=await chrome('Host',9511,'host'),G=await chrome('Gast',9512,'guest');
 async function join(c){for(let i=0;i<8&&!await c.ev("document.body.classList.contains('in-call')");i++){await wait(3000);await c.ev(`(()=>{for(const [k,v] of [['name','${c.name}'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);await wait(9000);}return c.ev("document.body.classList.contains('in-call')");}
 say('START',JSON.stringify({mode,route,phases:phases.map(p=>p.name),base:B,bursts:BURSTS,settle:SETTLE,video:VIDEO}),'host',await join(H));
@@ -119,8 +121,11 @@ async function drain(){const d=await H.json('__lat.drain()');if(!d||!d.t.length)
   const fr=per/4,at=nextPos??pos;nextPos=at+fr;chunks.push({pos:at,data:all.subarray(i*per,(i+1)*per)});});}
 const snap=async()=>{const g=await G.json('__lat.stat()'),h=await H.json('__lat.stat()');return{h,g};};
 const estimates=[];async function estimate(){const g=await G.json('__lat.est(null)'),gp=g?.parts,h=await H.json(`__lat.est(${JSON.stringify(gp&&Number.isFinite(gp.outputMs)?{jitterBufferMs:gp.jitterBufferMs,playoutMs:gp.playoutMs,outputMs:gp.outputMs,inputMs:null}:null)})`);return{h,g};}
+// What-if switches of the harness (no app change): TWEAK=jbt=<ms> asks both browsers for this jitter buffer target on the audio receivers.
+const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
+const tweak=async()=>{if(TW.jbt===undefined)return;for(const c of[H,G])say('TWEAK',c.name,'jitterBufferTarget',await c.ev(`(()=>{const r=[];clearInterval(window.__jbt);const f=()=>{for(const p of __pc)if(p.connectionState==='connected')for(const x of p.getReceivers())if(x.track?.kind==='audio'){try{x.jitterBufferTarget=${Number(TW.jbt)};}catch(e){r.push(String(e));}r.push(x.jitterBufferTarget);}};f();window.__jbt=setInterval(f,1000);return JSON.stringify(r)})()`));};
 await H.ev('__lat.rec=true');await estimate();const results=[];
-for(const ph of phases){shape(ph);say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
+for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
  const a=await snap(),from=(await H.json('__lat.main()?.ctx.currentTime'))??0,est=[],rows=[];
  for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
  const b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est});}
@@ -160,7 +165,7 @@ const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFini
  playoutMs:r1(ratio(delta(A,Z,x=>x.play?.d),delta(A,Z,x=>x.play?.n))),concProz:r1(ratio(delta(A,Z,x=>x.rx?.conc),delta(A,Z,x=>x.rx?.tot),100)),verlust:delta(A,Z,x=>x.rx?.lost),
  beschleunigtMs:r1(ratio(delta(A,Z,x=>x.rx?.rem),SR)),gedehntMs:r1(ratio(delta(A,Z,x=>x.rx?.ins),SR)),rxPps:r1(delta(A,Z,x=>x.rx?.pk)/sec),txPps:r1(delta(A,Z,x=>x.tx?.pk)/sec),txKbit:r1(delta(A,Z,x=>x.tx?.bytes)/sec/125),
  sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
-const report={mode,route,base:B,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,recordingShifts:bursts.filter(b=>Math.abs(b.shift??0)>2).map(b=>b.shift).slice(0,12),refBad:bursts.filter(b=>b.bad).length,phases:[]};
+const report={mode,route,base:B,tweak:process.env.TWEAK||null,chromeArgs:process.env.CHROME_ARGS||null,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,recordingShifts:bursts.filter(b=>Math.abs(b.shift??0)>2).map(b=>b.shift).slice(0,12),refBad:bursts.filter(b=>b.bad).length,phases:[]};
 for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),mine=inPhase.filter(b=>!b.bad&&!b.cut),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
  // drift: straight line through delay over time
  let drift=null;if(ok.length>3){const mt=avg(ok.map(b=>b.t)),mv=avg(v);let sxy=0,sxx=0;for(const b of ok){sxy+=(b.t-mt)*(b.ms-mv);sxx+=(b.t-mt)**2;}drift=sxx?sxy/sxx*60:null;}
@@ -176,7 +181,7 @@ for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP
 console.log('LATENZ '+JSON.stringify(report));
 const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung'],
  line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')'].map(x=>x??'-');
-const md=[`### Latenz ${mode} · ${route} · ${report.phases[0]?.host?.weg??'?'} · ${B.replace('https://','')}`,'','| '+cols.join(' | ')+' |','|'+cols.map(()=>'---').join('|')+'|',...report.phases.map(p=>'| '+line(p).join(' | ')+' |'),'',`Alle Werte in ms, Hin und zurück. Aufnahmelücken: ${glitches} (betroffene Bursts nicht gewertet: ${report.phases.reduce((a,p)=>a+p.unbrauchbar,0)}). Abgezogen: ${r1(loopMs)} ms Schleifenverzögerung im Gast.`,''].join('\n');
+const md=[`### Latenz ${mode} · ${route}${process.env.TWEAK?' · '+process.env.TWEAK:''}${process.env.CHROME_ARGS?' · '+process.env.CHROME_ARGS:''} · ${report.phases[0]?.host?.weg??'?'} · ${B.replace('https://','')}`,'','| '+cols.join(' | ')+' |','|'+cols.map(()=>'---').join('|')+'|',...report.phases.map(p=>'| '+line(p).join(' | ')+' |'),'',`Alle Werte in ms, Hin und zurück. Aufnahmelücken: ${glitches} (betroffene Bursts nicht gewertet: ${report.phases.reduce((a,p)=>a+p.unbrauchbar,0)}). Abgezogen: ${r1(loopMs)} ms Schleifenverzögerung im Gast.`,''].join('\n');
 console.log(md);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md+'\n');
 for(const p of report.phases)say('DETAIL',p.netem,'HOST',JSON.stringify(p.host),'GAST',JSON.stringify(p.gast));
 process.exit(0);

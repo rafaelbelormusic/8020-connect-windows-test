@@ -12,10 +12,11 @@ on:
       runs: {default: "[1,2,3]"}
       video: {default: "1"}
       chrome_args: {default: "", description: 'extra browser switches, e.g. --audio-buffer-size=256'}
+      tweak: {default: "", description: 'what-if of the harness, no app change: jbt=<ms> (jitter buffer target on both audio receivers)'}
 permissions: {contents: read}
 jobs:
   latency:
-    strategy: {fail-fast: false, max-parallel: 4, matrix: {mode: "${{ fromJSON(inputs.modes) }}", route: "${{ fromJSON(inputs.routes) }}", netem: "${{ fromJSON(inputs.netem) }}", n: "${{ fromJSON(inputs.runs) }}"}}
+    strategy: {fail-fast: false, max-parallel: 6, matrix: {mode: "${{ fromJSON(inputs.modes) }}", route: "${{ fromJSON(inputs.routes) }}", netem: "${{ fromJSON(inputs.netem) }}", n: "${{ fromJSON(inputs.runs) }}"}}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: sudo modprobe sch_netem || { sudo apt-get update -qq && sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe sch_netem; }; sudo tc qdisc show dev lo
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", BURSTS: "${{ inputs.bursts }}", SETTLE: "${{ inputs.settle }}", VIDEO: "${{ inputs.video }}", CHROME_ARGS: "${{ inputs.chrome_args }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", BURSTS: "${{ inputs.bursts }}", SETTLE: "${{ inputs.settle }}", VIDEO: "${{ inputs.video }}", CHROME_ARGS: "${{ inputs.chrome_args }}", TWEAK: "${{ inputs.tweak }}"}
         run: test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node latency.mjs "${{ matrix.mode }}" "${{ matrix.route }}" "${{ matrix.netem }}" "qa-lat-$ROOM_KEY-${{ github.run_id }}-${{ matrix.mode }}-${{ matrix.route }}-${{ strategy.job-index }}"
       - if: always()
         uses: actions/upload-artifact@v4
