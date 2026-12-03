@@ -12,7 +12,7 @@ on:
       runs: {default: "[1,2,3]"}
       video: {default: "1"}
       chrome_args: {default: "", description: 'extra browser switches, e.g. --audio-buffer-size=256'}
-      tweak: {default: "", description: 'what-if of the harness, no app change: jbt=<ms> (jitter buffer target on both audio receivers), ptime=<10|20> (Opus packet time both ways)'}
+      tweak: {default: "", description: 'what-if of the harness, no app change: jbt=<ms> (jitter buffer target on both audio receivers), ptime=<10|20> (Opus packet time both ways), rate=48000 (sample rate of the app's audio contexts; the runner's device has 44100)'}
 permissions: {contents: read}
 jobs:
   latency:

@@ -36,10 +36,10 @@ if(SHAPE){for(let i=0;i<40;i++)try{fs.rmSync(flag(i));}catch{}try{fs.rmSync('/tm
 i=0; while [ ! -f /tmp/lat-end ]; do if [ -f /tmp/lat-step-$i ]; then for d in ${devs.join(' ')}; do tc qdisc change dev $d parent 1:4 handle 40: netem $(cat /tmp/lat-step-$i) || echo "tc FEHLER $d"; done; echo "netem $i: $(cat /tmp/lat-step-$i)"; i=$((i+1)); fi; sleep 0.2; done; for d in ${devs.join(' ')}; do tc qdisc del dev $d root; done`],{stdio:'inherit'});}
 const shape=p=>{if(SHAPE)fs.writeFileSync(flag(step++),p.tc);};
 
-// What-if switches of the harness (no app change): jbt=<ms> jitter buffer target on the audio receivers, ptime=<10|20> Opus packet time both ways.
+// What-if switches of the harness (no app change): jbt=<ms> jitter buffer target on the audio receivers, ptime=<10|20> Opus packet time both ways, rate=<Hz> sample rate of the app's audio contexts.
 const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
 // ---------- the page hook
-const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
+const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},RATE=${Number(TW.rate)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
 const L=window.__lat={ev:[],ctx:[],rec:false};const EV=(...a)=>{if(L.ev.length<400)L.ev.push([Math.round(performance.now()),...a]);};
 window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason?.message??e.reason)));
 // peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
@@ -50,6 +50,8 @@ const P=RTCPeerConnection;window.__pc=[];window.RTCPeerConnection=function(c,...
 // microphone tracks are remembered; their place in the app's audio graph is taken by the probe (host) or the loop (guest)
 const mic=new WeakSet(),mark=t=>{mic.add(t);const c=t.clone.bind(t);t.clone=()=>{const n=c();mark(n);return n;};},D=navigator.mediaDevices,gum=D.getUserMedia.bind(D);
 D.getUserMedia=async o=>{const s=await gum(o);for(const t of s.getAudioTracks())mark(t);return s;};
+// what-if: the runner's audio device runs at 44.1 kHz; rate=48000 lets the app's contexts run at the rate of most real devices
+if(RATE){const A=AudioContext;window.AudioContext=function(o){return new A(o&&o.sampleRate?o:{...(o||{}),sampleRate:RATE});};AudioContext.prototype=A.prototype;Object.setPrototypeOf(AudioContext,A);}
 const oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect,S=new WeakMap();
 const state=ctx=>{let s=S.get(ctx);if(!s){s={id:L.ctx.length,ctx,sr:ctx.sampleRate,blocks:[],conn:0,inj:0,n:0,e2:0,pk:0,dropped:0};
  // everything the app connects to the context's output is also summed here (mono)
