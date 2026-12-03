@@ -118,9 +118,11 @@ async function join(c){for(let i=0;i<8&&!await c.ev("document.body.classList.con
 say('START',JSON.stringify({mode,route,phases:phases.map(p=>p.name),base:B,bursts:BURSTS,settle:SETTLE,video:VIDEO}),'host',await join(H));
 const admit=setInterval(()=>H.ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),4000);
 say('gast',await join(G));clearInterval(admit);
+// from the guest's arrival on: the host's HD state every 2-3 s (empty playout, overload window, fallback timing)
+const early=[],t0=Date.now(),sampleEarly=async()=>{const d=await H.json('connectAudioDebug()'),p=d?.peers?.[0],po=p?.workerStats?.playout,h=p?.health;early.push([Math.round((Date.now()-t0)/1000),d?.mode,po?Math.round(po.underrunMs/100)/10:null,po?.underrunEpisodes??null,h?.overload?[h.overload.backlogShare,h.overload.underrunShare,h.overload.over]:null,h?.fallback?[h.fallback.hdForMs,h.fallback.detectedAfterMs,h.fallback.switchedAfterMs]:null]);};
 say('modus',await H.ev(`(async()=>{if(document.getElementById('mode')?.value==='${mode}')return 'schon ${mode}';const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'${mode}'})});if(r.ok)return 'gesetzt '+v;}return 'nicht'})()`));
 if(VIDEO)for(const c of[H,G])if(!await c.ev("(async()=>{const s=__pc.find(p=>p.connectionState==='connected');return s?.getSenders().some(x=>x.track?.kind==='video')})()"))say(c.name,'Kamera',await c.ev("(()=>{document.getElementById('start-camera')?.click();return 'Start'})()"));
-for(let i=0;i<4;i++){await wait(3000);say('WARM',JSON.stringify((await H.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])),JSON.stringify((await G.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])));}
+for(let i=0;i<4;i++){await wait(3000);await sampleEarly();say('WARM',JSON.stringify((await H.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])),JSON.stringify((await G.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])));}
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 say('HAKEN Host',await H.ev('JSON.stringify(__lat.ev.slice(0,60))'));say('HAKEN Gast',await G.ev('JSON.stringify(__lat.ev.slice(0,60))'));
 
@@ -134,11 +136,11 @@ const snap=async()=>{const g=await G.json('__lat.stat()'),h=await H.json('__lat.
 const estimates=[];async function estimate(){const g=await G.json('__lat.est(null)'),gp=g?.parts,h=await H.json(`__lat.est(${JSON.stringify(gp&&Number.isFinite(gp.outputMs)?{jitterBufferMs:gp.jitterBufferMs,playoutMs:gp.playoutMs,outputMs:gp.outputMs,inputMs:null}:null)})`);return{h,g};}
 const tweak=async()=>{if(TW.jbt===undefined)return;for(const c of[H,G])say('TWEAK',c.name,'jitterBufferTarget',await c.ev(`(()=>{const r=[];clearInterval(window.__jbt);const f=()=>{for(const p of __pc)if(p.connectionState==='connected')for(const x of p.getReceivers())if(x.track?.kind==='audio'){try{x.jitterBufferTarget=${Number(TW.jbt)};}catch(e){r.push(String(e));}r.push(x.jitterBufferTarget);}};f();window.__jbt=setInterval(f,1000);return JSON.stringify(r)})()`));};
 await H.ev('__lat.rec=true');await estimate();const results=[];
-for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await G.ev(`__lat.loop(${ph.loop??0})`);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
+for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await G.ev(`__lat.loop(${ph.loop??0})`);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();await sampleEarly();}await estimate();
  const a=await snap(),from=(await H.json('__lat.main()?.ctx.currentTime'))??0,est=[],rows=[];
- for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
+ for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();if(t%6===0)await sampleEarly();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
  const b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est});}
-await drain();await H.ev('__lat.rec=false');
+await drain();await H.ev('__lat.rec=false');say('FRUEH [s seit Gast, Modus, leer s, Leerlaeufe, Ueberlast [Stau, leer, ueber], Rueckfall [HD seit ms, erkannt nach ms, umgeschaltet nach ms]]',JSON.stringify(early));
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 say('Fehlertexte',await H.ev('JSON.stringify([...new Set(__err)].slice(0,8))'),await G.ev('JSON.stringify([...new Set(__err)].slice(0,8))'));
 for(const c of[H,G])c.p.kill('SIGKILL');if(SHAPE){fs.writeFileSync('/tmp/lat-end','1');await wait(1500);}
