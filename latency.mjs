@@ -22,7 +22,8 @@ const B=process.env.BASE||'https://connect.8020musicschool.com',BURSTS=Number(pr
 const GAP=2,CHIRP=.04,F0=600,F1=3500,LOOP_FRAMES=128,out=path.resolve('out');fs.mkdirSync(out,{recursive:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 const PROFILES={handy:[120,60,3,300],schwach:[20,12,1,4000],engpass:[30,5,.3,1200],fern:[150,15,.5,6000],gut:[10,1,0,40000],mittel:[30,3,.1,20000],wlan:[20,5,3,5000]};
-const phases=phaseArg.split(',').map(name=>{const v=PROFILES[name]??name.split(':').map(Number);if(v.some(x=>!Number.isFinite(x)))throw Error('netem phase '+name);const [d,j=0,l=0,r=0]=v;
+// "loop<ms>": no network change, but the guest's loop is made longer by exactly <ms> - the instrument must show exactly that much more
+const phases=phaseArg.split(',').map(name=>{const loop=/^loop(\d+)$/.exec(name);if(loop)return{name,d:0,j:0,l:0,r:0,loop:Number(loop[1]),tc:'delay 0ms limit 2000'};const v=PROFILES[name]??name.split(':').map(Number);if(v.some(x=>!Number.isFinite(x)))throw Error('netem phase '+name);const [d,j=0,l=0,r=0]=v;
  return{name,d,j,l,r,tc:`delay ${d}ms${j?` ${j}ms distribution normal`:''}${l?` loss ${l}%`:''}${r?` rate ${r}kbit`:''} limit 2000`};});
 
 // ---------- network shaping: one sudo shell for the whole run (a later sudo can hang on name resolution over a shaped loopback)
@@ -61,7 +62,7 @@ const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
   for(let i=0;i<n;i++)d[i]+=.02*Math.sin(2*Math.PI*200*i/sr);
   const src=new AudioBufferSourceNode(ctx,{buffer:buf,loop:true}),g=new GainNode(ctx);oc.call(src,g);s.t0=ctx.currentTime+.2;src.start(s.t0);s.feed=g;recorder(s,g);
  }else{// exactly one render quantum of delay: the smallest a loop inside one audio graph may have; subtracted from the result
-  const dl=new DelayNode(ctx,{delayTime:LOOP/sr,maxDelayTime:1});oc.call(s.tap,dl);s.feed=dl;recorder(s,null);}
+  const dl=new DelayNode(ctx,{delayTime:LOOP/sr,maxDelayTime:1});oc.call(s.tap,dl);s.feed=dl;s.dl=dl;recorder(s,null);}
  return s.feed;};
 AudioNode.prototype.connect=function(d,...r){const x=oc.call(this,d,...r);try{if(d instanceof AudioDestinationNode){const s=state(d.context);s.conn++;EV('ziel',s.id,this.constructor.name);oc.call(this,s.tap,r[0]??0);}else if(d instanceof MediaStreamAudioDestinationNode){EV('strom',state(d.context).id,this.constructor.name);oc.call(this,state(d.context).send,r[0]??0);}}catch(e){EV('fehler connect',String(e));}return x;};
 AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const t=S.get(a[0].context)?.tap;if(t)od.call(this,t,...(a.length>1?[a[1]]:[]));}}catch{}return od.apply(this,a);};
@@ -69,6 +70,7 @@ const cms=AudioContext.prototype.createMediaStreamSource;
 AudioContext.prototype.createMediaStreamSource=function(stream){try{if(stream.getAudioTracks().some(t=>mic.has(t))){const s=state(this);s.inj++;EV('mikrofon',s.id);const n=new GainNode(this);oc.call(feed(s),n);n.mediaStream=stream;return n;}}catch(e){EV('fehler quelle',String(e));}const n=cms.call(this,stream);try{EV('fern',state(this).id);oc.call(n,state(this).recv);}catch{}return n;};
 {const W=window.AudioWorkletNode;window.AudioWorkletNode=class extends W{constructor(c,name,o){super(c,name,o);if(name==='pcm-playback')try{EV('hd',state(c).id);oc.call(this,state(c).recv);}catch{}}};}
 L.info=()=>L.ctx.map(s=>({id:s.id,state:s.ctx.state,sr:s.sr,base:s.ctx.baseLatency,out:s.ctx.outputLatency,ziel:s.conn,mik:s.inj,rms:+Math.sqrt(s.e2).toFixed(5),peak:+s.pk.toFixed(4),bloecke:s.n,verworfen:s.dropped,t0:s.t0??null,now:s.ctx.currentTime}));
+L.loop=ms=>L.ctx.filter(s=>s.dl).map(s=>(s.dl.delayTime.value=LOOP/s.sr+ms/1000));
 L.main=()=>{let b=null;for(const s of L.ctx)if(s.ctx.state==='running'&&s.inj&&(!b||s.conn>b.conn))b=s;return b;};
 L.drain=()=>{const s=L.main();if(!s)return null;const bl=s.blocks.splice(0);let n=0;for(const b of bl)n+=b[1].length;const all=new Int16Array(n),t=[];let o=0;for(const [pt,d] of bl){all.set(d,o);o+=d.length;t.push(pt);}
  const u=new Uint8Array(all.buffer);let str='';for(let i=0;i<u.length;i+=32768)str+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{id:s.id,sr:s.sr,t,b:btoa(str)};};
@@ -125,7 +127,7 @@ const estimates=[];async function estimate(){const g=await G.json('__lat.est(nul
 const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
 const tweak=async()=>{if(TW.jbt===undefined)return;for(const c of[H,G])say('TWEAK',c.name,'jitterBufferTarget',await c.ev(`(()=>{const r=[];clearInterval(window.__jbt);const f=()=>{for(const p of __pc)if(p.connectionState==='connected')for(const x of p.getReceivers())if(x.track?.kind==='audio'){try{x.jitterBufferTarget=${Number(TW.jbt)};}catch(e){r.push(String(e));}r.push(x.jitterBufferTarget);}};f();window.__jbt=setInterval(f,1000);return JSON.stringify(r)})()`));};
 await H.ev('__lat.rec=true');await estimate();const results=[];
-for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
+for(const [pi,ph] of phases.entries()){if(pi)shape(ph);await G.ev(`__lat.loop(${ph.loop??0})`);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();}await estimate();
  const a=await snap(),from=(await H.json('__lat.main()?.ctx.currentTime'))??0,est=[],rows=[];
  for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
  const b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est});}
@@ -173,7 +175,7 @@ for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP
  const appEst={allein:num(e=>e.alone),mitGast:num(e=>e.pair),gastAusgabeMs:num(e=>e.parts?.remoteOutputMs),eigeneAusgabeMs:num(e=>e.parts?.outputMs),fehler:R.est.find(e=>e.h?.error)?.h.error??null};
  // what the statistics explain: network both ways + jitter buffer and playout on both receiving sides
  const stats=h&&g&&[h.rttMs,h.jbMs,g.jbMs].every(Number.isFinite)?h.rttMs+h.jbMs+g.jbMs+(h.playoutMs??0)+(g.playoutMs??0):null;
- report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,unbrauchbar:inPhase.length-mine.length,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
+ report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,schleifePlusMs:R.ph.loop??0,unbrauchbar:inPhase.length-mine.length,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
   sdMs:r1(v.length>1?Math.sqrt(avg(v.map(x=>(x-avg(v))**2))):null),driftMsPerMin:r1(drift),psrMedian:r1(q(mine.map(b=>b.ret?.psr).filter(Number.isFinite),.5)),rhoMedian:r1(q(mine.map(b=>b.ret?.rho).filter(Number.isFinite),.5)),
   sendeGraphMs:r1(q(mine.map(b=>b.sendMs).filter(Number.isFinite),.5)),ausgabeGraphMs:r1(q(mine.map(b=>b.outMs).filter(Number.isFinite),.5)),statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
 // short excerpt of the recording for listening / inspection: left = probe, right = what came back

@@ -13,6 +13,7 @@ on:
       h264: {default: ""}
       outlen: {default: "5"}
       base: {default: "https://connect.8020musicschool.com"}
+      latency: {default: "1"}  # 1 = short round-trip audio latency block next to the calls (own job, latency.mjs); 0 = without
 permissions: {contents: read}
 jobs:
   call:
@@ -26,3 +27,17 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; sudo modprobe sch_netem || sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe sch_netem; sudo tc qdisc show dev lo
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", MODE: "${{ inputs.mode }}", EVERY: "${{ inputs.every }}", SLOW: "${{ inputs.slow }}", FLAG: "${{ inputs.flag }}", ONCE: "${{ inputs.once }}", H264: "${{ inputs.h264 }}", OUTLEN: "${{ inputs.outlen }}", BASE: "${{ inputs.base }}"}
         run: test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node weak.mjs "${{ matrix.profile }}" "qa-net-$ROOM_KEY-${{ github.run_id }}-${{ matrix.profile }}-${{ matrix.n }}" "${{ inputs.minutes }}"
+  # Round-trip audio latency on a clean loopback, Opus and HD: the number to watch from release to release (details: latency.yml).
+  # Own job with its own two browsers: the calls above keep their test tone and recording untouched.
+  latency:
+    if: inputs.latency != '0'
+    strategy: {fail-fast: false, matrix: {mode: [opus, lossless]}}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: sudo modprobe sch_netem || { sudo apt-get update -qq && sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe sch_netem; }
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base }}", BURSTS: "20"}
+        run: test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node latency.mjs "${{ matrix.mode }}" direct 0 "qa-lat-$ROOM_KEY-${{ github.run_id }}-${{ matrix.mode }}"
