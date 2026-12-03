@@ -1,0 +1,15 @@
+name: codec-probe
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  probe:
+    strategy: {fail-fast: false, matrix: {lane: [{os: ubuntu-24.04, browser: chrome}, {os: ubuntu-24.04, browser: firefox}, {os: windows-2025, browser: edge}, {os: macos-15, browser: chrome}]}}
+    runs-on: ${{ matrix.lane.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - shell: bash
+        env: {BROWSER: "${{ matrix.lane.browser }}"}
+        run: npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null && (npx playwright install ${{ matrix.lane.browser == 'firefox' && 'firefox' || '' }} >/dev/null 2>&1 || true) && node codec-probe.mjs
