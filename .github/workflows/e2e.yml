@@ -47,6 +47,16 @@ jobs:
           Start-Sleep 5
           Get-CimInstance Win32_SoundDevice | ForEach-Object { "SOUNDKARTE: $($_.Name) $($_.Status)" }
           Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | ForEach-Object { "ENDPUNKT: $($_.FriendlyName) $($_.Status)" }
+      - if: runner.os == 'macOS'
+        # Hintergrundlast des frischen 3-Kern-Mac-Runners abschalten (LAST-Zeilen 04.12.: mds/mdworker = Spotlight-Indexierung,
+        # simdiskimaged = Simulator-Disk-Images, startet mit Safari und hält 50-90 % CPU bis zum Ende des Tests). Der Test braucht keinen Simulator.
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null || true
+          for s in $(sudo launchctl list 2>/dev/null | awk '/simdiskimaged|CoreSimulator/{print $3}'); do echo "AUS: $s"; sudo launchctl disable "system/$s" 2>/dev/null; sudo launchctl bootout "system/$s" 2>/dev/null; done
+          launchctl list 2>/dev/null | awk '/simdiskimaged|CoreSimulator/{print $3}' | while read s; do echo "AUS (Nutzer): $s"; launchctl disable "gui/$(id -u)/$s" 2>/dev/null; launchctl bootout "gui/$(id -u)/$s" 2>/dev/null; done
+          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null; true
+          sleep 2; echo "Rest: $(pgrep -l -f 'simdiskimaged|CoreSimulator' | tr '\n' ' ')"
       - if: matrix.lane.guest == 'safari'
         run: sudo safaridriver --enable && safaridriver --version && defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString
       - shell: bash
