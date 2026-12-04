@@ -160,7 +160,8 @@ await drain();await H.ev('__lat.rec=false');say('FRUEH [s seit Gast, Modus, leer
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 // the app's own session-log events of the audio decisions (channel policy, HD degradation, automatic Opus), ms after each phase start
 for(const c of[H,G]){const ev=await c.json("(window.__slog??[]).filter(x=>['pcm-channel','hd-degraded','auto-opus','audio-mode'].includes(x[1]))");say('SITZUNGSLOG',c.name,JSON.stringify((ev??[]).slice(0,20).map(([t,k,d])=>[k,...phaseAt.map(([n,at])=>n+'+'+(t-at)),d])));}
-say('Fehlertexte',await H.ev('JSON.stringify([...new Set(__err)].slice(0,8))'),await G.ev('JSON.stringify([...new Set(__err)].slice(0,8))'));
+for(const c of[H,G]){const ev=await c.json("(()=>{const l=window.__slog??[],last=k=>{for(let i=l.length-1;i>=0;i--)if(l[i][1]===k)return l[i][2];return null;};const g=last('guest');return{syncCheck:l.filter(x=>x[1]==='sync-check').length,lastSyncCheck:last('sync-check'),guestRate:g?g.rate??'fehlt':null}})()");say('LOGFELDER',c.name,JSON.stringify(ev));}
+ say('Fehlertexte',await H.ev('JSON.stringify([...new Set(__err)].slice(0,8))'),await G.ev('JSON.stringify([...new Set(__err)].slice(0,8))'));
 for(const c of[H,G])c.p.kill('SIGKILL');if(SHAPE){fs.writeFileSync('/tmp/lat-end','1');await wait(1500);}
 
 // ---------- analysis
