@@ -1,0 +1,9 @@
+name: sshcheck
+# Is the room server's SSH port reachable from outside Rafael's network? (4.12.2026: port 22 timed out from his Mac)
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: for p in 22 443; do timeout 8 bash -c "</dev/tcp/91.99.123.106/$p" && echo "port $p offen" || echo "port $p ZU"; done
