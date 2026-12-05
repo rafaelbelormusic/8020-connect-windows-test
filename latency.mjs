@@ -128,6 +128,8 @@ say('START',JSON.stringify({mode,route,phases:phases.map(p=>p.name),base:B,burst
 // The room mode is set before the guest arrives. Set later, it overrode the app's own fallback to Opus
 // (3.12.2026: in every 150 ms / fern call the app had switched after ~2 s and the harness set HD again).
 say('modus',await H.ev(`(async()=>{if(document.getElementById('mode')?.value==='${mode}')return 'schon ${mode}';const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'${mode}'})});if(r.ok)return 'gesetzt '+v;}return 'nicht'})()`));
+// blitz=1: room policy audioPriority (the lightning switch) on the host, before the guest joins, the same way as the mode.
+if(TW.blitz==='1')say('BLITZ',await H.ev(`(async()=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<12;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioPriority:true})});if(r.ok){const j=await r.json().catch(()=>null);return 'gesetzt '+v+' '+JSON.stringify({audioPriority:j?.policy?.audioPriority,autoLeveler:j?.policy?.autoLeveler,audioMode:j?.policy?.audioMode});}}return 'nicht'})()`));
 const admit=setInterval(()=>H.ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),4000);
 say('gast',await join(G));clearInterval(admit);
 if(TW.guestassets)say('GASTDATEIEN von',TW.guestassets,JSON.stringify([...(globalThis.__served??new Map())].slice(0,12)),'Version',await G.ev("fetch('/build-commit.txt').then(r=>r.text()).catch(e=>String(e))"));
@@ -139,6 +141,7 @@ const early=[],t0=Date.now(),sampleEarly=async()=>{const d=await H.json('connect
 if(VIDEO)for(const c of[H,G])if(!await c.ev("(async()=>{const s=__pc.find(p=>p.connectionState==='connected');return s?.getSenders().some(x=>x.track?.kind==='video')})()"))say(c.name,'Kamera',await c.ev("(()=>{document.getElementById('start-camera')?.click();return 'Start'})()"));
 for(let i=0;i<4;i++){await wait(3000);await sampleEarly();say('WARM',JSON.stringify((await H.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])),JSON.stringify((await G.json('__lat.info()'))?.map(x=>[x.id,x.state,x.ziel,x.mik,x.rms,x.peak])));}
 await kanal();
+if(TW.blitz!==undefined)for(const c of[H,G])say('BLITZ',c.name,await c.ev(`(async()=>{const r=[];for(const p of __pc)if(p.connectionState==='connected'){const sd=p.localDescription?.sdp??'',rd=p.remoteDescription?.sdp??'';r.push({lokal:(sd.match(/a=ptime:\\d+|minptime=\\d+/g)||[]).join(' '),fern:(rd.match(/a=ptime:\\d+|minptime=\\d+/g)||[]).join(' '),audioSender:p.getSenders().filter(s=>s.track?.kind==='audio').map(s=>s.track.label.slice(0,40))});}return JSON.stringify(r)})()`));
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 say('HAKEN Host',await H.ev('JSON.stringify(__lat.ev.slice(0,60))'));say('HAKEN Gast',await G.ev('JSON.stringify(__lat.ev.slice(0,60))'));
 
