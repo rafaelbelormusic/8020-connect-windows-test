@@ -39,7 +39,7 @@ const shape=p=>{if(SHAPE)fs.writeFileSync(flag(step++),p.tc);};
 // What-if switches of the harness (no app change): jbt=<ms> jitter buffer target on the audio receivers, ptime=<10|20> Opus packet time both ways, rate=<Hz> sample rate of the app's audio contexts.
 const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
 // ---------- the page hook
-const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},RATE=${Number(TW.rate)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
+const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},DIRECT=${TW.blitz==='1'},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},RATE=${Number(TW.rate)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
 const L=window.__lat={ev:[],ctx:[],rec:false};const EV=(...a)=>{if(L.ev.length<400)L.ev.push([Math.round(performance.now()),...a]);};
 window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason?.message??e.reason)));
 // peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
@@ -76,6 +76,14 @@ AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestin
 const cms=AudioContext.prototype.createMediaStreamSource;
 AudioContext.prototype.createMediaStreamSource=function(stream){try{if(stream.getAudioTracks().some(t=>mic.has(t))){const s=state(this);s.inj++;EV('mikrofon',s.id);const n=new GainNode(this);oc.call(feed(s),n);n.mediaStream=stream;return n;}}catch(e){EV('fehler quelle',String(e));}const n=cms.call(this,stream);try{EV('fern',state(this).id);oc.call(n,state(this).recv);}catch{}return n;};
 {const W=window.AudioWorkletNode;window.AudioWorkletNode=class extends W{constructor(c,name,o){super(c,name,o);if(name==='pcm-playback')try{EV('hd',state(c).id);oc.call(this,state(c).recv);}catch{}}};}
+// blitz: the app sends the raw microphone track (direct send, no app graph), past the probe/loop above. Then the
+// sender gets, in place of a remembered microphone track, a track that carries the probe (host) or the loop (guest)
+// from the context the app opened that microphone in; the app still sees its own track on the sender.
+if(DIRECT){const ST=Object.getOwnPropertyDescriptor(RTCRtpSender.prototype,'track').get,orig=new WeakMap(),sub=t=>{try{if(!t||!mic.has(t))return t;const s=L.ctx.find(x=>x.inj)??L.ctx[0];if(!s)return t;if(!s.out){const d=new MediaStreamAudioDestinationNode(s.ctx,{channelCount:1,channelCountMode:'explicit'});oc.call(feed(s),d);s.out=d.stream.getAudioTracks()[0];}EV('direkt',s.id);return s.out;}catch(e){EV('fehler direkt',String(e));return t;}};
+ Object.defineProperty(RTCRtpSender.prototype,'track',{configurable:true,get(){const t=ST.call(this);return orig.get(this)?.[0]===t?orig.get(this)[1]:t;}});
+ const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){const n=sub(t);if(n!==t)orig.set(this,[n,t]);else orig.delete(this);return rt.call(this,n);};
+ const at=P.prototype.addTrack;P.prototype.addTrack=function(t,...r){const n=sub(t),x=at.call(this,n,...r);if(n!==t)orig.set(x,[n,t]);return x;};
+ const ax=P.prototype.addTransceiver;P.prototype.addTransceiver=function(t,...r){const n=typeof t==='string'?t:sub(t),x=ax.call(this,n,...r);if(n!==t)orig.set(x.sender,[n,t]);return x;};}
 L.info=()=>L.ctx.map(s=>({id:s.id,state:s.ctx.state,sr:s.sr,base:s.ctx.baseLatency,out:s.ctx.outputLatency,ziel:s.conn,mik:s.inj,rms:+Math.sqrt(s.e2).toFixed(5),peak:+s.pk.toFixed(4),bloecke:s.n,verworfen:s.dropped,t0:s.t0??null,now:s.ctx.currentTime}));
 L.loop=ms=>L.ctx.filter(s=>s.dl).map(s=>(s.dl.delayTime.value=LOOP/s.sr+ms/1000));
 L.main=()=>{let b=null;for(const s of L.ctx)if(s.ctx.state==='running'&&s.inj&&(!b||s.conn>b.conn))b=s;return b;};
