@@ -10,6 +10,7 @@ on:
       base: {default: "https://connect.8020musicschool.com:8443"}
       audio_mode: {default: ""}  # leer = wie ausgeliefert (lossless/HD); opus = Raum auf Opus stellen
       stage: {default: ""}  # host = Krone auf Host-Kamera: Gäste senden Bild nur an den Host
+      room: {default: ""}  # gesetzt = externer Host (z. B. installierte App auf Rafaels Mac): kein Host-Job, Gäste treten diesem Raum bei
       lead: {default: "150"}  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
 permissions: {contents: read}
 jobs:
@@ -23,6 +24,7 @@ jobs:
           echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
+    if: inputs.room == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps: &steps
@@ -30,8 +32,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}"}
-        run: test -n "$ROOM_KEY" && node gaeste.mjs "qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" media
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}"}
+        run: test -n "$ROOM_KEY" && node gaeste.mjs "${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}" media
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "res-${{ matrix.idx || 0 }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
