@@ -1,0 +1,4 @@
+music-salamander.wav: a 16 s piano piece (C minor, 8 bars) sequenced for the latency harness from samples of the
+Salamander Grand Piano by Alexander Holm, Creative Commons Attribution 3.0 Unported
+(https://creativecommons.org/licenses/by/3.0/). Sample source: https://github.com/Tonejs/audio/tree/master/salamander
+Adaptation: decoded, resampled to 48 kHz mono, nearest-key pitch shift, release envelope, mixed into chords and a melody.

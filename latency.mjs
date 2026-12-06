@@ -38,8 +38,13 @@ const shape=p=>{if(SHAPE)fs.writeFileSync(flag(step++),p.tc);};
 
 // What-if switches of the harness (no app change): jbt=<ms> jitter buffer target on the audio receivers, ptime=<10|20> Opus packet time both ways, rate=<Hz> sample rate of the app's audio contexts.
 const TW=Object.fromEntries((process.env.TWEAK||'').split(',').filter(Boolean).map(x=>x.split('=')));
+// music=1: the host's probe is a 16 s piano piece (music-salamander.wav, CC BY 3.0, see MUSIC-LICENSE.txt) with the chirps on top
+// (timing marks), in place of the quiet 200 Hz bed. The return is then also scored for sound quality (SNR after a gain fit) and gaps.
+const MUSIC=TW.music==='1'?(()=>{const b=fs.readFileSync(new URL('./music-salamander.wav',import.meta.url));let o=12;while(o<b.length-8&&b.toString('ascii',o,o+4)!=='data')o+=8+b.readUInt32LE(o+4);return b.subarray(o+8,o+8+b.readUInt32LE(o+4)).toString('base64');})():null;
+// ls=<key>:<value>+<key>:<value>: localStorage entries on both pages before the app loads (app switches, e.g. 8020-hd-wire:s16)
+const LS=(TW.ls||'').split('+').filter(Boolean).map(kv=>{const i=kv.indexOf(':');return[kv.slice(0,i),kv.slice(i+1)];});
 // ---------- the page hook
-const hook=role=>`(()=>{const ROLE=${JSON.stringify(role)},DIRECT=${TW.blitz==='1'},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},RATE=${Number(TW.rate)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
+const hook=role=>`(()=>{const MUSIC=${role==='host'&&MUSIC?JSON.stringify(MUSIC):'null'},ROLE=${JSON.stringify(role)},DIRECT=${TW.blitz==='1'},RELAY=${route==='relay'},PTIME=${Number(TW.ptime)||0},RATE=${Number(TW.rate)||0},GAP=${GAP},CHIRP=${CHIRP},F0=${F0},F1=${F1},LOOP=${LOOP_FRAMES};
 const L=window.__lat={ev:[],ctx:[],rec:false};const EV=(...a)=>{if(L.ev.length<400)L.ev.push([Math.round(performance.now()),...a]);};
 window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason?.message??e.reason)));
 // peer connections: keep a list; for the relay route force the policy (also when the app refreshes its ICE servers)
@@ -64,9 +69,12 @@ const recorder=(s,ref)=>{const ctx=s.ctx,m=new ChannelMergerNode(ctx,{numberOfIn
   if(L.rec&&ROLE==='host'){const o=new Int16Array(4*n);for(let c=0;c<4;c++){const x=ch[c];for(let i=0;i<n;i++)o[4*i+c]=Math.max(-32767,Math.min(32767,x[i]*32767));}s.blocks.push([e.playbackTime,o]);if(s.blocks.length>200){s.blocks.shift();s.dropped++;}}};s.sp=sp;};
 const feed=s=>{if(s.feed)return s.feed;const ctx=s.ctx,sr=ctx.sampleRate;
  if(ROLE==='host'){// 4 s loop: upward chirp at 0 s, downward chirp at 2 s, quiet 200 Hz bed so the sender never sees silence
-  const n=Math.round(2*GAP*sr),buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0),m=Math.round(CHIRP*sr),T=m/sr;
-  for(let k=0;k<2;k++){const a=k?F1:F0,b=k?F0:F1;for(let i=0;i<m;i++){const t=i/sr;d[k*GAP*sr+i]=.5*Math.sin(2*Math.PI*(a*t+(b-a)*t*t/(2*T)))*Math.sin(Math.PI*i/m)**2;}}
-  for(let i=0;i<n;i++)d[i]+=.02*Math.sin(2*Math.PI*200*i/sr);
+  // (music=1: 16 s loop, the piano piece at -9 dB under the chirps, chirps every GAP alternating as before)
+  let mus=null;if(MUSIC){const raw=atob(MUSIC),q=new Int16Array(raw.length>>1);for(let i=0;i<q.length;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);q[i]=(hi<<24>>16)|lo;}mus={q,sr:48000};}
+  const loops=mus?Math.round(mus.q.length/mus.sr/GAP):2,n=Math.round(loops*GAP*sr),buf=ctx.createBuffer(1,n,sr),d=buf.getChannelData(0),m=Math.round(CHIRP*sr),T=m/sr;
+  if(mus)for(let i=0;i<n;i++){const p=i*mus.sr/sr,k=Math.floor(p),f=p-k,a=mus.q[k]??0,b=mus.q[k+1]??a;d[i]=.35*(a+(b-a)*f)/32768;}
+  for(let k=0;k<loops;k++){const a=k%2?F1:F0,b=k%2?F0:F1;for(let i=0;i<m;i++){const t=i/sr;d[Math.round(k*GAP*sr)+i]+=.5*Math.sin(2*Math.PI*(a*t+(b-a)*t*t/(2*T)))*Math.sin(Math.PI*i/m)**2;}}
+  if(!mus)for(let i=0;i<n;i++)d[i]+=.02*Math.sin(2*Math.PI*200*i/sr);
   const src=new AudioBufferSourceNode(ctx,{buffer:buf,loop:true}),g=new GainNode(ctx);oc.call(src,g);s.t0=ctx.currentTime+.2;src.start(s.t0);s.feed=g;recorder(s,g);
  }else{// exactly one render quantum of delay: the smallest a loop inside one audio graph may have; subtracted from the result
   const dl=new DelayNode(ctx,{delayTime:LOOP/sr,maxDelayTime:1});oc.call(s.tap,dl);s.feed=dl;s.dl=dl;recorder(s,null);}
@@ -92,7 +100,7 @@ L.drain=()=>{const s=L.main();if(!s)return null;const bl=s.blocks.splice(0);let 
 // statistics of the connected peer connection, raw counters (the harness takes differences per phase)
 L.stat=async()=>{const pc=__pc.find(p=>p.connectionState==='connected');if(!pc)return null;const st=await pc.getStats(),v=[...st.values()],o={at:Date.now()};
  const c=st.get(v.find(x=>x.type==='transport'&&x.selectedCandidatePairId)?.selectedCandidatePairId)??v.find(x=>x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded');
- if(c){const l=st.get(c.localCandidateId),r=st.get(c.remoteCandidateId);o.rtt=c.currentRoundTripTime??null;o.rttSum=c.totalRoundTripTime??null;o.rttN=c.responsesReceived??null;o.local=l?.candidateType;o.remote=r?.candidateType;o.proto=l?.protocol;o.relayProto=l?.relayProtocol??null;o.remoteLoop=/^127\\.|^::1$/.test(r?.address??'');}
+ if(c){const l=st.get(c.localCandidateId),r=st.get(c.remoteCandidateId);o.rtt=c.currentRoundTripTime??null;o.cp={tx:c.bytesSent??null,rx:c.bytesReceived??null};o.rttSum=c.totalRoundTripTime??null;o.rttN=c.responsesReceived??null;o.local=l?.candidateType;o.remote=r?.candidateType;o.proto=l?.protocol;o.relayProto=l?.relayProtocol??null;o.remoteLoop=/^127\\.|^::1$/.test(r?.address??'');}
  for(const r of v){if(r.type==='inbound-rtp'&&r.kind==='audio'&&(r.packetsReceived??0)>(o.rx?.pk??-1))o.rx={pk:r.packetsReceived,lost:r.packetsLost,jb:r.jitterBufferDelay,jbT:r.jitterBufferTargetDelay,jbM:r.jitterBufferMinimumDelay,em:r.jitterBufferEmittedCount,conc:r.concealedSamples,tot:r.totalSamplesReceived,ins:r.insertedSamplesForDeceleration,rem:r.removedSamplesForAcceleration,jit:r.jitter,codec:st.get(r.codecId)?.mimeType,fmtp:st.get(r.codecId)?.sdpFmtpLine};
   if(r.type==='outbound-rtp'&&r.kind==='audio'&&(r.packetsSent??0)>(o.tx?.pk??-1))o.tx={pk:r.packetsSent,bytes:r.bytesSent,delay:r.totalPacketSendDelay,codec:st.get(r.codecId)?.mimeType,fmtp:st.get(r.codecId)?.sdpFmtpLine};
   if(r.type==='media-playout'&&r.kind==='audio')o.play={d:r.totalPlayoutDelay,n:r.totalSamplesCount,synth:r.synthesizedSamplesDuration,dur:r.totalSamplesDuration};
@@ -125,7 +133,7 @@ async function chrome(name,port,role){const p=spawn(process.env.CHROME,['--no-sa
   if(u.pathname.endsWith('/service-config.js')){send('Fetch.continueRequest',{requestId:q.requestId,url:B+'/service-config.js'});served.set(u.pathname,'base');return;}
   const r=await fetch(alt+u.pathname+u.search),b=Buffer.from(await r.arrayBuffer());served.set(u.pathname,r.status);
   send('Fetch.fulfillRequest',{requestId:q.requestId,responseCode:r.status,responseHeaders:[{name:'Content-Type',value:r.headers.get('content-type')||'application/octet-stream'},{name:'Cache-Control',value:'no-store'}],body:b.toString('base64')});}catch(e){send('Fetch.continueRequest',{requestId:q.requestId});}});
-  await send('Fetch.enable',{patterns:[{urlPattern:B+'/*',requestStage:'Request'}]});globalThis.__served=served;}await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{let sl;Object.defineProperty(window,'connectSessionLog',{configurable:true,get:()=>sl,set:v=>{sl=v;const e=v?.event?.bind(v);if(e)v.event=(k,d)=>{(window.__slog??=[]).push([Date.now(),k,d]);if(window.__slog.length>400)window.__slog.shift();return e(k,d);};}});}catch{};try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}));${TW.hdstart==='0'?"localStorage.setItem('8020-hd-start','0');":''}${TW.autoopus==='0'?"localStorage.setItem('8020-auto-opus','0');":''}${TW.hdwatch?"localStorage.setItem('8020-hd-watch',"+JSON.stringify(TW.hdwatch)+");":''}}catch{}`});await send('Page.navigate',{url:B+'/'});
+  await send('Fetch.enable',{patterns:[{urlPattern:B+'/*',requestStage:'Request'}]});globalThis.__served=served;}await send('Page.addScriptToEvaluateOnNewDocument',{source:hook(role)+`;try{let sl;Object.defineProperty(window,'connectSessionLog',{configurable:true,get:()=>sl,set:v=>{sl=v;const e=v?.event?.bind(v);if(e)v.event=(k,d)=>{(window.__slog??=[]).push([Date.now(),k,d]);if(window.__slog.length>400)window.__slog.shift();return e(k,d);};}});}catch{};try{const k='8020-device-preferences-v1';if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${VIDEO}}));${TW.hdstart==='0'?"localStorage.setItem('8020-hd-start','0');":''}${TW.autoopus==='0'?"localStorage.setItem('8020-auto-opus','0');":''}${TW.hdwatch?"localStorage.setItem('8020-hd-watch',"+JSON.stringify(TW.hdwatch)+");":''}${LS.map(([k,v])=>'localStorage.setItem('+JSON.stringify(k)+','+JSON.stringify(v)+');').join('')}}catch{}`});await send('Page.navigate',{url:B+'/'});
  const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});return r.result?.value??r.exceptionDetails?.exception?.description;};
  return{name,p,ev,json:async e=>{const v=await ev(`(async()=>JSON.stringify(await (${e})))()`);try{return JSON.parse(v);}catch{return null;}}};}
 // The first phase is set before the call starts: its buffers never see a step in the delay.
@@ -186,7 +194,9 @@ function find(x,t,a,b){a=Math.max(0,a);b=Math.min(x.length-M,b);if(b<=a)return n
  let e=0;for(let i=0;i<M;i++){const v=x[a+bi+i];e+=v*v;}let frac=0;if(bi>0&&bi<c.length-1){const y0=Math.abs(c[bi-1]),y1=Math.abs(c[bi]),y2=Math.abs(c[bi+1]),den=y0-2*y1+y2;if(den<0)frac=.5*(y0-y2)/den;}
  return{pos:a+bi+frac,psr:floor>0?best/floor:Infinity,rho:e>0?best/(tplE*Math.sqrt(e)):0,amp:best/(tplE*tplE)};}
 // bursts in the reference channel: every GAP seconds, alternating upward / downward
-let first=-1;for(let i=0;i<len;i++)if(Math.abs(ref[i])>.12){first=i;break;}
+let first=-1;if(MUSIC){// the music is louder than .12 itself: find the first chirp by correlation over the first loop
+ let best=null;for(const k of[0,1]){const r=find(ref,tpl[k],0,Math.round(2.2*GAP*SR));if(r&&(!best||r.rho>best.rho))best=r;}first=best?Math.round(best.pos):-1;}
+else for(let i=0;i<len;i++)if(Math.abs(ref[i])>.12){first=i;break;}
 const bursts=[];if(first>=0){const r0=[0,1].map(k=>find(ref,tpl[k],first-M,first+M)),W=Math.round(.5*SR);let kind=r0[1]&&(!r0[0]||r0[1].rho>r0[0].rho)?1:0,exp=r0[kind].pos;
  for(let k=0;exp+GAP*SR<len;k++,kind=1-kind){let e=find(ref,tpl[kind],Math.round(exp)-64,Math.round(exp)+64);if(!e||e.rho<.9)e=find(ref,tpl[kind],Math.round(exp)-W,Math.round(exp)+W);
   if(!e||e.rho<.9){bursts.push({k,kind,emit:exp,bad:true});exp+=GAP*SR;continue;}
@@ -199,6 +209,17 @@ for(const b of bursts){b.t=(b.emit+p0)/SR;b.found=!!b.ret&&b.ret.psr>=PSR&&b.ret
  b.sendMs=b.sd&&b.sd.psr>=PSR&&b.sd.rho>=.5?(b.sd.pos-b.emit)/SR*1000:null;b.outMs=b.found&&b.rc&&b.rc.psr>=PSR&&b.rc.rho>=RHO?(b.ret.pos-b.rc.pos)/SR*1000:null;}
 say('BURSTS [nr, ms, Spitze/Rest, Ähnlichkeit, Sendegraph ms, Ausgabegraph ms]',JSON.stringify(bursts.map(b=>b.bad?[b.k,'Referenz fehlt']:b.cut?[b.k,'Aufnahmelücke']:[b.k,b.found?+b.ms.toFixed(2):'VERLOREN',b.ret?Math.round(b.ret.psr):null,b.ret?+b.ret.rho.toFixed(2):null,b.sendMs===null?null:+b.sendMs.toFixed(2),b.outMs===null?null:+b.outMs.toFixed(2)])));
 const q=(v,p)=>{if(!v.length)return null;const s=[...v].sort((a,b)=>a-b),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(s.length-1,l+1)]-s[l])*(i-l);},r1=x=>x===null||x===undefined||!Number.isFinite(x)?null:Math.round(x*10)/10,avg=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+// music=1: sound quality per burst. Each 100 ms of the probe (chirp excluded) is aligned with the return (±2 ms around the
+// burst's delay), fitted for gain; SNR = fitted probe / residual. A 10 ms piece where the probe plays but the return carries
+// less than 5 % of its energy is a gap (Tonlücke). Bursts with recorder gaps are not scored.
+function quality(b){if(!MUSIC||!b.found||b.cut||b.bad)return null;const d=b.ret.pos-b.emit,W=Math.round(.1*SR),P=Math.round(.01*SR),L=Math.round(.002*SR),snr=[];let gaps=0,act=0;
+ for(let s=Math.round(b.emit+.06*SR);s+W<b.emit+(GAP-.02)*SR;s+=W){const base=Math.round(s+d);if(base-L<0||base+W+L>=len||s<0)continue;let rr=0;for(let i=0;i<W;i++)rr+=ref[s+i]*ref[s+i];if(rr/W<1e-5)continue;act++;
+  let best=-Infinity,bl=0;for(let l=-L;l<=L;l++){let c=0;const o=base+l;for(let i=0;i<W;i++)c+=ref[s+i]*tap[o+i];if(c>best){best=c;bl=l;}}
+  const o=base+bl;let rt=0,tt=0;for(let i=0;i<W;i++){rt+=ref[s+i]*tap[o+i];tt+=tap[o+i]*tap[o+i];}const g=rt/rr,res=Math.max(1e-12,tt-2*g*rt+g*g*rr);
+  for(let p=0;p<W;p+=P){let e=0,t=0;for(let i=p;i<p+P;i++){e+=ref[s+i]*ref[s+i];t+=tap[o+i]*tap[o+i];}if(e/P>1e-5&&t<.05*Math.max(g*g,.25)*e)gaps++;}
+  snr.push(10*Math.log10(Math.max(1e-12,g*g*rr)/res));}
+ return{snr:snr.length?q(snr,.5):null,gapMs:gaps*10,activeMs:act*100};}
+for(const b of bursts)b.q=quality(b);
 const delta=(a,b,f)=>{const x=f(a),y=f(b);return Number.isFinite(x)&&Number.isFinite(y)?y-x:null;},ratio=(n,d,k=1000)=>Number.isFinite(n)&&d>0?k*n/d:null;
 const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFinite),A=a[n],Z=b[n];if(!A||!Z)return null;const sec=(Z.at-A.at)/1000;return{
  weg:`${Z.local}/${Z.remote}`+(Z.relayProto?` relay-${Z.relayProto}`:'')+(Z.local==='host'&&Z.remoteLoop?' (loopback)':''),rttMs:r1(1000*avg(rtts)),
@@ -206,6 +227,9 @@ const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFini
  playoutMs:r1(ratio(delta(A,Z,x=>x.play?.d),delta(A,Z,x=>x.play?.n))),concProz:r1(ratio(delta(A,Z,x=>x.rx?.conc),delta(A,Z,x=>x.rx?.tot),100)),verlust:delta(A,Z,x=>x.rx?.lost),
  beschleunigtMs:r1(ratio(delta(A,Z,x=>x.rx?.rem),SR)),gedehntMs:r1(ratio(delta(A,Z,x=>x.rx?.ins),SR)),rxPps:r1(delta(A,Z,x=>x.rx?.pk)/sec),txPps:r1(delta(A,Z,x=>x.tx?.pk)/sec),txKbit:r1(delta(A,Z,x=>x.tx?.bytes)/sec/125),
  sendDelayMs:r1(ratio(delta(A,Z,x=>x.tx?.delay),delta(A,Z,x=>x.tx?.pk))),dcRxKbit:r1(delta(A,Z,x=>x.dc?.rx)/sec/125),dcTxKbit:r1(delta(A,Z,x=>x.dc?.tx)/sec/125),dcRxPps:r1(delta(A,Z,x=>x.dc?.mrx)/sec),dcTxPps:r1(delta(A,Z,x=>x.dc?.mtx)/sec),
+ wireTxKbit:r1(delta(A,Z,x=>x.cp?.tx)/sec/125),wireRxKbit:r1(delta(A,Z,x=>x.cp?.rx)/sec/125),
+ hdQueuedMs:r1(q(rows.map(r=>r[n]?.app?.peers?.[0]?.workerStats?.playout?.queuedMs).filter(Number.isFinite),.5)),hdTargetMs:r1(q(rows.map(r=>r[n]?.app?.peers?.[0]?.workerStats?.playout?.targetMs).filter(Number.isFinite),.5)),
+ hdUnderrunMs:r1(delta(A,Z,x=>x.app?.peers?.[0]?.workerStats?.playout?.underrunMs)),hdGapMs:r1(delta(A,Z,x=>x.app?.peers?.[0]?.workerStats?.playout?.renderedGapMs)),wire:Z.app?.peers?.map(p=>p.wire??null)??null,
  hdTx:(()=>{const t=x=>x.app?.peers?.[0]?.tx;const a=t(A),z=t(Z);if(!z)return null;const d=k=>Number.isFinite(z[k])&&Number.isFinite(a?.[k])?r1((z[k]-a[k])/sec):null;return{requestedPps:d('requested'),acceptedPps:d('accepted'),backlogPps:d('backlog'),blockedPps:d('blocked'),skippedPps:d('skipped'),peakBuffered:z.peakBuffered,buffered:z.buffered,rttMs:z.rttMs,budget:z.budget??null,mode:Z.app?.mode};})(),codec:Z.rx?.codec??null,fmtp:Z.rx?.fmtp??null,ptime:Z.ptime,appMode:Z.mode,ctx:Z.ctx,quellen:Z.app?.peers?.flatMap(p=>p.sources?.map(s=>s.mode+(s.player?'+player':'')))??null,hd:Z.app?.peers?.map(p=>p.workerStats)??null};};
 const report={mode,route,base:B,tweak:process.env.TWEAK||null,chromeArgs:process.env.CHROME_ARGS||null,sampleRate:SR,loopCorrectionMs:r1(loopMs),recordingGaps:glitches,recordingShifts:bursts.filter(b=>Math.abs(b.shift??0)>2).map(b=>b.shift).slice(0,12),refBad:bursts.filter(b=>b.bad).length,phases:[]};
 for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP),mine=inPhase.filter(b=>!b.bad&&!b.cut),ok=mine.filter(b=>b.found),v=ok.map(b=>b.ms),med=q(v,.5);
@@ -218,12 +242,12 @@ for(const R of results){const inPhase=bursts.filter(b=>b.t>=R.from&&b.t<R.to-GAP
  const stats=h&&g&&[h.rttMs,h.jbMs,g.jbMs].every(Number.isFinite)?h.rttMs+h.jbMs+g.jbMs+(h.playoutMs??0)+(g.playoutMs??0):null;
  report.phases.push({netem:R.ph.name,einwegMs:R.ph.d,schleifePlusMs:R.ph.loop??0,unbrauchbar:inPhase.length-mine.length,bursts:mine.length,found:ok.length,lost:mine.length-ok.length,meanMs:r1(avg(v)),medianMs:r1(med),p95Ms:r1(q(v,.95)),minMs:r1(v.length?Math.min(...v):null),maxMs:r1(v.length?Math.max(...v):null),
   sdMs:r1(v.length>1?Math.sqrt(avg(v.map(x=>(x-avg(v))**2))):null),driftMsPerMin:r1(drift),psrMedian:r1(q(mine.map(b=>b.ret?.psr).filter(Number.isFinite),.5)),rhoMedian:r1(q(mine.map(b=>b.ret?.rho).filter(Number.isFinite),.5)),
-  sendeGraphMs:r1(q(mine.map(b=>b.sendMs).filter(Number.isFinite),.5)),ausgabeGraphMs:r1(q(mine.map(b=>b.outMs).filter(Number.isFinite),.5)),statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
+  sendeGraphMs:r1(q(mine.map(b=>b.sendMs).filter(Number.isFinite),.5)),...(MUSIC?{snrDb:r1(q(mine.map(b=>b.q?.snr).filter(Number.isFinite),.5)),snrP10Db:r1(q(mine.map(b=>b.q?.snr).filter(Number.isFinite),.1)),luecken:{ms:mine.reduce((a,b)=>a+(b.q?.gapMs??0),0),musikMs:mine.reduce((a,b)=>a+(b.q?.activeMs??0),0)}}:{}),ausgabeGraphMs:r1(q(mine.map(b=>b.outMs).filter(Number.isFinite),.5)),statsSumMs:r1(stats),restMs:stats!==null&&med!==null?r1(med-stats):null,ohneNetzMs:med!==null&&h?.rttMs!=null?r1(med-h.rttMs):null,appEst,host:h,gast:g,werte:mine.map(b=>b.found?r1(b.ms):null)});}
 // short excerpt of the recording for listening / inspection: left = probe, right = what came back
 {const n=Math.min(len,24*SR),w=Buffer.alloc(44+n*4);w.write('RIFF',0);w.writeUInt32LE(36+n*4,4);w.write('WAVEfmt ',8);w.writeUInt32LE(16,16);w.writeUInt16LE(1,20);w.writeUInt16LE(2,22);w.writeUInt32LE(SR,24);w.writeUInt32LE(SR*4,28);w.writeUInt16LE(4,32);w.writeUInt16LE(16,34);w.write('data',36);w.writeUInt32LE(n*4,40);const s=Math.max(0,len-n);for(let i=0;i<n;i++){w.writeInt16LE(Math.round(ref[s+i]*32767),44+4*i);w.writeInt16LE(Math.round(tap[s+i]*32767),46+4*i);}fs.writeFileSync(path.join(out,`latenz-${mode}-${route}.wav`),w);}
 console.log('LATENZ '+JSON.stringify(report));
-const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung'],
- line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.app!==null?'App '+p.appEst.app+' / ohne Gast-Geräte '+p.appEst.appOhneGastGeraete+' ('+(p.appEst.appMode??'?')+')':(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')')].map(x=>x??'-');
+const cols=['netem','einweg','n','verloren','Mittel','Median','p95','min','max','Drift/min','RTT','JB Host','JB Gast','Playout H/G','Statistik-Summe','Rest','App-Schätzung','HD-Puffer H/G','Leitung kbit/s H→G','Format','SNR dB','Lücken ms/Musik s'],
+ line=p=>[p.netem,p.einwegMs,p.found+'/'+p.bursts,p.lost,p.meanMs,p.medianMs,p.p95Ms,p.minMs,p.maxMs,p.driftMsPerMin,p.host?.rttMs,p.host?.jbMs,p.gast?.jbMs,(p.host?.playoutMs??'-')+'/'+(p.gast?.playoutMs??'-'),p.statsSumMs,p.restMs,(p.appEst.app!==null?'App '+p.appEst.app+' / ohne Gast-Geräte '+p.appEst.appOhneGastGeraete+' ('+(p.appEst.appMode??'?')+')':(p.appEst.mitGast??'-')+' ('+(p.appEst.allein??'-')+')'),(p.host?.hdQueuedMs??'-')+'/'+(p.gast?.hdQueuedMs??'-'),p.host?.wireTxKbit,JSON.stringify(p.host?.wire??null),p.snrDb===undefined?'-':p.snrDb+' (p10 '+p.snrP10Db+')',p.luecken?p.luecken.ms+'/'+Math.round(p.luecken.musikMs/1000):'-'].map(x=>x??'-');
 const md=[`### Latenz ${mode} · ${route}${process.env.TWEAK?' · '+process.env.TWEAK:''}${process.env.CHROME_ARGS?' · '+process.env.CHROME_ARGS:''} · ${report.phases[0]?.host?.weg??'?'} · ${B.replace('https://','')}`,'','| '+cols.join(' | ')+' |','|'+cols.map(()=>'---').join('|')+'|',...report.phases.map(p=>'| '+line(p).join(' | ')+' |'),'',`Alle Werte in ms, Hin und zurück. Aufnahmelücken: ${glitches} (betroffene Bursts nicht gewertet: ${report.phases.reduce((a,p)=>a+p.unbrauchbar,0)}). Abgezogen: ${r1(loopMs)} ms Schleifenverzögerung im Gast.`,''].join('\n');
 console.log(md);if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md+'\n');
 for(const p of report.phases)say('DETAIL',p.netem,'HOST',JSON.stringify(p.host),'GAST',JSON.stringify(p.gast));
