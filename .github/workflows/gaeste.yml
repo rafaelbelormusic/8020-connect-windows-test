@@ -12,6 +12,7 @@ on:
       stage: {default: ""}  # host = Krone auf Host-Kamera: Gäste senden Bild nur an den Host
       room: {default: ""}  # gesetzt = externer Host (z. B. installierte App auf Rafaels Mac): kein Host-Job, Gäste treten diesem Raum bei
       start: {default: ""}  # Epoch-ms des gemeinsamen Starts (externer Host gibt ihn vor); leer = jetzt + lead
+      per_runner: {default: "1"}  # Gast-Browser pro Runner (2 nur mit Staffelung, wenn das Job-Limit sonst Gäste verspätet)
       lead: {default: "150"}  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
 permissions: {contents: read}
 jobs:
@@ -21,7 +22,7 @@ jobs:
     steps:
       - id: p
         run: |
-          echo "guests=$(seq 1 ${{ inputs.n }} | jq -sc .)" >> "$GITHUB_OUTPUT"
+          K=${{ inputs.per_runner }}; echo "guests=$(seq 1 $(( (${{ inputs.n }} + K - 1) / K )) | jq -sc .)" >> "$GITHUB_OUTPUT"
           S="${{ inputs.start }}"; echo "start=${S:-$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))}" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
@@ -33,8 +34,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}"}
-        run: test -n "$ROOM_KEY" && node gaeste.mjs "${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}" media
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}"}
+        run: |
+          test -n "$ROOM_KEY"; R="${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}"
+          if [ "$ROLE" = host ] || [ "${{ inputs.per_runner }}" = 1 ]; then node gaeste.mjs "$R" media; exit $?; fi
+          K=${{ inputs.per_runner }}; pids=""; for j in $(seq 1 $K); do I=$(( (IDX - 1) * K + j )); [ $I -le $N ] || continue
+            IDX=$I node gaeste.mjs "$R" media > "gast-$I.log" 2>&1 & pids="$pids $!"; done
+          rc=0; for p in $pids; do wait $p || rc=1; done; for f in gast-*.log; do echo "::group::$f"; cat "$f"; echo "::endgroup::"; done; exit $rc
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "res-${{ matrix.idx || 0 }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
