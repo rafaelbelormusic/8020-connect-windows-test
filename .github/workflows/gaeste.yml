@@ -11,6 +11,7 @@ on:
       audio_mode: {default: ""}  # leer = wie ausgeliefert (lossless/HD); opus = Raum auf Opus stellen
       stage: {default: ""}  # host = Krone auf Host-Kamera: Gäste senden Bild nur an den Host
       room: {default: ""}  # gesetzt = externer Host (z. B. installierte App auf Rafaels Mac): kein Host-Job, Gäste treten diesem Raum bei
+      start: {default: ""}  # Epoch-ms des gemeinsamen Starts (externer Host gibt ihn vor); leer = jetzt + lead
       lead: {default: "150"}  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
 permissions: {contents: read}
 jobs:
@@ -21,7 +22,7 @@ jobs:
       - id: p
         run: |
           echo "guests=$(seq 1 ${{ inputs.n }} | jq -sc .)" >> "$GITHUB_OUTPUT"
-          echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+          S="${{ inputs.start }}"; echo "start=${S:-$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))}" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
     if: inputs.room == ''
