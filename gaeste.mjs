@@ -21,9 +21,9 @@ const snap=()=>P.evaluate(async()=>{const out=[];for(const e of window.__pcl||[]
  let s;try{s=await pc.getStats();}catch{out.push(o);continue;}
  for(const r of s.values()){const k=r.kind??r.mediaType;
   if(r.type==='transport'){o.tx+=r.bytesSent||0;o.rx+=r.bytesReceived||0;const p=s.get(r.selectedCandidatePairId);if(p){const l=s.get(p.localCandidateId),rm=s.get(p.remoteCandidateId);o.route=(l?.candidateType||'?')+'/'+(rm?.candidateType||'?')+(l?.relayProtocol?':'+l.relayProtocol:'');o.rtt=p.currentRoundTripTime??null;o.out=p.availableOutgoingBitrate??null;}}
-  else if(r.type==='outbound-rtp'&&k==='video')o.vo.push({w:r.frameWidth||0,h:r.frameHeight||0,fps:r.framesPerSecond||0,b:r.bytesSent||0,enc:r.framesEncoded||0,et:r.totalEncodeTime||0,q:r.qualityLimitationReason||null,impl:r.encoderImplementation||null,act:r.active!==false,rid:r.rid||null,codec:(s.get(r.codecId)?.mimeType||'').replace('video/','')});
+  else if(r.type==='outbound-rtp'&&k==='video')o.vo.push({sid:r.id,w:r.frameWidth||0,h:r.frameHeight||0,fps:r.framesPerSecond||0,b:r.bytesSent||0,enc:r.framesEncoded||0,et:r.totalEncodeTime||0,q:r.qualityLimitationReason||null,impl:r.encoderImplementation||null,act:r.active!==false,rid:r.rid||null,codec:(s.get(r.codecId)?.mimeType||'').replace('video/','')});
   else if(r.type==='outbound-rtp'&&k==='audio')o.ao+=r.bytesSent||0;
-  else if(r.type==='inbound-rtp'&&k==='video')o.vi.push({w:r.frameWidth||0,h:r.frameHeight||0,dec:r.framesDecoded||0,frz:r.freezeCount||0,frzD:r.totalFreezesDuration||0,lost:r.packetsLost||0,b:r.bytesReceived||0});
+  else if(r.type==='inbound-rtp'&&k==='video')o.vi.push({sid:r.id,w:r.frameWidth||0,h:r.frameHeight||0,dec:r.framesDecoded||0,frz:r.freezeCount||0,frzD:r.totalFreezesDuration||0,lost:r.packetsLost||0,b:r.bytesReceived||0});
   else if(r.type==='inbound-rtp'&&k==='audio'){const a=o.ai??={samp:0,conc:0,lost:0,rcv:0,jbd:0,jbe:0,lvl:0};a.samp+=r.totalSamplesReceived||0;a.conc+=r.concealedSamples||0;a.lost+=r.packetsLost||0;a.rcv+=r.packetsReceived||0;a.jbd+=r.jitterBufferDelay||0;a.jbe+=r.jitterBufferEmittedCount||0;a.lvl=Math.max(a.lvl,r.audioLevel||0);}
   else if(r.type==='data-channel'){o.dcRx+=r.bytesReceived||0;o.dcTx+=r.bytesSent||0;}}
  out.push(o);}
@@ -32,8 +32,9 @@ const snap=()=>P.evaluate(async()=>{const out=[];for(const e of window.__pcl||[]
 // window statistics between two snapshots
 function window_(a,b){const dt=(b.t-a.t)/1000,prev=new Map(a.pcs.map(p=>[p.id,p])),peers=[];let up=0,down=0,upV=0,upA=0;
  for(const p of b.pcs){if(p.st!=='connected')continue;const q=prev.get(p.id);if(!q||q.st!=='connected')continue;
-  const vo=p.vo.map((v,i)=>{const w=q.vo[i]||{b:0,enc:0,et:0};return {res:v.w+'x'+v.h,fps:+((v.enc-w.enc)/dt).toFixed(1),kbps:Math.round((v.b-w.b)*8/dt/1000),encMs:v.enc>w.enc?+((v.et-w.et)/(v.enc-w.enc)*1000).toFixed(1):null,q:v.q,impl:v.impl,codec:v.codec,act:v.act};}).filter(v=>v.act);
-  const vi=p.vi.map((v,i)=>{const w=q.vi[i]||{dec:0,frz:0,frzD:0,b:0};return {res:v.w+'x'+v.h,fps:+((v.dec-w.dec)/dt).toFixed(1),kbps:Math.round((v.b-w.b)*8/dt/1000),frz:v.frz-w.frz,frzS:+(v.frzD-w.frzD).toFixed(2)};});
+  const pos=x=>x<0?0:x;// match streams by stats id; a counter that went backwards (new encoder/decoder) counts from 0
+  const vo=p.vo.map(v=>{let w=q.vo.find(x=>x.sid===v.sid)||{b:0,enc:0,et:0};if(v.enc<w.enc||v.b<w.b)w={b:0,enc:0,et:0};return {res:v.w+'x'+v.h,fps:+((v.enc-w.enc)/dt).toFixed(1),kbps:Math.round((v.b-w.b)*8/dt/1000),encMs:v.enc>w.enc?+((v.et-w.et)/(v.enc-w.enc)*1000).toFixed(1):null,q:v.q,impl:v.impl,codec:v.codec,act:v.act};}).filter(v=>v.act);
+  const vi=p.vi.map(v=>{let w=q.vi.find(x=>x.sid===v.sid)||{dec:0,frz:0,frzD:0,b:0};if(v.dec<w.dec||v.b<w.b)w={dec:0,frz:0,frzD:0,b:0};return {res:v.w+'x'+v.h,fps:+((v.dec-w.dec)/dt).toFixed(1),kbps:Math.round((v.b-w.b)*8/dt/1000),frz:v.frz-w.frz,frzS:+(v.frzD-w.frzD).toFixed(2)};});
   const ai=p.ai&&q.ai?{concPct:p.ai.samp>q.ai.samp?+(100*(p.ai.conc-q.ai.conc)/(p.ai.samp-q.ai.samp)).toFixed(2):null,lost:p.ai.lost-q.ai.lost,pkts:p.ai.rcv-q.ai.rcv,jbMs:p.ai.jbe>q.ai.jbe?Math.round(1000*(p.ai.jbd-q.ai.jbd)/(p.ai.jbe-q.ai.jbe)):null}:null;
   const txK=Math.round((p.tx-q.tx)*8/dt/1000),rxK=Math.round((p.rx-q.rx)*8/dt/1000);up+=txK;down+=rxK;upV+=vo.reduce((s,v)=>s+v.kbps,0);upA+=Math.round((p.ao-q.ao)*8/dt/1000);
   peers.push({id:p.id,route:p.route,rtt:p.rtt,outEstKbps:p.out?Math.round(p.out/1000):null,upKbps:txK,downKbps:rxK,dcKbpsIn:Math.round((p.dcRx-q.dcRx)*8/dt/1000),vo,vi,ai});}
