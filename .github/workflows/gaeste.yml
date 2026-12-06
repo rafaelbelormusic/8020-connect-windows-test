@@ -1,0 +1,53 @@
+name: gaeste
+# Gastzahl-Grenze: Host + N Gäste in einem Raum, je ein Chrome pro Runner (ubuntu-latest, 4 vCPU/16 GB),
+# Fake-Kamera 720p (detailliertes y4m mit Rauschen) + Fake-Ton (wav). Gemeinsamer Startzeitpunkt aus dem plan-Job.
+# N=8 prüft zusätzlich die Ablehnung des achten Gastes (Server: höchstens acht Plätze inkl. Host).
+on:
+  workflow_dispatch:
+    inputs:
+      n: {default: "2"}
+      secs: {default: "90"}
+      base: {default: "https://connect.8020musicschool.com:8443"}
+      lead: {default: "150"}  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}"}
+    steps:
+      - id: p
+        run: |
+          echo "guests=$(seq 1 ${{ inputs.n }} | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+  host:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps: &steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && google-chrome --version
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}"}
+        run: test -n "$ROOM_KEY" && node gaeste.mjs "qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" media
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "res-${{ matrix.idx || 0 }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+  guest:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: {idx: "${{ fromJSON(needs.plan.outputs.guests) }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps: *steps
+  report:
+    needs: [host, guest]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: all}
+      - run: node gaeste-report.mjs all | tee -a "$GITHUB_STEP_SUMMARY"
