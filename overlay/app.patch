@@ -1,0 +1,67 @@
+diff --git a/public/app.js b/public/app.js
+index 90b121d3..8235efef 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -126,6 +126,7 @@ import {recordingContainer,recordingPickerType} from './recording-format.js';
+ import {configureVideoCodec} from './video-codecs.js';
+ import {H264Send,readH264Flag,h264Scope} from './video-h264.js';
+ import {VideoCeiling,readCeilingPin} from './video-ceiling.js';
++import {VideoFloor} from './video-floor.js';
+ import {videoSendSnapshot,videoSendLabel,videoReceiveSnapshot} from './video-stats.js';
+ import {requestCameraFormat} from './camera-format.js';
+ import {requestMediaStream} from './media-request.js';
+@@ -566,6 +567,8 @@ function hdDegradeCheck(){
+ }
+ // ?h264=… is kept from the address as loaded (entering a room rewrites it); the stored switch 8020-h264 is read again on every use.
+ var videoCeiling=new VideoCeiling();
++// The host's camera to a guest never gets smaller than 360p: the frame rate gives way instead (video-floor.js).
++var videoFloor=typeof VideoFloor==='function'?new VideoFloor():null;
+ var h264Send=(search=>new H264Send({flag:()=>readH264Flag(search,(()=>{try{return localStorage;}catch{return null;}})()),screen:()=>{try{return localStorage.getItem('8020-h264-screen')==='on';}catch{return false;}},scope:h264Scope(navigator,{desktopApp:!!window.connectDesktop}),source:()=>({stored:(()=>{try{return localStorage.getItem('8020-h264');}catch(error){return 'error:'+error?.name;}})(),query:new URLSearchParams(search).get('h264')}),changed:()=>{if(!closed)for(const peer of peers.values())if(!peer.removing)void refreshVideoSenders(peer);}}))(location.search);
+ // Weak-link steps are never silent: one line in the status strip while any link is held back.
+ const linkAdaptStatus=document.createElement('p');linkAdaptStatus.id='link-adapt-status';linkAdaptStatus.hidden=true;$('quality').after(linkAdaptStatus);appNotices.addSource(linkAdaptStatus);
+@@ -717,7 +720,7 @@ function refreshVideoSenders(peer) {
+       // Weak link to this peer (link-adapt.js): its ceiling or pause wins over an HQ wish; the pause is announced like a stopped source.
+       // A sender whose browser did not take the link's limit keeps its normal policy and is not asked again (peer.linkRefused).
+       const link=typeof linkLimit==='function'&&!peer.linkRefused?.has(sender)?linkLimit(peer.linkAdapt?.level,selectedScreen?'screen':'camera'):null,linkKey=link?':'+(link.active===false?'off':link.maxBitrate):'';
+-      const hq=!link&&peer.videoHq?.has(mid)===true,policy=hqSendPolicy(hq),profile=policy.profile,
++      const hq=!link&&peer.videoHq?.has(mid)===true,policy=hqSendPolicy(hq),
+         // Many guests (group-tier.js): camera only, after the weak link and an HQ wish; null with 1-2 guests.
+         group=!link&&!hq&&!selectedScreen&&typeof groupVideoLimit==='function'&&typeof groupTier==='object'&&groupTier?groupVideoLimit(groupTier.tier,{self:session?.role,peer:peer.member?.role,hardware:typeof h264Send==='object'&&!!h264Send&&h264Send.hardwarePath(sender)}):null,
+         maxBitrate=link?link.maxBitrate:group?group.maxBitrate:policy.maxBitrate,sendVideo=link?.active!==false&&(peer.member?.role!=='guest'||stageShows(guestPolicy.state.stage,session.id,screenMemory.trackId(track)));
+@@ -726,20 +729,22 @@ function refreshVideoSenders(peer) {
+       if(typeof h264Send==='object'&&h264Send&&sendVideo&&peer.pc.signalingState==='stable'){{const capture=track.getSettings?.()??{},fit=typeof videoScale==='function'&&typeof videoCeiling==='object'&&videoCeiling&&!selectedScreen?Math.max(hq?1:videoScale(track,peer.videoLimit),videoScale(track,videoCeiling.hardwareLimit(sender,{hq})),group?videoScale(track,group.long):1):1,even=value=>value>0?Math.max(2,2*Math.round(value/fit/2)):value,size={width:even(capture.width),height:even(capture.height),frameRate:capture.frameRate},note=data=>globalThis.connectSessionLog?.event('video-codec',{slot:typeof audioTimeline==='object'?audioTimeline.slot(peer.id):null,mid:String(mid).slice(0,8),...data});await h264Send.apply(sender,h264Send.want(sender,{kind:selectedScreen?'screen':'camera',level:peer.linkAdapt?.level??0,width:size.width,height:size.height,framerate:size.frameRate},note),note);if(sender.track!==track||peer.pc.signalingState==='closed')continue;}}
+       // Camera only: ceiling from what the encoder really does (video-ceiling.js); the stricter of it and the receiver's own limit applies.
+       const ceiling=!selectedScreen&&typeof videoCeiling==='object'&&videoCeiling&&typeof videoScale==='function'?videoCeiling.long(sender,{hq,expectHardware:typeof h264Send==='object'&&!!h264Send&&h264Send.hardwarePath(sender)}):null;
+-      // A frame cap of the tier is ours; the cap the sender had before comes back with the tier (peer.groupFps).
+-      const groupKey=group?':g'+group.long+'/'+group.fps+'/'+group.maxBitrate:'',groupFps=peer.groupFps?.get(sender),maxFramerate=group?group.fps:groupFps?(groupFps.before??null):undefined;
+-      const scale=typeof videoScale!=='function'?1:Math.max(hq?1:videoScale(track,peer.videoLimit),ceiling?videoScale(track,ceiling):1,group?videoScale(track,group.long):1),policyKey=track.id+':'+profile+':'+scale+':'+hq+linkKey+groupKey;
+-      const current=sender.getParameters?.(),protectedNow=current?.degradationPreference===(profile==='fluid'||profile==='auto'?'maintain-framerate':'maintain-resolution')&&current.encodings?.length>0&&current.encodings.every(e=>e.scaleResolutionDownBy===scale&&(e.active!==false)===sendVideo)&&(link||group?current.encodings.every(e=>(e.maxBitrate??null)===maxBitrate):hqPolicyApplied(current,hq))&&(maxFramerate===undefined||current.encodings.every(e=>(e.maxFramerate??null)===maxFramerate));
++      // A frame cap of the tier or the 360p floor is ours; the cap the sender had before comes back with the tier (peer.groupFps).
++      const groupKey=group?':g'+group.long+'/'+group.fps+'/'+group.maxBitrate:'',groupFps=peer.groupFps?.get(sender),asked=typeof videoScale!=='function'?1:Math.max(hq?1:videoScale(track,peer.videoLimit),ceiling?videoScale(track,ceiling):1,group?videoScale(track,group.long):1);
++      // Host camera to a guest: not below 360p. Held = this size with 'maintain-resolution' and a frame rate that fits the bitrate.
++      const floor=typeof videoFloor==='object'&&videoFloor&&!selectedScreen&&!hq&&session?.role==='host'&&peer.member?.role==='guest'?videoFloor.limit(sender,track.getSettings?.()??{},asked):null,profile=floor?.hold?'original':policy.profile,scale=floor?.scale??asked,fpsCap=floor?.fps?Math.min(floor.fps,group?.fps??Infinity):group?.fps??null;
++      const maxFramerate=fpsCap??(groupFps?(groupFps.before??null):undefined),policyKey=track.id+':'+profile+':'+scale+':'+hq+linkKey+groupKey+(floor?.hold?':f'+floor.fps:'');
++      const current=sender.getParameters?.(),protectedNow=current?.degradationPreference===(profile==='fluid'||profile==='auto'?'maintain-framerate':'maintain-resolution')&&current.encodings?.length>0&&current.encodings.every(e=>e.scaleResolutionDownBy===scale&&(e.active!==false)===sendVideo)&&(link||group||floor?.hold?current.encodings.every(e=>(e.maxBitrate??null)===maxBitrate):hqPolicyApplied(current,hq))&&(maxFramerate===undefined||current.encodings.every(e=>(e.maxFramerate??null)===maxFramerate));
+       const retry=peer.videoPolicyRetry?.get(sender);
+       const waiting=sendVideo&&retry?.key===policyKey&&retry.active&&Date.now()<retry.after;
+       if(!waiting&&(peer.videoPolicy.get(sender)!==policyKey||!protectedNow)&&peer.pc.signalingState==='stable') {
+         peer.videoStage='Video-Parameter anwenden';
+         let outcome;
+         try{
+-          if(group&&!groupFps){(peer.groupFps??=new WeakMap()).set(sender,{before:sender.getParameters?.().encodings?.[0]?.maxFramerate});}
++          if(fpsCap!==null&&!groupFps){(peer.groupFps??=new WeakMap()).set(sender,{before:sender.getParameters?.().encodings?.[0]?.maxFramerate});}
+           const policy=await preserveVideoResolution(sender,{profile,active:sendVideo,maxBitrate,scale,...(maxFramerate!==undefined?{maxFramerate}:{})});
+           if(policy.state==='requested'&&policy.confirmed){
+-            peer.videoPolicy.set(sender,policyKey);if(!group&&groupFps)peer.groupFps.delete(sender);
++            peer.videoPolicy.set(sender,policyKey);if(fpsCap===null&&groupFps)peer.groupFps.delete(sender);
+             peer.videoPolicyRetry?.delete(sender);
+             if(testMode)peer.videoParameterOutcome=null;
+           }else if(policy.state!=='pending')outcome=policy.state==='timed-out'?'timeout':'unconfirmed';
+@@ -2756,6 +2761,7 @@ p.iceInventory=iceCandidateSummary(stats);
+  p.videoSendStats=videoSendSnapshot(stats,p.pc?.getTransceivers?.()??[]);
+  // Hardware H.264 has to prove itself; otherwise this sender goes back to the negotiated codec once.
+  if(typeof videoCeiling==='object'&&videoCeiling)try{const pinned=typeof readCeilingPin==='function'&&videoCeiling.setPin(readCeilingPin((()=>{try{return localStorage;}catch{return null;}})()));for(const transceiver of p.pc?.getTransceivers?.()??[]){const sender=transceiver.sender;if(!videoCeiling.tracked(sender)||sender.track?.readyState!=='live')continue;if(pinned){globalThis.connectSessionLog?.event('video-ceiling',{slot:audioTimeline.slot(p.id),what:'camera',mid:String(transceiver.mid).slice(0,8),long:videoCeiling.pin===null?'rules':Number.isFinite(videoCeiling.pin)?videoCeiling.pin:null,reason:'pinned'});for(const peer of peers.values())if(!peer.removing)void refreshVideoSenders(peer);}const change=videoCeiling.observe(sender,p.videoSendStats.find(row=>String(row.mid)===String(transceiver.mid)),{level:p.linkAdapt?.level??0});if(change){globalThis.connectSessionLog?.event('video-ceiling',{slot:audioTimeline.slot(p.id),what:'camera',mid:String(transceiver.mid).slice(0,8),...change});void refreshVideoSenders(p);}}}catch(error){console.warn('[video-ceiling]',error?.message??error);}
++ if(typeof videoFloor==='object'&&videoFloor)try{for(const transceiver of p.pc?.getTransceivers?.()??[]){const sender=transceiver.sender;if(sender?.track?.kind!=='video'||sender.track.readyState!=='live')continue;const change=videoFloor.observe(sender,p.videoSendStats.find(row=>String(row.mid)===String(transceiver.mid)));if(change){globalThis.connectSessionLog?.event('video-floor',{slot:audioTimeline.slot(p.id),mid:String(transceiver.mid).slice(0,8),...change});void refreshVideoSenders(p);}}}catch(error){console.warn('[video-floor]',error?.message??error);}
+  if(typeof h264Send==='object'&&h264Send)try{for(const transceiver of p.pc?.getTransceivers?.()??[]){const sender=transceiver.sender;if(h264Send.state(sender)!=='h264')continue;const reason=h264Send.observe(sender,p.videoSendStats.find(row=>String(row.mid)===String(transceiver.mid)),{level:p.linkAdapt?.level??0,stepped:typeof videoCeiling==='object'&&!!videoCeiling&&videoCeiling.stepped(sender)});if(reason==='verified')globalThis.connectSessionLog?.event('video-codec',{slot:audioTimeline.slot(p.id),mid:String(transceiver.mid).slice(0,8),action:'verified',enc:'hardware'});else if(reason){globalThis.connectSessionLog?.event('video-codec',{slot:audioTimeline.slot(p.id),mid:String(transceiver.mid).slice(0,8),action:'fallback',reason});void refreshVideoSenders(p);}}}catch(error){console.warn('[video-codec]',error?.message??error);}
+  p.videoReceiveStats=videoReceiveSnapshot(stats,p.pc?.getTransceivers?.()??[]);
+  if(nativeRtpReceiveEnabled){

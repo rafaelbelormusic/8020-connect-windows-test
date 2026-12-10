@@ -1,0 +1,61 @@
+// The host's camera picture to a guest does not go below 360p (Rafael, 11.12.2026). 360p is the SHORT side, so
+// portrait and 4:3 cameras count the same.
+// Why it did: every camera sender runs with degradationPreference 'maintain-framerate'. On a thin link the browser
+// then keeps the frame rate and shrinks the picture by itself (540p → 360p → 270p → 180p); no rule of ours was
+// involved. Measured 10.12.2026 in the Mac app with 7 guests: 480×270 at 22 fps, 181 kbit/s, limit 'bandwidth'.
+// WebRTC has no smallest size, only the other preference: 'maintain-resolution' keeps the size and drops frames.
+// So this sender is HELD at exactly 360p with 'maintain-resolution' while the link carries no more, and the
+// frame rate follows the bitrate (FPS_STEPS). Enough bitrate again: the browser decides as before.
+//  - The normal path (1-2 guests, healthy link) is not touched: nothing is written until the picture really fell
+//    below 360p, or never climbed there within startMs after the start.
+//  - A tier whose own size is 360p (group-tier.js) is held from the start; there is no room below it.
+//  - Sound first stays with link-adapt.js: its bitrate caps apply here too, and its level 3 pauses the camera.
+export const FLOOR_SHORT=360;
+// Bits per pixel and frame the held picture needs at least; below it the frame rate goes down, not the size.
+export const FLOOR_BITS=.055;
+export const FPS_STEPS=[24,20,15,12,10,8,6,5];
+const RULE={startMs:12000,holdMs:20000,maxHoldMs:320000,relapseMs:60000,releaseKbit:600,releaseRounds:3,upRounds:2,reached:.97};
+const shortOf=(w,h)=>w>0&&h>0?Math.min(w,h):null;
+// Scale that puts the short side at 360 (never enlarges; rounded down so that it is not 359).
+export function floorScale({width,height}={}){const short=shortOf(width,height);return short&&short>FLOOR_SHORT?Math.max(1,Math.floor(short/FLOOR_SHORT*100)/100):1;}
+// Frame rate for this bitrate at the held size.
+export function floorFps(kbit,{width,height}={}){
+ const scale=floorScale({width,height}),pixels=width>0&&height>0?width*height/scale/scale:640*360;
+ const fps=kbit*1000/(pixels*FLOOR_BITS);return FPS_STEPS.find(step=>step<=fps)??FPS_STEPS.at(-1);
+}
+export class VideoFloor{
+ constructor({now=()=>performance.now(),...rule}={}){this.now=now;Object.assign(this,RULE,rule);this.senders=new WeakMap();}
+ entry(sender){let entry=this.senders.get(sender);if(!entry){entry={held:false,fps:FPS_STEPS[0],since:null,reached:false,up:0,good:0,wait:this.holdMs,changedAt:-Infinity,releasedAt:-Infinity};this.senders.set(sender,entry);}return entry;}
+ // What this camera sender has to do now. scale: the scale every other rule asks for. Returns
+ // {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
+ limit(sender,size,scale=1){
+  const entry=this.entry(sender),most=floorScale(size);entry.size=size;
+  // No other rule may ask for less than 360p either (a very wide camera within the tier's long side).
+  const wanted=Math.min(scale,most),fixed=most>1&&wanted>=most*.95;entry.fixed=fixed;
+  return entry.held||fixed?{scale:most,fps:entry.fps,hold:true}:{scale:wanted,fps:null,hold:false};
+ }
+ // Three-second round with this sender's row of videoSendSnapshot(). Returns {held,fps,reason,kbit} on a change.
+ observe(sender,row){
+  const entry=this.senders.get(sender),now=this.now();if(!entry||!row)return null;
+  const short=shortOf(row.encodedWidth,row.encodedHeight),source=shortOf(row.sourceWidth,row.sourceHeight),active=row.encodings?.every(e=>e.active!==false)!==false;
+  if(!active||!short||!source){entry.since=null;entry.up=entry.good=0;return null;}
+  entry.since??=now;
+  const kbit=Number.isFinite(row.targetBitrate)?row.targetBitrate/1000:null,least=Math.min(FLOOR_SHORT,source)*this.reached,change=reason=>({held:entry.held,fps:entry.held||entry.fixed?entry.fps:null,reason,kbit:kbit===null?null:Math.round(kbit)});
+  if(!entry.held&&!entry.fixed){
+   if(short>=least){entry.reached=true;return null;}
+   // Every call starts small and climbs within seconds: that is not a weak link yet.
+   if(!entry.reached&&now-entry.since<this.startMs)return null;
+   entry.wait=now-entry.releasedAt<this.relapseMs?Math.min(entry.wait*2,this.maxHoldMs):this.holdMs;
+   entry.held=true;entry.changedAt=now;entry.up=entry.good=0;entry.fps=kbit===null?15:floorFps(kbit,entry.size);return change('below-360p');
+  }
+  if(kbit===null)return null;
+  const fps=floorFps(kbit,entry.size);
+  if(entry.held&&now-entry.changedAt>=entry.wait){
+   entry.good=kbit>=this.releaseKbit?entry.good+1:0;
+   if(entry.good>=this.releaseRounds){entry.held=false;entry.reached=false;entry.since=now;entry.releasedAt=now;entry.good=entry.up=0;entry.fps=FPS_STEPS[0];return change('recovered');}
+  }
+  if(fps<entry.fps){entry.fps=fps;entry.up=0;return change('bitrate');}
+  if(fps>entry.fps){if(++entry.up>=this.upRounds){entry.up=0;entry.fps=FPS_STEPS[FPS_STEPS.indexOf(entry.fps)-1]??fps;return change('bitrate');}}else entry.up=0;
+  return null;
+ }
+}

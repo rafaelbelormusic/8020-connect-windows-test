@@ -1,0 +1,48 @@
+// Smallest host picture on a thin link: two Chromes on one Linux runner (host + one guest), the live page of Connect, media over
+// loopback shaped with netem (UDP only). VARIANT=alt: the page as served; neu: overlay/app.patch and overlay/*.js replace files in
+// this browser only, the server is not touched. GUESTS=<n>: the host behaves as with n guests (group-tier.js), 1 = as it is.
+// node floor.mjs <room>; phases in kbit/s, seconds each. One row per second in out/rows.jsonl, one table at the end.
+import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import {chromium} from 'playwright';
+const room=process.argv[2],B='https://connect.8020musicschool.com',VARIANT=process.env.VARIANT||'alt',GUESTS=+(process.env.GUESTS||1),NET=process.env.NET||'treppe';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),t0=Date.now(),say=(...a)=>console.log(((Date.now()-t0)/1000).toFixed(0).padStart(4),...a);
+const S=+(process.env.PHASE||60),lte={d:120,j:40,l:2};
+const PHASES={treppe:[[20000,45],[700,S],[450,S],[300,S],[220,S],[160,S],[110,S],[20000,100]],fall:[[20000,45],[250,S*3],[20000,100]],handy:[[20000,45],[300,S*3,lte],[20000,100]],gut:[[20000,90]]}[NET];
+fs.mkdirSync('out',{recursive:true});
+const cmd=(r,o={d:40,j:4,l:.3})=>`netem delay ${o.d}ms ${o.j}ms distribution normal loss ${o.l}% rate ${r}kbit limit ${r>5000?1000:50}`;
+// One root shell for the whole run: a later sudo can hang on name resolution over the shaped loopback.
+fs.writeFileSync('/tmp/net','');const root=spawn('sudo',['sh','-c',`tc qdisc add dev lo root handle 1: prio bands 4 priomap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0; tc qdisc add dev lo parent 1:4 handle 40: ${cmd(20000)}; tc filter add dev lo parent 1: protocol ip prio 2 u32 match ip protocol 17 0xff flowid 1:4; old=""; while [ ! -f /tmp/net-end ]; do n=$(cat /tmp/net); if [ -n "$n" ] && [ "$n" != "$old" ]; then tc qdisc change dev lo parent 1:4 handle 40: $n && old="$n"; fi; sleep 0.2; done`],{stdio:'inherit'});
+let app=await(await fetch(B+'/app.js')).text();
+if(VARIANT==='neu'){fs.writeFileSync('app.js',app);execFileSync('patch',['-p2','app.js','overlay/app.patch'],{stdio:'inherit'});app=fs.readFileSync('app.js','utf8');}
+if(GUESTS>1){const a='function groupGuests(){return';if(!app.includes(a))throw Error('groupGuests');app=app.replace(a,`function groupGuests(){if(session?.role==='host')return ${GUESTS};return`);}
+const hook=`(()=>{window.__pc=[];const P=RTCPeerConnection;window.RTCPeerConnection=function(...a){const p=new P(...a);__pc.push(p);return p;};window.RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(window.RTCPeerConnection,P);window.__ev=[];
+setInterval(()=>{const l=globalThis.connectSessionLog;if(!l||l.__w)return;l.__w=1;const f=l.event?.bind(l);l.event=(k,d={})=>{if(/link-adapt|video-floor|video-ceiling|guest-audio|group-tier|guest-left/.test(k))__ev.push({t:Date.now(),k,...d});return f?.(k,d);};},300);
+window.__s=async()=>{const p=__pc.filter(p=>p.connectionState==='connected').at(-1);if(!p)return null;const st=await p.getStats(),o={pcs:__pc.length};for(const r of st.values()){const v=(r.kind??r.mediaType)==='video';
+ if(r.type==='inbound-rtp'&&v&&(r.framesDecoded||0)>=(o.dec||0))Object.assign(o,{w:r.frameWidth,h:r.frameHeight,dec:r.framesDecoded,b:r.bytesReceived,frz:r.freezeCount,frzS:r.totalFreezesDuration,key:r.keyFramesDecoded});
+ if(r.type==='inbound-rtp'&&!v){o.conc=(o.conc||0)+(r.concealedSamples||0)-(r.silentConcealedSamples||0);o.tot=(o.tot||0)+(r.totalSamplesReceived||0);o.jbd=r.jitterBufferDelay;o.jbe=r.jitterBufferEmittedCount;o.lost=r.packetsLost;}
+ if(r.type==='outbound-rtp'&&v&&r.active!==false)Object.assign(o,{sw:r.frameWidth,sh:r.frameHeight,enc:r.framesEncoded,tgt:r.targetBitrate,q:r.qualityLimitationReason,codec:st.get(r.codecId)?.mimeType,impl:r.encoderImplementation,qp:r.qpSum});
+ if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded'){o.rtt=r.currentRoundTripTime;o.out=r.availableOutgoingBitrate;}}
+ const s=p.getSenders().find(s=>s.track?.kind==='video')?.getParameters();o.pref=s?.degradationPreference;o.e=s?.encodings?.[0]&&{a:s.encodings[0].active,sc:s.encodings[0].scaleResolutionDownBy,f:s.encodings[0].maxFramerate,m:s.encodings[0].maxBitrate};return o;};})()`;
+const open=async(name,cam)=>{const b=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-video-capture=media/cam.y4m','--use-file-for-fake-audio-capture=media/tone.wav','--autoplay-policy=no-user-gesture-required','--mute-audio','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns']});
+ const c=await b.newContext({permissions:['camera','microphone'],viewport:{width:1280,height:850}});await c.addInitScript(hook+`;try{localStorage.setItem('8020-device-preferences-v1',JSON.stringify({inputs:['default'],outputs:['default'],microphoneEnabled:true,cameraEnabled:${cam}}))}catch{}`);
+ const p=await c.newPage();p.on('pageerror',e=>say(name,'SEITENFEHLER',String(e.message).slice(0,200)));
+ if(VARIANT==='neu'||GUESTS>1)await c.route(u=>u.hostname==='connect.8020musicschool.com'&&/\.js$/.test(u.pathname),r=>{const f=path.basename(new URL(r.request().url()).pathname);if(f==='app.js')return r.fulfill({body:app,contentType:'text/javascript'});if(VARIANT==='neu'&&fs.existsSync('overlay/'+f))return r.fulfill({body:fs.readFileSync('overlay/'+f,'utf8'),contentType:'text/javascript'});return r.continue();});
+ await p.goto(B+'/');return{name,p,b};};
+const join=async c=>{for(let i=0;i<8&&!await c.p.evaluate(()=>document.body.classList.contains('in-call'));i++){await sleep(3000);await c.p.evaluate(([n,r])=>{for(const [k,v] of [['name',n],['room',r]]){const e=document.getElementById(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();},[c.name,room]);await sleep(8000);}return c.p.evaluate(()=>document.body.classList.contains('in-call'));};
+const H=await open('Host',true),G=await open('Gast',false);say(VARIANT,'Gaeste',GUESTS,NET,'host',await join(H));
+const admit=setInterval(()=>H.p.evaluate(()=>fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)).catch(()=>{}),4000);
+say('gast',await join(G));clearInterval(admit);
+say('modus',await H.p.evaluate(async()=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'speech'})});if(r.ok)return 'speech '+v;}return 'nicht gesetzt';}));
+await H.p.evaluate(async()=>{const p=__pc.find(p=>p.connectionState==='connected');if(!p?.getSenders().some(s=>s.track?.kind==='video'))document.getElementById('start-camera')?.click();});
+const rows=[];let last=null;
+for(const [i,[rate,secs,o]] of PHASES.entries()){fs.writeFileSync('/tmp/net',cmd(rate,o));const until=Date.now()+secs*1000;say('PHASE',i,rate+'k');
+ while(Date.now()<until){const n=Date.now();const [h,g]=await Promise.all([H,G].map(c=>Promise.race([c.p.evaluate(()=>__s()).catch(()=>null),sleep(4000).then(()=>null)])));const row={t:n,i,rate,h,g};rows.push(row);fs.appendFileSync('out/rows.jsonl',JSON.stringify(row)+'\n');await sleep(Math.max(50,1000-(Date.now()-n)));}}
+fs.writeFileSync('/tmp/net-end','1');
+const med=a=>{const s=a.filter(Number.isFinite).sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
+const sum=PHASES.map(([rate,secs],i)=>{const all=rows.filter(r=>r.i===i&&r.g),R=all.filter((r,k)=>r.t-all[0].t>=(i?10000:0)),d=[];let gap=0,run=0;// the first 10 s of a phase are the change itself; the table shows the settled part, 'uebergang' the change
+ for(let k=1;k<R.length;k++){const a=R[k-1],b=R[k],dt=(b.t-a.t)/1000;if(b.g.dec<a.g.dec||a.g.pcs!==b.g.pcs)continue;const f=b.g.dec-a.g.dec;run=f?0:run+dt;gap=Math.max(gap,run);d.push({dt,fps:f/dt,kbit:(b.g.b-a.g.b)*8/dt/1000,short:f?Math.min(b.g.w,b.g.h):null});}
+ const shown=d.filter(x=>x.short),A=R[0],Z=R.at(-1),u=all.filter(r=>r.t-all[0].t<10000&&r.g.h);
+ return{kbit:rate,bildKurz:med(shown.map(x=>x.short)),unter360Proz:shown.length?Math.round(100*shown.filter(x=>x.short<355).length/shown.length):null,kleinste:shown.length?Math.min(...shown.map(x=>x.short)):null,uebergangKleinste:u.length?Math.min(...u.map(r=>Math.min(r.g.w,r.g.h))):null,fps:+(med(d.map(x=>x.fps))??0).toFixed(1),bildKbit:Math.round(med(d.map(x=>x.kbit))??0),laengstePauseS:+gap.toFixed(1),freezeS:+((Z?.g.frzS??0)-(A?.g.frzS??0)).toFixed(1),tonErsatzProz:+(100*(Z.g.conc-A.g.conc)/Math.max(1,Z.g.tot-A.g.tot)).toFixed(2),tonPufferMs:Math.round(1000*(Z.g.jbd-A.g.jbd)/Math.max(1,Z.g.jbe-A.g.jbe)),rttMs:Math.round(1000*(med(R.map(r=>r.h?.rtt))??0)),qp:(()=>{const x=R.filter(r=>r.h?.qp!=null&&r.h?.enc!=null),a=x[0],b=x.at(-1);return b&&b.h.enc>a.h.enc?Math.round((b.h.qp-a.h.qp)/(b.h.enc-a.h.enc)):null;})()};});
+console.log('TABELLE '+VARIANT+' gaeste='+GUESTS+' '+NET);console.table(sum);
+const ev=await H.p.evaluate(()=>__ev).catch(()=>[]);for(const e of ev)console.log('EREIGNIS',((e.t-rows[0].t)/1000).toFixed(0),e.k,JSON.stringify({...e,t:undefined,k:undefined}));
+for(const r of rows.filter((_,k)=>k%10===0))console.log('Z',((r.t-rows[0].t)/1000).toFixed(0),r.rate,JSON.stringify(r.h&&[r.h.sw,r.h.sh,Math.round(r.h.tgt/1000),Math.round(r.h.out/1000),r.h.q,r.h.pref,r.h.e,r.h.codec]));
+fs.writeFileSync('out/sum.json',JSON.stringify({VARIANT,GUESTS,NET,sum,ev},null,1));root.kill();process.exit(0);
