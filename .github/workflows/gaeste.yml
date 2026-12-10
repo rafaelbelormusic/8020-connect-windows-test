@@ -16,6 +16,7 @@ on:
       sealed: {default: ""}  # verschlüsselt (QA_ROOM_SEAL): {"room","password"} eines echten Testraums; Raumname/Passwort nie im Klartext, Musterbilder nur verschlüsselt
       lead: {default: "150"}
       ls: {default: ""}  # localStorage-Schalter der App auf allen Seiten, z. B. 8020-fast-way:1
+      relay: {default: ""}  # Nummer eines Gasts, der nur über das TURN-Relais darf
       media: {default: ""}  # echt = Kamera aus dem Sintel-Trailer (Blender, CC BY 3.0, 12 s 720p25) und Ton = Salamander-Klavierstück  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
 permissions: {contents: read}
 jobs:
@@ -44,7 +45,7 @@ jobs:
           J=$(printf '%s' "$SEALED" | openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 100000 -a -A -pass env:SEAL)
           R=$(jq -r .room <<<"$J"); P=$(jq -r .password <<<"$J"); echo "::add-mask::$R"; echo "::add-mask::$P"
           { echo "ROOM_SEALED=$R"; echo "ROOM_PASSWORD=$P"; echo "WAIT_ADMIT=1"; case "${{ matrix.idx }}" in 1|2) echo "SHOTS=1";; esac; } >> "$GITHUB_ENV"
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}", LS: "${{ inputs.ls }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}", LS: "${{ inputs.ls }}", RELAY: "${{ inputs.relay }}"}
         run: |
           test -n "$ROOM_KEY"; R="${ROOM_SEALED:-${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}}"
           if [ "$ROLE" = host ] || [ "${{ inputs.per_runner }}" = 1 ]; then node gaeste.mjs "$R" media; exit $?; fi
