@@ -38,7 +38,7 @@ const join=async c=>{for(let i=0;i<8&&!await c.p.evaluate(()=>document.body.clas
 const H=await open('Host',true),G=await open('Gast',false);say(VARIANT,'Gaeste',GUESTS,NET,'host',await join(H));
 const admit=setInterval(()=>H.p.evaluate(()=>fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)).catch(()=>{}),4000);
 say('gast',await join(G));clearInterval(admit);
-say('modus',await H.p.evaluate(async()=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'speech'})});if(r.ok)return 'speech '+v;}return 'nicht gesetzt';}));
+if(!await H.p.evaluate(()=>!!sessionStorage.getItem('8020-session'))){say('HOST NICHT IM RAUM',await H.p.evaluate(()=>document.body.innerText.slice(0,600)));process.exit(1);}say('modus',await H.p.evaluate(async()=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'speech'})});if(r.ok)return 'speech '+v;}return 'nicht gesetzt';}));
 await H.p.evaluate(async()=>{const p=__pc.find(p=>p.connectionState==='connected');if(!p?.getSenders().some(s=>s.track?.kind==='video'))document.getElementById('start-camera')?.click();});
 const rows=[];let last=null;
 for(const [i,[rate,secs,o]] of PHASES.entries()){fs.writeFileSync('/tmp/net',cmd(rate,o));const until=Date.now()+secs*1000;say('PHASE',i,rate+'k');
