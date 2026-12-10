@@ -174,11 +174,11 @@ await H.ev('__lat.rec=true');await estimate();const results=[];
 const phaseAt=[];for(const [pi,ph] of phases.entries()){if(pi)shape(ph);phaseAt.push([ph.name,Date.now()]);await G.ev(`__lat.loop(${ph.loop??0})`);await tweak();say('PHASE',ph.name,ph.tc,'einschwingen',SETTLE,'s');for(let t=0;t<SETTLE;t+=2){await wait(2000);await drain();await sampleEarly();}await estimate();
  const a=await snap(),from=(await H.json('__lat.main()?.ctx.currentTime'))??0,est=[],rows=[];
  for(let t=0;t<BURSTS*GAP+GAP;t+=2){await wait(2000);await drain();if(t%6===0)await sampleEarly();const e=await estimate();est.push(e);const s=await snap();rows.push(s);}
- const b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est});}
+ const wallTo=Date.now(),b=rows.at(-1),to=(await H.json('__lat.main()?.ctx.currentTime'))??0;results.push({ph,a,b,rows,from,to,est,wallTo});}
 await drain();await H.ev('__lat.rec=false');say('FRUEH [s seit Gast, Modus, leer s, Leerlaeufe, Ueberlast [Stau, leer, ueber], Rueckfall [HD seit ms, erkannt nach ms, umgeschaltet nach ms], Zustand FUSIH, Stau seit ms, DC-Empfang Bytes, HD-Abbau]',JSON.stringify(early));
 say('KONTEXTE Host',JSON.stringify(await H.json('__lat.info()')));say('KONTEXTE Gast',JSON.stringify(await G.json('__lat.info()')));
 // the app's own session-log events of the audio decisions (channel policy, HD degradation, automatic Opus), ms after each phase start
-for(const c of[H,G]){const ev=await c.json("(window.__slog??[]).filter(x=>['pcm-channel','hd-degraded','auto-opus','audio-mode','fast-loss','fast-blitz'].includes(x[1]))");say('SITZUNGSLOG',c.name,JSON.stringify((ev??[]).slice(0,20).map(([t,k,d])=>[k,...phaseAt.map(([n,at])=>n+'+'+(t-at)),d])));}
+for(const c of[H,G]){const ev=await c.json("(window.__slog??[]).filter(x=>['pcm-channel','hd-degraded','auto-opus','audio-mode','fast-loss','fast-blitz','link-handover'].includes(x[1]))");say('SITZUNGSLOG',c.name,JSON.stringify((ev??[]).slice(0,60).map(([t,k,d])=>[k,...phaseAt.map(([n,at])=>n+'+'+(t-at)),d])));}
 for(const c of[H,G]){const ev=await c.json("(()=>{const l=window.__slog??[],last=k=>{for(let i=l.length-1;i>=0;i--)if(l[i][1]===k)return l[i][2];return null;};const g=last('guest');return{syncCheck:l.filter(x=>x[1]==='sync-check').length,lastSyncCheck:last('sync-check'),guestRate:g?g.rate??'fehlt':null}})()");say('LOGFELDER',c.name,JSON.stringify(ev));}
  say('Fehlertexte',await H.ev('JSON.stringify([...new Set(__err)].slice(0,8))'),await G.ev('JSON.stringify([...new Set(__err)].slice(0,8))'));
 for(const c of[H,G])c.p.kill('SIGKILL');if(SHAPE){fs.writeFileSync('/tmp/lat-end','1');await wait(1500);}
@@ -220,6 +220,8 @@ function quality(b){if(!MUSIC||!b.found||b.cut||b.bad)return null;const d=b.ret.
   snr.push(10*Math.log10(Math.max(1e-12,g*g*rr)/res));}
  return{snr:snr.length?q(snr,.5):null,gapMs:gaps*10,activeMs:act*100};}
 for(const b of bursts)b.q=quality(b);
+// where the gaps are: ms after the first phase start (same clock as SITZUNGSLOG), so a switch of the audio way can be told from loss
+if(MUSIC)say('LUECKEN [ms seit Phase 1, Luecke ms, Laufzeit ms]',JSON.stringify(bursts.filter(b=>!b.bad&&(b.q?.gapMs>0||!b.found)).map(b=>{const R=results.find(r=>b.t<r.to+3)??results.at(-1);return[Math.round(R.wallTo-phaseAt[0][1]+(b.t-R.to)*1000),b.q?.gapMs??'VERLOREN',b.found?Math.round(b.ms):null];})));
 const delta=(a,b,f)=>{const x=f(a),y=f(b);return Number.isFinite(x)&&Number.isFinite(y)?y-x:null;},ratio=(n,d,k=1000)=>Number.isFinite(n)&&d>0?k*n/d:null;
 const side=(a,b,rows,n)=>{const rtts=rows.map(r=>r[n]?.rtt).filter(Number.isFinite),A=a[n],Z=b[n];if(!A||!Z)return null;const sec=(Z.at-A.at)/1000;return{
  weg:`${Z.local}/${Z.remote}`+(Z.relayProto?` relay-${Z.relayProto}`:'')+(Z.local==='host'&&Z.remoteLoop?' (loopback)':''),rttMs:r1(1000*avg(rtts)),
