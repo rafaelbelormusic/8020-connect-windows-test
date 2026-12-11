@@ -16,6 +16,8 @@ on:
       sealed: {default: ""}  # verschlüsselt (QA_ROOM_SEAL): {"room","password"} eines echten Testraums; Raumname/Passwort nie im Klartext, Musterbilder nur verschlüsselt
       lead: {default: "150"}
       ls: {default: ""}  # localStorage-Schalter der App auf allen Seiten, z. B. 8020-fast-way:1
+      overlay: {default: ""}  # 1 = Cloud-Host mit overlay/ (nur im Testbrowser)
+      drossel: {default: ""}  # Empfang einzelner Gäste drosseln (nur UDP), z. B. 1:300,2:600 = Gast 1 300 kbit/s, Gast 2 600 kbit/s
       media: {default: ""}  # echt = Kamera aus dem Sintel-Trailer (Blender, CC BY 3.0, 12 s 720p25) und Ton = Salamander-Klavierstück  # Sekunden bis zum gemeinsamen Start (Runner-Start + Installation)
 permissions: {contents: read}
 jobs:
@@ -44,7 +46,15 @@ jobs:
           J=$(printf '%s' "$SEALED" | openssl enc -d -aes-256-cbc -pbkdf2 -md sha256 -iter 100000 -a -A -pass env:SEAL)
           R=$(jq -r .room <<<"$J"); P=$(jq -r .password <<<"$J"); echo "::add-mask::$R"; echo "::add-mask::$P"
           { echo "ROOM_SEALED=$R"; echo "ROOM_PASSWORD=$P"; echo "WAIT_ADMIT=1"; case "${{ matrix.idx }}" in 1|2) echo "SHOTS=1";; esac; } >> "$GITHUB_ENV"
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}", LS: "${{ inputs.ls }}"}
+      - if: inputs.drossel != '' && matrix.idx
+        shell: bash
+        run: |
+          R=$(tr ',' '\n' <<<"${{ inputs.drossel }}" | awk -F: -v i="${{ matrix.idx }}" '$1==i{print $2}'); [ -n "$R" ] || { echo "ohne Drossel"; exit 0; }
+          sudo modprobe ifb 2>/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe ifb; }; sudo modprobe sch_netem || true
+          D=$(ip route show default | awk '{print $5; exit}'); sudo ip link add ifb0 type ifb 2>/dev/null || true; sudo ip link set ifb0 up
+          sudo tc qdisc add dev $D handle ffff: ingress; sudo tc filter add dev $D parent ffff: protocol ip u32 match ip protocol 17 0xff action mirred egress redirect dev ifb0
+          sudo tc qdisc add dev ifb0 root netem delay 10ms 3ms rate ${R}kbit limit 60; sudo tc qdisc show dev ifb0; echo "DROSSEL=$R" >> "$GITHUB_ENV"
+      - env: {OVERLAY: "${{ inputs.overlay }}", ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}", LS: "${{ inputs.ls }}"}
         run: |
           test -n "$ROOM_KEY"; R="${ROOM_SEALED:-${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}}"
           if [ "$ROLE" = host ] || [ "${{ inputs.per_runner }}" = 1 ]; then node gaeste.mjs "$R" media; exit $?; fi
@@ -78,4 +88,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {path: all}
-      - run: node gaeste-report.mjs all | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: node gaeste-report.mjs all | tee -a "$GITHUB_STEP_SUMMARY"; node hostbild.mjs all
