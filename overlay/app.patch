@@ -1,5 +1,5 @@
 diff --git a/public/app.js b/public/app.js
-index 90b121d3..9f988431 100644
+index 90b121d3..efb3a134 100644
 --- a/public/app.js
 +++ b/public/app.js
 @@ -126,6 +126,7 @@ import {recordingContainer,recordingPickerType} from './recording-format.js';
@@ -39,7 +39,7 @@ index 90b121d3..9f988431 100644
 +      // A frame cap of the tier or the 360p floor is ours; the cap the sender had before comes back with the tier (peer.groupFps).
 +      const groupKey=group?':g'+group.long+'/'+group.fps+'/'+group.maxBitrate:'',groupFps=peer.groupFps?.get(sender),asked=typeof videoScale!=='function'?1:Math.max(hq?1:videoScale(track,peer.videoLimit),ceiling?videoScale(track,ceiling):1,group?videoScale(track,group.long):1);
 +      // Host camera to a guest: not below 360p. Held = this size with 'maintain-resolution' and a frame rate that fits the bitrate.
-+      const floor=typeof videoFloor==='object'&&videoFloor&&!selectedScreen&&!hq&&session?.role==='host'&&peer.member?.role==='guest'?videoFloor.limit(sender,track.getSettings?.()??{},asked,{weak:!!link}):null,profile=floor?.hold?'original':policy.profile,scale=floor?.scale??asked,fpsCap=floor?.fps?Math.min(floor.fps,group?.fps??Infinity):group?.fps??null;
++      const floor=typeof videoFloor==='object'&&videoFloor&&!selectedScreen&&!hq&&session?.role==='host'&&peer.member?.role==='guest'?videoFloor.limit(sender,track.getSettings?.()??{},asked,{level:link?peer.linkAdapt?.level??0:0}):null,profile=floor?.hold?'original':policy.profile,scale=floor?.scale??asked,fpsCap=floor?.fps?Math.min(floor.fps,group?.fps??Infinity):group?.fps??null;
 +      const maxFramerate=fpsCap??(groupFps?(groupFps.before??null):undefined),policyKey=track.id+':'+profile+':'+scale+':'+hq+linkKey+groupKey+(floor?.hold?':f'+floor.fps:'');
 +      const current=sender.getParameters?.(),protectedNow=current?.degradationPreference===(profile==='fluid'||profile==='auto'?'maintain-framerate':'maintain-resolution')&&current.encodings?.length>0&&current.encodings.every(e=>e.scaleResolutionDownBy===scale&&(e.active!==false)===sendVideo)&&(link||group||floor?.hold?current.encodings.every(e=>(e.maxBitrate??null)===maxBitrate):hqPolicyApplied(current,hq))&&(maxFramerate===undefined||current.encodings.every(e=>(e.maxFramerate??null)===maxFramerate));
        const retry=peer.videoPolicyRetry?.get(sender);

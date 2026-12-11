@@ -26,14 +26,15 @@ export function floorFps(kbit,{width,height}={}){
 export class VideoFloor{
  constructor({now=()=>performance.now(),...rule}={}){this.now=now;Object.assign(this,RULE,rule);this.senders=new WeakMap();}
  entry(sender){let entry=this.senders.get(sender);if(!entry){entry={held:false,fps:FPS_STEPS[0],since:null,reached:false,up:0,good:0,wait:this.holdMs,changedAt:-Infinity,releasedAt:-Infinity};this.senders.set(sender,entry);}return entry;}
- // What this camera sender has to do now. scale: the scale every other rule asks for; weak: link-adapt.js holds this
- // link back. Returns {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
- limit(sender,size,scale=1,{weak=false}={}){
+ // What this camera sender has to do now. scale: the scale every other rule asks for; level: step of
+ // link-adapt.js for this link. Returns {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
+ limit(sender,size,scale=1,{level=0}={}){
   const entry=this.entry(sender),most=floorScale(size);entry.size=size;
   // No other rule may ask for less than 360p either (a very wide camera within the tier's long side).
   const wanted=Math.min(scale,most),fixed=most>1&&wanted>=most*.95;
-  // The weak-link steps lift the tier's size: without this the picture would fall below 360p right then.
-  if(entry.fixed&&!fixed&&weak&&!entry.held){entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
+  // From step 2 on (150 kbit/s or paused) the link carries no more than 360p, and after a pause the browser would begin
+  // again at 180p. Step 1 lifts the size of a 360p tier: the picture would fall right then.
+  if(!entry.held&&!fixed&&(level>=2||level===1&&entry.fixed)){if(!entry.fixed)entry.fps=FPS_STEPS.find(step=>step<=10);entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
   entry.fixed=fixed;
   return entry.held||fixed?{scale:most,fps:entry.fps,hold:true}:{scale:wanted,fps:null,hold:false};
  }
