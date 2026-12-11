@@ -5,6 +5,9 @@ const [exe,room]=process.argv.slice(2),here=import.meta.dirname;let logN=0,log,p
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
 const ps=(file,...a)=>{try{return execFileSync('powershell',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(here,file),...a],{encoding:'utf8',timeout:130000}).trim();}catch(e){return'PSERR '+String(e.stdout??e.message).slice(0,300);}};
 const shot=n=>{return;const b=ps('ui.ps1','-Shot');for(let i=0;i<b.length;i+=8000)console.log('SHOT',n,b.slice(i,i+8000));};
+// The host must be in the room first. On 11.12.2026 its runner started two minutes late, the app entered an empty
+// room, became host itself and the real host sat in the waiting room.
+{const z=Date.now()+8*60000;for(;;){try{if((await(await fetch('https://connect.8020musicschool.com/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}say('room open, starting app');await wait(15000);}
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream',...(process.env.QA_ARGS?process.env.QA_ARGS.split(' '):[])],{stdio:['ignore','pipe','pipe']});let out=0;for(const st of [app.stdout,app.stderr])st.on('data',d=>{if(out<60){out++;say('APP',String(d).trim().slice(0,300));}});app.on('exit',c=>{say('app exit',c);if(c)process.exit(1);});
 say('first-run folder dialog:',ps('ui.ps1','-Button','Cancel','-Wait','40'));
 setTimeout(()=>{say('TIMEOUT');process.exit(1);},12*60000);
