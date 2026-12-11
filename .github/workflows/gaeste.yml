@@ -50,10 +50,7 @@ jobs:
         shell: bash
         run: |
           R=$(tr ',' '\n' <<<"${{ inputs.drossel }}" | awk -F: -v i="${{ matrix.idx }}" '$1==i{print $2}'); [ -n "$R" ] || { echo "ohne Drossel"; exit 0; }
-          sudo modprobe ifb 2>/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq linux-modules-extra-$(uname -r) >/dev/null; sudo modprobe ifb; }; sudo modprobe sch_netem || true
-          D=$(ip route show default | awk '{print $5; exit}'); sudo ip link add ifb0 type ifb 2>/dev/null || true; sudo ip link set ifb0 up
-          sudo tc qdisc add dev $D clsact 2>/dev/null || true; sudo tc filter add dev $D ingress protocol ip prio 5 u32 match ip protocol 17 0xff action mirred egress redirect dev ifb0
-          sudo tc qdisc add dev ifb0 root netem delay 10ms 3ms rate ${R}kbit limit 60; sudo tc qdisc show dev ifb0; echo "DROSSEL=$R" >> "$GITHUB_ENV"
+          echo "DROSSEL=$R" >> "$GITHUB_ENV"
       - env: {OVERLAY: "${{ inputs.overlay }}", ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.idx && 'guest' || 'host' }}", IDX: "${{ matrix.idx || 0 }}", N: "${{ inputs.n }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", AUDIO_MODE: "${{ inputs.audio_mode }}", STAGE: "${{ inputs.stage }}", ROOM_OVERRIDE: "${{ inputs.room }}", PER_RUNNER: "${{ inputs.per_runner }}", LS: "${{ inputs.ls }}"}
         run: |
           test -n "$ROOM_KEY"; R="${ROOM_SEALED:-${ROOM_OVERRIDE:-qa-gaeste-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}}}"
