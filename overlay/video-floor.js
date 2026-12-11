@@ -26,12 +26,12 @@ export const FLOOR_BITS=.055;
 // would enlarge (0) and shrink (1) a picture (libwebrtc quality scaler, per codec). A calm picture (a teacher at the
 // instrument) is easy at very little bitrate. Below ROOM a larger picture fits, below CALM the frame rate climbs
 // whatever the bitrate, up to EASY it stays. Cloud, 11.12.2026, VP8: calm picture 360p25 at 123 kbit/s .3, film 1.0.
-export const ROOM=.18,CALM=.42,EASY=.7;
+export const ROOM=.25,CALM=.42,EASY=.7;
 const QP_MARKS={vp8:[29,95],h264:[24,37],h265:[24,37],vp9:[149,205],av1:[145,205]};
 // Short sides of the held picture between 360p and what the other rules allow.
 export const SIZES=[360,432,540,720];
 export const FPS_STEPS=[24,20,15,12,10,8,6,5];
-const RULE={startMs:12000,holdMs:20000,maxHoldMs:320000,relapseMs:60000,releaseKbit:600,roomKbit:120,growMs:6000,releaseRounds:3,upRounds:2,reached:.97};
+const RULE={startMs:12000,holdMs:20000,maxHoldMs:320000,relapseMs:60000,releaseKbit:600,roomKbit:150,growMs:6000,settleMs:7000,releaseRounds:3,upRounds:2,reached:.97};
 const shortOf=(w,h)=>w>0&&h>0?Math.min(w,h):null;
 // Scale that puts the short side at 360 (never enlarges; rounded down so that it is not 359).
 export function floorScale({width,height}={}){const short=shortOf(width,height);return short&&short>FLOOR_SHORT?Math.max(1,Math.floor(short/FLOOR_SHORT*100)/100):1;}
@@ -84,7 +84,7 @@ export class VideoFloor{
    this.hold(entry);entry.changedAt=now;entry.up=entry.good=0;entry.fps=strain!==null&&strain<CALM?FPS_STEPS[0]:kbit===null?15:floorFps(kbit,entry.size);return change('below-360p');
   }
   if(kbit===null)return null;
-  const budget=floorFps(kbit,entry.size),calm=strain!==null&&strain<CALM,fps=calm?Math.max(budget,FPS_STEPS[FPS_STEPS.indexOf(entry.fps)-1]??entry.fps):strain!==null&&strain<EASY?Math.max(budget,entry.fps):budget;
+  const budget=floorFps(kbit,entry.size),calm=strain!==null&&strain<CALM,fps=calm?Math.max(budget,FPS_STEPS[Math.max(0,FPS_STEPS.indexOf(entry.fps)-2)]):strain!==null&&strain<EASY?Math.max(budget,entry.fps):budget;
   if(entry.held&&now-entry.changedAt>=entry.wait){
    entry.good=kbit>=this.releaseKbit?entry.good+1:0;
    if(entry.good>=this.releaseRounds){entry.held=false;entry.reached=false;entry.since=now;entry.releasedAt=now;entry.good=entry.up=0;entry.fps=FPS_STEPS[0];return change('recovered');}
@@ -98,7 +98,8 @@ export class VideoFloor{
  resize(entry,{strain,kbit,now}){
   if(entry.short>entry.top)entry.short=Math.max(FLOOR_SHORT,entry.top);
   const sizes=[...SIZES.filter(size=>size<entry.top*.97),...(entry.top>FLOOR_SHORT?[entry.top]:[])],at=sizes.findIndex(size=>size>=entry.short-1);
-  if(entry.short>FLOOR_SHORT&&(strain!==null&&strain>=EASY||kbit<entry.sizeKbit*.6||entry.level>=2||at<0)){
+  // The key frame of a new size costs the quantizer for a moment: the first two rounds say nothing about the size.
+  if(entry.short>FLOOR_SHORT&&(strain!==null&&strain>=EASY&&now-entry.sizedAt>=this.settleMs||kbit<entry.sizeKbit*.6||entry.level>=2||at<0)){
    // A step that did not hold: the next one waits twice as long.
    entry.growWait=now-entry.grewAt<this.relapseMs?Math.min(entry.growWait*2,this.maxHoldMs):this.growMs;
    entry.short=kbit<entry.sizeKbit*.6||entry.level>=2||at<1?FLOOR_SHORT:sizes[at-1];entry.sizedAt=now;entry.sizeKbit=kbit;entry.easy=0;return 'smaller';

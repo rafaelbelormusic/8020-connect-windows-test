@@ -1,8 +1,8 @@
 diff --git a/public/app.js b/public/app.js
-index 90b121d3..a612f1bb 100644
+index 6114d7d2..faac1f59 100644
 --- a/public/app.js
 +++ b/public/app.js
-@@ -82,7 +82,7 @@ import {mountPrejoinBrowser} from './prejoin-browser.js';
+@@ -85,7 +85,7 @@ import {mountPrejoinBrowser} from './prejoin-browser.js';
  import {receiveVideoLimit,readVideoLimit,videoScale} from './video-limit.js';
  import {LinkWatch,linkWatchText} from './link-watch.js';
  import {LinkAdapt,linkLimit,linkAudioCap,reportedLink,linkAdaptText,linkAdaptPin} from './link-adapt.js';
@@ -11,7 +11,7 @@ index 90b121d3..a612f1bb 100644
  import {PcmLinkGate} from './pcm-link-gate.js';
  import {readHqRequest,hqSendPolicy,hqPolicyApplied,HqWishes} from './video-hq.js';
  import {PeerMediaRequests} from './peer-media-requests.js';
-@@ -126,6 +126,7 @@ import {recordingContainer,recordingPickerType} from './recording-format.js';
+@@ -129,6 +129,7 @@ import {recordingContainer,recordingPickerType} from './recording-format.js';
  import {configureVideoCodec} from './video-codecs.js';
  import {H264Send,readH264Flag,h264Scope} from './video-h264.js';
  import {VideoCeiling,readCeilingPin} from './video-ceiling.js';
@@ -19,7 +19,7 @@ index 90b121d3..a612f1bb 100644
  import {videoSendSnapshot,videoSendLabel,videoReceiveSnapshot} from './video-stats.js';
  import {requestCameraFormat} from './camera-format.js';
  import {requestMediaStream} from './media-request.js';
-@@ -566,6 +567,8 @@ function hdDegradeCheck(){
+@@ -572,6 +573,8 @@ function hdDegradeCheck(){
  }
  // ?h264=… is kept from the address as loaded (entering a room rewrites it); the stored switch 8020-h264 is read again on every use.
  var videoCeiling=new VideoCeiling();
@@ -28,7 +28,7 @@ index 90b121d3..a612f1bb 100644
  var h264Send=(search=>new H264Send({flag:()=>readH264Flag(search,(()=>{try{return localStorage;}catch{return null;}})()),screen:()=>{try{return localStorage.getItem('8020-h264-screen')==='on';}catch{return false;}},scope:h264Scope(navigator,{desktopApp:!!window.connectDesktop}),source:()=>({stored:(()=>{try{return localStorage.getItem('8020-h264');}catch(error){return 'error:'+error?.name;}})(),query:new URLSearchParams(search).get('h264')}),changed:()=>{if(!closed)for(const peer of peers.values())if(!peer.removing)void refreshVideoSenders(peer);}}))(location.search);
  // Weak-link steps are never silent: one line in the status strip while any link is held back.
  const linkAdaptStatus=document.createElement('p');linkAdaptStatus.id='link-adapt-status';linkAdaptStatus.hidden=true;$('quality').after(linkAdaptStatus);appNotices.addSource(linkAdaptStatus);
-@@ -717,7 +720,7 @@ function refreshVideoSenders(peer) {
+@@ -723,7 +726,7 @@ function refreshVideoSenders(peer) {
        // Weak link to this peer (link-adapt.js): its ceiling or pause wins over an HQ wish; the pause is announced like a stopped source.
        // A sender whose browser did not take the link's limit keeps its normal policy and is not asked again (peer.linkRefused).
        const link=typeof linkLimit==='function'&&!peer.linkRefused?.has(sender)?linkLimit(peer.linkAdapt?.level,selectedScreen?'screen':'camera'):null,linkKey=link?':'+(link.active===false?'off':link.maxBitrate):'';
@@ -37,7 +37,7 @@ index 90b121d3..a612f1bb 100644
          // Many guests (group-tier.js): camera only, after the weak link and an HQ wish; null with 1-2 guests.
          group=!link&&!hq&&!selectedScreen&&typeof groupVideoLimit==='function'&&typeof groupTier==='object'&&groupTier?groupVideoLimit(groupTier.tier,{self:session?.role,peer:peer.member?.role,hardware:typeof h264Send==='object'&&!!h264Send&&h264Send.hardwarePath(sender)}):null,
          maxBitrate=link?link.maxBitrate:group?group.maxBitrate:policy.maxBitrate,sendVideo=link?.active!==false&&(peer.member?.role!=='guest'||stageShows(guestPolicy.state.stage,session.id,screenMemory.trackId(track)));
-@@ -726,20 +729,23 @@ function refreshVideoSenders(peer) {
+@@ -732,20 +735,23 @@ function refreshVideoSenders(peer) {
        if(typeof h264Send==='object'&&h264Send&&sendVideo&&peer.pc.signalingState==='stable'){{const capture=track.getSettings?.()??{},fit=typeof videoScale==='function'&&typeof videoCeiling==='object'&&videoCeiling&&!selectedScreen?Math.max(hq?1:videoScale(track,peer.videoLimit),videoScale(track,videoCeiling.hardwareLimit(sender,{hq})),group?videoScale(track,group.long):1):1,even=value=>value>0?Math.max(2,2*Math.round(value/fit/2)):value,size={width:even(capture.width),height:even(capture.height),frameRate:capture.frameRate},note=data=>globalThis.connectSessionLog?.event('video-codec',{slot:typeof audioTimeline==='object'?audioTimeline.slot(peer.id):null,mid:String(mid).slice(0,8),...data});await h264Send.apply(sender,h264Send.want(sender,{kind:selectedScreen?'screen':'camera',level:peer.linkAdapt?.level??0,width:size.width,height:size.height,framerate:size.frameRate},note),note);if(sender.track!==track||peer.pc.signalingState==='closed')continue;}}
        // Camera only: ceiling from what the encoder really does (video-ceiling.js); the stricter of it and the receiver's own limit applies.
        const ceiling=!selectedScreen&&typeof videoCeiling==='object'&&videoCeiling&&typeof videoScale==='function'?videoCeiling.long(sender,{hq,expectHardware:typeof h264Send==='object'&&!!h264Send&&h264Send.hardwarePath(sender)}):null;
@@ -67,7 +67,7 @@ index 90b121d3..a612f1bb 100644
              peer.videoPolicyRetry?.delete(sender);
              if(testMode)peer.videoParameterOutcome=null;
            }else if(policy.state!=='pending')outcome=policy.state==='timed-out'?'timeout':'unconfirmed';
-@@ -2754,9 +2760,12 @@ p.iceInventory=iceCandidateSummary(stats);
+@@ -2775,9 +2781,12 @@ p.iceInventory=iceCandidateSummary(stats);
   p.videoPlaybackRecovery?.observe({connected:p.pc.connectionState==='connected',eligible:document.visibilityState==='visible',sources:p.videoState.sources.values(),transceivers:p.pc.getTransceivers(),stats,playbackFor:mid=>{const track=p.pc.getTransceivers().find(value=>value.mid===mid)?.receiver?.track,view=track? p.videoViews.get(track.id):null;return view&&!view.card?.hidden?view.element:null;}});
   p.videoRecovery?.observe({connected:p.pc.connectionState==='connected',eligible:session?.role==='host'&&p.member.role==='guest'&&p.videoRepair===true&&p.control?.readyState==='open',sources:p.videoState.sources.values(),transceivers:p.pc.getTransceivers(),stats,playbackFor:mid=>{if(document.visibilityState!=='visible')return null;const track=p.pc.getTransceivers().find(value=>value.mid===mid)?.receiver?.track;return track?p.videoViews.get(track.id)?.element??null:null;}});
   p.videoSendStats=videoSendSnapshot(stats,p.pc?.getTransceivers?.()??[]);
