@@ -7,7 +7,10 @@
 // So this sender is HELD at exactly 360p with 'maintain-resolution' while the link carries no more, and the
 // frame rate follows the bitrate (FPS_STEPS). Enough bitrate again: the browser decides as before.
 //  - The normal path (1-2 guests, healthy link) is not touched: nothing is written until the picture really fell
-//    below 360p, or never climbed there within startMs after the start.
+//    below 360p, or did not climb there within startMs although the bitrate stayed low. A slow climb with enough
+//    bitrate is left to the browser.
+//  - With three guests and more the picture starts at 360p instead of climbing from 180p, and is let go as soon as
+//    the bitrate allows.
 //  - A tier whose own size is 360p (group-tier.js) is held from the start; there is no room below it.
 //  - Sound first stays with link-adapt.js: its bitrate caps apply here too, and its level 3 pauses the camera.
 export const FLOOR_SHORT=360;
@@ -27,17 +30,21 @@ export class VideoFloor{
  constructor({now=()=>performance.now(),...rule}={}){this.now=now;Object.assign(this,RULE,rule);this.senders=new WeakMap();}
  entry(sender){let entry=this.senders.get(sender);if(!entry){entry={held:false,fps:FPS_STEPS[0],since:null,reached:false,up:0,good:0,wait:this.holdMs,changedAt:-Infinity,releasedAt:-Infinity};this.senders.set(sender,entry);}return entry;}
  // What this camera sender has to do now. scale: the scale every other rule asks for; level: step of
- // link-adapt.js for this link. Returns {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
- limit(sender,size,scale=1,{level=0}={}){
-  const entry=this.entry(sender),most=floorScale(size);entry.size=size;
+ // link-adapt.js for this link; group: a tier holds (3 guests and more). Returns {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
+ limit(sender,size,scale=1,{level=0,group=false}={}){
+  const fresh=!this.senders.has(sender),entry=this.entry(sender),most=floorScale(size);entry.size=size;
   // No other rule may ask for less than 360p either (a very wide camera within the tier's long side).
   const wanted=Math.min(scale,most),fixed=most>1&&wanted>=most*.95;
+  if(fresh&&group&&!fixed&&most>1){entry.held=true;entry.wait=0;entry.changedAt=this.now();entry.fps=FPS_STEPS[1];}
   // From step 2 on (150 kbit/s or paused) the link carries no more than 360p, and after a pause the browser would begin
   // again at 180p. Step 1 lifts the size of a 360p tier: the picture would fall right then.
   if(!entry.held&&!fixed&&(level>=2||level===1&&entry.fixed)){if(!entry.fixed)entry.fps=FPS_STEPS.find(step=>step<=10);entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
   entry.fixed=fixed;
   return entry.held||fixed?{scale:most,fps:entry.fps,hold:true}:{scale:wanted,fps:null,hold:false};
  }
+ // The frame rate of this sender is low on purpose: the judges of encoder and camera (video-h264.js, video-ceiling.js)
+ // must not take that for a fault.
+ slowed(sender){const entry=this.senders.get(sender);return!!entry&&(entry.held||entry.fixed===true)&&entry.fps<FPS_STEPS[0];}
  // Three-second round with this sender's row of videoSendSnapshot(). Returns {held,fps,reason,kbit} on a change.
  observe(sender,row){
   const entry=this.senders.get(sender),now=this.now();if(!entry||!row)return null;
@@ -48,8 +55,8 @@ export class VideoFloor{
   if(!entry.held&&!entry.fixed){
    if(short>=least){entry.reached=true;return null;}
    // Every call starts small and climbs within seconds: that is not a weak link yet.
-   if(!entry.reached&&now-entry.since<this.startMs)return null;
-   entry.wait=now-entry.releasedAt<this.relapseMs?Math.min(entry.wait*2,this.maxHoldMs):this.holdMs;
+   if(!entry.reached&&(now-entry.since<this.startMs||kbit>=this.releaseKbit))return null;
+   entry.wait=now-entry.releasedAt<this.relapseMs?Math.min(Math.max(entry.wait*2,this.holdMs),this.maxHoldMs):this.holdMs;
    entry.held=true;entry.changedAt=now;entry.up=entry.good=0;entry.fps=kbit===null?15:floorFps(kbit,entry.size);return change('below-360p');
   }
   if(kbit===null)return null;
