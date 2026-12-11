@@ -19,7 +19,7 @@ jobs:
         with: {name: media, path: sintel.mp4, retention-days: 1}
   call:
     needs: media
-    strategy: {fail-fast: false, max-parallel: 12, matrix: {variant: "${{ fromJSON(inputs.variants) }}", guests: "${{ fromJSON(inputs.guests) }}", net: "${{ fromJSON(inputs.nets) }}", n: "${{ fromJSON(inputs.runs) }}", bits: "${{ fromJSON(inputs.bits) }}", clip: "${{ fromJSON(inputs.clips) }}"}}
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {variant: "${{ fromJSON(inputs.variants) }}", guests: "${{ fromJSON(inputs.guests) }}", net: "${{ fromJSON(inputs.nets) }}", n: "${{ fromJSON(inputs.runs) }}", bits: "${{ fromJSON(inputs.bits) }}", clip: "${{ fromJSON(inputs.clips) }}"}}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

@@ -14,8 +14,13 @@
 //  - A tier whose own size is 360p (group-tier.js) is held from the start; there is no room below it.
 //  - Sound first stays with link-adapt.js: its bitrate caps apply here too, and its level 3 pauses the camera.
 export const FLOOR_SHORT=360;
-// Bits per pixel and frame the held picture needs at least; below it the frame rate goes down, not the size.
+// Bits per pixel and frame a moving picture needs; below it the frame rate goes down, not the size.
 export const FLOOR_BITS=.055;
+// A calm picture (a teacher at the instrument) needs far less. The encoder says so itself: its quantizer as a share of
+// the codec's scale. Below CALM the frame rate climbs whatever the bitrate, up to EASY it stays. Cloud measurement
+// 11.12.2026, 300 kbit/s link: calm picture 360p25 at 123 kbit/s with .38; film scenes .7 and more.
+export const CALM=.45,EASY=.6;
+const QP_MAX={vp8:127,h264:51,h265:51,vp9:255,av1:255};
 export const FPS_STEPS=[24,20,15,12,10,8,6,5];
 const RULE={startMs:12000,holdMs:20000,maxHoldMs:320000,relapseMs:60000,releaseKbit:600,releaseRounds:3,upRounds:2,reached:.97};
 const shortOf=(w,h)=>w>0&&h>0?Math.min(w,h):null;
@@ -25,6 +30,11 @@ export function floorScale({width,height}={}){const short=shortOf(width,height);
 export function floorFps(kbit,{width,height}={}){
  const scale=floorScale({width,height}),pixels=width>0&&height>0?width*height/scale/scale:640*360;
  const fps=kbit*1000/(pixels*FLOOR_BITS);return FPS_STEPS.find(step=>step<=fps)??FPS_STEPS.at(-1);
+}
+// Quantizer share of the frames encoded since the last round; null = the browser does not say.
+export function quantizerShare(row,last){
+ const max=QP_MAX[String(row?.codec??'').toLowerCase().replace('video/','')],frames=row?.framesEncoded-last?.frames,sum=row?.qpSum-last?.sum;
+ return max&&row.codec===last?.codec&&frames>0&&sum>=0?sum/frames/max:null;
 }
 export class VideoFloor{
  constructor({now=()=>performance.now(),...rule}={}){this.now=now;Object.assign(this,RULE,rule);this.senders=new WeakMap();}
@@ -38,7 +48,7 @@ export class VideoFloor{
   if(fresh&&group&&!fixed&&most>1){entry.held=true;entry.wait=0;entry.changedAt=this.now();entry.fps=FPS_STEPS[1];}
   // From step 2 on (150 kbit/s or paused) the link carries no more than 360p, and after a pause the browser would begin
   // again at 180p. Step 1 lifts the size of a 360p tier: the picture would fall right then.
-  if(!entry.held&&!fixed&&(level>=2||level===1&&entry.fixed)){if(!entry.fixed)entry.fps=FPS_STEPS.find(step=>step<=10);entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
+  if(!entry.held&&!fixed&&(level>=2||level===1&&entry.fixed)){if(!entry.fixed)entry.fps=entry.share!=null&&entry.share<CALM?FPS_STEPS[0]:FPS_STEPS.find(step=>step<=10);entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
   entry.fixed=fixed;
   return entry.held||fixed?{scale:most,fps:entry.fps,hold:true}:{scale:wanted,fps:null,hold:false};
  }
@@ -49,6 +59,7 @@ export class VideoFloor{
  observe(sender,row){
   const entry=this.senders.get(sender),now=this.now();if(!entry||!row)return null;
   const short=shortOf(row.encodedWidth,row.encodedHeight),source=shortOf(row.sourceWidth,row.sourceHeight),active=row.encodings?.every(e=>e.active!==false)!==false;
+  const share=quantizerShare(row,entry.last);entry.last={frames:row.framesEncoded,sum:row.qpSum,codec:row.codec};if(share!==null)entry.share=share;
   if(!active||!short||!source){entry.since=null;entry.up=entry.good=0;return null;}
   entry.since??=now;
   const kbit=Number.isFinite(row.targetBitrate)?row.targetBitrate/1000:null,least=Math.min(FLOOR_SHORT,source)*this.reached,change=reason=>({held:entry.held,fps:entry.held||entry.fixed?entry.fps:null,reason,kbit:kbit===null?null:Math.round(kbit)});
@@ -57,16 +68,16 @@ export class VideoFloor{
    // Every call starts small and climbs within seconds: that is not a weak link yet.
    if(!entry.reached&&(now-entry.since<this.startMs||kbit>=this.releaseKbit))return null;
    entry.wait=now-entry.releasedAt<this.relapseMs?Math.min(Math.max(entry.wait*2,this.holdMs),this.maxHoldMs):this.holdMs;
-   entry.held=true;entry.changedAt=now;entry.up=entry.good=0;entry.fps=kbit===null?15:floorFps(kbit,entry.size);return change('below-360p');
+   entry.held=true;entry.changedAt=now;entry.up=entry.good=0;entry.fps=share!==null&&share<CALM?FPS_STEPS[0]:kbit===null?15:floorFps(kbit,entry.size);return change('below-360p');
   }
   if(kbit===null)return null;
-  const fps=floorFps(kbit,entry.size);
+  const budget=floorFps(kbit,entry.size),calm=share!==null&&share<CALM,fps=calm?Math.max(budget,FPS_STEPS[FPS_STEPS.indexOf(entry.fps)-1]??entry.fps):share!==null&&share<EASY?Math.max(budget,entry.fps):budget;
   if(entry.held&&now-entry.changedAt>=entry.wait){
    entry.good=kbit>=this.releaseKbit?entry.good+1:0;
    if(entry.good>=this.releaseRounds){entry.held=false;entry.reached=false;entry.since=now;entry.releasedAt=now;entry.good=entry.up=0;entry.fps=FPS_STEPS[0];return change('recovered');}
   }
   if(fps<entry.fps){entry.fps=fps;entry.up=0;return change('bitrate');}
-  if(fps>entry.fps){entry.next=entry.up?Math.min(entry.next,fps):fps;if(++entry.up>=this.upRounds){entry.up=0;entry.fps=entry.next;return change('bitrate');}}else entry.up=0;
+  if(fps>entry.fps){entry.next=entry.up?Math.min(entry.next,fps):fps;if(++entry.up>=(calm?1:this.upRounds)){entry.up=0;entry.fps=entry.next;return change('bitrate');}}else entry.up=0;
   return null;
  }
 }
