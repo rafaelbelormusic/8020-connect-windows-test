@@ -14,7 +14,7 @@ jobs:
   media:
     runs-on: ubuntu-24.04
     steps:
-      - run: curl -sfL --retry 10 --retry-all-errors --retry-delay 12 https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4 -o sintel.mp4
+      - run: curl -sfL --connect-timeout 10 --max-time 60 https://media.w3.org/2010/05/sintel/trailer_hd.mp4 -o sintel.mp4 || curl -sfL --max-time 60 https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4 -o sintel.mp4; ls -l sintel.mp4
       - uses: actions/upload-artifact@v4
         with: {name: media, path: sintel.mp4, retention-days: 1}
   call:
