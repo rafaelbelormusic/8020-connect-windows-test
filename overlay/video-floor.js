@@ -26,12 +26,15 @@ export function floorFps(kbit,{width,height}={}){
 export class VideoFloor{
  constructor({now=()=>performance.now(),...rule}={}){this.now=now;Object.assign(this,RULE,rule);this.senders=new WeakMap();}
  entry(sender){let entry=this.senders.get(sender);if(!entry){entry={held:false,fps:FPS_STEPS[0],since:null,reached:false,up:0,good:0,wait:this.holdMs,changedAt:-Infinity,releasedAt:-Infinity};this.senders.set(sender,entry);}return entry;}
- // What this camera sender has to do now. scale: the scale every other rule asks for. Returns
- // {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
- limit(sender,size,scale=1){
+ // What this camera sender has to do now. scale: the scale every other rule asks for; weak: link-adapt.js holds this
+ // link back. Returns {scale,fps,hold}; hold: keep the size (maintain-resolution); fps null = no cap from here.
+ limit(sender,size,scale=1,{weak=false}={}){
   const entry=this.entry(sender),most=floorScale(size);entry.size=size;
   // No other rule may ask for less than 360p either (a very wide camera within the tier's long side).
-  const wanted=Math.min(scale,most),fixed=most>1&&wanted>=most*.95;entry.fixed=fixed;
+  const wanted=Math.min(scale,most),fixed=most>1&&wanted>=most*.95;
+  // The weak-link steps lift the tier's size: without this the picture would fall below 360p right then.
+  if(entry.fixed&&!fixed&&weak&&!entry.held){entry.held=true;entry.wait=this.holdMs;entry.changedAt=this.now();entry.up=entry.good=0;}
+  entry.fixed=fixed;
   return entry.held||fixed?{scale:most,fps:entry.fps,hold:true}:{scale:wanted,fps:null,hold:false};
  }
  // Three-second round with this sender's row of videoSendSnapshot(). Returns {held,fps,reason,kbit} on a change.
@@ -55,7 +58,7 @@ export class VideoFloor{
    if(entry.good>=this.releaseRounds){entry.held=false;entry.reached=false;entry.since=now;entry.releasedAt=now;entry.good=entry.up=0;entry.fps=FPS_STEPS[0];return change('recovered');}
   }
   if(fps<entry.fps){entry.fps=fps;entry.up=0;return change('bitrate');}
-  if(fps>entry.fps){if(++entry.up>=this.upRounds){entry.up=0;entry.fps=FPS_STEPS[FPS_STEPS.indexOf(entry.fps)-1]??fps;return change('bitrate');}}else entry.up=0;
+  if(fps>entry.fps){entry.next=entry.up?Math.min(entry.next,fps):fps;if(++entry.up>=this.upRounds){entry.up=0;entry.fps=entry.next;return change('bitrate');}}else entry.up=0;
   return null;
  }
 }
