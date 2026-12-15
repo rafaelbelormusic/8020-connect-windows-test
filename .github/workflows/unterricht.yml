@@ -13,6 +13,7 @@ on:
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste)
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
+      ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
@@ -36,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4

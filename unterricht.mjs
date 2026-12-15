@@ -3,11 +3,11 @@
 // Writes out/ut-<role>.json (room name masked); unterricht-report.mjs evaluates all of them. Measurement hook: unterricht-hook.js.
 import fs from 'node:fs';import path from 'node:path';
 const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
-const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190));
+const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus';
 const FREQ={host:440,linux:550,windows:660,mac:770},GUESTS=['linux','windows','mac'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac'};
 // schedule in seconds after START (the report reads it from the JSON)
-const S=(()=>{const ton=[150,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
- return {join:0,leave:25,admit:120,ton,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
+const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
+ return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
@@ -54,7 +54,7 @@ try{
 if(ROLE==='host'){
  await at(-45);await D.goto(BASE+'/');await inject();await ready();await fill(NAME.host,ROOM);await D.click('#enter-room');
  for(let i=0;i<120&&!(await st())?.inCall;i++)await sleep(500);say('HOST IM RAUM',await st());await kick();
- await policy({waitingRoom:true});await policy({audioMode:'opus'});
+ await policy({waitingRoom:true});await policy({audioMode:TON_MODE});res.tonModus=TON_MODE;
  // waiting room: count the waiting guests until the admit time, then admit with the real button (API only as a fallback)
  const waiting=()=>D.ev(()=>[...document.querySelectorAll('#waiting-dialog button')].filter(b=>/^Hereinlassen/.test(b.textContent)).length).catch(()=>-1);
  res.warteraum.verlauf=[];while(Date.now()<START+S.admit*1000){res.warteraum.verlauf.push([+rel(),await waiting()]);await sleep(3000);}
@@ -62,7 +62,9 @@ if(ROLE==='host'){
  while(Date.now()<START+(S.ton[0]-10)*1000){const n=await D.ev(()=>{let n=0;for(const b of document.querySelectorAll('#waiting-dialog button'))if(/^Hereinlassen/.test(b.textContent)){b.click();n++;}return n;}).catch(()=>0);if(n){admitted+=n;say('hereingelassen',n);res.warteraum.verlauf.push([+rel(),-n]);}await sleep(3000);}
  res.warteraum.hereingelassen=admitted;say('MIKROFON-HAKEN',await D.ev(()=>({gum:__ut.gum,mix:!!__ut.mix,spk:__ut.spk})));
  startPoll();await at(S.ton[0]);await clock('ton');
- await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));
+ await at(S.ton[1]-40);say('GASTGEBER STILL',await D.ev(()=>__ut.mute(true)));
+ if(TON_MODE!=='opus'){await at(S.ton[1]+1);await policy({audioMode:'opus'});}
+ await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));await D.ev(()=>__ut.mute(false));
  await at(S.lat[1]+3);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
  await at(S.speechAt);await policy({audioMode:'speech'});
  await at(S.end);await D.ev(()=>__ut.music(false));await clock('ende');await poll();await hookInfo();

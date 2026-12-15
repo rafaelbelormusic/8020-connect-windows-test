@@ -12,8 +12,9 @@ const sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;r
 const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))];};const r1=x=>x==null?null:Math.round(x*10)/10,r2=x=>x==null?null:Math.round(x*100)/100;
 const rows=(ch,a,b)=>(ch?.rows||[]).filter(r=>r[0]>=T(a)&&r[0]<T(b));
 // who is on a received channel: its frequency in the tone phase, nearest nominal within 25 Hz
-const who=ch=>{const f=med(rows(ch,S.ton[0],S.ton[1]).filter(r=>r[2]).map(r=>r[2]));if(!f)return null;let best=null;for(const [k,v] of Object.entries(FREQ))if(Math.abs(f-v)<25&&(!best||Math.abs(f-v)<Math.abs(f-FREQ[best])))best=k;return best;};
-const chanOf=(J,peer)=>{let best=null;for(const [k,c] of Object.entries(J.chs||{}))if(c.info?.remote&&who(c)===peer){const n=rows(c,S.ton[0],S.ton[1]).length;if(!best||n>best[2])best=[k,c,n];}return best?{key:best[0],ch:best[1]}:null;};
+const who=ch=>{const f=med(rows(ch,S.ton[0],S.still?S.still[0]:S.ton[1]).filter(r=>r[2]).map(r=>r[2]));if(!f)return null;let best=null;for(const [k,v] of Object.entries(FREQ))if(Math.abs(f-v)<25&&(!best||Math.abs(f-v)<Math.abs(f-FREQ[best])))best=k;return best;};
+const chanOf=(J,peer)=>{const r=chanOf0(J,peer);if(r||J!==H)return r;const known=new Set(GUESTS.map(g=>chanOf0(H,g)?.key).filter(Boolean)),rest=Object.entries(H.chs||{}).filter(([k,c])=>c.info?.remote&&!known.has(k)&&rows(c,S.ton[0],S.ton[1]).length),miss=GUESTS.filter(g=>!chanOf0(H,g));return rest.length===1&&miss.length===1&&miss[0]===peer?{key:rest[0][0],ch:rest[0][1],geraten:true}:null;};
+const chanOf0=(J,peer)=>{let best=null;for(const [k,c] of Object.entries(J.chs||{}))if(c.info?.remote&&who(c)===peer){const n=rows(c,S.ton[0],S.ton[1]).length;if(!best||n>best[2])best=[k,c,n];}return best?{key:best[0],ch:best[1]}:null;};
 const checks=[],add=(gruppe,was,soll,ist,ok,info=false)=>checks.push({gruppe,was,soll,ist,ok:ok===null?null:!!ok,info});
 const out={build:H.build,base:H.base,start:new Date(START).toISOString(),sched:S,teilnehmer:{},ergebnisse:{}};
 for(const [k,J] of Object.entries(R))out.teilnehmer[k]={browser:J.browser,ua:J.ua,quelle:J.quelle,haken:J.hook,ende:J.ende,fehler:J.fehler?.slice(0,5)};
@@ -23,14 +24,18 @@ for(const g of GUESTS){const W=R[g].warteraum||{},st=(R[g].states||[]).filter(s=
  add('Warteraum',`${g}: Wartezeit bis Einlass`,'≥ 60 s',W.gewartetS!=null?W.gewartetS+' s':'—',W.gewartetS>=60);
  add('Warteraum',`${g}: eingelassen und drin geblieben`,'eingelassen, 0 Aussetzer',`${W.eingelassen?'eingelassen':'NICHT eingelassen'}, ${drops} von ${st.length} Proben draußen, Ende ${R[g].ende_zustand?.inCall?'im Raum':'nicht im Raum'}`,W.eingelassen&&drops===0&&st.length>0&&R[g].ende_zustand?.inCall);}
 // ---------- 2 sound: level both ways, pitch, round trip, audio clock
-const pitch=(ch,nom)=>{const all=rows(ch,S.ton[0],S.ton[1]),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom)),inn=c.filter(x=>Math.abs(x)<=10).length;return {n:c.length,innen10ct:c.length?Math.round(100*inn/c.length):null,fenster:all.length,luecken:all.filter(r=>r[5]).length,spruenge:all.reduce((a,r)=>a+(r[6]||0),0),median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
+const pitch=(ch,nom,a=S.ton[0],b=S.still?S.still[0]:S.ton[1])=>{const all=rows(ch,a,b),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom)),inn=c.filter(x=>Math.abs(x)<=10).length;return {n:c.length,innen10ct:c.length?Math.round(100*inn/c.length):null,fenster:all.length,luecken:all.filter(r=>r[5]).length,spruenge:all.reduce((a,r)=>a+(r[6]||0),0),median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
- const lvG=med(rows(hc?.ch,S.ton[0],S.ton[1]).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],S.ton[1]).map(r=>r[1]));
- add('Ton',`${g} hört Gastgeber (Pegel)`,'> −40 dBFS',lvG!=null?r1(lvG)+' dBFS':'kein Kanal',lvG>-40);
- add('Ton',`Gastgeber hört ${g} (Pegel)`,'> −40 dBFS',lvH!=null?r1(lvH)+' dBFS':'kein Kanal',lvH>-40);
- const ownOf=J=>Object.values(J.chs||{}).find(c=>c.info?.own),p1=pitch(hc?.ch,FREQ.host),p2=pitch(gc?.ch,FREQ[g]),b1=pitch(ownOf(H),FREQ.host),b2=pitch(ownOf(G),FREQ[g]);out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2,bodenSenderHost:b1,bodenSenderGast:b2};
+ const tEnd=S.still?S.still[0]:S.ton[1],lvG=med(rows(hc?.ch,S.ton[0],tEnd).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],tEnd).map(r=>r[1]));
+ add('Ton',`${g} hört Gastgeber (Pegel)`,'> −40 dBFS',lvG!=null?r1(lvG)+' dBFS':'kein Kanal',lvG!=null&&lvG>-40);
+ add('Ton',`Gastgeber hört ${g} (Pegel)`,'> −40 dBFS',lvH!=null?r1(lvH)+' dBFS'+(gc?.geraten?' (Kanal per Ausschluss, Ton nicht erkennbar)':''):'kein Kanal',lvH!=null&&lvH>-40);
+ const ownOf=J=>Object.values(J.chs||{}).find(c=>c.info?.own),p1=pitch(hc?.ch,FREQ.host),p2=pitch(gc?.ch,FREQ[g]),b1=pitch(ownOf(H),FREQ.host),b2=pitch(ownOf(G),FREQ[g]);
+ // guest alone (host silent, last 40 s of the tone phase): what an echo filter that holds the guest back while the host sounds costs
+ if(S.still){const p3=pitch(gc?.ch,FREQ[g],S.still[0]+3,S.still[1]),lv3=med(rows(gc?.ch,S.still[0]+3,S.still[1]).map(r=>r[1]));out.ergebnisse['gastAllein_'+g]={pegel:r1(lv3),tonhoehe:p3};
+  add('Tonhöhe',`${g}→Gastgeber, Gastgeber still (${S.still[1]-S.still[0]-3} s)`,'> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct',p3.n?`${r1(lv3)} dBFS, ${p3.median} ct, ${p3.innen10ct} % in ±10 ct, SD ${p3.sd} ct`:(lv3!=null?r1(lv3)+' dBFS, ':'')+'keine Fenster',lv3!=null&&lv3>-40&&p3.n>=20&&Math.abs(p3.median)<=10&&p3.innen10ct>=90);}
+ out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2,bodenSenderHost:b1,bodenSenderGast:b2};
  for(const [lbl,p,nom,b] of [[`Gastgeber→${g}`,p1,FREQ.host,b1],[`${g}→Gastgeber`,p2,FREQ[g],b2]])
-  add('Tonhöhe',`${lbl} ${nom} Hz über ${S.ton[1]-S.ton[0]} s`,'|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 150 Fenster',p.n?`${p.median} ct, ${p.innen10ct} % in ±10 ct, SD ${p.sd} ct (Sender selbst ${b.sd??'—'} ct), max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=150&&Math.abs(p.median)<=10&&p.innen10ct>=90);
+  add('Tonhöhe',`${lbl} ${nom} Hz über ${(S.still?S.still[0]:S.ton[1])-S.ton[0]} s, beide spielen`,'|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster',p.n?`${p.median} ct, ${p.innen10ct} % in ±10 ct, SD ${p.sd} ct (Sender selbst ${b.sd??'—'} ct), max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=120&&Math.abs(p.median)<=10&&p.innen10ct>=90);
  // round trip: host click (own channel) -> guest answers on hearing it -> answer on the guest's channel at the host
  const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
  // the guest's own reaction (host click heard -> answer in its own outgoing mix, same clock) is taken off

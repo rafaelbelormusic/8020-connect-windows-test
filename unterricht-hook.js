@@ -54,7 +54,7 @@ function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  M.musicG=c.createGain();M.musicG.gain.value=0;M.musicG.connect(M.sum);
  if(CFG.music){const raw=atob(CFG.music),n=raw.length>>1,b=c.createBuffer(1,n,48000),d=b.getChannelData(0);for(let i=0;i<n;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);d[i]=((hi<<24>>16)|lo)/32768;}const src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(M.musicG);src.start();}
  const nb=c.createBuffer(1,Math.round(.0025*c.sampleRate),c.sampleRate),nd=nb.getChannelData(0);let seed=7;for(let i=0;i<nd.length;i++){seed=(seed*1103515245+12345)&0x7fffffff;nd[i]=(seed/0x7fffffff*2-1)*.7;}
- M.click=()=>{const s=c.createBufferSource();s.buffer=nb;s.connect(M.sum);s.start();};
+ M.click=(after=0)=>{const s=c.createBufferSource();s.buffer=nb;s.connect(M.sum);s.start(after?c.currentTime+after:0);};
  M.devSrc=[];U.mix=M;channel('eigen',M.sum,{own:true});channel('schleife',M.echo,{loop:true});
  // speaker source: the app's own output (see connect hook); without one (app plays through media elements), the received tracks
  M.spkIn=c.createGain();M.spkIn.connect(M.dl);for(const p of pendingSpk)p();pendingSpk.length=0;
@@ -84,7 +84,7 @@ U.loop=on=>{if(!U.mix)return 'kein mixer';if(on&&U.spk==='keine')U.spkFallback()
 U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.gain.value=on?0:1;return true;};
 U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
 // guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)
-U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click();U.responses++;};return true;};
+U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click(.15);U.responses++;};return true;};
 U.take=()=>{const o={};for(const [k,s] of U.chs){o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
 U.clock=()=>({perf:performance.now(),ctx:U.ctx?U.ctx.currentTime:null,app:U.appCtx.map(c=>c.currentTime),sr:U.sr,state:U.ctx?.state,appState:U.appCtx.map(c=>c.state)});
 U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connectionState!=='connected')continue;const o={pc:i,vi:[],vo:[],ai:0,codec:null};
