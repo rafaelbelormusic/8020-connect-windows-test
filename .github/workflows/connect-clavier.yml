@@ -17,7 +17,11 @@ jobs:
           curl -sSfLo c.zip https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.96-universal.zip
           ditto -x -k c.zip /Applications && rm c.zip
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
-          for s in kTCCServiceMicrophone kTCCServiceCamera kTCCServiceScreenCapture; do sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','com.paparafa.connect',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true; done
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceMicrophone kTCCServiceCamera kTCCServiceScreenCapture kTCCServiceAccessibility kTCCServiceAppleEvents; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}"}
         run: node connect-clavier.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-clv-$ROOM_KEY-${{ github.run_id }}" "${{ inputs.url }}"
       - if: always()

@@ -1,6 +1,6 @@
 // Clavier inside the real Connect browser (installed app on a macOS runner): host opens the shared browser,
 // a headless Chrome guest joins, the Clavier tab must ask "Womit spielst du?" and get the microphone through the lobby.
-import {spawn} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
+import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
 const [exe,room,url]=process.argv.slice(2),B='https://connect.8020musicschool.com';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
 setTimeout(()=>{say('TIMEOUT');process.exit(1);},20*60000);
@@ -9,6 +9,21 @@ async function cdp(port,match,tries=90){for(let i=0;i<tries;i++){try{const t=(aw
   const click=async sel=>{const at=JSON.parse(await ev(`JSON.stringify((()=>{const b=[...document.querySelectorAll('button')].find(b=>${sel});if(!b)return null;const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})())`)??'null');if(!at)return false;for(const type of['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:at[0],y:at[1],button:'left',clickCount:1});return true;};
   return{send,ev,click,url:t.url};}}catch{}await wait(1000);}throw Error('no target');}
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],{stdio:['ignore','pipe','pipe']});let n=0;for(const s of[app.stdout,app.stderr])s.on('data',d=>{if(n++<40)say('APP',String(d).trim().slice(0,200));});
+const osa=src=>{try{return execFileSync('osascript',['-e',src],{encoding:'utf8',timeout:20000}).trim();}catch(e){return 'OSAERR '+String(e.stderr??e.message).slice(0,160);}};
+await wait(8000);for(const b of ['Cancel','Abbrechen'])say('first-run',b,osa(`tell application "System Events" to tell process "8020 Connect"
+ repeat with w in windows
+  try
+   click button "${b}" of sheet 1 of w
+   return "clicked"
+  end try
+  try
+   click button "${b}" of w
+   return "clicked"
+  end try
+ end repeat
+end tell
+return "none"`));
+say('targets',JSON.stringify((await(await fetch('http://127.0.0.1:9333/json/list')).json()).map(t=>[t.type,t.url.slice(0,60)])));
 const H=await cdp(9333,t=>t.type==='page'&&t.url.startsWith(B));say('host page',H.url);await wait(20000);
 await H.ev("document.getElementById('prejoin-browser-open')?.click()");await wait(6000);
 await H.ev(`(()=>{for(const [k,v] of [['name','QA-Lehrer'],['room','${room}']]){const n=document.getElementById(k);if(n){n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);
