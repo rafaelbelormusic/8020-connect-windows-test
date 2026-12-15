@@ -3,8 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       url: {default: 'https://www.8020musicschool.com/piano-app/'}
+      # true: installed stable app + PR rafaelbelormusic/8020-connect#376 (desktop/browser-tabs-window.cjs: 'midiSysex'
+      # allowed like 'midi'), patched into app.asar. false: unpatched stable app (= main for this file).
+      midi_fix: {default: 'false'}
 permissions: {contents: read}
-concurrency: {group: connect-clavier}
+concurrency: {group: "connect-clavier-${{ inputs.midi_fix }}"}
 jobs:
   mac:
     runs-on: macos-15
@@ -22,6 +25,20 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
           done
+      - name: patch PR 376 (midiSysex) into app.asar
+        if: inputs.midi_fix == 'true'
+        run: |
+          A="/Applications/8020 Connect.app/Contents/Resources"
+          npx -y @electron/asar@3 extract "$A/app.asar" app
+          node -e '
+            const fs=require("fs"),f="app/desktop/browser-tabs-window.cjs",s=fs.readFileSync(f,"utf8");
+            const a="new Set([\x27fullscreen\x27,\x27midi\x27])",b="new Set([\x27fullscreen\x27,\x27midi\x27,\x27midiSysex\x27])";
+            const n=s.split(a).length-1;if(n!==1){console.error("expected 1 match, got "+n);process.exit(1);}
+            fs.writeFileSync(f,s.replace(a,b));console.log("patched:",b);'
+          npx -y @electron/asar@3 pack app "$A/app.asar" && rm -rf app
+          codesign --force --deep -s - "/Applications/8020 Connect.app" || true
+      - name: virtual MIDI keyboard (CoreMIDI source "QA Keyboard")
+        run: swiftc -O -o midi-keyboard midi-keyboard.swift
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}"}
         run: node connect-clavier.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-clv-$ROOM_KEY-${{ github.run_id }}" "${{ inputs.url }}"
       - if: always()
