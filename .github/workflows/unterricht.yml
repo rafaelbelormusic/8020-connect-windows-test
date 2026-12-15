@@ -5,7 +5,7 @@ name: unterricht
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 on:
   push:
-    branches: [unterricht-gesamt]
+    branches: [unterricht-gesamt-nie]
     paths: [.github/workflows/unterricht.yml]
   workflow_dispatch:
     inputs:
@@ -77,7 +77,7 @@ jobs:
           sudo safaridriver --enable && safaridriver --version && echo "SAFARI $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"; exit 0
       - if: matrix.g.browser == 'chrome'
         shell: bash
-        run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
+        run: node gaeste-media.mjs media && node unterricht-media.mjs media 550
       - shell: bash
         env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media

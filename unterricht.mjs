@@ -4,7 +4,7 @@
 import fs from 'node:fs';import path from 'node:path';
 const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
 const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus';
-const FREQ={host:440,linux:550,windows:660,mac:770},GUESTS=['linux','windows','mac'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac'};
+const FREQ={host:440,linux:660,windows:550,mac:770},GUESTS=['linux','windows','mac'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac'};
 // schedule in seconds after START (the report reads it from the JSON)
 const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
  return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
