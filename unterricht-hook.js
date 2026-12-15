@@ -1,0 +1,95 @@
+// Page hook of the lesson test (unterricht.mjs). Works in Chrome, Firefox and Safari; installed before the app
+// loads (Playwright) or right after every page load before the join click (Safari over WebDriver).
+// Config in window.__utCfg: {role, freq, source:'device'|'osc', music:<base64 s16 48 kHz mono>|null}
+//
+// Microphone: getUserMedia is wrapped. The real device track (Chrome: fake device playing a WAV tone; Safari/Firefox:
+// their test devices) still opens with the app's constraints; the app gets a track from a small mixer instead:
+//   own tone (device track or oscillator) + clicks + music (host) + "speaker" loop (guest) -> MediaStreamDestination.
+// getSettings/getConstraints/applyConstraints/label of that track are those of the real device track.
+// Speaker loop: everything the app connects to its AudioContext destination is also sent here (delay 15 ms, -6 dB),
+// i.e. a laptop speaker that the laptop microphone hears. Digital and linear: no room, no browser echo canceller.
+// Analysis: every received audio track, the own outgoing mix and the loop are measured in 1 s windows
+// (level dBFS, frequency by interpolated zero crossings, clicks) on one AudioContext clock.
+(()=>{if(window.__ut)return;
+const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0};
+const EV=(...a)=>{if(U.ev.length<300)U.ev.push([Date.now(),...a]);};
+addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
+// peer connections (prototype patch also catches connections made after a late install)
+for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);EV('pc',U.pcs.length-1);}return f.apply(this,a);};}
+const AC=window.AudioContext||window.webkitAudioContext;
+const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
+U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
+// ---------- analysis channel: 1 s windows on the shared clock
+const BUF=512;
+function channel(key,node,info){const c=ac();if(U.chs.has(key))return U.chs.get(key);
+ const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
+ const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null};
+ sp.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),sr=c.sampleRate,t0=e.playbackTime-BUF/sr;
+  const dr=Math.sqrt(s.dHist.reduce((a,b)=>a+b,0)/s.dHist.length),thr=Math.max(.03,10*dr),h=Math.max(.001,.25*Math.min(...s.pHist));
+  for(let i=0;i<x.length;i++){const v=x[i],d=v-s.prev,av=v<0?-v:v;s.q+=v*v;s.d2+=d*d;if(av>s.pk)s.pk=av;
+   if((d>thr||d<-thr)&&t0+i/sr-s.lastClick>.4){s.lastClick=t0+i/sr;s.clk++;s.clicks.push([+s.lastClick.toFixed(5),Date.now()]);if(s.onClick)try{s.onClick();}catch{}}
+   if(v<-h)s.armed=true;else if(s.armed&&v>=0&&s.prev<0){const tc=s.g+i-1+s.prev/(s.prev-v);if(s.tf<0)s.tf=tc;s.tl=tc;s.cnt++;s.armed=false;}
+   s.prev=v;}
+  s.g+=x.length;s.n+=x.length;
+  if(s.n>=sr){const db=s.q>0?10*Math.log10(s.q/s.n):-150,f=s.cnt>2&&s.tl-s.tf>.5*sr&&!s.clk?(s.cnt-1)*sr/(s.tl-s.tf):null;
+   s.rows.push([Date.now(),+db.toFixed(1),f===null?null:+f.toFixed(3),s.clk,+(20*Math.log10(s.pk||1e-8)).toFixed(1)]);
+   s.dHist.push(s.d2/s.n);if(s.dHist.length>5)s.dHist.shift();if(!s.clk){s.pHist.push(s.pk);if(s.pHist.length>3)s.pHist.shift();}
+   s.n=0;s.q=0;s.pk=0;s.d2=0;s.cnt=0;s.tf=-1;s.tl=-1;s.clk=0;}};
+ U.chs.set(key,s);EV('kanal',key);return s;}
+// received audio tracks: one channel per track, scanned every 2 s
+const playing=new Set();
+setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==='closed')return;for(const r of pc.getReceivers()){const t=r.track;if(!t||t.kind!=='audio'||t.readyState!=='live')continue;const key='pc'+i+':'+t.id.slice(0,8);if(U.chs.has(key))continue;
+ // Chrome only feeds remote WebRTC audio into Web Audio while the track also plays in a media element (muted here)
+ if(!playing.has(t.id)){playing.add(t.id);try{const a=new Audio();a.muted=true;a.srcObject=new MediaStream([t]);a.play().catch(()=>{});}catch{}}
+ try{channel(key,U.ctx.createMediaStreamSource(new MediaStream([t])),{pc:i,remote:true});}catch(e){EV('kanal-fehler',String(e.message||e));}}});},2000);
+// ---------- mixer behind getUserMedia
+function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
+ M.out=c.createMediaStreamDestination();M.sum=c.createGain();M.sum.connect(M.out);
+ M.tone=c.createGain();M.tone.connect(M.sum);M.dev=c.createGain();M.dev.connect(M.tone);
+ M.osc=c.createOscillator();M.osc.frequency.value=CFG.freq||440;const og=c.createGain();og.gain.value=CFG.source==='osc'?.3:0;M.osc.connect(og);og.connect(M.tone);M.osc.start();
+ M.echo=c.createGain();M.echo.gain.value=0;M.dl=c.createDelay(1);M.dl.delayTime.value=.015;M.dl.connect(M.echo);M.echo.connect(M.sum);
+ M.musicG=c.createGain();M.musicG.gain.value=0;M.musicG.connect(M.sum);
+ if(CFG.music){const raw=atob(CFG.music),n=raw.length>>1,b=c.createBuffer(1,n,48000),d=b.getChannelData(0);for(let i=0;i<n;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);d[i]=((hi<<24>>16)|lo)/32768;}const src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(M.musicG);src.start();}
+ const nb=c.createBuffer(1,Math.round(.0025*c.sampleRate),c.sampleRate),nd=nb.getChannelData(0);let seed=7;for(let i=0;i<nd.length;i++){seed=(seed*1103515245+12345)&0x7fffffff;nd[i]=(seed/0x7fffffff*2-1)*.7;}
+ M.click=()=>{const s=c.createBufferSource();s.buffer=nb;s.connect(M.sum);s.start();};
+ M.devSrc=[];U.mix=M;channel('eigen',M.sum,{own:true});channel('schleife',M.echo,{loop:true});
+ // speaker source: the app's own output (see connect hook); without one (app plays through media elements), the received tracks
+ M.spkIn=c.createGain();M.spkIn.connect(M.dl);for(const p of pendingSpk)p();pendingSpk.length=0;
+ return M;}
+const pendingSpk=[],spkDone=new WeakSet();
+function tapApp(ctx){if(spkDone.has(ctx))return null;spkDone.add(ctx);U.appCtx.push(ctx);const d=ctx.createMediaStreamDestination();
+ const hook=()=>{try{const s=U.ctx.createMediaStreamSource(d.stream);s.connect(U.mix.spkIn);U.spk='app-ausgabe';EV('lautsprecher','app',ctx.sampleRate);}catch(e){EV('lautsprecher-fehler',String(e.message||e));}};
+ if(U.mix)hook();else pendingSpk.push(hook);return d;}
+const taps=new WeakMap(),oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
+AudioNode.prototype.connect=function(dest,...r){const x=oc.call(this,dest,...r);try{if(dest instanceof AudioDestinationNode&&dest.context!==U.ctx){let d=taps.get(dest.context);if(!d){d=tapApp(dest.context);if(d)taps.set(dest.context,d);}if(d)oc.call(this,d,r[0]??0);}}catch(e){EV('connect-fehler',String(e.message||e));}return x;};
+AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const d=taps.get(a[0].context);if(d)od.call(this,d);}}catch{}return od.apply(this,a);};
+U.spkFallback=()=>{if(U.spk!=='keine'||!U.mix)return U.spk;for(const pc of U.pcs)for(const r of pc.getReceivers())if(r.track?.kind==='audio'&&r.track.readyState==='live'){try{U.ctx.createMediaStreamSource(new MediaStream([r.track])).connect(U.mix.spkIn);}catch{}}U.spk='empfangsspuren';EV('lautsprecher','empfangsspuren');return U.spk;};
+const md=navigator.mediaDevices,G=md.getUserMedia.bind(md);
+md.getUserMedia=async c=>{const s=await G(c);if(!c||!c.audio)return s;const real=s.getAudioTracks()[0];if(!real)return s;U.gum++;
+ const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
+ const t=M.out.stream.getAudioTracks()[0].clone();
+ for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
+ Object.defineProperty(t,'applyConstraints',{configurable:true,value:o=>real.applyConstraints(o)});Object.defineProperty(t,'label',{configurable:true,get:()=>real.label});
+ const st=t.stop.bind(t);Object.defineProperty(t,'stop',{configurable:true,value:()=>{st();real.stop();}});
+ EV('mikrofon',U.gum,real.label.slice(0,40),JSON.stringify(c.audio).slice(0,120));U.micLabel=real.label;
+ const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{const q=v.getSettings();U.camSettings=[q.width,q.height,q.frameRate];}catch{}}
+ return new MediaStream([t,...s.getVideoTracks()]);};
+// ---------- controls for the runner
+U.mute=on=>{if(U.mix)U.mix.tone.gain.value=on?0:1;return !!U.mix;};
+U.loop=on=>{if(!U.mix)return 'kein mixer';if(on&&U.spk==='keine')U.spkFallback();U.mix.echo.gain.value=on?.5:0;return U.spk;};
+U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.gain.value=on?0:1;return true;};
+U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
+// guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)
+U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click();U.responses++;};return true;};
+U.take=()=>{const o={};for(const [k,s] of U.chs){o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
+U.clock=()=>({perf:performance.now(),ctx:U.ctx?U.ctx.currentTime:null,app:U.appCtx.map(c=>c.currentTime),sr:U.sr,state:U.ctx?.state,appState:U.appCtx.map(c=>c.state)});
+U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connectionState!=='connected')continue;const o={pc:i,vi:[],vo:[],ai:0,codec:null};
+ try{const st=await pc.getStats();st.forEach(r=>{const k=r.kind||r.mediaType;if(r.type==='inbound-rtp'&&k==='video')o.vi.push([r.frameWidth||0,r.frameHeight||0,r.framesDecoded||0,r.timestamp]);
+  else if(r.type==='outbound-rtp'&&k==='video'&&r.frameWidth)o.vo.push([r.frameWidth,r.frameHeight,r.framesEncoded||0,r.timestamp]);
+  else if(r.type==='inbound-rtp'&&k==='audio'){o.ai+=r.packetsReceived||0;o.codec=(st.get(r.codecId)||{}).mimeType||o.codec;}});}catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
+U.state=()=>{let ss={};try{ss=JSON.parse(sessionStorage.getItem('8020-session')||'{}');}catch{}return {inCall:document.body.classList.contains('in-call'),waiting:ss.waiting===true,role:ss.role||null,mode:document.getElementById('mode')?.value??null,path:location.pathname,tap:!!document.querySelector('.tap-to-start-button')&&document.querySelector('.tap-to-start')?.hidden===false,status:(document.getElementById('app-status-message')?.textContent||'').slice(0,160),ctx:U.ctx?.state||null};};
+// a real click target that (re)starts the audio contexts where the browser needs a gesture (Safari)
+const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>U.kick();document.body.append(b);};
+if(document.body)addKick();else addEventListener('DOMContentLoaded',addKick);
+})();

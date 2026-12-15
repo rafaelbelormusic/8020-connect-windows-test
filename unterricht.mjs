@@ -1,0 +1,93 @@
+// Lesson test ("Unterrichts-Gesamttest"): one host and one guest per operating system in one room, on a shared wall clock.
+// ROLE=host|linux|windows|mac BROWSER=chrome|firefox|safari START=<epoch ms> TON=<s> BASE=<url> node unterricht.mjs <room> <mediaDir>
+// Writes out/ut-<role>.json (room name masked); unterricht-report.mjs evaluates all of them. Measurement hook: unterricht-hook.js.
+import fs from 'node:fs';import path from 'node:path';
+const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
+const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190));
+const FREQ={host:440,linux:550,windows:660,mac:770},GUESTS=['linux','windows','mac'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac'};
+// schedule in seconds after START (the report reads it from the JSON)
+const S=(()=>{const ton=[150,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
+ return {join:0,leave:25,admit:120,ton,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
+const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
+const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
+const res={role:ROLE,browser:BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[]};
+try{res.build=(await (await fetch(BASE+'/build-commit.txt')).text()).trim().slice(0,40);}catch(e){res.build='?';}
+const HOOK=fs.readFileSync(new URL('./unterricht-hook.js',import.meta.url),'utf8');
+const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salamander.wav',import.meta.url));let o=12;while(o<b.length-8&&b.toString('ascii',o,o+4)!=='data')o+=8+b.readUInt32LE(o+4);return b.subarray(o+8,o+8+b.readUInt32LE(o+4)).toString('base64');})():null;
+const source=BR==='chrome'?'device':'osc';// Chrome: fake device plays ton.wav; Firefox/Safari: tone from an oscillator in the page
+const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music})};\n`+HOOK;
+res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
+let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();
+
+// ---------- driver: Playwright (Chrome, Firefox) or WebDriver (Safari); one command at a time
+let D,lock=Promise.resolve();const one=f=>{const p=lock.then(f,f);lock=p.catch(()=>{});return p;};
+if(BR==='safari'){const {Builder,By}=await import('selenium-webdriver');let d;for(let k=1;;k++){try{d=await new Builder().forBrowser('safari').build();break;}catch(e){if(k>=3)throw e;say('Safari-Start fehlgeschlagen',String(e.message).slice(0,90));await sleep(8000);}}
+ D={ev:(f,a)=>one(()=>d.executeScript(`return (${f.toString()})(arguments[0])`,a)),raw:s=>one(()=>d.executeScript(s)),goto:u=>one(()=>d.get(u)),click:sel=>one(async()=>(await d.findElement(By.css(sel))).click()),close:()=>d.quit()};
+ await D.goto('about:blank').catch(()=>{});}
+else{const pw=await import('playwright');const eng=BR==='firefox'?pw.firefox:pw.chromium;
+ const b=await eng.launch(BR==='firefox'?{firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true,'media.autoplay.default':0,'media.autoplay.block-webaudio':false}}:{channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',`--use-file-for-fake-video-capture=${MD}/cam.y4m`,`--use-file-for-fake-audio-capture=${MD}/ton.wav`,'--autoplay-policy=no-user-gesture-required','--mute-audio']});
+ const c=await b.newContext({viewport:{width:1280,height:850},...(BR==='chrome'?{permissions:['camera','microphone']}:{})});
+ // switch the fast way off: audio stays on RTP, so every received track can be measured on its own
+ await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);const p=await c.newPage();p.on('pageerror',e=>res.fehler.length<30&&res.fehler.push(String(e.message).slice(0,160)));
+ D={ev:(f,a)=>one(()=>p.evaluate(f,a)),raw:s=>one(()=>p.evaluate(s)),goto:u=>one(()=>p.goto(u)),click:sel=>one(()=>p.click(sel,{timeout:10000})),close:()=>b.close()};}
+const inject=async()=>{for(let i=0;i<20;i++){try{if(await D.ev(()=>!!window.__ut))return true;if(BR==='safari')await D.raw("try{localStorage.setItem('8020-fast-way','0')}catch(e){};"+SRC);}catch(e){}await sleep(500);}return false;};
+const st=()=>D.ev(()=>window.__ut?.state()).catch(()=>null);
+const kick=()=>D.click('#ut-kick').catch(()=>D.ev(()=>window.__ut?.kick()).catch(()=>{}));
+const policy=async body=>{const r=await D.ev(async b=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;let last='';for(let v=0;v<30;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,...b})});if(r.ok)return 'ok';last=r.status;}return 'nein '+last;},body).catch(e=>'fehler '+String(e.message).slice(0,80));res.policy.push([+rel(),body,r]);say('Raumregel',body,r);return r;};
+const ready=async()=>{for(let i=0;i<80;i++){if(await D.ev(()=>{const b=document.getElementById('enter-room'),f=document.getElementById('room-form');return !!b&&!b.disabled&&typeof(f&&f.onsubmit)==='function';}).catch(()=>false))return true;await sleep(500);}return false;};
+const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getElementById(k);if(e&&v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}};set('name',n);if(r)set('room',r);return true;},[name,room||null]);
+async function poll(){try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
+ try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
+ const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100)]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
+const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.clock.push({label,t:Date.now(),...c});}catch{}};
+let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
+async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length}));}catch{}
+ fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
+
+try{
+if(ROLE==='host'){
+ await at(-45);await D.goto(BASE+'/');await inject();await ready();await fill(NAME.host,ROOM);await D.click('#enter-room');
+ for(let i=0;i<120&&!(await st())?.inCall;i++)await sleep(500);say('HOST IM RAUM',await st());await kick();
+ await policy({waitingRoom:true});await policy({audioMode:'opus'});
+ // waiting room: count the waiting guests until the admit time, then admit with the real button (API only as a fallback)
+ const waiting=()=>D.ev(()=>[...document.querySelectorAll('#waiting-dialog button')].filter(b=>/^Hereinlassen/.test(b.textContent)).length).catch(()=>-1);
+ res.warteraum.verlauf=[];while(Date.now()<START+S.admit*1000){res.warteraum.verlauf.push([+rel(),await waiting()]);await sleep(3000);}
+ res.warteraum.vorEinlass=await waiting();let admitted=0;
+ while(Date.now()<START+(S.ton[0]-10)*1000){const n=await D.ev(()=>{let n=0;for(const b of document.querySelectorAll('#waiting-dialog button'))if(/^Hereinlassen/.test(b.textContent)){b.click();n++;}return n;}).catch(()=>0);if(n){admitted+=n;say('hereingelassen',n);res.warteraum.verlauf.push([+rel(),-n]);}await sleep(3000);}
+ res.warteraum.hereingelassen=admitted;say('MIKROFON-HAKEN',await D.ev(()=>({gum:__ut.gum,mix:!!__ut.mix,spk:__ut.spk})));
+ startPoll();await at(S.ton[0]);await clock('ton');
+ await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));
+ await at(S.lat[1]+3);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
+ await at(S.speechAt);await policy({audioMode:'speech'});
+ await at(S.end);await D.ev(()=>__ut.music(false));await clock('ende');await poll();
+ await at(S.close);const ended=await D.ev(async()=>{document.getElementById('leave')?.click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('dialog button')].find(x=>/Für alle beenden/.test(x.textContent));if(b){b.click();return 'für alle beendet';}return 'kein Knopf';}).catch(e=>'fehler');res.raumEnde=ended;say('RAUM',ended);
+}else{
+ const link=BASE+'/room/'+ROOM,W=res.warteraum;
+ const join=async label=>{await inject();await kick();const ok=await ready();await fill(NAME[ROLE]);await D.click('#enter-room').catch(e=>say('Klick',String(e.message).slice(0,80)));let s=null;
+  for(let i=0;i<120;i++){s=await st();if(s&&(s.waiting||s.inCall))break;await sleep(500);}W[label]={s:+rel(),bereit:ok,wartet:!!s?.waiting,imRaum:!!s?.inCall&&!s?.waiting};say('BEITRITT',label,W[label]);return s;};
+ await at(S.join);await D.goto(link);await join('anklopfen1');
+ // "Verlassen" while waiting: where does the guest land?
+ await at(S.leave);await D.ev(()=>{window.__utAlt=1;}).catch(()=>{});let how='knopf';try{await D.click('#leave');}catch{how='js';await D.ev(()=>document.getElementById('leave')?.click()).catch(()=>{});}
+ await sleep(1200);const dlg=await D.ev(()=>{const d=[...document.querySelectorAll('dialog[open]')].find(x=>/verlassen/i.test(x.textContent));if(!d)return null;const b=[...d.querySelectorAll('button')].find(x=>/Verlassen/.test(x.textContent));const t=d.querySelector('h2')?.textContent||'';if(b)b.click();return t;}).catch(()=>null);
+ // the old document carries a mark; wait for the new one (same path is the expected outcome, so the path alone says nothing)
+ let neu=false;for(let i=0;i<40&&!neu;i++){await sleep(500);neu=await D.ev(()=>!window.__utAlt).catch(()=>false);}
+ await sleep(2500);const p=await D.ev(()=>location.pathname).catch(()=>'?');
+ W.verlassen={klick:how,dialog:dlg,neueSeite:neu,pfad:mask(p),ziel:p==='/room/'+ROOM?'raumlink':p==='/'||p===''?'startseite':'anderes',eigenerRaum:await D.ev(()=>{try{return JSON.parse(sessionStorage.getItem('8020-session')||'{}').role||null;}catch{return null;}}).catch(()=>null)};say('VERLASSEN',W.verlassen);
+ if(W.verlassen.ziel!=='raumlink')await D.goto(link);
+ await join('anklopfen2');const since=Date.now();
+ let s=null;for(;Date.now()<START+(S.ton[0]+60)*1000;){s=await st();if(s?.inCall&&!s.waiting)break;await sleep(1000);}
+ W.eingelassen=!!(s?.inCall&&!s.waiting);W.gewartetS=+((Date.now()-since)/1000).toFixed(1);say('EINLASS',W.eingelassen,'gewartet',W.gewartetS,'s');await kick();
+ startPoll();await at(S.ton[0]);await clock('ton');
+ // round trip: answer the clicks on the host's channel (the received channel nearest to 440 Hz in the tone phase)
+ await at(S.lat[0]-3);await poll();const hk=Object.entries(res.chs).filter(([,c])=>c.info?.remote).map(([k,c])=>[k,median(c.rows.filter(r=>r[0]>=START+S.ton[0]*1000&&r[2]).map(r=>r[2]))]).filter(([,f])=>f).sort((a,b)=>Math.abs(a[1]-440)-Math.abs(b[1]-440))[0];
+ res.hostKanal=hk||null;say('HOST-KANAL',hk,'antwortet',hk?await D.ev(k=>__ut.respond(k),hk[0]):false);
+ await at(S.lat[1]);await D.ev(()=>__ut.respond(null)).catch(()=>{});
+ await at(S.lat[1]+3);say('EIGENER TON STUMM',await D.ev(()=>__ut.mute(true)));
+ for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);await at(b);await D.ev(()=>__ut.loop(false));}
+ await at(S.end);await D.ev(()=>__ut.mute(false));await clock('ende');await poll();res.ende_zustand=await st();
+ await at(S.close+5);
+}
+await finish('ok');process.exit(0);
+}catch(e){say('FEHLER',e.stack?.slice(0,400));res.fehler.push(String(e.message).slice(0,300));await finish('fehler');process.exit(1);}
