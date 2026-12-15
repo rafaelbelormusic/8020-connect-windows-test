@@ -36,7 +36,7 @@ jobs:
         run: |
           A="/Applications/8020 Connect.app/Contents/Resources"
           clang -fobjc-arc -framework Foundation -framework ApplicationServices -O2 -o "$A/native/connect-control-macos" mac-patch/control-macos.m
-          npx -y @electron/asar@3 extract "$A/app.asar" app && cp mac-patch/control-authority.cjs app/desktop/control-authority.cjs && npx -y @electron/asar@3 pack app "$A/app.asar" --unpack-dir "{node_modules/**/*.node,native}" && rm -rf app
+          npx -y @electron/asar@3 extract "$A/app.asar" app && cp mac-patch/control-authority.cjs app/desktop/control-authority.cjs && npx -y @electron/asar@3 pack app "$A/app.asar" && rm -rf app
           codesign --force --deep -s - "/Applications/8020 Connect.app" || true
       - name: grant Accessibility + Screen Recording
         run: |
