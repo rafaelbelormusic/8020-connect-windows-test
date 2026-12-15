@@ -1,0 +1,54 @@
+name: guide-shots
+# Screenshots for the student guide "8020 Connect einrichten" (German macOS + Windows).
+on:
+  workflow_dispatch:
+    inputs:
+      patch: {default: 'true'}    # true: control dialog/indicator from mac-patch/ (Freitag-Branch) instead of 0.2.96
+      windows: {default: 'true'}
+permissions: {contents: read}
+concurrency: {group: guide-shots}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: German UI + runner tools may record/steer
+        run: |
+          defaults write -g AppleLanguages -array de-DE de
+          defaults write -g AppleLocale de_DE
+          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de
+          killall cfprefsd || true
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in "/usr/bin/osascript:1" "/bin/bash:1" "/usr/sbin/screencapture:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServiceAppleEvents; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - name: download like a student
+        run: |
+          F=$(curl -sSf https://connect.8020musicschool.com/releases/stable/downloads.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).downloads.mac.file))")
+          echo "file $F"; curl -sSfLo "$HOME/Downloads/$F" "https://connect.8020musicschool.com/releases/stable/$F"; echo "PKG=$HOME/Downloads/$F" >> $GITHUB_ENV
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", PATCH: "${{ inputs.patch }}"}
+        run: |
+          R="qa-guide-$ROOM_KEY-${{ github.run_id }}"
+          CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node guide-host.mjs "$R" > host.log 2>&1 &
+          node guide-shots.mjs "$PKG" "$R"
+      - if: always()
+        run: cat host.log || true; screencapture -x out/zz-end.png || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: guide-mac, path: out/*.png, if-no-files-found: ignore}
+  windows:
+    if: inputs.windows == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: ./win-shots.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: guide-windows, path: out/*.png, if-no-files-found: ignore}
