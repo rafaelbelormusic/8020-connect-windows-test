@@ -33,6 +33,11 @@ say('after wheel',await ev(on));for(const q of [[.2,.5],[.5,.5],[.1,.7]])say('el
 for(let i=0;i<60;i++){const q=at(.3+(i%10)*.04,.2+(i%6)*.08);await mouse('mouseMoved',q);await wait(40);await mouse('mousePressed',q);await wait(40);await mouse('mouseReleased',q);await wait(60);}say('60 clicks, control',await ev(on));
 await mouse('mousePressed',at(.5,.99));await mouse('mouseReleased',at(.5,.99));await wait(300);
 for(const [c,k] of [['KeyH','h'],['KeyA','a'],['KeyL','l'],['KeyL','l'],['KeyO','o']]){await key('keyDown',c,k);await wait(30);await key('keyUp',c,k);await wait(60);}if(!await ev(on))bye(1);say('typed hallo',await status(),'control',await ev(on),'notice',await ev("document.querySelector('#notice')?.textContent"),'lease gaps',await ev('JSON.stringify(window.__g??null)'));await shot('w2.png');
+if(process.env.EXTRA==='true'){const c=at(.5,.5);await mouse('mousePressed',c,{button:'right'});await wait(60);await mouse('mouseReleased',c,{button:'right'});await wait(300);
+ for(const [code,k] of [['F5','F5'],['IntlBackslash','<'],['Numpad7','7']]){await key('keyDown',code,k);await wait(40);await key('keyUp',code,k);await wait(120);}
+ await key('keyDown','MetaLeft','Meta',4);await wait(40);await key('keyDown','KeyC','c',4);await wait(80);await key('keyUp','MetaLeft','Meta');await wait(200);
+ await key('keyDown','Escape','Escape');await wait(40);await key('keyUp','Escape','Escape');await wait(400);say('extra keys sent, control still',await ev(on));
+ await key('keyDown','KeyX','x');await wait(40);await key('keyUp','KeyX','x');await wait(300);}
 await key('keyDown','ShiftLeft','Shift',8);say('shift held');await wait(20000);say('still',await ev(on));await press();await wait(1500);say('host stop, control',await ev(on));
 await wait(22000);await press();await until(on,'granted 2',95000);say('granted 2');await key('keyDown','ShiftLeft','Shift',8);const y=Date.now()+45000;while(Date.now()<y&&await ev(on))await wait(300);say('guest ended, control',await ev(on),await status());await key('keyUp','ShiftLeft','Shift');
 await wait(8000);await press();await until(on,'granted 3',95000);await wait(5000);await key('keyDown','ShiftLeft','Shift',8);await wait(3000);say('killing host with shift held, control',await ev(on));await shot('w5.png');bye(0);

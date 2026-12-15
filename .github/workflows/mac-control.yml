@@ -1,0 +1,58 @@
+name: mac-control
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {default: 'speech'}
+      patch: {default: 'false'}   # true: helper + control files from mac-patch/ (branch under test) instead of the released ones
+      extra: {default: 'false'}   # true: host also sends production keys (F5, <>, Cmd+C, Escape, right click)
+permissions: {contents: read}
+concurrency: {group: mac-control}
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", MODE: "${{ inputs.mode }}", EXTRA: "${{ inputs.extra }}"}
+        run: mkdir -p out && test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node host.mjs "qa-mac-$ROOM_KEY-${{ github.run_id }}" out
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: host-shots, path: out/*.png, if-no-files-found: ignore}
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: install Connect
+        run: |
+          curl -sSfLo c.zip https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.96-universal.zip
+          ditto -x -k c.zip /Applications && rm c.zip
+      - name: patch branch under test
+        if: inputs.patch == 'true'
+        run: |
+          A="/Applications/8020 Connect.app/Contents/Resources"
+          clang -fobjc-arc -framework Foundation -framework ApplicationServices -O2 -o "$A/native/connect-control-macos" mac-patch/control-macos.m
+          npx -y @electron/asar@3 extract "$A/app.asar" app && cp mac-patch/control-authority.cjs app/desktop/control-authority.cjs && npx -y @electron/asar@3 pack app "$A/app.asar" --unpack-dir "{node_modules/**/*.node,native}" && rm -rf app
+          codesign --force --deep -s - "/Applications/8020 Connect.app" || true
+      - name: grant Accessibility + Screen Recording
+        run: |
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
+          for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+          echo "helper probe: $("$H" --probe)"
+      - run: swiftc -O -o target-mac target-mac.swift
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}"}
+        run: node guest-mac.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-mac-$ROOM_KEY-${{ github.run_id }}"
+      - if: always()
+        run: screencapture -x shot.png || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: mac-shot, path: shot.png, if-no-files-found: ignore}
