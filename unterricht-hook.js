@@ -66,7 +66,8 @@ function tapApp(ctx){if(spkDone.has(ctx))return null;spkDone.add(ctx);U.appCtx.p
 const taps=new WeakMap(),oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
 AudioNode.prototype.connect=function(dest,...r){const x=oc.call(this,dest,...r);try{if(dest instanceof AudioDestinationNode&&dest.context!==U.ctx){let d=taps.get(dest.context);if(!d){d=tapApp(dest.context);if(d)taps.set(dest.context,d);}if(d)oc.call(this,d,r[0]??0);}}catch(e){EV('connect-fehler',String(e.message||e));}return x;};
 AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const d=taps.get(a[0].context);if(d)od.call(this,d);}}catch{}return od.apply(this,a);};
-U.spkFallback=()=>{if(U.spk!=='keine'||!U.mix)return U.spk;for(const pc of U.pcs)for(const r of pc.getReceivers())if(r.track?.kind==='audio'&&r.track.readyState==='live'){try{U.ctx.createMediaStreamSource(new MediaStream([r.track])).connect(U.mix.spkIn);}catch{}}U.spk='empfangsspuren';EV('lautsprecher','empfangsspuren');return U.spk;};
+U.spkFallback=(force)=>{if(!U.mix||U.spk==='empfangsspuren'||U.spk!=='keine'&&!force)return U.spk;for(const pc of U.pcs)for(const r of pc.getReceivers())if(r.track?.kind==='audio'&&r.track.readyState==='live'){try{U.ctx.createMediaStreamSource(new MediaStream([r.track])).connect(U.mix.spkIn);}catch{}}U.spk='empfangsspuren';EV('lautsprecher','empfangsspuren',!!force);return U.spk;};
+U.loopLevel=()=>{const s=[...U.chs.values()].find(c=>c.info?.loop);return s?.rows.at(-1)?.[1]??null;};
 const md=navigator.mediaDevices,G=md.getUserMedia.bind(md);
 md.getUserMedia=async c=>{const s=await G(c);if(!c||!c.audio)return s;const real=s.getAudioTracks()[0];if(!real)return s;U.gum++;
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}

@@ -87,7 +87,9 @@ if(ROLE==='host'){
  res.hostKanal=hk||null;say('HOST-KANAL',hk,'antwortet',hk?await D.ev(k=>__ut.respond(k),hk[0]):false);
  await at(S.lat[1]);await D.ev(()=>__ut.respond(null)).catch(()=>{});
  await at(S.lat[1]+3);say('EIGENER TON STUMM',await D.ev(()=>__ut.mute(true)));
- for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);await at(b);await D.ev(()=>__ut.loop(false));}
+ for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);
+  // the app's own output can stay silent in a browser (seen: Firefox); then the received tracks are the speaker, noted in the result
+  await sleep(4000);const lv=await D.ev(()=>__ut.loopLevel()).catch(()=>null);if(lv!=null&&lv<-60){const w=await D.ev(()=>__ut.spkFallback(true));(res.lautsprecherWechsel??=[]).push([label,lv,w]);say('LAUTSPRECHER STUMM',lv,'-> ',w);}await at(b);await D.ev(()=>__ut.loop(false));}
  await at(S.end);await D.ev(()=>__ut.mute(false));await clock('ende');await poll();await hookInfo();res.ende_zustand=await st();
  await at(S.close+5);
 }
