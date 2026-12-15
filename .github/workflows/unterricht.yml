@@ -14,6 +14,7 @@ on:
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
+      macos: {default: "macos-15"}  # Mac-Runner (Ausweich: macos-14, macos-15-intel), wenn macos-15 keinen Platz hat
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
@@ -23,9 +24,9 @@ jobs:
     outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}"}
     steps:
       - id: p
-        env: {ONLY: "${{ inputs.only }}"}
+        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}"}
         run: |
-          all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"macos-15","browser":"safari"}]'
+          all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
           echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
   host:
