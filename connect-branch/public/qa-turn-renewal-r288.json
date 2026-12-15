@@ -1,0 +1,198 @@
+{
+  "at": "2026-10-30T23:12:49.259509+00:00",
+  "state": "Actual relay/relay UDP failure reproduced in two own Mac0.2.3/Firefox159 calls; diagnostic-only hooks published. Product role correction not implemented or accepted.",
+  "scope": "Selected relay route verified from actual receiver statistics. No measured acoustic continuity, WAN pupil reproduction or general dropout-free claim.",
+  "firstTrial": {
+    "events": [
+      {
+        "atMs": 95206.39999997616,
+        "kind": "negotiation-error",
+        "reason": "extmap-reassignment",
+        "slot": 2
+      },
+      {
+        "atMs": 95207.30000007153,
+        "kind": "requested",
+        "reason": "negotiation-failed",
+        "slot": 2
+      },
+      {
+        "atMs": 95282.20000004768,
+        "kind": "rebuilt",
+        "reason": "remote-reset",
+        "slot": 2
+      },
+      {
+        "atMs": 142048.30000007153,
+        "kind": "ice-refresh",
+        "reason": "restart-required",
+        "slot": 2
+      },
+      {
+        "atMs": 142211.20000004768,
+        "kind": "negotiation-error",
+        "reason": "ssl-role",
+        "slot": 2
+      },
+      {
+        "atMs": 142211.5,
+        "kind": "requested",
+        "reason": "negotiation-failed",
+        "slot": 2
+      },
+      {
+        "atMs": 142469.5,
+        "kind": "rebuilt",
+        "reason": "remote-reset",
+        "slot": 2
+      }
+    ],
+    "beforeReceiverPeers": 2,
+    "afterReceiverPeers": 3,
+    "note": "Separate extmap-reassignment occurred earlier during source activation; not attributed to credential renewal."
+  },
+  "tracedTrial": {
+    "routeBefore": null,
+    "routeAfter": {
+      "localType": "relay",
+      "remoteType": "relay",
+      "protocol": "udp",
+      "rtt": 0.037
+    },
+    "refreshAt": 1793401776769,
+    "firefoxGeneratedAnswer": {
+      "kind": "description-operation",
+      "at": 1793401776834,
+      "action": "createAnswer",
+      "phase": "confirmed",
+      "state": "have-remote-offer",
+      "before": {
+        "local": {
+          "type": "answer",
+          "roles": [
+            "passive",
+            "active",
+            "active"
+          ]
+        },
+        "remote": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ]
+        }
+      },
+      "description": {
+        "type": "answer",
+        "roles": [
+          "active",
+          "active",
+          "active"
+        ]
+      },
+      "local": {
+        "type": "answer",
+        "roles": [
+          "passive",
+          "active",
+          "active"
+        ]
+      },
+      "remote": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ]
+      }
+    },
+    "macRejectedAnswer": {
+      "kind": "description-operation",
+      "at": 1793401776932,
+      "action": "setRemoteDescription",
+      "phase": "failed",
+      "state": "have-local-offer",
+      "before": {
+        "local": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ]
+        },
+        "remote": {
+          "type": "answer",
+          "roles": [
+            "passive",
+            "active",
+            "active"
+          ]
+        }
+      },
+      "description": {
+        "type": "answer",
+        "roles": [
+          "active",
+          "active",
+          "active"
+        ]
+      },
+      "local": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ]
+      },
+      "remote": {
+        "type": "answer",
+        "roles": [
+          "passive",
+          "active",
+          "active"
+        ]
+      },
+      "error": "ssl-role"
+    },
+    "millisecondsRefreshToRejection": 163,
+    "macPeerInstances": 2,
+    "firefoxPeerInstances": 2,
+    "receiverRtpIdentities": [
+      "71ac07f6",
+      "d34ff3c1"
+    ]
+  },
+  "software": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "preservation": {
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "oldMainPid": 27735,
+    "newMainPid": 28614,
+    "singleMain": true,
+    "permissionsGranted": 4,
+    "originalSourcesAndRoomRestored": true,
+    "ownRoomsEnded": 2,
+    "ownFirefoxTabClosed": true
+  },
+  "privateReceiptSha256": {
+    "8020-receiver-r284-1793401833531.json": "f10563f8bec6083548107eafc193ba2100ba0f2df78e494aa91be705207afe4f",
+    "firefox-before.json": "25bded926b61226dc86de8bbfbf42f99698446fce6fb242d20b908d433783075",
+    "firefox-after.json": "c75a525932f36b93b64540e788f7e8791736b68eb16a727592e90b9ad5fd75a1",
+    "firefox-trace.json": "eef87e1589219d023afed251564148a2ad297e95e234e8a2c7b3ea1d1a76e21e",
+    "8020-Audio-Pruefung-2026-10-30T23-04-51-030Z.json": "a05e4a212e9ed399456b1da3feae3a7ef023a990babd42455efee7416e1a2215"
+  },
+  "next": "Reproduce the role-changing generated answer in the local-description regression. Preserve established BUNDLE transport roles on generated answers only when DTLS association identity is unchanged; leave new or changed associations to browser negotiation. Verify actual TURN renewal again before product deployment. Investigate earlier extmap error separately.",
+  "references": [
+    "https://www.rfc-editor.org/rfc/rfc8842.html#section-6",
+    "https://w3c.github.io/webrtc-pc/#dom-rtcpeerconnection-setconfiguration"
+  ]
+}

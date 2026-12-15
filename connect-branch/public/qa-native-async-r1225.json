@@ -1,0 +1,242 @@
+{
+  "revision": "r1225",
+  "date": "2026-11-03",
+  "stage": "Private native sender candidate only; no desktop/web product update",
+  "result": "Network-worker separation prevents blocked SDK sends from halting encoding; actual WAN candidate has0missing capture blocks but receive quality remains rejected",
+  "productAccepted": false,
+  "baseline": {
+    "runId": "825ddb85-053d-4976-941e-00b1e904428b",
+    "transportGatePassed": true,
+    "normalSourceStop": true,
+    "normalReceiverStop": true,
+    "remoteNormalStop": true,
+    "receivedPackets": 13745,
+    "localMissingBlocks": 163,
+    "localMissingFrames": 10432,
+    "sourceClockResidualMs": 18.666666666671517,
+    "encodedPackets": 13788,
+    "sendQueue": null,
+    "sourceProcessingMaxUs": 174764,
+    "networkCallMaxUs": 67801,
+    "latePackets": 3915,
+    "concealedFrames": 534072,
+    "decodedFrames": 1713672,
+    "concealedFractionIncludingStartupShutdown": 0.3116535719787684,
+    "receiverQueueDrops": 0,
+    "caughtUpFrames": 28760,
+    "callbackBudgetOverruns": 2,
+    "silentOutputEverySampleZero": true,
+    "outputSettingsRestored": true,
+    "hashes": {
+      "helper": "1141081b602029a29805dd4e5d9576db145ab6de7b2fe4c3aaac226731d01ac1",
+      "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+      "receiveBinary": "cfea4e70f24569b28d79eb8cb8fdfeb901d7857a21a9ed037f98c0691f633452",
+      "stimulus": "e64a2abe93d150cb9c34d2fe2f611cc1791fcbd0c0fc74f035e3d757139e3f3e",
+      "harness": "bd9a40542263113603d39c1e286b952b756c3ebc87b28f954b3b5e4f19b16d09"
+    }
+  },
+  "candidate": {
+    "runId": "9e2543d8-a3b2-458c-84cc-7ba04e8b2318",
+    "transportGatePassed": true,
+    "normalSourceStop": true,
+    "normalReceiverStop": true,
+    "remoteNormalStop": true,
+    "receivedPackets": 13302,
+    "localMissingBlocks": 0,
+    "localMissingFrames": 0,
+    "sourceClockResidualMs": 7.275957614183426e-12,
+    "encodedPackets": 13889,
+    "sendQueue": {
+      "accepted": 13845,
+      "fullDrops": 44,
+      "staleDrops": 127,
+      "sendCallsAccepted": 13717,
+      "sendCallsFailed": 0,
+      "shutdownDrops": 1,
+      "capacity": 4,
+      "maximumQueuedAgeUs": 5000
+    },
+    "sourceProcessingMaxUs": 12321,
+    "networkCallMaxUs": 15173,
+    "latePackets": 3884,
+    "concealedFrames": 601320,
+    "decodedFrames": 1712400,
+    "concealedFractionIncludingStartupShutdown": 0.351156271899089,
+    "receiverQueueDrops": 159,
+    "caughtUpFrames": 24800,
+    "callbackBudgetOverruns": 0,
+    "silentOutputEverySampleZero": true,
+    "outputSettingsRestored": true,
+    "hashes": {
+      "helper": "1141081b602029a29805dd4e5d9576db145ab6de7b2fe4c3aaac226731d01ac1",
+      "binary": "ec029a5b5838ab071951c60091a9f8d68135ee3b10b1513bd306b7951ea56545",
+      "receiveBinary": "cfea4e70f24569b28d79eb8cb8fdfeb901d7857a21a9ed037f98c0691f633452",
+      "stimulus": "e64a2abe93d150cb9c34d2fe2f611cc1791fcbd0c0fc74f035e3d757139e3f3e",
+      "harness": "92a59ea133349da86666f7b988ea61463eaa2dcb6c2a504fca0aaf2c776902c5"
+    }
+  },
+  "controlledRegression": {
+    "legacyEncoderBlocked": true,
+    "asyncEncoderContinued": true,
+    "fixedCapacity": 4,
+    "queueAgePolicyUs": 5000,
+    "staleDiscardAndFreshResume": true,
+    "copiedPacketLifetimeAndIdleShutdown": true,
+    "addressAndUndefinedSanitizersPassed": true,
+    "factoryTestsPassed": 31,
+    "rendererCannotEnable": true,
+    "initialFactoryTestWiringErrorExcluded": true,
+    "initialPrivateBuildErrorCorrectedBeforeLaunch": true
+  },
+  "qualifiedLatency": {
+    "scope": "Actual CoreAudio virtual input mHostTime -> own Linux VPS over confirmed direct UDP -> echo return -> original decoded PCM at same Mac render callback position. Excludes physical ADC/DAC/acoustic latency and two-device teaching acceptance. Latency excludes concealed/skipped intervals; all loss counters retained.",
+    "codecLookaheadFrames": 120,
+    "receiverTargetFrames": 432,
+    "outputCallbackFrames": [
+      64,
+      64
+    ],
+    "sourceClockResidualMs": 7.275957614183426e-12,
+    "matchedClockPairs": 306,
+    "excludedNearCaptureGapMarks": 0,
+    "excludedHeadOrPaddingMarks": 0,
+    "latencyP05Ms": 27.66870833333333,
+    "latencyP50Ms": 31.036833333333327,
+    "latencyP95Ms": 50.46029166666666,
+    "minimumMs": 27.66308333333332,
+    "maximumMs": 464.53237499999994,
+    "originalContinuityPassed": false,
+    "receiverLatePackets": 3884,
+    "sourceMissingFrames": 0,
+    "route": "Mac to VPS to same Mac; both legs direct UDP",
+    "adapterChecks": {
+      "completed": true,
+      "hardwareRestored": true,
+      "input64Confirmed": true,
+      "clockAudit": true,
+      "independentClockOffsetDifferenceNs": 104.1875
+    },
+    "sendQueue": {
+      "accepted": 13845,
+      "fullDrops": 44,
+      "staleDrops": 127,
+      "sendCallsAccepted": 13717,
+      "sendCallsFailed": 0,
+      "shutdownDrops": 1,
+      "capacity": 4,
+      "maximumQueuedAgeUs": 5000
+    },
+    "allDecoderCounters": {
+      "packets": 13302,
+      "latePackets": 3884,
+      "concealedFrames": 601320,
+      "decodedFrames": 1712400,
+      "queueDrops": 159,
+      "caughtUpFrames": 24800
+    }
+  },
+  "kernelControl": {
+    "scope": "Kernel SCM_TIMESTAMP_MONOTONIC mach_absolute_time ticks recorded per UDP control datagram and immediately after recvmsg returns on the same Mac. Timebase queried and matched to actual native capture. Kernel timestamp is at the IP/socket control stage, not a NIC-wire or RF timestamp. No different-host clock subtraction.",
+    "route": "Mac to VPS to same Mac; both legs direct UDP",
+    "packets": 13299,
+    "matchedConsecutiveIntervals": 13178,
+    "excludedNonconsecutiveIntervals": 120,
+    "kernelToUserspaceDispatchMs": {
+      "count": 13299,
+      "p50Ms": 0.032916666666666664,
+      "p99Ms": 7.383583333333333,
+      "maxMs": 13.653125
+    },
+    "intervals": {
+      "kernelGapMs": {
+        "count": 13178,
+        "p50Ms": 1.6942916666666665,
+        "p99Ms": 16.051458333333333,
+        "maxMs": 321.02620833333333
+      },
+      "userGapMs": {
+        "count": 13178,
+        "p50Ms": 1.0831458333333335,
+        "p99Ms": 16.828166666666664,
+        "maxMs": 321.0047916666667
+      },
+      "nativeGapMs": {
+        "count": 13178,
+        "p50Ms": 1.0005,
+        "p99Ms": 16.88,
+        "maxMs": 321.025
+      }
+    },
+    "gapsOver15ms": {
+      "kernel": 149,
+      "userspace": 179,
+      "native": 183,
+      "kernelAndNative": 140,
+      "kernelAndNativeWithVpsForwardGapUnder5ms": 44
+    },
+    "limits": [
+      "One finite trial with concurrent control traffic; not production or acoustic latency acceptance.",
+      "Native SRTP and kernel-control UDP use different ports and flow classification.",
+      "Kernel receive timestamp does not distinguish Internet/router/Wi-Fi delay from earlier OS network-stack scheduling.",
+      "The small control receiver is a diagnostic, not an unencrypted product transport.",
+      "This does not prove that all native-only delay is absent."
+    ]
+  },
+  "largestKernelGap": {
+    "kernelGapMs": 321.02620833333333,
+    "userGapMs": 321.0047916666667,
+    "nativeGapMs": 321.025,
+    "dispatchLagMs": 0.03695833333333333,
+    "vpsForwardGapMs": 2.701559
+  },
+  "networkInterfaceAtInspection": {
+    "interface": "en0",
+    "hardwarePort": "Wi-Fi",
+    "scope": "Current route to own test VPS; no interface, VPN or OS setting changed; no MAC addresses or local IP stored"
+  },
+  "packetPriority": {
+    "existingAudioDscp": 46,
+    "source": "Pinned libdatachannel src/impl/track.cpp already assigns EF46 to audio. No duplicate DSCP setting added; actual on-wire preservation not measured."
+  },
+  "listening": {
+    "stage": "actual decoded pre-mix Opus archive and own injected reference; public browser playback acceptance pending",
+    "sourceStartFrame": 51000,
+    "archiveStartFrame": 92896,
+    "archiveFirstDeviceFrame": 832,
+    "frames": 1536000,
+    "files": {
+      "received": {
+        "url": "https://connect.8020musicschool.com/qa-native-async-r1225-received.wav",
+        "seconds": 32,
+        "bytes": 6144078,
+        "sha256": "cba9ddb3ee4c0118aad6054e926a036ffb6400e1ed2f2a34a701e1fe283837cd",
+        "preGainPeak": 1.1204376220703125,
+        "commonLinearGain": 0.25
+      },
+      "reference": {
+        "url": "https://connect.8020musicschool.com/qa-native-async-r1225-reference.wav",
+        "seconds": 32,
+        "bytes": 6144078,
+        "sha256": "635057804b8e83ebacbaf3002b17afa400288e2a11330059376dafe3adb1ad91",
+        "preGainPeak": 0.30000001192092896,
+        "commonLinearGain": 0.25
+      }
+    },
+    "alignment": "Start uses actual original decoded RTP/render mark and queried120-frame Opus lookahead. Later catch-up can shift content; no claim of sample alignment throughout. Excerpt ends before controlled shutdown tail.",
+    "processing": "Same fixed0.25 linear attenuation on both files, PCM16 conversion. No normalization, repair, filtering, crossfade or silence removal. Receiver archive precedes local fader/summing limiter.",
+    "privacy": "Only own synthetic piano: helper writer injection confirmed; no physical microphone, student voices or personal recording."
+  },
+  "reviewUrl": "https://connect.8020musicschool.com/qa-native-async-r1225.html",
+  "playbackAcceptance": {
+    "state": "pending"
+  },
+  "decision": "Keep bounded async sender as a private isolation improvement, not a shipped quality/latency fix. Investigate actual receive-side arrival bursts and playout recovery using these recorded packets; no unchanged9/12 comparison. Do not add waiting buffer or buy a server from this evidence alone.",
+  "limits": [
+    "Before/after WAN runs have different dynamic network/host conditions; no causal success percentage or qualified old-vs-new latency ranking",
+    "Median31.037ms is only for306original decoded sample marks across Mac-to-own-VPS-to-same-Mac loop; concealed/skipped intervals excluded from latency and retained in quality counters",
+    "The greatest321ms gap is visible at socket/kernel control stage while matching VPS packets were forwarded2.7ms apart; this does not locate the cause to Wi-Fi, ISP, NIC, OS or server individually",
+    "Full-run concealment counters include startup/shutdown outside the32s audio excerpt",
+    "32s reference and received samples are start-aligned; later catch-up shifts remain. Same fixed0.25gain, no repairs/normalization; received PCM is before local mix/limiter",
+    "No actual two-device lesson, physical ADC/DAC, long-session or music-quality acceptance"
+  ]
+}

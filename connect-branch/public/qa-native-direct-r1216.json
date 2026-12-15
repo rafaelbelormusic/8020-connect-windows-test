@@ -1,0 +1,212 @@
+{
+  "revision": "r1216",
+  "date": "2026-11-03",
+  "stage": "QA-only private helper; product not installed or published",
+  "result": "Direct CoreAudio input integrated into existing ring/writer; three actual channel selections and two actual utility owner resets passed",
+  "input": {
+    "revision": "r1216",
+    "passed": true,
+    "scope": "QA-only signed native helper, actual BlackHole64 IOProc to existing ring/writer/wire parser; no AudioUnit component discovery, physical output, recorded audio, WAN or acoustic quality/latency proof",
+    "results": [
+      {
+        "channel": "stereo:0",
+        "passed": true,
+        "frames": 10240,
+        "packets": 20,
+        "nonfinite": 0,
+        "droppedBlocks": 2,
+        "missingBlocks": 2,
+        "missingSourceFrames": "1024",
+        "firstFrameMs": 2026.4919169999998,
+        "format": {
+          "ready": true,
+          "version": 1,
+          "sampleRate": 48000,
+          "deviceChannels": 64,
+          "channels": 2,
+          "maxFrames": 4096,
+          "clockNumer": 125,
+          "clockDenom": 3
+        },
+        "stages": [
+          "permission",
+          "device",
+          "format",
+          "initialize",
+          "start",
+          "ready"
+        ],
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      },
+      {
+        "channel": 63,
+        "passed": true,
+        "frames": 9728,
+        "packets": 19,
+        "nonfinite": 0,
+        "droppedBlocks": 0,
+        "missingBlocks": 0,
+        "missingSourceFrames": "0",
+        "firstFrameMs": 1876.430625,
+        "format": {
+          "ready": true,
+          "version": 1,
+          "sampleRate": 48000,
+          "deviceChannels": 64,
+          "channels": 1,
+          "maxFrames": 4096,
+          "clockNumer": 125,
+          "clockDenom": 3
+        },
+        "stages": [
+          "permission",
+          "device",
+          "format",
+          "initialize",
+          "start",
+          "ready"
+        ],
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      },
+      {
+        "channel": "stereo:62",
+        "passed": true,
+        "frames": 9728,
+        "packets": 19,
+        "nonfinite": 0,
+        "droppedBlocks": 0,
+        "missingBlocks": 0,
+        "missingSourceFrames": "0",
+        "firstFrameMs": 2135.0677910000004,
+        "format": {
+          "ready": true,
+          "version": 1,
+          "sampleRate": 48000,
+          "deviceChannels": 64,
+          "channels": 2,
+          "maxFrames": 4096,
+          "clockNumer": 125,
+          "clockDenom": 3
+        },
+        "stages": [
+          "permission",
+          "device",
+          "format",
+          "initialize",
+          "start",
+          "ready"
+        ],
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      }
+    ],
+    "catalogUnchanged": true
+  },
+  "ownerReset": {
+    "passed": true,
+    "cycles": [
+      {
+        "cycle": 1,
+        "resetAcknowledged": true,
+        "replacementAfterAcknowledgement": true,
+        "oldOwnerRejected": true,
+        "newOwnerMuteAndUnmuteAcknowledged": true
+      },
+      {
+        "cycle": 2,
+        "resetAcknowledged": true,
+        "replacementAfterAcknowledgement": true,
+        "oldOwnerRejected": true,
+        "newOwnerMuteAndUnmuteAcknowledged": true
+      }
+    ],
+    "receipts": [
+      {
+        "stopped": true,
+        "normal": true,
+        "code": 0,
+        "signal": null,
+        "metrics": {
+          "localPcm": {
+            "deliveredBlocks": 27,
+            "droppedBlocks": 3,
+            "droppedFrames": 1536,
+            "enqueuedBlocks": 27,
+            "failed": false,
+            "pendingBlocks": 0
+          },
+          "localDelivery": {
+            "deliveryDroppedBlocks": 0,
+            "deliveryDroppedFrames": 0
+          },
+          "controlAckDrops": 0,
+          "captureProfile": {
+            "inputFrames": null,
+            "ownedThread": null,
+            "realtime": null,
+            "injectedMusic": null
+          },
+          "writerPolicy": null,
+          "captureChildClosed": true,
+          "cancelledSession": true,
+          "acceptedSourceFrames": 15360,
+          "encodedPackets": 128,
+          "missingBlocks": 0,
+          "missingSourceFrames": 0,
+          "monoPackets": 0,
+          "stereoPackets": 123
+        }
+      }
+    ],
+    "utilityExit": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  "softwareChecks": {
+    "passed": 74,
+    "failed": 0,
+    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer on actual direct-channel to ring tests",
+    "productionNonQASyntaxPassed": true,
+    "trustedFactoryOnlyProfileTestPassed": true
+  },
+  "counterCorrection": "First input report used the wrong dropped-counter property and cannot establish zero loss. Retained privately; corrected strict counter checks collected fresh input data shown here.",
+  "interpretation": [
+    "The direct branch bypasses AudioComponentFindNext and preserves existing writer/packet format",
+    "Stereo1/2, mono64 and stereo63/64 delivered actual frames and closed normally",
+    "First short input run has two dropped/missing blocks; other two runs have zero reported blocks",
+    "Final utility receipt has three dropped local-PCM blocks/1536frames; the local branch was not connected to a renderer consumer in this lifecycle test",
+    "The utility encodes packets but has no paired network receiver in this test; no delivery/audibility proof",
+    "No new hardware or software filters enabled"
+  ],
+  "limits": [
+    "Only virtual BlackHole64 is enabled in this guarded QA branch",
+    "No active independent stimulus or listening acceptance",
+    "No end-to-end audio latency measurement or jam readiness",
+    "No actual Electron host reload or original remote student acceptance",
+    "No microphone permission change, installed app replacement or system plug-in/service modification"
+  ],
+  "next": "Inject an independent known virtual-device stimulus and verify exact channel capture, then receiver sound/latency and original Electron host-reload before product release",
+  "sourceSha256": {
+    "desktop/native/audio-direct-input.h": "4f2cfe19e9697414847ea9fa74ff2ec2d21066c69a2d832efe271a9e6cea2590",
+    "desktop/native/audio-capture.m": "2a6a460237979157ca73b2c31a036e70c1c69a0755b7f2be28e520c5b3086355",
+    "desktop/native-audio-process.cjs": "c138a5cd31edd4443a475fc18b8344fe420d261037defc536b4f1b81c7691660",
+    "desktop/native-opus-sessions.cjs": "2452372c9eff12d94e1d88bd1dda8277ea83ddd3c1aa4daa30fc12f115c1df65",
+    "test/native-audio-direct-input.c": "881dd5455f7df462a6b811ab35eea39787f601753323ad7d95d0d3b90d1c6673",
+    "test/native-audio-direct-input.test.mjs": "197a83f45e40cd58e9929db3fd8bc80a98d5c58dbf28188d0ea43785bdb055ae",
+    "script/qa-native-direct-input.mjs": "7ecc4a1cccf056b458d29e47ca238b9d2163f9cb4663ee5ee2f2fbc8429e0a86",
+    "script/qa-native-navigation-reset.mjs": "0ef1cae9aad7a3222dfc6fb1efe4208e4c73d2e6aaad96ab7744f17b47215143",
+    "privateSignedHelper": "13af88eb5fdadb7bbcbde17da2a11f2a443404c3aed0b43a8ceeeec42f237d2d"
+  }
+}

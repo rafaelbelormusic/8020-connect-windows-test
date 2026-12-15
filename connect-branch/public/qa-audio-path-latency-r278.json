@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-30T18:09:57.043773+00:00",
+  "scope": "Real Firefox -> installed Mac app, unfiltered Opus, audio priority on, same Mac direct UDP. Virtual source and output; no physical microphone/speaker or distant Internet qualification.",
+  "versions": {
+    "desktop": "0.2.1",
+    "firefox": "159.0"
+  },
+  "runs": [
+    {
+      "run": "trial1",
+      "scope": "Actual Firefox source-device capture to installed app additional BlackHole output capture on same host clock. No microphone ADC, physical DAC or remote-distance claim.",
+      "sourceMarkersFound": 48,
+      "receivedMarkersFound": 48,
+      "expectedMarkers": 48,
+      "matched": 48,
+      "sourceClockResidualMs": 8.881784197001252e-13,
+      "receivedClockResidualMs": 8.881784197001252e-13,
+      "latencyP50Ms": 193.651,
+      "latencyP95Ms": 211.02599999999995,
+      "receivedCorrelationMin": 0.8699601459711247,
+      "receivedCorrelationMax": 0.9231908405866774,
+      "qualifiedForTransportRanking": false,
+      "reason": "Short timing-instrument trial only; route/long-term continuity/quality qualification required separately."
+    },
+    {
+      "run": "trial2-warm",
+      "scope": "Actual Firefox source-device capture to installed app additional BlackHole output capture on same host clock. No microphone ADC, physical DAC or remote-distance claim.",
+      "sourceMarkersFound": 48,
+      "receivedMarkersFound": 48,
+      "expectedMarkers": 48,
+      "matched": 48,
+      "sourceClockResidualMs": 8.881784197001252e-13,
+      "receivedClockResidualMs": 8.881784197001252e-13,
+      "latencyP50Ms": 171.9426666666668,
+      "latencyP95Ms": 186.5676666666667,
+      "receivedCorrelationMin": 0.846829486672702,
+      "receivedCorrelationMax": 0.9313828401312787,
+      "qualifiedForTransportRanking": false,
+      "reason": "Short timing-instrument trial only; route/long-term continuity/quality qualification required separately."
+    }
+  ],
+  "route": {
+    "selected": true,
+    "nominated": true,
+    "protocol": "udp",
+    "localType": "host",
+    "remoteType": "host",
+    "iceRestarts": 0,
+    "verified": "Firefox about:webrtc after both trials; not pretrial route capture, therefore no method ranking"
+  },
+  "routing": {
+    "requested": 2,
+    "actualTargets": 1,
+    "ready": 1,
+    "fallback": false,
+    "outputs": [
+      {
+        "label": "BlackHole 64ch (Virtual)",
+        "ready": true
+      }
+    ]
+  },
+  "diagnosticSnapshot": {
+    "when": "export after first timing trial",
+    "speech": [
+      {
+        "matched": true,
+        "packetsReceived": 5874,
+        "packetsDiscarded": 0,
+        "totalSamplesReceived": 5604960,
+        "concealedSamples": 3480,
+        "concealmentEvents": 1,
+        "jitterBufferEmittedCount": 5635200,
+        "packetsLost": 0,
+        "concealedPercent": 0,
+        "bufferMs": 84.13333333333301,
+        "jitterMs": 7,
+        "intervalMs": 2999.5,
+        "reset": false,
+        "codecs": [
+          "audio/opus"
+        ]
+      }
+    ]
+  },
+  "claims": {
+    "allMarkersArrived": true,
+    "measurementFramesLost": 0,
+    "methodWinnerEstablished": false,
+    "longTermStabilityEstablished": false,
+    "thirtyMsGoalMetInObservedTrials": false
+  },
+  "newObservedRegression": {
+    "requirement": "UX109",
+    "observed": "Firefox stayed in ended session view after host ended own QA room; no expected return to main view/host-ended popup.",
+    "cause": "Not yet established; configuration-denial versus signaling-end ordering is a hypothesis only."
+  },
+  "cleanup": {
+    "ownRoomEnded": true,
+    "ownedFirefoxTabsClosed": true,
+    "originalFirefoxInputRestored": "BlackHole 16ch",
+    "originalDesktopInputRetained": "Virtual 1+2 - 8020 Music School (Virtual)",
+    "originalDesktopUnavailableOutputRetained": true,
+    "addedBlackHoleOutputRemoved": true,
+    "originalRoomSelected": "rafaelbelor"
+  },
+  "publication": "prepared only; SSH admin connection timed out in previous unit"
+}

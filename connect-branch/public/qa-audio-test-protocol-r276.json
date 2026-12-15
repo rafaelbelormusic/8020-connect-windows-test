@@ -1,0 +1,205 @@
+{
+  "at": "2026-10-30T12:56:44.649519+00:00",
+  "status": "local workflow checks passed; actual hardware timing adapter pending",
+  "protocol": {
+    "version": 1,
+    "status": "measurement calibration and decision gate checked; hardware timing adapter pending",
+    "scope": "Separate forced 30ms budget, lowest stable capture-to-output latency, and hour-long reliability. No current transport winner claimed.",
+    "policyFile": "script/lib/audio-trial-decision.mjs",
+    "thresholdStatus": "Initial engineering acceptance limits, fixed before runs. Not a claim of perceptual transparency or a guarantee for every musician.",
+    "thresholds": {
+      "forcedBudgetMs": 30,
+      "latencyUncertaintyMaxMs": 1,
+      "maxDropoutFraction": 0.001,
+      "maxGapMs": 20,
+      "qualityCorrelationFloor": 0.98,
+      "maxRecoveryMs": 2000,
+      "minScreenSeconds": 180,
+      "minSoakSeconds": 3600,
+      "practicalLatencyDifferenceMs": 3
+    },
+    "measurement": {
+      "primary": "Same monotonic clock at source capture and actual receiver output capture; retain sourceFrame/hostTicks and timebase. Roundtrip-only paths stay labelled roundtrip.",
+      "calibration": "Unique nonperiodic two-channel markers; known delay, missing markers, channel swap and clock-origin controls. Offline calibration passes; real hardware clock mapping remains required.",
+      "quality": "Separate aligned musical waveform comparison with documented gain/drift handling; marker correlation is not music quality. Validate 0.98 floor on clean codec reference before competitive trials; revise protocol version before runs if floor is unsuitable.",
+      "dropouts": "Sample-level signal deficit with onset/duration and source-active denominator; separately report codec concealment. Do not relabel overlapping 100ms energy windows as exact missing-audio duration.",
+      "guard": "No measurement loss in any scored interval; no fitted cross-device clock offset, no unconstrained local realignment that erases latency/jitter.",
+      "route": "Confirm actual selected ICE route/protocol, source and output devices, settings and version before run and after rebuild.",
+      "impairment": "Retain actual packet residence/loss/bandwidth and load trace. Zero mode bypasses timers. Target profile is not proof of actual delivered impairment.",
+      "deadline": "Track measured missed deadlines including late discarded audio; count against dropout budget. A requested deadline or P99 alone cannot prove enforcement."
+    },
+    "stages": [
+      {
+        "id": "instrument",
+        "action": "Offline calibration then actual same-clock source/output capture calibration, with and without load. Stop competitive scoring on failure."
+      },
+      {
+        "id": "screen",
+        "action": "At most two existing architecture families at once; 180s scored after warmup for clean and escalating stress. Eliminate clear failures, retain reasons; no new codec variant without a causal question."
+      },
+      {
+        "id": "paired",
+        "action": "For surviving candidates use six counterbalanced independent pairs per selected discriminating profile; extend once to twelve pairs if needed. No significance peeking between looks; compare same profile only."
+      },
+      {
+        "id": "forced",
+        "action": "Explicit playback deadline at 30ms, then 40/60/80/120ms if necessary. Soft jitterBufferTarget or minimum delay does not enforce a deadline. Unsupported control is not-budget-tested, never passed. Report the first stable tested budget, not an interpolated minimum."
+      },
+      {
+        "id": "soak",
+        "action": "Two 60min runs per finalist, reversed order, multiple sources, video and recording verified. One representative network profile and one harsher profile; per-minute latency/drift/queue/memory/dropouts plus recovery events. Never replace original cross-device acceptance with loopback."
+      }
+    ],
+    "stressProfiles": [
+      {
+        "id": "clean",
+        "addedDelayMsPerDirection": 0,
+        "jitterMs": 0,
+        "lossPercent": 0,
+        "implementation": "existing zero-timer proxy or direct verified TURN control"
+      },
+      {
+        "id": "jitter",
+        "addedDelayMsPerDirection": 10,
+        "jitterMs": 10,
+        "lossPercent": 0,
+        "implementation": "existing delay/loss proxy; actual residence distribution must be verified"
+      },
+      {
+        "id": "loss",
+        "addedDelayMsPerDirection": 10,
+        "jitterMs": 10,
+        "lossPercent": 1,
+        "implementation": "existing delay/loss proxy; actual losses and scheduling recorded"
+      },
+      {
+        "id": "burst",
+        "addedDelayMsPerDirection": 10,
+        "jitterMs": 10,
+        "lossPercent": 1,
+        "burstPackets": 3,
+        "burstEverySeconds": 15,
+        "implementation": "deterministic burst adapter pending; not yet executable"
+      },
+      {
+        "id": "bandwidth",
+        "linkCapKbitPerSecond": 1000,
+        "includeVideo": true,
+        "implementation": "rate-limited adapter pending; do not simulate bandwidth with arbitrary timer delay"
+      },
+      {
+        "id": "overload-negative-control",
+        "addedDelayMsPerDirection": 40,
+        "jitterMs": 20,
+        "lossPercent": 3,
+        "implementation": "deliberately impossible 30ms path; expect forced-budget failure, test recovery"
+      }
+    ],
+    "pairing": {
+      "minimumPairs": 6,
+      "maximumPairs": 12,
+      "order": "AB / BA alternation; source identical within pair, independent source seed per pair; record actual order and settings hashes",
+      "statistics": "Paired sign test on >=3ms practical P95 difference. Two directions and two predeclared looks: one-sided p<=0.0125 per scoped comparison. No global superiority claim across all methods/profiles. Stability/quality failures override speed selection."
+    },
+    "tieRule": "At 12 pairs no demonstrated difference is a valid result: choose simpler/lower-bandwidth stable route for that profile. Escalate the next stress dimension or use a truly independent measurement; do not repeat an unchanged test indefinitely or invent a winner.",
+    "falsifiableNextStep": "Actual marker-to-CoreAudio-output timing calibration under load before additional transport comparisons. Then original Firefox/Android -> installed Mac receiver with current published audio and one causally distinct contender.",
+    "existingEvidence": [
+      {
+        "id": "r274",
+        "decision": "No reproducible net benefit of 10ms packet request; retain default 20ms. Exclude confounded runs; do not reopen unchanged packet-time hypothesis."
+      },
+      {
+        "id": "r275",
+        "decision": "Proxy zero-timer correction verified. Receiver buffer 109.50ms direct /130.71ms proxy is not full audio latency. Not eligible for 30ms capture-to-output ranking; no transport winner."
+      }
+    ],
+    "productChange": "None. Current published audio remains unchanged."
+  },
+  "calibration": {
+    "scope": "Offline measurement calibration; no device, network or app performance claim.",
+    "rate": 48000,
+    "cases": [
+      {
+        "kind": "known-delay",
+        "delayMs": 0,
+        "markers": 48,
+        "maxErrorMs": 0.0,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 2.5,
+        "markers": 48,
+        "maxErrorMs": 3.907985046680551e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 5,
+        "markers": 48,
+        "maxErrorMs": 3.375077994860476e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 17.25,
+        "markers": 48,
+        "maxErrorMs": 2.3447910280083306e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 30,
+        "markers": 48,
+        "maxErrorMs": 2.4868995751603507e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 80,
+        "markers": 48,
+        "maxErrorMs": 3.694822225952521e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-delay",
+        "delayMs": 200,
+        "markers": 48,
+        "maxErrorMs": 2.5579538487363607e-13,
+        "passed": true
+      },
+      {
+        "kind": "known-clock-origin",
+        "passed": true
+      },
+      {
+        "kind": "missing-markers",
+        "expectedMissing": 6,
+        "observedMissing": 6,
+        "passed": true
+      },
+      {
+        "kind": "wrong-channel",
+        "passed": true
+      },
+      {
+        "kind": "silence",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "softwareChecks": {
+    "passed": 12,
+    "failed": 0,
+    "scope": "decision gates and counterbalanced planner, not audio transport"
+  },
+  "files": {
+    "script/lib/audio-trial-decision.mjs": "da50ea3b8481aeb09e39cb4031d0bc93e56e457d3fe82ff2ae7283245af95a21",
+    "script/plan-audio-trials.mjs": "a3240955a8f8c05831093bf0b090cc8ed47187b688dad5afef976056a1efe28d",
+    "script/audio-marker-calibration.py": "c01d510d02256f5794ca8ef48d0cce448ee4e9028c09a31f5ecfcaf5e43c35cd",
+    "script/audio-test-protocol-r276.json": "838eb37b37ac7893d95e32f06394628c6b226198f94348a7fd78c63ef6b2e209",
+    "test/audio-trial-decision.test.mjs": "e5a935d2abfa288e45537e22f9affdd4fca2a11bbb5a0bbbf8160f9f4c993dd1"
+  },
+  "audioProductChanged": false
+}

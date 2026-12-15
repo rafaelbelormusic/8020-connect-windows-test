@@ -1,0 +1,166 @@
+{
+  "revision": "r1226",
+  "createdAt": "2026-11-03T21:07:37.261112+01:00",
+  "status": "offline-decision-complete-not-installed-not-published",
+  "scope": "Exact same recorded RTP and arrivals, ideal64-sample output clock; fixed9ms target. Catch-up is the only changed variable. Relative first-packet lag is not acoustic or two-device latency; concealed frames are not counted audible dropouts.",
+  "decisions": [
+    {
+      "option": "Existing bounded catch-up",
+      "decision": "retain",
+      "evidence": "Same arrival trace without catch-up accumulates440ms relative first-packet lag and5795queue drops versus159with catch-up. Relative lag is not absolute capture-to-playout latency."
+    },
+    {
+      "option": "Ingress expired-packet filter",
+      "decision": "reject-no-measured-benefit",
+      "evidence": "Exact replay counters and relative clock marks unchanged; opt-in candidate removed from product header and retained privately."
+    },
+    {
+      "option": "128 packet slots instead of64",
+      "decision": "retain-only-as-private-candidate",
+      "evidence": "Overflows159→40; concealedFrames remain599880. Decoder storage1130752→2182144bytes. Serial computation timings do not establish a hardware deadline pass or heard improvement; keep64 default pending actual sound/latency benefit."
+    }
+  ],
+  "summaries": {
+    "64": {
+      "repetitions": 3,
+      "decoderBytes": 1130752,
+      "queueDrops": 159,
+      "concealedFrames": 599880,
+      "callbackP99UsRange": [
+        80.333,
+        114.458
+      ],
+      "callbacksOver1333UsSum": 8
+    },
+    "128": {
+      "repetitions": 3,
+      "decoderBytes": 2182144,
+      "queueDrops": 40,
+      "concealedFrames": 599880,
+      "callbackP99UsRange": [
+        99.375,
+        132.333
+      ],
+      "callbacksOver1333UsSum": 17
+    }
+  },
+  "catchupComparison": {
+    "results": [
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": false,
+        "caughtUpFrames": 0,
+        "concealedFrames": 818400,
+        "devicesOpened": false,
+        "finalReserveFrames": 432,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 405,
+        "originalMarks": 262,
+        "packetsFed": 13297,
+        "queueDrops": 5795,
+        "relativeOriginalLagMedianMs": 440.0,
+        "relativeOriginalLagP95Ms": 440.0,
+        "reserveFrames": 432,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "runningQueueDrops": 5795,
+        "simulatedOutputFrames": 1666560,
+        "startupQueueDrops": 0
+      },
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": true,
+        "caughtUpFrames": 25416,
+        "concealedFrames": 599880,
+        "devicesOpened": false,
+        "finalReserveFrames": 432,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 4066,
+        "originalMarks": 289,
+        "packetsFed": 13297,
+        "queueDrops": 159,
+        "relativeOriginalLagMedianMs": -3.8333333333333335,
+        "relativeOriginalLagP95Ms": 6.166666666666667,
+        "reserveFrames": 432,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "runningQueueDrops": 159,
+        "simulatedOutputFrames": 1666560,
+        "startupQueueDrops": 0
+      }
+    ],
+    "scope": "Exact same recorded RTP and arrivals, ideal64-sample output clock; fixed9ms target. Catch-up is the only changed variable. Relative first-packet lag is not acoustic or two-device latency; concealed frames are not counted audible dropouts."
+  },
+  "capacityComparison": {
+    "results": [
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": false,
+        "caughtUpFrames": 0,
+        "concealedFrames": 427200,
+        "devicesOpened": false,
+        "finalReserveFrames": 432,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 405,
+        "originalMarks": 299,
+        "packetsFed": 13297,
+        "queueDrops": 2473,
+        "relativeOriginalLagMedianMs": 440.0,
+        "relativeOriginalLagP95Ms": 440.0,
+        "reserveFrames": 432,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "runningQueueDrops": 2473,
+        "simulatedOutputFrames": 1666560,
+        "startupQueueDrops": 0
+      },
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": true,
+        "caughtUpFrames": 24936,
+        "concealedFrames": 599880,
+        "devicesOpened": false,
+        "finalReserveFrames": 432,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 4191,
+        "originalMarks": 290,
+        "packetsFed": 13297,
+        "queueDrops": 40,
+        "relativeOriginalLagMedianMs": -5.666666666666667,
+        "relativeOriginalLagP95Ms": -0.5,
+        "reserveFrames": 432,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "runningQueueDrops": 40,
+        "simulatedOutputFrames": 1666560,
+        "startupQueueDrops": 0
+      }
+    ],
+    "scope": "Exact same recorded RTP and arrivals, ideal64-sample output clock; fixed9ms target. Catch-up is the only changed variable. Relative first-packet lag is not acoustic or two-device latency; concealed frames are not counted audible dropouts."
+  },
+  "timingScope": "Serial same recorded RTP/arrival replay, ideal64-frame output, fixed9ms reserve, catch-up enabled. Wall-clock measurement covers actual decoder addTo computation only; no hardware deadline, network or heard-quality acceptance. No added CPU stress.",
+  "timingConfounders": "Current host scheduling/load varied; isolated maximum and exceedance counts are not attributed solely to capacity. No causal CPU superiority claim.",
+  "quality": "Unaccepted: no new heard-quality improvement, no hardware/network acceptance of changed capacity. Prior WAN received piano remains rejected.",
+  "productChanged": false,
+  "installedChanged": false,
+  "publicUpload": "Blocked by verified SSH port22 timeout; no claim of live availability.",
+  "nextAction": "Preserve64-slot/9ms private baseline and async sender; do not repeat unchanged catch-up/expiry/capacity sweeps. Resolve narrow publishing access for prepared listening comparison; next audio experiment must target arrival-gap recovery with actual heard quality, not late-packet count alone.",
+  "hashes": {
+    "desktop/native/rtp-pilot/demand_decoder.hpp": "df9fc6ffebb546f9c22745613d6d5f7aeee6788ca2e944f2b7b3ca542184f90a",
+    "desktop/native/rtp-pilot/demand_reserve_replay.cpp": "20751d7d73848bad086fa40637d1d05802503e3b068706572d08a15b4669877b",
+    "dist/private/native-recovery-r1226/capacity128/demand_decoder.hpp": "6e5b3685647eaf90543acbd67b0725f94b60da8c22f93962a8c26f086ab198ac"
+  },
+  "publicationAccess": {
+    "ssh": "Port22 timeout confirmed once during this work block; no credential or firewall change attempted.",
+    "browser": "Chrome tab creation/navigation observation timed out; re-used created tab instead of opening a duplicate. Final login/page state not verified.",
+    "authorization": "Standing publication approval retained; not asking again for deployment permission."
+  }
+}

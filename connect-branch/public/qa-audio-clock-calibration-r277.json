@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "at": "2026-10-30T17:50:37.097904+00:00",
+  "scope": "Actual same-host BlackHole 2ch timestamp calibration; NOT Internet, app, microphone ADC or physical speaker acceptance.",
+  "result": "passed",
+  "knownAddedDelayMs": [
+    0,
+    20,
+    80
+  ],
+  "runs": [
+    {
+      "condition": "attempt2",
+      "analysis": {
+        "scope": "CoreAudio virtual-device measurement calibration, not app/network acceptance. Relative added-delay detection only; absolute timestamp offset retained explicitly.",
+        "passed": true,
+        "runs": [
+          {
+            "insertedDelayMs": 0,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": 0.0,
+            "measuredP95Ms": 7.589415207398531e-16,
+            "minCorrelation": 1.000000000000003,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": 0.0
+          },
+          {
+            "insertedDelayMs": 20,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": 19.999999999999996,
+            "measuredP95Ms": 19.999999999999996,
+            "minCorrelation": 1.0000000000000033,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": -3.552713678800501e-15
+          },
+          {
+            "insertedDelayMs": 80,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": 80.0,
+            "measuredP95Ms": 80.0,
+            "minCorrelation": 0.9999999999999696,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "condition": "attempt3-load",
+      "analysis": {
+        "scope": "CoreAudio virtual-device measurement calibration, not app/network acceptance. Relative added-delay detection only; absolute timestamp offset retained explicitly.",
+        "passed": true,
+        "runs": [
+          {
+            "insertedDelayMs": 0,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": -4.3368086899420177e-16,
+            "measuredP95Ms": 1.734723475976807e-15,
+            "minCorrelation": 1.000000000000003,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": 0.0
+          },
+          {
+            "insertedDelayMs": 20,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": 20.0,
+            "measuredP95Ms": 20.0,
+            "minCorrelation": 1.0000000000000033,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": 0.0
+          },
+          {
+            "insertedDelayMs": 80,
+            "foundMarkers": 48,
+            "expectedMarkers": 48,
+            "measurementMissingFrames": 0,
+            "captureClockMaxResidualMs": 8.881784197001252e-13,
+            "outputClockMaxResidualMs": 4.440892098500626e-13,
+            "measuredP50Ms": 79.99999999999999,
+            "measuredP95Ms": 80.0,
+            "minCorrelation": 0.9999999999999696,
+            "clockValid": true,
+            "scope": "Actual virtual-device output-to-input timestamps only; excludes microphone ADC, physical DAC/speakers and network.",
+            "incrementErrorMs": -1.4210854715202004e-14
+          }
+        ]
+      }
+    }
+  ],
+  "load": {
+    "workers": [
+      {
+        "code": 0,
+        "result": {
+          "normallyStopped": true,
+          "userCpuSeconds": 21.003015
+        }
+      },
+      {
+        "code": 0,
+        "result": {
+          "normallyStopped": true,
+          "userCpuSeconds": 21.03522
+        }
+      },
+      {
+        "code": 0,
+        "result": {
+          "normallyStopped": true,
+          "userCpuSeconds": 21.009804
+        }
+      },
+      {
+        "code": 0,
+        "result": {
+          "normallyStopped": true,
+          "userCpuSeconds": 21.064444
+        }
+      }
+    ],
+    "scope": "four owned CPU workers, no system device/network changes"
+  },
+  "regressions": {
+    "failedBeforeFix": 2,
+    "passedAfterFix": 6,
+    "issue": "Float32 cumulative energy cancellation falsely matched silent audio; energy calculations now float64 with silence guard."
+  },
+  "excludedSetup": {
+    "catalogTimeoutSeconds": 5,
+    "captureStartupFailure": "selected device connection before any frame",
+    "sourceWasNotStarted": true,
+    "previousRunHandleMissingAfterInterruption": true
+  },
+  "files": {
+    "test/fixtures/native-marker-output.m": "1351dba72b891c7de666a69eac85cb0910d0c6f867d00feeb8174e67844f4b2a",
+    "script/audio-marker-calibration.py": "4e197d6400ee739bb0f42cf34483c26693ec9ea0a2dcbbb98c753f8c4713c3dc",
+    "script/analyze-coreaudio-markers.py": "28482f04f3fa5be037e9235eb972f5ddcc9fd2e41c480ce54113b4f649b95ec8",
+    "script/capture-blackhole-reference.mjs": "60efa68326ab18e9a77f7678cae45ab54033cf75101d96ce49bfc5410dab289a",
+    "test/audio-marker-calibration.test.py": "b42bcfa6491811d54a31254ae71610f00cf0babe6e5c7d1c2305b7ae2bfb3017",
+    "test/coreaudio-marker-timestamps.test.py": "c1c602dd850b98868f068bf77f18fcd9cd70423daa4b62a36e4a957bd37e266f"
+  },
+  "appAudioChanged": false,
+  "next": "Use actual source-capture and received-output captures on the same clock in one original cross-browser audio trial; do not rank methods from this calibration."
+}

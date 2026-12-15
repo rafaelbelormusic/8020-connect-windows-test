@@ -1,0 +1,45 @@
+{
+  "revision": "r238",
+  "checkedAtUtc": "2026-10-29T22:11:50.110235+00:00",
+  "result": "Two UI corrections published; stable Mac app restarted and real native screen-picker acceptance passed.",
+  "changes": [
+    "Repeated hide requests retain the active fade instead of leaving an inert visible menu.",
+    "Recreated screen windows retain their acknowledged identity, actual name and selected stream."
+  ],
+  "publication": {
+    "frontendFiles": {
+      "overlay-fade.js": "14591df79d261dab5366a8575db021d6d71a9a915ab732f350eb5fcf6df0561e",
+      "screen-source-picker.js": "1068567773cadf6644ed85ed9f450d2f8cf2906f5b0e5c8c96245bbb6bef5be3"
+    },
+    "audioFilesUnchanged": true,
+    "bothPublicOriginsVerified": true
+  },
+  "nativeScreenAcceptance": {
+    "selectedOwnedTestWindow": true,
+    "windowIdActuallyChanged": true,
+    "realNewGenerationPictureVisuallyVerified": true,
+    "realNameRetained": true,
+    "unavailableSuffixAbsent": true,
+    "pauseAndResumePassed": true,
+    "sameSelectionRetained": true,
+    "removePassed": true,
+    "testProbeNormallyClosed": true,
+    "originalScreenSelectionsRestored": true
+  },
+  "limitations": [
+    "No audio repair published.",
+    "This native screen-picker result does not close unrelated mobile menu/layout or original classroom audio failures.",
+    "Fade correction had two actual browser acceptance cycles before publication; remaining mobile layout acceptance stays open."
+  ],
+  "desktop": {
+    "oldMainExitVerified": true,
+    "singleMainInstanceVerified": true,
+    "sameStableBundle": true,
+    "permissionsGranted": 4,
+    "preferenceFilesByteExactAfterCleanup": {
+      "screen-selections.json": true,
+      "recording-folder.json": true,
+      "window-presentation.json": true
+    }
+  }
+}

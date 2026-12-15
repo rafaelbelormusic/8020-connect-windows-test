@@ -1,0 +1,42 @@
+{
+  "scope": "Preliminary same-Mac Firefox159 to signed Mac-app0.2.3 timing pilot. Virtual audio devices; not physical hardware/WAN/music-quality or method-winner acceptance.",
+  "runs": [
+    {
+      "run": "short-auto",
+      "requestedMs": null,
+      "matched": 47,
+      "expectedMarkers": 48,
+      "latencyP50Ms": 162.99233333333342,
+      "latencyP95Ms": 166.03400000000008,
+      "receivedCorrelationMin": 0.7997754993869255
+    },
+    {
+      "run": "short-zero",
+      "requestedMs": 0,
+      "matched": 48,
+      "expectedMarkers": 48,
+      "latencyP50Ms": 163.17983333333342,
+      "latencyP95Ms": 163.20066666666656,
+      "receivedCorrelationMin": 0.8369507811964787
+    },
+    {
+      "run": "short-high",
+      "requestedMs": 120,
+      "matched": 48,
+      "expectedMarkers": 48,
+      "latencyP50Ms": 181.74233333333345,
+      "latencyP95Ms": 181.76316666666682,
+      "receivedCorrelationMin": 0.8390957704481483
+    }
+  ],
+  "receiver": {
+    "autoTargetMedianMs": 60,
+    "autoMinimumMedianMs": 60,
+    "zeroRequestedReadbackMs": 0,
+    "zeroTargetMedianMs": 60,
+    "zeroMinimumMedianMs": 60,
+    "route": "direct host/host UDP"
+  },
+  "decision": "Completed. No reproducible speed advantage for the zero-ms request in the loaded Auto/0/Auto comparison; normal receiver preference remains Auto. See the final report for full results and limits.",
+  "finalReport": "https://connect.8020musicschool.com/qa-receiver-decision-r284.html"
+}

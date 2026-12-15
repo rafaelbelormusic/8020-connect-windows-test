@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "dist/private/virtual-decoder-r1814/de1a4d4e-1197-40a3-95a9-3cb29627d27c",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "file": "qa-native-r1814-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 619984,
+          "peak": 0.24000000953674316,
+          "rms": 0.04248387966371172,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "cef477f8c0ad7551554f56c65a005878644d53137201a3e1fbeca3e1febdd53a"
+        },
+        {
+          "kind": "rtp",
+          "file": "qa-native-r1814-piano-rtp.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-rtp.wav",
+          "seconds": 7,
+          "sourceCaptureFirstFrame": 233645,
+          "peak": 0.243194580078125,
+          "rms": 0.04235330127228191,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "0dac8f3ed358f6c2d1a1ed756979a1ad73144ce41b98ead03e00c3ba03e9f8d5"
+        },
+        {
+          "kind": "direct",
+          "file": "qa-native-r1814-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 617645,
+          "peak": 0.24307827651500702,
+          "rms": 0.04239960135375731,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "ab04e17d6aa2eb4cbd356b3b56fb90eb700275bb241538fd0585deb93b42b02b"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [
+          {
+            "frame": 155520,
+            "gapMs": 14.166666666666664
+          }
+        ],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 2400,
+      "decoderErrors": 0,
+      "receivedPackets": 16000,
+      "decodedPackets": 15982,
+      "backlogDrops": 0,
+      "sequenceGaps": 20,
+      "directSelectedEmptyMs": 349.3333333333333,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 34
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 45104,
+        "uncoveredFrames": 35848,
+        "latePlayoutFrames": 46184,
+        "reanchors": 2
+      },
+      "directSelectedRepairMs": {
+        "concealedFrames": 287.0,
+        "uncoveredFrames": 62.333333333333336,
+        "latePlayoutFrames": 349.3333333333333
+      },
+      "directSelectedReanchors": 0
+    },
+    {
+      "stimulus": "speech",
+      "trial": "dist/private/virtual-decoder-r1814/0529fbb2-dc36-4a9f-b124-1390aaa907bc",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "file": "qa-native-r1814-speech-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 572465,
+          "peak": 0.1894465535879135,
+          "rms": 0.022518839347580706,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "52acdb13da7a4c76b7d6390f34a89df19d7f3529a524c6e752169ec11fdf5c37"
+        },
+        {
+          "kind": "rtp",
+          "file": "qa-native-r1814-speech-rtp.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-rtp.wav",
+          "seconds": 7,
+          "sourceCaptureFirstFrame": 186786,
+          "peak": 0.18124942481517792,
+          "rms": 0.022407360473145926,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "b1225bb6e801b73a3b1c7e2fa93c6a47cd492e17ed6ecf804ce969678a930ea1"
+        },
+        {
+          "kind": "direct",
+          "file": "qa-native-r1814-speech-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 570786,
+          "peak": 0.18954667448997498,
+          "rms": 0.02093212006365755,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "c8d2fc13ea9731d60cea97db2cfd833be7a92ef5e07315b90dd4e24448cbc17b"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 5880,
+      "decoderErrors": 0,
+      "receivedPackets": 15989,
+      "decodedPackets": 15953,
+      "backlogDrops": 0,
+      "sequenceGaps": 49,
+      "directSelectedEmptyMs": 2329.3333333333335,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 74
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 251416,
+        "uncoveredFrames": 276080,
+        "latePlayoutFrames": 21120,
+        "reanchors": 3
+      },
+      "directSelectedRepairMs": {
+        "concealedFrames": 989.0,
+        "uncoveredFrames": 1340.3333333333333,
+        "latePlayoutFrames": 221.66666666666666
+      },
+      "directSelectedReanchors": 2
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance."
+}

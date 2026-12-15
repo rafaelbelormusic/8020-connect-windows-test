@@ -1,0 +1,234 @@
+{
+  "at": "2026-10-30T21:53:42.046343+00:00",
+  "scope": "Same real Firefox159 to installed signed Mac app0.2.3, direct host/host UDP on same Mac, BlackHole2ch source and BlackHole64ch first stereo pair receive. Negotiated source stream remains the same, but the connection/receiver was automatically rebuilt twice; this invalidates causal path ranking. Unfiltered Opus, audio priority on, receiver Auto. Four extra bounded CPU workers in every phase. Graph continues running in raw mode, so this isolates sender hand-off rather than total DSP CPU cost.",
+  "runs": [
+    {
+      "run": "load-processed-180",
+      "label": "Verarbeitet \u2013 erster Lauf",
+      "path": "processed",
+      "scoredSeconds": 180,
+      "warmupSeconds": 20,
+      "recognizedMarkers": 3594,
+      "expectedMarkers": 3600,
+      "unrecognizedMarkers": 6,
+      "matchedLatencyP50Ms": 180.5536249999875,
+      "matchedLatencyP95Ms": 208.8869583333306,
+      "matchedLatencyMaxMs": 255.84529166670222,
+      "recognizedWithin30ms": 0,
+      "sourceMarkersAll": 4000,
+      "receivedMarkersAll": 3992,
+      "measurementGaps": 0,
+      "workers": 4,
+      "allWorkersNormallyStopped": true,
+      "rtp": {
+        "samples": 202,
+        "connectionStates": {
+          "connected": 202
+        },
+        "nonConnectedSamples": [],
+        "intervalMedians": {
+          "jitterBufferDelayMs": 87.19999999999952,
+          "jitterBufferTargetDelayMs": 60.0,
+          "jitterBufferMinimumDelayMs": 60.0
+        },
+        "rtpIdentities": [
+          "IT01A3034363333"
+        ],
+        "counterDeltas": {
+          "packetsLost": 0,
+          "concealedSamples": 6727,
+          "totalSamplesReceived": 9648000
+        },
+        "note": "Approximate wall-time diagnostic window, separate from exact monotonic-clock latency scoring."
+      }
+    },
+    {
+      "run": "load-raw-180",
+      "label": "Direkter Eingang",
+      "path": "raw",
+      "scoredSeconds": 180,
+      "warmupSeconds": 20,
+      "recognizedMarkers": 3600,
+      "expectedMarkers": 3600,
+      "unrecognizedMarkers": 0,
+      "matchedLatencyP50Ms": 164.65779166665584,
+      "matchedLatencyP95Ms": 182.03279166664288,
+      "matchedLatencyMaxMs": 196.65779166669495,
+      "recognizedWithin30ms": 0,
+      "sourceMarkersAll": 4000,
+      "receivedMarkersAll": 3972,
+      "measurementGaps": 0,
+      "workers": 4,
+      "allWorkersNormallyStopped": true,
+      "rtp": {
+        "samples": 201,
+        "connectionStates": {
+          "connected": 201,
+          "connecting": 1
+        },
+        "nonConnectedSamples": [
+          {
+            "at": 1793396489719,
+            "state": "connecting"
+          }
+        ],
+        "intervalMedians": {
+          "jitterBufferDelayMs": 72.20000000000073,
+          "jitterBufferTargetDelayMs": 60.0,
+          "jitterBufferMinimumDelayMs": 60.0
+        },
+        "rtpIdentities": [
+          "IT01A3034363333",
+          "IT01A3693763039"
+        ],
+        "counterDeltas": {
+          "packetsLost": 0,
+          "concealedSamples": 3479,
+          "totalSamplesReceived": 9552480
+        },
+        "note": "Approximate wall-time diagnostic window, separate from exact monotonic-clock latency scoring."
+      }
+    },
+    {
+      "run": "load-processed-reverse-180",
+      "label": "Verarbeitet \u2013 R\u00fcckkontrolle",
+      "path": "processed",
+      "scoredSeconds": 180,
+      "warmupSeconds": 20,
+      "recognizedMarkers": 3580,
+      "expectedMarkers": 3600,
+      "unrecognizedMarkers": 20,
+      "matchedLatencyP50Ms": 182.09529166666982,
+      "matchedLatencyP95Ms": 207.59529166664947,
+      "matchedLatencyMaxMs": 307.261958333342,
+      "recognizedWithin30ms": 0,
+      "sourceMarkersAll": 4000,
+      "receivedMarkersAll": 3980,
+      "measurementGaps": 0,
+      "workers": 4,
+      "allWorkersNormallyStopped": true,
+      "rtp": {
+        "samples": 201,
+        "connectionStates": {
+          "connected": 202
+        },
+        "nonConnectedSamples": [],
+        "intervalMedians": {
+          "jitterBufferDelayMs": 81.18823529411762,
+          "jitterBufferTargetDelayMs": 60.0,
+          "jitterBufferMinimumDelayMs": 60.0
+        },
+        "rtpIdentities": [
+          "IT01A3693763039",
+          "IT01A3511318706"
+        ],
+        "counterDeltas": {
+          "packetsLost": 0,
+          "concealedSamples": 10723,
+          "totalSamplesReceived": 9552000
+        },
+        "note": "Approximate wall-time diagnostic window, separate from exact monotonic-clock latency scoring."
+      }
+    }
+  ],
+  "sourceStreamPreserved": true,
+  "receiverIdentityPreserved": false,
+  "receiverIdentities": [
+    "IT01A3034363333",
+    "IT01A3693763039",
+    "IT01A3511318706"
+  ],
+  "recoveryEvents": [
+    {
+      "atMs": 476997.5,
+      "kind": "requested",
+      "reason": "negotiation-failed",
+      "slot": 2
+    },
+    {
+      "atMs": 477071.89999997616,
+      "kind": "rebuilt",
+      "reason": "remote-reset",
+      "slot": 2
+    },
+    {
+      "atMs": 926868.7000000477,
+      "kind": "requested",
+      "reason": "negotiation-failed",
+      "slot": 2
+    },
+    {
+      "atMs": 926942.8000000715,
+      "kind": "rebuilt",
+      "reason": "remote-reset",
+      "slot": 2
+    }
+  ],
+  "qualifiedForTransportRanking": false,
+  "decision": "No product audio change. Raw path speed advantage is not causally qualified because automatic negotiation-failure recovery rebuilt the connection twice. Diagnose and reproduce that recovery trigger before further unchanged path comparisons.",
+  "limits": [
+    "One same-call ABA comparison, not six independent pairs or a general statistical ranking.",
+    "Recognized marker subset only; unknown markers are not zero latency, audible dropout counts or packet loss.",
+    "Virtual endpoints, no physical ADC/DAC, WAN distance, Windows/Android lesson, HD, continuous music or recording acceptance.",
+    "Raw diagnostic bypasses source gain, channel selection and limiter; not a complete product alternative."
+  ],
+  "hashes": {
+    "load-processed-180/receive.f32": "ee31438e4d9ff28306ae532bf48e4dff4802ccaaf54997a2e24f68a42c5997d7",
+    "load-processed-180/source-output.json": "05bcd8b17003236b6c8690e9a270c0d129a670191eb7e4414a6ffcd77a5f0ae6",
+    "load-processed-180/source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-180/receive.f32.json": "f4161a1101259068cdedd0d2a2bb877a773f90161be35b322d12b1217e4477fc",
+    "load-processed-180/source-output.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-180/receive.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-180/marker-source.json": "a23a412d958a3670f832cb22864203cf59a52b0188b94761387387368e79a951",
+    "load-processed-180/analysis.json": "73a8d07a7eeb29e75d1744db00a2c62fdf0ff30d42fcb8779f1231ce119adb04",
+    "load-processed-180/source.f32": "052f5c4099ad7ab613ce463547670c99ab4d8d2c3f8b4e6f2a53313d08a4fffb",
+    "load-processed-180/source.f32.json": "0e1e162d4b41c2b913928e174f930d18a7b4696d4617eed66458dc18c5b287f7",
+    "load-processed-180-workers.json": "d3399982a08c40f56cf157881ef5f037c4e9d3bf648abb77e4df774387a26b37",
+    "load-raw-180/receive.f32": "a91a1195295442a29ce1fa4b60956761120e8e4f977a4bed4b7ba4da4d2180b8",
+    "load-raw-180/source-output.json": "18669e4c0d12951a9671363f7eab118b324a666d1f35b0d3368b20c67a9b52d4",
+    "load-raw-180/source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-raw-180/receive.f32.json": "8f973deafb5238cd91b41e9d38c691150d734f828b9edd8fb71c645259ead0f7",
+    "load-raw-180/source-output.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-raw-180/receive.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-raw-180/marker-source.json": "a23a412d958a3670f832cb22864203cf59a52b0188b94761387387368e79a951",
+    "load-raw-180/analysis.json": "5e16f965d70dc04edbb4148ee193b7fe2cf685e931db7fc88e2815e0c6cf34dd",
+    "load-raw-180/source.f32": "b5bad12f879b3eea7509683bc5b369d1edb67efa56bc77dd186a0ecd1a0c537d",
+    "load-raw-180/source.f32.json": "3fff8b88a978bf907d81c6994c45be59ad78f7a0f08700ab647592c8be95a5d8",
+    "load-raw-180-workers.json": "c44cccedae0e4171a39ac03d5df7a476ea0d0bba0c75b248729288d33153286c",
+    "load-processed-reverse-180/receive.f32": "29b8aef9598531feb7d9cde1790abbfa154ae6496d5a74dc5393ae058e2c4db5",
+    "load-processed-reverse-180/source-output.json": "164bececb8b42976ad4a18b861597b1cc2bc22698647628c69ea69a73260f59c",
+    "load-processed-reverse-180/source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-reverse-180/receive.f32.json": "720cb34c2174825f59e87890220c0e36d2cea025a02382fb33bb104ae8d6a1d8",
+    "load-processed-reverse-180/source-output.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-reverse-180/receive.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-processed-reverse-180/marker-source.json": "a23a412d958a3670f832cb22864203cf59a52b0188b94761387387368e79a951",
+    "load-processed-reverse-180/analysis.json": "24c134185825f6bf2e8d0ececd2e2d1d51e19ba7d0c84c48b9b199e9a72dfb8b",
+    "load-processed-reverse-180/source.f32": "5b024dcfbe893d716af57e8d06ef2f28f6fa17183e0c4a3df2e31e4ed4fd59b4",
+    "load-processed-reverse-180/source.f32.json": "872e7453531611cc145e860639e86659766f4654abaa95c99a45beef9fa85579",
+    "load-processed-reverse-180-workers.json": "390ae188dd36fc125dad2c977c4d3b95160c085eb5d5b7e975a6bb2299d48bba",
+    "receiver-final.json": "41ab99e3ccd3248c02c1c6c8dfdd26f7b3d4d283a31711516b9cd92eb92245ad",
+    "sender-final.json": "f173b9e531c757835910577b20575ce4505d71e95810ad9826411e7e1368682a"
+  },
+  "causeStatus": "Actual standard audio report records two negotiation-failed recoveries. Exact SSL-role/DTLS-role/extmap category was not retained in that version. Typed diagnostic logging has been implemented and software-tested; original negotiation failure is not yet repaired.",
+  "tests": {
+    "senderPath": 4,
+    "existingReceiverAndSender": 9,
+    "timelineAndCause": 11,
+    "causeRegressionFailedBeforeChange": true
+  },
+  "artifacts": {
+    "standardReportSha256": "01d2494e569719a71317d705b3370af9af1d348df24c0ca3ea986aa09caee6f8"
+  },
+  "diagnosticLoggingPublished": true,
+  "actualCauseReproducedWithNewLogging": false,
+  "preservation": {
+    "normalAppRestarted": true,
+    "version": "0.2.3",
+    "singleMain": true,
+    "permissionStatus": "4/4",
+    "settingsSha256Unchanged": true,
+    "recordingsMetadataPreserved": 65,
+    "deviceSelectionsRestored": true,
+    "allOwnedTestProcessesStopped": true
+  }
+}

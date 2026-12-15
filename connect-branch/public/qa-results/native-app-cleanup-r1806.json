@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-05",
+  "scope": "Signed private normal-main app sender to ordinary browser receiving room UI; actual public TURN/UDP; own 8020 virtual devices only; independent piano/mute/unmute capture.",
+  "trials": [
+    {
+      "memberOrder": "host-first",
+      "passed": true,
+      "failure": null,
+      "allocations": 5,
+      "acknowledgedReleases": 3,
+      "senderSha256": "81dbf4d79f56606ea66e4070f56493cc3938834c53b3a2021a83cd75329c894f",
+      "producerNormal": true
+    },
+    {
+      "memberOrder": "guest-first",
+      "passed": true,
+      "failure": null,
+      "allocations": 5,
+      "acknowledgedReleases": 3,
+      "senderSha256": "81dbf4d79f56606ea66e4070f56493cc3938834c53b3a2021a83cd75329c894f",
+      "producerNormal": true
+    }
+  ],
+  "privateAppIdentity": {
+    "before": true,
+    "after": true,
+    "designatedRequirementsUnchanged": true
+  },
+  "reproduciblePrivateRelink": true,
+  "fixtureTests": 10,
+  "publicAppUpdated": false,
+  "publicServerLimitsChanged": false,
+  "latencyImprovementClaimed": false,
+  "remaining": "Two allocations per observed app trial still lacked an explicit release. Browser ownership/normal leave versus process-close behavior needs separate proof; do not call every flow cleaned up.",
+  "decision": "Keep corrected native helpers in the private QA app. The backend cleanup regression and normal app audio path pass in both signaling roles. Resume controlled latency work with this cleanup layer; production native-audio release acceptance remains open."
+}

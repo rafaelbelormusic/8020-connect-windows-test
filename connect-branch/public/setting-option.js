@@ -1,0 +1,35 @@
+const icons={
+ mobileMultiCamera:'<rect x="1" y="3" width="12" height="12" rx="2"/><rect x="10" y="10" width="13" height="11" rx="2"/><path d="m13 7 5-3v5M10 14l-4-2v6l4-2"/>',
+ requireOutput:'<path d="M11 4 5 9H2v6h3l6 5ZM16 8a6 6 0 0 1 0 8M15 20l3 3 5-6"/>',
+ autoLeveler:'<path d="M3 6h18M3 18h18M6 9v6M10 7v10M14 10v4M18 8v8"/>',
+ multipleCrowns:'<path d="m2 6 5 4 5-7 5 7 5-4-3 14H5Z"/>',
+ audioMode:'<path d="M3 5v14M10 5v14M3 12h7M15 5h3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-3Z"/>',
+ roomLocked:'<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',
+ hd:'<path d="M3 5v14M10 5v14M3 12h7M15 5h3a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-3Z"/>',
+ receiveMute:'<path d="M11 4 5 9H2v6h3l6 5ZM16 9l6 6M22 9l-6 6"/>',
+ requireMicrophone:'<rect x="6" y="2" width="6" height="12" rx="3"/><path d="M2 11v2a7 7 0 0 0 12 5M9 20v2m6-7 3 3 5-6"/>',
+ requireCamera:'<rect x="2" y="4" width="13" height="12" rx="2"/><path d="m15 8 6-3v9l-6-3M12 20l3 3 7-7"/>',
+ guestLock:'<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',
+ guestStage:'<path d="m2 6 5 4 5-7 5 7 5-4-3 14H5Z"/>',
+ waitingRoom:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+ audioPriority:'<path d="m13 2-9 12h7l-1 8 10-13h-7Z"/>',
+ waitingSound:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5ZM10 21h4M12 2v2"/>',
+ chatSound:'<path d="M3 3h14v12H8l-5 4ZM19 6a5 5 0 0 1 0 8M22 4a9 9 0 0 1 0 12"/>',
+ chat:'<path d="M3 3h18v14H9l-6 4ZM7 7h10M7 12h7"/>',
+ microphone:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11v2a7 7 0 0 0 14 0v-2M12 20v2"/>',
+ camera:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>',
+ sources:'<path d="M4 4v16M12 4v16M20 4v16M1 9h6M9 15h6M17 7h6"/>',
+ sourceMix:'<path d="M3 18V6M8 20V4M13 16V8M18 18V6M23 14v-4"/>',
+ receiveMix:'<path d="M11 4 5 9H2v6h3l6 5ZM16 8a6 6 0 0 1 0 8M20 4v16"/>',
+ screenShare:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4m-4-11 4-4 4 4M12 6v8"/>',
+ screenControl:'<path d="M3 2v18l5-5 4 7 4-2-4-7h7Z"/>',
+ recording:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ layout:'<rect x="2" y="3" width="9" height="18" rx="1"/><rect x="14" y="3" width="8" height="8" rx="1"/><rect x="14" y="14" width="8" height="7" rx="1"/>',
+ devices:'<path d="M6 3v9M3 6h6M4 18l4 4 6-8"/><rect x="14" y="2" width="7" height="10" rx="1"/>',
+ invite:'<circle cx="8" cy="7" r="4"/><path d="M1 22v-3a7 7 0 0 1 14 0v3M19 8v8M15 12h8"/>',
+ connection:'<path d="M20 7A9 9 0 1 0 21 15M20 2v6h-6"/>',
+};
+export function settingLabel(row,key,text,doc=document){
+ if(!icons[key])throw Error('Unbekannte Einstellungsoption.');row.dataset.settingKey=key;
+ const label=doc.createElement('span'),icon=doc.createElement('span'),caption=doc.createElement('span');label.className='setting-label';icon.className='setting-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[key]+'</svg>';caption.textContent=text;label.append(icon,caption);row.append(label);return label;
+}

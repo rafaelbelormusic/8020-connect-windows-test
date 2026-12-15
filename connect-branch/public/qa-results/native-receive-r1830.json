@@ -1,0 +1,265 @@
+{
+  "scope": "Same Mac actual normal room UI, own Virtual1-64 input and Virtual1-16 output stereo15-16. Native RTP/decoder/CoreAudio versus browser direct Opus/Worklet; not an output-only comparison. No distant or acoustic acceptance.",
+  "order": [
+    "native",
+    "browser",
+    "browser",
+    "native"
+  ],
+  "trials": [
+    {
+      "id": "249d6023-33b9-45cc-9cbb-f33289a3ec10",
+      "receiver": "native",
+      "functionalPassed": true,
+      "latencyMs": {
+        "p05": 7.17116666783113,
+        "median": 17.17116666259244,
+        "p95": 17.1711666698684
+      },
+      "matchedWindows": 46,
+      "eligibleWindows": 127,
+      "rejectedWindows": {
+        "belowReceiveFloor": 2,
+        "lowCorrelation": 28,
+        "ambiguous": 51
+      },
+      "outputHardwareFrames": 192,
+      "recordingAudio": {
+        "duration": 7.829,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04222446295008798,
+        "peak": 0.23523281514644623
+      },
+      "route": {
+        "local": "host",
+        "remote": "host",
+        "proof": "normal terminal selected ICE candidates; protocol not exposed by native stats"
+      },
+      "terminalNativeCounters": {
+        "packets": 14325,
+        "decodedFrames": 1719840,
+        "concealedFrames": 430920,
+        "latePackets": 3584,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "terminalNativeCountersScope": "Entire terminal receiver lifetime, not same window/definition as browser playout counters. PLC counts are not audible dropout counts.",
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-receive-0.wav",
+        "durationSeconds": 33.1,
+        "sha256": "c5e21081a371079f08f28a30bacf02913e39a1c0dfbde57bbcec1d45d1f0f5c7"
+      }
+    },
+    {
+      "id": "d328a46e-cc91-4a2c-8ac2-7c38b32bb08d",
+      "receiver": "browser",
+      "functionalPassed": true,
+      "latencyMs": {
+        "p05": 19.301291671581566,
+        "median": 30.801291672105435,
+        "p95": 38.30129166453844
+      },
+      "matchedWindows": 52,
+      "eligibleWindows": 127,
+      "rejectedWindows": {
+        "belowReceiveFloor": 2,
+        "lowCorrelation": 4,
+        "ambiguous": 69
+      },
+      "outputHardwareFrames": 192,
+      "recordingAudio": {
+        "duration": 7.871666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04298502221109962,
+        "peak": 0.24011750519275665
+      },
+      "route": {
+        "selected": true,
+        "localKind": "host",
+        "remoteKind": "host",
+        "protocol": "udp"
+      },
+      "observedBrowserCounters": {
+        "sharedBudgetAvailable": true,
+        "budgetedSorting": true,
+        "frames": 1727968,
+        "uncoveredFrames": 10776,
+        "concealedFrames": 1800,
+        "latePlayoutFrames": 2632,
+        "reserveFrames": 480,
+        "catchUpEvents": 1,
+        "catchUpFrames": 1800,
+        "queuedFrames": 880
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-receive-1.wav",
+        "durationSeconds": 33.168,
+        "sha256": "3d804cc68dbde940d2ad5e95b3978d8d374e587d1a446b02cd78c883269e2a16"
+      }
+    },
+    {
+      "id": "ab458f10-3d38-468d-8477-03f6a50d82a5",
+      "receiver": "browser",
+      "functionalPassed": true,
+      "latencyMs": {
+        "p05": 24.23533333785599,
+        "median": 24.23533333785599,
+        "p95": 24.810333337882152
+      },
+      "matchedWindows": 60,
+      "eligibleWindows": 127,
+      "rejectedWindows": {
+        "belowReceiveFloor": 2,
+        "lowCorrelation": 2,
+        "ambiguous": 63
+      },
+      "outputHardwareFrames": 192,
+      "recordingAudio": {
+        "duration": 7.914333333333333,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.042653143886563716,
+        "peak": 0.24077391624450684
+      },
+      "route": {
+        "selected": true,
+        "localKind": "host",
+        "remoteKind": "host",
+        "protocol": "udp"
+      },
+      "observedBrowserCounters": {
+        "sharedBudgetAvailable": true,
+        "budgetedSorting": true,
+        "frames": 1741176,
+        "uncoveredFrames": 1440,
+        "concealedFrames": 616,
+        "latePlayoutFrames": 1920,
+        "reserveFrames": 480,
+        "catchUpEvents": 0,
+        "catchUpFrames": 0,
+        "queuedFrames": 504
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-receive-2.wav",
+        "durationSeconds": 33.044,
+        "sha256": "1acfee80c7a09bd41c640a61c3034020395c51310fa2e8c3475b5b6932978e82"
+      }
+    },
+    {
+      "id": "b1e692f5-8102-4890-a54f-324ce86b57b9",
+      "receiver": "native",
+      "functionalPassed": true,
+      "latencyMs": {
+        "p05": 22.299500000372063,
+        "median": 22.29950000764802,
+        "p95": 33.79950000089593
+      },
+      "matchedWindows": 69,
+      "eligibleWindows": 126,
+      "rejectedWindows": {
+        "belowReceiveFloor": 2,
+        "lowCorrelation": 5,
+        "ambiguous": 50
+      },
+      "outputHardwareFrames": 192,
+      "recordingAudio": {
+        "duration": 7.871666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04240758271166133,
+        "peak": 0.23618173599243164
+      },
+      "route": {
+        "local": "host",
+        "remote": "host",
+        "proof": "normal terminal selected ICE candidates; protocol not exposed by native stats"
+      },
+      "terminalNativeCounters": {
+        "packets": 14074,
+        "decodedFrames": 1692216,
+        "concealedFrames": 25896,
+        "latePackets": 188,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "terminalNativeCountersScope": "Entire terminal receiver lifetime, not same window/definition as browser playout counters. PLC counts are not audible dropout counts.",
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-receive-3.wav",
+        "durationSeconds": 33.016,
+        "sha256": "b32bbbcbabfdc868264cfa18631842305b67f3d8359604f6e66cdfca90ef29e3"
+      }
+    }
+  ],
+  "nativeMeanOfRunMediansMs": 19.73533333512023,
+  "browserMeanOfRunMediansMs": 27.518312504980713,
+  "differenceMs": 7.782979169860482,
+  "decision": "Native receive remains a private latency candidate, not a quality-approved replacement. Next isolate callback-quantum/startup reserve alignment; do not repeat unchanged transport comparison.",
+  "deadlineAudit": [
+    {
+      "id": "249d6023-33b9-45cc-9cbb-f33289a3ec10",
+      "auditedPackets": 6363,
+      "afterCallbackEntry": 1433,
+      "arrivalLeadMs": {
+        "min": -8.413,
+        "p05": -0.867,
+        "median": 0.636,
+        "p95": 4.664399999999998,
+        "max": 6.12
+      },
+      "nonlinearIntervalsSkipped": 0,
+      "callbackTraceRows": 4096,
+      "callbackTraceOverflow": 4980,
+      "scope": "Only retained initial callback trace. Packet deadlines mapped from adjacent original render marks with identical RTP/device frame increments; callback entry is slightly earlier than decoder drain, not per-packet decode timestamp. No extrapolation beyond retained callbacks.",
+      "rtpPackets": 14325,
+      "nonconsecutiveSequenceSteps": 0,
+      "relativeArrivalExcessMs": {
+        "min": -1.6689999997615814,
+        "p05": -0.3969999998807907,
+        "median": 3.0179999992251396,
+        "p95": 3.6788000047206872,
+        "p99": 5.645160003304485,
+        "max": 23.945000000298023
+      }
+    },
+    {
+      "id": "b1e692f5-8102-4890-a54f-324ce86b57b9",
+      "auditedPackets": 6209,
+      "afterCallbackEntry": 5,
+      "arrivalLeadMs": {
+        "min": -2.371,
+        "p05": 3.8294,
+        "median": 5.413,
+        "p95": 7.958,
+        "max": 8.088
+      },
+      "nonlinearIntervalsSkipped": 0,
+      "callbackTraceRows": 4096,
+      "callbackTraceOverflow": 4932,
+      "scope": "Only retained initial callback trace. Packet deadlines mapped from adjacent original render marks with identical RTP/device frame increments; callback entry is slightly earlier than decoder drain, not per-packet decode timestamp. No extrapolation beyond retained callbacks.",
+      "rtpPackets": 14074,
+      "nonconsecutiveSequenceSteps": 0,
+      "relativeArrivalExcessMs": {
+        "min": -1.50166667252779,
+        "p05": -1.3822333414107562,
+        "median": -0.6900000050663948,
+        "p95": 0.17599999904632568,
+        "p99": 6.549313326776104,
+        "max": 127.52199999988079
+      }
+    }
+  ],
+  "limits": [
+    "Same Mac virtual driver paths only; no distant device, acoustic or live jam acceptance.",
+    "Different native/browser decoders and reserve settings: whole receive path comparison, not CoreAudio-only effect.",
+    "Matched 250ms original windows only; unmatchable windows excluded explicitly.",
+    "Native terminal PLC and browser observed uncovered counters have different lifetimes and definitions; not directly comparable.",
+    "WAVs include intentional initial mute and no added normalization/concealment.",
+    "Hardware output remained192 frames; requested64 is not actual64."
+  ]
+}

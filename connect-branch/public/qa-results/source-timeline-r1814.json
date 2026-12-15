@@ -1,0 +1,503 @@
+{
+  "date": "2026-11-05",
+  "scope": "Private Chromium Opus source-timed virtual output experiment. Same-Mac own80/20 endpoints via actual school TURN/UDP. RTP/direct/direct/RTP8s each;2.5ms native Opus,10ms initial reserve, paced8ms reordering/20ms encoded deadline. No physical or geographically remote endpoint, human-listening or full teaching-duration acceptance.",
+  "change": "Source cursor advances through missing samples instead of restarting reserve after every short underrun. Late originals dropped. Causal PCM periodic-history prediction for<=240frames/5ms, then zero;24sample return crossfade. No future audio wait;not Opus codecPLC. Sustained50ms outage permits reanchor after10ms fresh reserve. Actual timing and all missing/synthesized/zero-source counters retained.",
+  "softwareTests": 23,
+  "initialSoftwareFailure": "Existing vm-based routing test could not parse the new ESmodule import; adapted its realm to load the actual class, original failed log retained. Actual legacy routing and new timeline behavior both pass.",
+  "trials": [
+    {
+      "trial": "0529fbb2-dc36-4a9f-b124-1390aaa907bc",
+      "stimulus": "speech",
+      "networkProfile": "clean",
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 74
+      },
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "failure": null,
+      "transportComplete": false,
+      "receivedPackets": 15989,
+      "decodedPackets": 15953,
+      "backlogDrops": 0,
+      "decoderErrors": 0,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 201,
+        "recoveredOutOfOrder": 167,
+        "latePackets": 0,
+        "duplicates": 0,
+        "missingPackets": 13,
+        "pressureDrops": 36,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 9
+      },
+      "sourceTimelineGapFrames": 5880,
+      "directSelectedSeconds": 16,
+      "directSelectedMissingOriginalMs": 2329.3333333333335,
+      "directSelectedConcealedMs": 989.0,
+      "directSelectedUncoveredMs": 1340.3333333333333,
+      "directSelectedLateDiscardedMs": 221.66666666666666,
+      "directSelectedReanchors": 2,
+      "latencyComparisonAccepted": false,
+      "matchedOriginalLatencyPhases": null,
+      "relayRoomEnded": true,
+      "relayReleaseAcknowledgements": 2
+    },
+    {
+      "trial": "15dbb003-24ec-4631-bdb6-d3e4a38c4c33",
+      "stimulus": "markers",
+      "networkProfile": "jitter",
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 117
+      },
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "failure": null,
+      "transportComplete": false,
+      "receivedPackets": 16002,
+      "decodedPackets": 12039,
+      "backlogDrops": 0,
+      "decoderErrors": 0,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 5392,
+        "recoveredOutOfOrder": 5350,
+        "latePackets": 3905,
+        "duplicates": 0,
+        "missingPackets": 3905,
+        "pressureDrops": 58,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 11.699999988079071
+      },
+      "sourceTimelineGapFrames": 475560,
+      "directSelectedSeconds": 16,
+      "directSelectedMissingOriginalMs": 5979.666666666667,
+      "directSelectedConcealedMs": 1530.0,
+      "directSelectedUncoveredMs": 4449.666666666667,
+      "directSelectedLateDiscardedMs": 558.3333333333334,
+      "directSelectedReanchors": 42,
+      "latencyComparisonAccepted": false,
+      "matchedOriginalLatencyPhases": [
+        {
+          "phase": 0,
+          "mode": "rtp",
+          "matched": 70,
+          "medianMs": 158.30987499793991,
+          "p95Ms": 158.30987502704374
+        },
+        {
+          "phase": 1,
+          "mode": "direct",
+          "matched": 23,
+          "medianMs": 160.68487500888295,
+          "p95Ms": 317.9515416530193
+        },
+        {
+          "phase": 2,
+          "mode": "direct",
+          "matched": 25,
+          "medianMs": 159.35154166072607,
+          "p95Ms": 228.85154166724533
+        },
+        {
+          "phase": 3,
+          "mode": "rtp",
+          "matched": 70,
+          "medianMs": 166.05987498769537,
+          "p95Ms": 166.0598750167992
+        }
+      ],
+      "relayRoomEnded": true,
+      "relayReleaseAcknowledgements": 2
+    },
+    {
+      "trial": "a61cd12d-52a6-4606-ae8f-bef725bdd3f6",
+      "stimulus": "markers",
+      "networkProfile": "clean",
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 33
+      },
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "failure": null,
+      "transportComplete": false,
+      "receivedPackets": 16001,
+      "decodedPackets": 15973,
+      "backlogDrops": 0,
+      "decoderErrors": 0,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 45,
+        "recoveredOutOfOrder": 17,
+        "latePackets": 0,
+        "duplicates": 0,
+        "missingPackets": 1,
+        "pressureDrops": 28,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 1.4000000059604645
+      },
+      "sourceTimelineGapFrames": 3480,
+      "directSelectedSeconds": 16,
+      "directSelectedMissingOriginalMs": 241.33333333333334,
+      "directSelectedConcealedMs": 179.0,
+      "directSelectedUncoveredMs": 62.333333333333336,
+      "directSelectedLateDiscardedMs": 241.33333333333334,
+      "directSelectedReanchors": 0,
+      "latencyComparisonAccepted": true,
+      "matchedOriginalLatencyPhases": [
+        {
+          "phase": 0,
+          "mode": "rtp",
+          "matched": 71,
+          "medianMs": 78.28399998834357,
+          "p95Ms": 78.2840000174474
+        },
+        {
+          "phase": 1,
+          "mode": "direct",
+          "matched": 68,
+          "medianMs": 50.1173333323095,
+          "p95Ms": 50.1173333323095
+        },
+        {
+          "phase": 2,
+          "mode": "direct",
+          "matched": 67,
+          "medianMs": 50.1173333323095,
+          "p95Ms": 50.1173333323095
+        },
+        {
+          "phase": 3,
+          "mode": "rtp",
+          "matched": 69,
+          "medianMs": 78.28399998834357,
+          "p95Ms": 78.2840000174474
+        }
+      ],
+      "relayRoomEnded": true,
+      "relayReleaseAcknowledgements": 2
+    },
+    {
+      "trial": "de1a4d4e-1197-40a3-95a9-3cb29627d27c",
+      "stimulus": "piano",
+      "networkProfile": "clean",
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 34
+      },
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "failure": null,
+      "transportComplete": false,
+      "receivedPackets": 16000,
+      "decodedPackets": 15982,
+      "backlogDrops": 0,
+      "decoderErrors": 0,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 37,
+        "recoveredOutOfOrder": 19,
+        "latePackets": 0,
+        "duplicates": 0,
+        "missingPackets": 2,
+        "pressureDrops": 18,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 0.5
+      },
+      "sourceTimelineGapFrames": 2400,
+      "directSelectedSeconds": 16,
+      "directSelectedMissingOriginalMs": 349.3333333333333,
+      "directSelectedConcealedMs": 287.0,
+      "directSelectedUncoveredMs": 62.333333333333336,
+      "directSelectedLateDiscardedMs": 349.3333333333333,
+      "directSelectedReanchors": 0,
+      "latencyComparisonAccepted": false,
+      "matchedOriginalLatencyPhases": null,
+      "relayRoomEnded": true,
+      "relayReleaseAcknowledgements": 2
+    }
+  ],
+  "listening": {
+    "rows": [
+      {
+        "stimulus": "piano",
+        "trial": "dist/private/virtual-decoder-r1814/de1a4d4e-1197-40a3-95a9-3cb29627d27c",
+        "transportComplete": false,
+        "files": [
+          {
+            "kind": "reference",
+            "file": "qa-native-r1814-piano-reference.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-reference.wav",
+            "seconds": 15,
+            "sourceCaptureFirstFrame": 619984,
+            "peak": 0.24000000953674316,
+            "rms": 0.04248387966371172,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "cef477f8c0ad7551554f56c65a005878644d53137201a3e1fbeca3e1febdd53a"
+          },
+          {
+            "kind": "rtp",
+            "file": "qa-native-r1814-piano-rtp.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-rtp.wav",
+            "seconds": 7,
+            "sourceCaptureFirstFrame": 233645,
+            "peak": 0.243194580078125,
+            "rms": 0.04235330127228191,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "0dac8f3ed358f6c2d1a1ed756979a1ad73144ce41b98ead03e00c3ba03e9f8d5"
+          },
+          {
+            "kind": "direct",
+            "file": "qa-native-r1814-piano-direct.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-piano-direct.wav",
+            "seconds": 15,
+            "sourceCaptureFirstFrame": 617645,
+            "peak": 0.24307827651500702,
+            "rms": 0.04239960135375731,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "ab04e17d6aa2eb4cbd356b3b56fb90eb700275bb241538fd0585deb93b42b02b"
+          }
+        ],
+        "tapTimestampGaps": {
+          "source": [],
+          "received": [
+            {
+              "frame": 155520,
+              "gapMs": 14.166666666666664
+            }
+          ],
+          "intersectPublishedWindows": false
+        },
+        "sourceGapFrames": 2400,
+        "decoderErrors": 0,
+        "receivedPackets": 16000,
+        "decodedPackets": 15982,
+        "backlogDrops": 0,
+        "sequenceGaps": 20,
+        "directSelectedEmptyMs": 349.3333333333333,
+        "load": null,
+        "networkRoute": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 34
+        },
+        "packetPolicy": "paced",
+        "playoutPolicy": "timeline",
+        "directWorklet": {
+          "concealedFrames": 45104,
+          "uncoveredFrames": 35848,
+          "latePlayoutFrames": 46184,
+          "reanchors": 2
+        },
+        "directSelectedRepairMs": {
+          "concealedFrames": 287.0,
+          "uncoveredFrames": 62.333333333333336,
+          "latePlayoutFrames": 349.3333333333333
+        },
+        "directSelectedReanchors": 0
+      },
+      {
+        "stimulus": "speech",
+        "trial": "dist/private/virtual-decoder-r1814/0529fbb2-dc36-4a9f-b124-1390aaa907bc",
+        "transportComplete": false,
+        "files": [
+          {
+            "kind": "reference",
+            "file": "qa-native-r1814-speech-reference.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-reference.wav",
+            "seconds": 15,
+            "sourceCaptureFirstFrame": 572465,
+            "peak": 0.1894465535879135,
+            "rms": 0.022518839347580706,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "52acdb13da7a4c76b7d6390f34a89df19d7f3529a524c6e752169ec11fdf5c37"
+          },
+          {
+            "kind": "rtp",
+            "file": "qa-native-r1814-speech-rtp.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-rtp.wav",
+            "seconds": 7,
+            "sourceCaptureFirstFrame": 186786,
+            "peak": 0.18124942481517792,
+            "rms": 0.022407360473145926,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "b1225bb6e801b73a3b1c7e2fa93c6a47cd492e17ed6ecf804ce969678a930ea1"
+          },
+          {
+            "kind": "direct",
+            "file": "qa-native-r1814-speech-direct.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1814-speech-direct.wav",
+            "seconds": 15,
+            "sourceCaptureFirstFrame": 570786,
+            "peak": 0.18954667448997498,
+            "rms": 0.02093212006365755,
+            "gain": 1,
+            "pcmBits": 16,
+            "channels": 1,
+            "sha256": "c8d2fc13ea9731d60cea97db2cfd833be7a92ef5e07315b90dd4e24448cbc17b"
+          }
+        ],
+        "tapTimestampGaps": {
+          "source": [],
+          "received": [],
+          "intersectPublishedWindows": false
+        },
+        "sourceGapFrames": 5880,
+        "decoderErrors": 0,
+        "receivedPackets": 15989,
+        "decodedPackets": 15953,
+        "backlogDrops": 0,
+        "sequenceGaps": 49,
+        "directSelectedEmptyMs": 2329.3333333333335,
+        "load": null,
+        "networkRoute": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 74
+        },
+        "packetPolicy": "paced",
+        "playoutPolicy": "timeline",
+        "directWorklet": {
+          "concealedFrames": 251416,
+          "uncoveredFrames": 276080,
+          "latePlayoutFrames": 21120,
+          "reanchors": 3
+        },
+        "directSelectedRepairMs": {
+          "concealedFrames": 989.0,
+          "uncoveredFrames": 1340.3333333333333,
+          "latePlayoutFrames": 221.66666666666666
+        },
+        "directSelectedReanchors": 2
+      }
+    ],
+    "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance."
+  },
+  "publicMediaValidation": {
+    "passed": true,
+    "rows": [
+      {
+        "id": "piano-reference",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-rtp",
+        "duration": 7,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-direct",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "speech-reference",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "speech-rtp",
+        "duration": 7,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "speech-direct",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      }
+    ],
+    "singlePlayerVerified": true,
+    "allStopped": true,
+    "silentSink": true,
+    "scope": "Actual public WAV media decode, controls/progress/seek/end, single-player policy. Inaudible validation, not human listening or cross-browser acceptance.",
+    "downloads": [
+      {
+        "file": "qa-native-r1814-piano-reference.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1814-piano-rtp.wav",
+        "savedBytes": 672044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1814-piano-direct.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1814-speech-reference.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1814-speech-rtp.wav",
+        "savedBytes": 672044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1814-speech-direct.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      }
+    ],
+    "actualBrowserDownloadsVerified": true,
+    "verifiedDownloadCopiesRemoved": true
+  },
+  "interpretation": [
+    "All missing-original, synthesized, uncovered, late-discard and reanchor counts remain separate; do not label synthesis as recovered original audio or sum overlapping counts.",
+    "Accepted marker latencies represent only successfully matched original waveform samples; concealment and skipped intervals excluded.",
+    "The piano capture has an initial14.17ms hardware-tap timestamp gap outside every predetermined exported window; exports verified continuous, no gap filling or timing repair.",
+    "Live TURN and host variation differ between runs. The prior r1813clean had0empty but94.9ms sampled latency; this lower-latency deadline policy permits more missing originals and must be judged as a tradeoff, not a universal continuity improvement.",
+    "Queue outOfOrderArrivals/recoveredOutOfOrder counters include packets waiting behind decoder pressure; not exact network reordering counts.",
+    "WAVs have only mono selection and PCM16conversion after capture, fixedgain1. Live prediction/crossfades are intentionally included. Muted playback verification establishes decoding and controls, not human sound quality."
+  ],
+  "decision": "Retain as private low-latency candidate, do not promote to released app: valid clean marker phases50.12ms direct vs78.28msRTP, but residual piano gaps and clearly poor speech/jitter remain.5ms PCM prediction cannot fix the larger actual missing/late bursts. Next isolate arrival scheduling using paired identical packet schedules and examine true codecPLC/recovery plus adaptive bounded deadline, before another live tuning series; reuse these captured listening artifacts and prior research rather than repeating unchanged trials.",
+  "productChanged": false,
+  "manualInputNeeded": false
+}

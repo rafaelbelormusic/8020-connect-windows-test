@@ -1,0 +1,48 @@
+{
+  "revision": "r1224",
+  "date": "2026-11-03",
+  "result": "Real direct64-frame capture/Opus Mac-to-VPS-to-Mac pipeline completed and decoded archive saved, but quality rejected",
+  "productAccepted": false,
+  "initialFailure": {
+    "runId": "4c192156-036a-4e24-b4f7-39b9bc822a13",
+    "receiverInitFailed": true,
+    "receivedPackets": 0,
+    "interpretation": "No media quality result; source and virtual receiver shared device/start order. Corrected QA broker prepares return receiver before starting capture, preserving busy-device guard."
+  },
+  "successfulTransportTrial": {
+    "runId": "825ddb85-053d-4976-941e-00b1e904428b",
+    "transportGatePassed": true,
+    "normalSourceStop": true,
+    "normalReceiverStop": true,
+    "remoteNormalStop": true,
+    "receivedPackets": 13745,
+    "localMissingBlocks": 163,
+    "localMissingFrames": 10432,
+    "sourceClockResidualMs": 18.666666666671517,
+    "encodedPackets": 13788,
+    "sendQueue": null,
+    "sourceProcessingMaxUs": 174764,
+    "networkCallMaxUs": 67801,
+    "latePackets": 3915,
+    "concealedFrames": 534072,
+    "decodedFrames": 1713672,
+    "concealedFractionIncludingStartupShutdown": 0.3116535719787684,
+    "receiverQueueDrops": 0,
+    "caughtUpFrames": 28760,
+    "callbackBudgetOverruns": 2,
+    "silentOutputEverySampleZero": true,
+    "outputSettingsRestored": true,
+    "hashes": {
+      "helper": "1141081b602029a29805dd4e5d9576db145ab6de7b2fe4c3aaac226731d01ac1",
+      "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+      "receiveBinary": "cfea4e70f24569b28d79eb8cb8fdfeb901d7857a21a9ed037f98c0691f633452",
+      "stimulus": "e64a2abe93d150cb9c34d2fe2f611cc1791fcbd0c0fc74f035e3d757139e3f3e",
+      "harness": "bd9a40542263113603d39c1e286b952b756c3ebc87b28f954b3b5e4f19b16d09"
+    }
+  },
+  "decision": "Do not install this baseline. A synchronous network call blocked the encoding/capture consumer up to67.801ms; evaluate bounded worker separation with identical codec and fixed9ms receive reserve. Source clock residual18.667ms prevents a qualified whole-run capture/render latency claim.",
+  "limits": [
+    "35-second single-host input/output through own VPS; no physical microphone/speaker or second user device",
+    "Audio is own piano injected in helper writer on actual virtual-device callback cadence; no other person recorded"
+  ]
+}

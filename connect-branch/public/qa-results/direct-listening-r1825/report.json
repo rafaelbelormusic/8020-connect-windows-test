@@ -1,0 +1,191 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1825/b0e16bf0-54ea-4dec-84e8-dfcfa40fe2ec",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "a1",
+          "label": "Klavier \u00b7 10ms Zielvorrat \u00b7 verworfene Variante",
+          "file": "qa-native-r1825-piano-a1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-piano-a1.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 594817,
+          "peak": 0.2393447756767273,
+          "rms": 0.039856776943063846,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "1dbcfb9752dc23554cb6724c25bddea5a4075c8e894ee404b74b47df122a5d67"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 4248,
+      "decoderErrors": 0,
+      "receivedPackets": 15978,
+      "decodedPackets": 15967,
+      "backlogDrops": 0,
+      "sequenceGaps": 12,
+      "directSelectedEmptyMs": 4593.666666666667,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 32
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 353600,
+        "uncoveredFrames": 229728,
+        "latePlayoutFrames": 515800,
+        "reanchors": 3
+      }
+    },
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1825/bf8142c3-dde0-47aa-9357-dbeb79b73827",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Klavier \u00b7 Original",
+          "file": "qa-native-r1825-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 602154,
+          "peak": 0.24000000953674316,
+          "rms": 0.04277282075143184,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "2f8b445412da7676270da220222e98fd49ad3acfa5d6b84fc9cba19416f5a2a4"
+        },
+        {
+          "kind": "rtp",
+          "label": "Klavier \u00b7 RTP-Vergleich",
+          "file": "qa-native-r1825-piano-rtp.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-piano-rtp.wav",
+          "seconds": 7,
+          "sourceCaptureFirstFrame": 216931,
+          "peak": 0.239349365234375,
+          "rms": 0.04294844157834083,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "33ae8b2b679081a4f7ad56581e959d0bae26b627c25f9ee9b2dad0f4207b1e82"
+        },
+        {
+          "kind": "b1",
+          "label": "Klavier \u00b7 20ms Zielvorrat",
+          "file": "qa-native-r1825-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-piano-b1.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 600931,
+          "peak": 0.2393447756767273,
+          "rms": 0.042581433168864896,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "5e5234844624c0b7a207fbd6a208a1ad7ec780c415aa4633bb0b1dab3993e6e8"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 6000,
+      "decoderErrors": 0,
+      "receivedPackets": 15995,
+      "decodedPackets": 15952,
+      "backlogDrops": 0,
+      "sequenceGaps": 50,
+      "directSelectedEmptyMs": 219.0,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 36
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 39504,
+        "uncoveredFrames": 90288,
+        "latePlayoutFrames": 56032,
+        "reanchors": 5
+      }
+    },
+    {
+      "stimulus": "speech",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1825/cf9e33f2-3abd-4473-97d8-4e59e7681ebd",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Sprache \u00b7 Original",
+          "file": "qa-native-r1825-speech-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-speech-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 555007,
+          "peak": 0.1894465535879135,
+          "rms": 0.022424249756100547,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "85986efd920bd3abd31d0bb2aec295eeb1333b0bc9bc70fdda24a1ad5f34d475"
+        },
+        {
+          "kind": "direct",
+          "label": "Sprache \u00b7 20ms Zielvorrat",
+          "file": "qa-native-r1825-speech-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-speech-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 553893,
+          "peak": 0.1880599409341812,
+          "rms": 0.02226933305271062,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "7fc1d28e5235d8ed0fe0c03d729778eb55a10eec0450c07473eb98f312572d10"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 3128,
+      "decoderErrors": 0,
+      "receivedPackets": 15999,
+      "decodedPackets": 15976,
+      "backlogDrops": 0,
+      "sequenceGaps": 25,
+      "directSelectedEmptyMs": 770.1666666666666,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 32
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 67040,
+        "uncoveredFrames": 88000,
+        "latePlayoutFrames": 97840,
+        "reanchors": 1
+      }
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance."
+}

@@ -1,0 +1,8 @@
+export function callHeaderWidth(header,{style=node=>getComputedStyle(node)}={}){
+ const size=node=>{const css=style(node);if(node.hidden||css.display==='none')return 0;const children=[...node.children].filter(child=>!child.hidden&&style(child).display!=='none');const horizontal=css.display==='flex'||css.display==='inline-flex';if(!horizontal||!children.length)return Math.max(node.scrollWidth,node.getBoundingClientRect().width);return children.reduce((sum,child)=>sum+size(child),0)+Math.max(0,children.length-1)*(parseFloat(css.columnGap)||0)+(parseFloat(css.paddingLeft)||0)+(parseFloat(css.paddingRight)||0)+(parseFloat(css.borderLeftWidth)||0)+(parseFloat(css.borderRightWidth)||0);};return Math.ceil(size(header)+16);
+}
+export function mountStartWindowFit({native,root,main,session,afterCall,header}){
+ if(!native?.fitStartWindow)return;let pending=false,last=0,inCall=false;
+ const fit=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;const active=!session.hidden;if(active){if(!inCall){inCall=true;last=0;if(native.fitCallWindow)void native.fitCallWindow(callHeaderWidth(header)).catch(()=>{inCall=false;});}return;}inCall=false;if(root.hidden||!afterCall.hidden)return;const height=Math.ceil(main.getBoundingClientRect().bottom+window.scrollY);if(height===last)return;last=height;void native.fitStartWindow(height).catch(()=>{last=0;});});};
+ const observer=new ResizeObserver(fit);for(const node of [root,header])observer.observe(node);const changes=new MutationObserver(fit);for(const node of [session,afterCall])changes.observe(node,{attributes:true,attributeFilter:['hidden']});fit();return()=>{observer.disconnect();changes.disconnect();};
+}

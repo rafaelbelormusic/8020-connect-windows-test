@@ -1,0 +1,89 @@
+{
+  "revision": "r257",
+  "at": "2026-10-30T03:22:09.393627+00:00",
+  "scope": "Native host ends room; guest returns home without stranding its durable browser recording.",
+  "result": "published and verified with real native host and Chrome guest",
+  "product": "https://www.8020musicschool.com/room",
+  "cycles": [
+    {
+      "case": "host stopped recording before real host-end button; guest still recording",
+      "hostRecording": {
+        "bytes": 1354467,
+        "durationSeconds": 93.88,
+        "video": "VP9 1920x1080",
+        "audio": "Opus 48 kHz stereo",
+        "fullDecodeExit": 0
+      },
+      "guestRecording": {
+        "bytes": 1479274,
+        "durationSeconds": 136.232,
+        "fullDecodeExit": 0
+      },
+      "foundBug": "Guest returned home but recording had no reachable UI. File remained in browser storage; recovered and downloaded."
+    },
+    {
+      "case": "host and guest recordings active when real native host-end button was pressed",
+      "hostReturnedToSavedRecording": true,
+      "guestReturnedHomeWithExactNotice": true,
+      "guestRecoveryOpenedAfterNoticeClosed": true,
+      "downloadFeedback": "Download angefordert",
+      "guestRecording": {
+        "bytes": 732298,
+        "durationSeconds": 85.479,
+        "video": "VP9 1920x1080",
+        "audio": "Opus 48 kHz stereo",
+        "fullDecodeExit": 0,
+        "actualDownloadChecked": true,
+        "playbackTimeSeconds": 26.685234
+      },
+      "hostRecording": {
+        "bytes": 682263,
+        "durationSeconds": 69.99,
+        "video": "VP9 1920x1080",
+        "audio": "Opus 48 kHz stereo",
+        "fullDecodeExit": 0,
+        "nativePlaybackTimeSeconds": 34.5421
+      },
+      "reopenLoadedSameFile": true,
+      "closeAndEscapePauseAndClearSource": true
+    }
+  ],
+  "softwareTests": {
+    "passed": 12,
+    "failed": 0
+  },
+  "preservation": {
+    "originalRecordings": 63,
+    "missing": 0,
+    "changed": 0,
+    "recordingFolderConfigurationUnchanged": true,
+    "restoredMainRoom": "rafaelbelor",
+    "sameStableAppRestarted": true,
+    "oneMainInstanceVerified": true,
+    "testTabClosed": true
+  },
+  "limits": [
+    "This is not acceptance of the original Windows Firefox/Android inbound audio problem.",
+    "Physical mobile return/download flow remains unverified for this unit.",
+    "Private recordings and screen footage are not published.",
+    "Audio experiment files were not published."
+  ],
+  "publishedFiles": [
+    {
+      "name": "app.js",
+      "sha256": "75a498688491cb6a5d71bba69229770b45743cd55f77cd528215fd8dd714b29c"
+    },
+    {
+      "name": "host-ended.js",
+      "sha256": "ee616d0f8808c36b28ea28d6eda048ea3468595ce3d1807735a5a18577d9814f"
+    },
+    {
+      "name": "returned-recordings.js",
+      "sha256": "ee94018849167ec4a5ae4c03a79a34fc5cc69f9ed33f3b011282777b57f68f7b"
+    },
+    {
+      "name": "returned-recordings.css",
+      "sha256": "3ce80f68822a40b07e24d1091e5166e9d34ac5e3591ef8c2d92088043bbee30c"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "revision": "r1213",
+  "date": "2026-11-03",
+  "version": "0.2.5",
+  "result": "Universal Mac download published; genuine one-click 0.2.4 to 0.2.5 installation and automatic relaunch passed",
+  "downloadPage": "https://www.8020musicschool.com/connect",
+  "downloadUrl": "https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.5-universal.dmg",
+  "apple": {
+    "appAccepted": true,
+    "installerAccepted": true,
+    "staplingAndGatekeeperPassed": true
+  },
+  "package": {
+    "arm64AndX86_64PresentInAll16MachOBinaries": true,
+    "onlyTestedRecordingSharingCodePromoted": true,
+    "experimentalNativeAudioNotPromoted": true
+  },
+  "publicHTTP": [
+    {
+      "url": "https://connect.8020musicschool.com/releases/stable/downloads.json",
+      "status": 200,
+      "hashMatches": true
+    },
+    {
+      "url": "https://connect.8020musicschool.com/releases/stable/latest-mac.yml",
+      "status": 200,
+      "hashMatches": true
+    },
+    {
+      "url": "https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.5-universal.dmg",
+      "bytes": 226424517,
+      "seconds": 9.016,
+      "sha512Matches": true,
+      "range206Passed": true
+    },
+    {
+      "url": "https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.5-universal.zip",
+      "bytes": 225731658,
+      "seconds": 9.144,
+      "sha512Matches": true,
+      "range206Passed": true
+    }
+  ],
+  "update": {
+    "automaticOfferObserved": true,
+    "installButtonClicks": 1,
+    "manualRelaunchDuringInstaller": false,
+    "shipItInstalledAndRelaunched": true,
+    "oldMainPid": 46943,
+    "newMainPid": 47048,
+    "oneMainAfterRelaunch": true,
+    "fourPermissionsObservedBeforeAndAfter": true,
+    "actualInputOutputCameraChoicesRetained": true,
+    "installedVersion": "0.2.5",
+    "mainArchitectures": "x86_64 arm64",
+    "installedAsarMatchesTestedCandidate": true,
+    "threeSettingsHashesUnchanged": true,
+    "recordingsMetadataUnchanged": true,
+    "recordingFiles": 72,
+    "settingsAndRecordingScope": "Three configuration SHA256 values; recording filenames sizes and mtimes only, not audio data hashes"
+  },
+  "additionalScreenProbe": {
+    "sourceChosen": "own Connect window",
+    "previewProven": false,
+    "failure": "Window automation timed out and service restart failed; no frame verification",
+    "probeNormallyStopped": true,
+    "originalEmptySelectionRestored": true
+  },
+  "limits": [
+    "No physical Intel-Mac first-install acceptance",
+    "Windows and mobile application delivery remain open",
+    "Mobile recording playback/download acceptance remains open",
+    "No new audio-quality or WAN-latency acceptance from this release",
+    "Post-probe reopening pending because native UI automation service unavailable"
+  ],
+  "screenshots": {
+    "publicDownloadPage": "qa-mac-update-r1213.png"
+  }
+}

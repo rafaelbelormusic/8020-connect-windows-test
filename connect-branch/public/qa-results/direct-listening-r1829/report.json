@@ -1,0 +1,115 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1829/e207b839-cf83-4f6b-a8cb-b86e0a22395d",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "a1",
+          "label": "Klavier \u00b7 feste 8 ms Sortierwartezeit",
+          "file": "qa-native-r1829-piano-a1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1829-piano-a1.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 616471,
+          "peak": 0.2402828186750412,
+          "rms": 0.041085802882954166,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "38c36091684ab4e4f31bdb21abe3a37c56a7cd86675afd07f998ccec8c14c568"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 249792,
+      "decoderErrors": 0,
+      "receivedPackets": 15676,
+      "decodedPackets": 13920,
+      "backlogDrops": 0,
+      "sequenceGaps": 2077,
+      "directSelectedEmptyMs": 3078.3333333333335,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 112
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 307760,
+        "uncoveredFrames": 136392,
+        "latePlayoutFrames": 134448,
+        "reanchors": 10
+      }
+    },
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1829/f4b8f1f3-1545-4a2f-b554-86c4f2c2f896",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Klavier \u00b7 Original",
+          "file": "qa-native-r1829-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1829-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 612310,
+          "peak": 0.24000000953674316,
+          "rms": 0.04269411693769208,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "85a0656f559ab2eb3dd31855d9625463d5d27bb146fc4fdce91d02371803ad1d"
+        },
+        {
+          "kind": "b1",
+          "label": "Klavier \u00b7 adaptive Sortierwartezeit",
+          "file": "qa-native-r1829-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1829-piano-b1.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 611302,
+          "peak": 0.2423269897699356,
+          "rms": 0.0413440245423368,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "9aba298929907cbafd7c239541581d2e54ce4a6a5cefc45bb0923a8d07d0b86e"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 190736,
+      "decoderErrors": 0,
+      "receivedPackets": 15717,
+      "decodedPackets": 14413,
+      "backlogDrops": 0,
+      "sequenceGaps": 1585,
+      "directSelectedEmptyMs": 2359.3333333333335,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 114
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 240792,
+        "uncoveredFrames": 103584,
+        "latePlayoutFrames": 108408,
+        "reanchors": 5
+      }
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance."
+}

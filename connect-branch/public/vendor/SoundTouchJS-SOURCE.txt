@@ -1,0 +1,6 @@
+SoundTouchJS AudioWorklet 2.1.1, unmodified processor and bundled DSP.
+License: Mozilla Public License 2.0. The full MPL 2.0 text is included as Mediabunny-LICENSE.txt and online at https://www.mozilla.org/MPL/2.0/.
+Complete corresponding source and build instructions:
+https://github.com/cutterbl/SoundTouchJS
+Published artifact:
+https://registry.npmjs.org/@soundtouchjs/audio-worklet/-/audio-worklet-2.1.1.tgz

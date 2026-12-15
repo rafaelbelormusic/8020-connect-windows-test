@@ -1,0 +1,330 @@
+{
+  "privateOnly": true,
+  "normalAppAudioChanged": false,
+  "scope": "Actual native callback notifications in an active receiver, before the existing speaker-sum limiter and after the raw recording mirror. Own Virtual1-16 output only.",
+  "trials": [
+    {
+      "id": "186c0442-e413-4432-acf1-03eca0ce2a5d",
+      "group": "room-checks",
+      "route": {
+        "local": "host",
+        "remote": "host"
+      },
+      "patterns": [
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906604,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 213888
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": false,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9504845668321447,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 269504
+        },
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906604,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 325056
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": false,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9504845668321447,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 380736
+        }
+      ],
+      "speakerMuteConfirmed": true,
+      "callbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 507,
+      "recordingAudio": {
+        "duration": 7.871666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04235272502583582,
+        "peak": 0.2407616227865219
+      },
+      "overload": null,
+      "limitedFrames": 0,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-notifications-r1830-0.wav",
+        "duration": 4.632,
+        "sha256": "ed2b3efab44f11304f6948d2d07ab99327f05b7f45389fe5e7264a454d504a02"
+      }
+    },
+    {
+      "id": "31607138-dcee-4ea3-a8ec-fa8e607c074f",
+      "group": "room-checks",
+      "route": {
+        "local": "host",
+        "remote": "host"
+      },
+      "patterns": [
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9707849930314703,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 213824
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": false,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9504845668321447,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 269440
+        },
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906606,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 324992
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": false,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9503540125602986,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 380672
+        }
+      ],
+      "speakerMuteConfirmed": true,
+      "callbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 523,
+      "recordingAudio": {
+        "duration": 7.935666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04289026492507156,
+        "peak": 0.24476253986358643
+      },
+      "overload": null,
+      "limitedFrames": 0,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-notifications-r1830-1.wav",
+        "duration": 4.64,
+        "sha256": "61844be82d028e164ec64150a5a282851a267623bddbc97abb45f633ca1ef082"
+      }
+    },
+    {
+      "id": "f75f7252-6bd9-4f60-9a33-ea1fe00eb1e7",
+      "group": "chat-room-checks",
+      "route": {
+        "local": "host",
+        "remote": "host"
+      },
+      "patterns": [
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906608,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 225280
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": true,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9500364708044112,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 282432
+        },
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906606,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 340096
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": true,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9495940569649161,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 396096
+        }
+      ],
+      "speakerMuteConfirmed": true,
+      "callbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 260,
+      "recordingAudio": {
+        "duration": 7.957,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04246186176649162,
+        "peak": 0.2420514076948166
+      },
+      "overload": null,
+      "limitedFrames": 0,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-notifications-r1830-2.wav",
+        "duration": 4.764,
+        "sha256": "695e159b9ddb12ed639c54cb748af251b5b450f52980234051ad4dc884aedb6c"
+      }
+    },
+    {
+      "id": "c81d2215-aeda-417c-8cc0-9840599947cc",
+      "group": "turn-room-checks-v2",
+      "route": {
+        "local": "relay",
+        "remote": "relay"
+      },
+      "patterns": [
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.970365771398947,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 207360
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": true,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9501852308817612,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 264192
+        },
+        {
+          "kind": "arrival",
+          "realChatMessage": false,
+          "expectedHz": [
+            660,
+            880
+          ],
+          "powerWithin15Hz": 0.9712756871906606,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 321984
+        },
+        {
+          "kind": "chat",
+          "realChatMessage": true,
+          "expectedHz": [
+            520,
+            780
+          ],
+          "powerWithin15Hz": 0.9494502493047422,
+          "peak": 0.03999999910593033,
+          "firstOutputFrame": 378560
+        }
+      ],
+      "speakerMuteConfirmed": true,
+      "callbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 352,
+      "recordingAudio": {
+        "duration": 7.935666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04070280528599294,
+        "peak": 0.24175353348255157
+      },
+      "overload": {
+        "gainDb": 20,
+        "result": {
+          "suppressed": false,
+          "receipt": {
+            "notification": "chat",
+            "played": true,
+            "firstFrame": 646400
+          }
+        },
+        "output": {
+          "values": 149376,
+          "rms": 0.3103420400684664,
+          "peak": 0.9440608620643616
+        }
+      },
+      "limitedFrames": 587505,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-notifications-r1830-3.wav",
+        "duration": 4.764,
+        "sha256": "10235e03581ed40478c30e90c20f2076c3071e2482e457ae3b1a31702c234370"
+      }
+    }
+  ],
+  "unitTestsPassed": 51,
+  "cppProbe": {
+    "passed": true,
+    "arrivalPeak": 0.04,
+    "arrivalEnergy": 9.98336,
+    "limitedFrames": 96000,
+    "protectedPeak": 0.944061,
+    "scope": "actual native tone generator and post-sum limiter; no audio device opened"
+  },
+  "receiverBinarySha256": "62f4a05f707618eaa66587603ce326aedd0643724b2f5491022fb5ac95346220",
+  "pinnedTurnLibrarySha256": "abb1f721b4895aacbc3a91906b6c1b760b2f6e9d16703d14b2f6d21503bbcb77",
+  "excludedAttempt": {
+    "id": "1084f5e4-2b0f-42d3-803f-b6a3b10261fe",
+    "reason": "Overload test generated input without the fader release/change event; no complete overload acceptance. Preserved and not included."
+  },
+  "remaining": [
+    "Native notification output before the first active receiver; actual host waiting-room entrant/popup flow on this path.",
+    "Several sources, codec/quality transitions, failure recovery, physical/mobile devices, prolonged teaching acceptance.",
+    "No physical speaker/acoustic or distant-device proof. No new latency comparison; unchanged64-frame output was observed."
+  ]
+}

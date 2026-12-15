@@ -1,0 +1,11 @@
+import { mkdirSync, chmodSync } from 'node:fs';
+import{resolve}from'node:path';
+import { createApp } from './app.mjs';
+import { Rooms } from './rooms.mjs';
+import {readServiceConfig} from './service-config.mjs';
+const {port,...configuration}=readServiceConfig();
+mkdirSync('.data', { recursive: true, mode: 0o700 });
+const app = createApp({rooms:new Rooms('.data/rooms.sqlite'),recordingFileDirectory:resolve('.data/recording-files'),chatFileDirectory:resolve('.data/chat-files'),...configuration});
+chmodSync('.data/rooms.sqlite', 0o600);
+app.server.listen(port, '127.0.0.1', () => console.log(`8020 Connect: http://127.0.0.1:${port} (lokale Entwicklung)`));
+for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, async () => { await app.close(); process.exit(); });

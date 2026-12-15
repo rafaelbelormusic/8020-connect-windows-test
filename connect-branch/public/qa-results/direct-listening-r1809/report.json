@@ -1,0 +1,170 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "dist/private/virtual-decoder-r1809/4ca04e0e-8d68-4e32-9ab6-e92c4fe90c17",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "file": "qa-native-r1809-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 600180,
+          "peak": 0.24000000953674316,
+          "rms": 0.04271623588300163,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "912cda78b40076f5d821bba7ce76494bfd34f11a24092eb46a960eafa8a690ac",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-piano-reference.wav"
+        },
+        {
+          "kind": "rtp",
+          "file": "qa-native-r1809-piano-rtp.wav",
+          "seconds": 7,
+          "sourceCaptureFirstFrame": 214252,
+          "peak": 0.2381591796875,
+          "rms": 0.04256812144028151,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "64a2163621f337d8253b3a867712bb4cf96d80a673d71d64884297c6c272cbe3",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-piano-rtp.wav"
+        },
+        {
+          "kind": "direct",
+          "file": "qa-native-r1809-piano-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 598252,
+          "peak": 0.24203388392925262,
+          "rms": 0.042618283116375576,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "dfc845b77804d932359c4e16b0338f638887e8fd3f7da2aa75a532c10197621a",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-piano-direct.wav"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 18880,
+      "decoderErrors": 0,
+      "receivedPackets": 15845,
+      "decodedPackets": 15823,
+      "backlogDrops": 22,
+      "sequenceGaps": 0,
+      "directSelectedEmptyMs": 132.66666666666666,
+      "load": {
+        "type": "final",
+        "workers": 24,
+        "cpuSeconds": 258.260088,
+        "wallSeconds": 40.773093,
+        "checksum": "16524209566950480945",
+        "watchdog": false,
+        "normal": true,
+        "at": 1793877741546
+      },
+      "captureThread": {
+        "owned": false,
+        "writerRealtime": false
+      }
+    },
+    {
+      "stimulus": "speech",
+      "trial": "dist/private/virtual-decoder-r1809/79b2349b-91b0-41d7-afdd-d1d7d2a11822",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "file": "qa-native-r1809-speech-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 594722,
+          "peak": 0.1894465535879135,
+          "rms": 0.022508755333289332,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "d18c8b4105ee5aa384e51da4fb20e585405234712e73b63f77189608def5c3d3",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-speech-reference.wav"
+        },
+        {
+          "kind": "rtp",
+          "file": "qa-native-r1809-speech-rtp.wav",
+          "seconds": 7,
+          "sourceCaptureFirstFrame": 208675,
+          "peak": 0.18115787208080292,
+          "rms": 0.02186014144975066,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "0a4ef43bac18e3432371b8601d60ac5f3a3aa57afc5119c79058e2329c47bb2f",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-speech-rtp.wav"
+        },
+        {
+          "kind": "direct",
+          "file": "qa-native-r1809-speech-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 592675,
+          "peak": 0.18877747654914856,
+          "rms": 0.022440892883416746,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "39cfd117c2d13b3e918b6f7e6bc2d3bb84af182f0427a417e9e0ba715ea922f1",
+          "url": "https://connect.8020musicschool.com/qa-native-r1809-speech-direct.wav"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [
+          {
+            "frame": 134016,
+            "gapMs": 8.583333333333332
+          }
+        ],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 6448,
+      "decoderErrors": 0,
+      "receivedPackets": 15948,
+      "decodedPackets": 15940,
+      "backlogDrops": 8,
+      "sequenceGaps": 0,
+      "directSelectedEmptyMs": 57.166666666666664,
+      "load": {
+        "type": "final",
+        "workers": 24,
+        "cpuSeconds": 254.261367,
+        "wallSeconds": 41.005161,
+        "checksum": "17305461062006931812",
+        "watchdog": false,
+        "normal": true,
+        "at": 1793877846955
+      },
+      "captureThread": {
+        "owned": false,
+        "writerRealtime": false
+      }
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings under24CPUthreads, mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no normalization, fades, repair or concealment. Not acoustic, stereo, Internet or human-listening acceptance.",
+  "publicPlayback": {
+    "passed": true,
+    "players": 6,
+    "playPauseResumeSeekEnd": true,
+    "singlePlayerVerified": true,
+    "scope": "Actual public WAV media decode, controls/progress/seek/end, single-player policy. Inaudible validation, not human listening or cross-browser acceptance."
+  },
+  "publicDelivery": {
+    "files": 6,
+    "byteHashesVerified": true,
+    "range206": true,
+    "route": "Existing /qa-native-*.wav static media route; no room service/security change.",
+    "actualBrowserDownloadsSavedAndHashed": 6,
+    "verifiedTemporaryDownloadCopiesRemoved": true
+  },
+  "hearingPage": "https://connect.8020musicschool.com/qa-native-pair-r1809.html"
+}

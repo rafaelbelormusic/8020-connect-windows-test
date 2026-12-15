@@ -1,0 +1,33 @@
+{
+  "checkedAtUtc": "2026-10-30T08:26:43.634859+00:00",
+  "scope": "8020 Connect owned test artifacts only",
+  "obsoleteAppCopiesRemoved": 45,
+  "obsoleteAppBytesRemoved": 11889508091,
+  "rebuildableServerTestBytesRemoved": 1494771967,
+  "totalLogicalBytesRemoved": 13384280058,
+  "diskFreeBytesAtVerification": 51668754432,
+  "stoppedOwnedProcesses": [
+    "two BlackHole music generators",
+    "localhost QA HTTP server"
+  ],
+  "closedOwnChromeTestTab": true,
+  "oldInternalReferenceTabNoLongerPresent": true,
+  "preserved": [
+    "installed stable app",
+    "signed universal release candidate",
+    "central rollback backups",
+    "project source",
+    "recordings and diagnostic evidence",
+    "required mobile and native audio SDKs"
+  ],
+  "signatureVerification": {
+    "stableApp": true,
+    "releaseCandidate": true
+  },
+  "originalVendorArchives": "Retained and SHA256 plus gzip integrity verified before extracted build-tree cleanup",
+  "limits": [
+    "Logical removed bytes are file sizes; filesystem free space can also change from other running applications",
+    "Other applications and their system caches were not force-closed or cleared",
+    "One obsolete internal error tab could not be controlled because of browser URL policy; not claimed closed"
+  ]
+}

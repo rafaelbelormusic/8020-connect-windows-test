@@ -1,0 +1,149 @@
+{
+  "revision": "r1217",
+  "date": "2026-11-03",
+  "stage": "Private QA changes; no product audio change installed or published",
+  "result": "Independent markers verify exact mono/stereo routing; long test also exposes source-side interruption and startup silence",
+  "scope": "Separate virtual-device producer through BlackHole64 to direct native helper ring/writer/parser; no network, physical microphone, listening or acoustic latency acceptance",
+  "shortRouting": {
+    "passed": true,
+    "rows": [
+      {
+        "channel": "stereo:0",
+        "selectedChannelsZeroBased": [
+          0,
+          1
+        ],
+        "passed": true,
+        "receivedFrames": 12288,
+        "exactMatchedFrames": 12288,
+        "invalidSamplesAfterFirstMarker": 0,
+        "warmupFrames": 0,
+        "missingBlocks": 0,
+        "missingSourceFrames": "0",
+        "markerFrameGaps": 0,
+        "firstMarkerFrame": 79872,
+        "lastMarkerFrameExclusive": 92160,
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      },
+      {
+        "channel": 63,
+        "selectedChannelsZeroBased": [
+          63
+        ],
+        "passed": true,
+        "receivedFrames": 12288,
+        "exactMatchedFrames": 12288,
+        "invalidSamplesAfterFirstMarker": 0,
+        "warmupFrames": 0,
+        "missingBlocks": 0,
+        "missingSourceFrames": "0",
+        "markerFrameGaps": 0,
+        "firstMarkerFrame": 150528,
+        "lastMarkerFrameExclusive": 162816,
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      },
+      {
+        "channel": "stereo:62",
+        "selectedChannelsZeroBased": [
+          62,
+          63
+        ],
+        "passed": true,
+        "receivedFrames": 12288,
+        "exactMatchedFrames": 12288,
+        "invalidSamplesAfterFirstMarker": 0,
+        "warmupFrames": 0,
+        "missingBlocks": 0,
+        "missingSourceFrames": "0",
+        "markerFrameGaps": 0,
+        "firstMarkerFrame": 226816,
+        "lastMarkerFrameExclusive": 239104,
+        "closed": {
+          "code": 0,
+          "signal": null
+        },
+        "failure": null
+      }
+    ],
+    "exactComparedSampleValues": 61440,
+    "settingsUnchanged": true
+  },
+  "longTrials": {
+    "initial": {
+      "passed": false,
+      "receivedSeconds": 22.336,
+      "invalidSamples": 1022,
+      "stoppedOnFirstInvalidBlock": true
+    },
+    "pairedControl": {
+      "strictAcceptancePassed": false,
+      "captureBadPackets": 27,
+      "captureEntirelyZeroPackets": 27,
+      "controlSameTimestamp": 2,
+      "bothInvalidSameTimestamp": 2,
+      "missingControlCoverageForBadPackets": 25,
+      "controlTimestampGapMs": 298.6666666666667,
+      "interpretation": "Upstream involvement confirmed at two exact timestamps; 25 bad blocks have no same-time control observation. Do not attribute all 27 exclusively to capture or generator."
+    },
+    "activityProfile": {
+      "runId": "5f3779cc-09b0-40a6-bfec-271c727407f0",
+      "startedAt": "2026-11-03T17:30:46.934Z",
+      "finishedAt": "2026-11-03T17:31:25.054Z",
+      "strictAcceptancePassed": false,
+      "sourceActivityRequested": true,
+      "receivedFrames": 1440256,
+      "exactMatchedFrames": 1437696,
+      "matchedSeconds": 29.952,
+      "startupUnmatchedFrames": 2560,
+      "startupMs": 53.333333333333336,
+      "invalidSamplesAfterFirstMarker": 0,
+      "missingBlocks": 0,
+      "droppedBlocks": 0,
+      "markerFrameGaps": 0,
+      "settingsUnchanged": true,
+      "allChildrenNormallyClosed": true,
+      "hashes": {
+        "producerBinary": "d790516a8faf8d6cb05f25bf6f39fc77e37eee6addd8700c419ea03a8f90b282",
+        "privateInputHelper": "13af88eb5fdadb7bbcbde17da2a11f2a443404c3aed0b43a8ceeeec42f237d2d",
+        "captureParser": "ef8028316fbcbc33d93a1f9cd4b8557edaf9b73b60fe7707bd05f1a90a483c33",
+        "markerChecker": "5c4cb1968323a047450f5d74c68d66cf8ed8b3cd3fa5bf517f5158fd87047fbc",
+        "harness": "a58dcfdbf70eb17ee56ca74cc193ac8ff2e5f90dbd13606521c39f16817d9da9"
+      },
+      "interpretation": "Observed 29.952 exact seconds after 53.333ms startup silence. Strict whole-window acceptance remains false; separate runs do not establish general causal benefit or a success percentage."
+    }
+  },
+  "prerequisiteFailures": [
+    "Initial producer build had an Apple type-name collision, corrected before actual signal trial; missing-binary run retained as excluded",
+    "First activity trial did not start: device catalog helper exceeded its four-second limit. Previous report not counted as that attempt."
+  ],
+  "workflow": {
+    "immutableRunReceipts": true,
+    "prerequisiteFailureReceipt": true,
+    "exactTimestampSourceControl": true,
+    "negativeChecksRejectSilenceChannelSwapsGainAndCorruption": true,
+    "focusedSkillRulesUpdatedInLocalAndHubCopy": true
+  },
+  "stableApp": {
+    "version": "0.2.5",
+    "mainProcessCount": 1,
+    "mainPids": [
+      56247
+    ],
+    "uiVerifiedAfterReopen": false,
+    "nativeAutomation": "runtime reset started actual main process, but AX observation timed out and native inventory service still fails"
+  },
+  "limits": [
+    "Not a lossless HD transport or jam-latency acceptance",
+    "Only virtual-device raw input tested",
+    "Original Electron host reload, mobile devices and receiver sound remain open"
+  ],
+  "next": "Measure a smaller direct IO quantum on the exact idle virtual device only, preserve/restore its original buffer, then evaluate original native receive/music path; do not repeat closed marker/UID comparisons"
+}

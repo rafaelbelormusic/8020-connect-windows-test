@@ -1,0 +1,363 @@
+{
+  "scope": "Four actual same-Mac native RTP room calls. Own Virtual1-64 input and Virtual1-16 output stereo15-16. Host browser hardware-free in all four; only receiving browser ownership changes. No physical/distant/live-jam proof.",
+  "trials": [
+    {
+      "phase": 0,
+      "mode": "native-only",
+      "id": "87878d9e-a10f-445a-8a33-76d189a0cedb",
+      "medianMs": 16.960375003691297,
+      "matchedWindows": 73,
+      "eligibleWindows": 128,
+      "callbackFrames": 64,
+      "hardware": {
+        "activeFrames": 64,
+        "bufferChangeSkippedForExistingClient": false,
+        "channels": 16,
+        "firstChannel": 14,
+        "originalFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": false,
+        "selectedChannels": 2,
+        "settingsPreservedAfterShutdown": true
+      },
+      "latencyMs": {
+        "p05": 5.4603749958914705,
+        "median": 16.960375003691297,
+        "p95": 25.060375002794885
+      },
+      "reserveFrames": 432,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "sourceMissingFrames": 4224,
+      "nativeCounters": {
+        "concealedFrames": 42496,
+        "latePackets": 316,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1788416,
+      "functionalPassed": true,
+      "recordingAudio": {
+        "duration": 7.871666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.042614117493730494,
+        "peak": 0.24581238627433777
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-ownership-0.wav",
+        "duration": 33.492,
+        "sha256": "f49d467fafb886c3f8640e82b390c16cb8c6be445ed1831c0f06a3613c571c6f"
+      }
+    },
+    {
+      "phase": 1,
+      "mode": "shared",
+      "id": "0d20288d-1dfa-4442-a1c2-dae037b9f55a",
+      "medianMs": 25.59241666313028,
+      "matchedWindows": 106,
+      "eligibleWindows": 126,
+      "callbackFrames": 192,
+      "hardware": {
+        "activeFrames": 192,
+        "bufferChangeSkippedForExistingClient": true,
+        "channels": 16,
+        "firstChannel": 14,
+        "originalFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true,
+        "selectedChannels": 2,
+        "settingsPreservedAfterShutdown": true
+      },
+      "latencyMs": {
+        "p05": 25.59241666313028,
+        "median": 25.59241666313028,
+        "p95": 25.592416670406237
+      },
+      "reserveFrames": 432,
+      "minimumCallbackFrames": 192,
+      "maximumCallbackFrames": 192,
+      "sourceMissingFrames": 1792,
+      "nativeCounters": {
+        "concealedFrames": 720,
+        "latePackets": 5,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1713216,
+      "functionalPassed": true,
+      "recordingAudio": {
+        "duration": 7.935666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04238291338185852,
+        "peak": 0.24144133925437927
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-ownership-1.wav",
+        "duration": 32.94,
+        "sha256": "7387958e846e24e2bfe23b37cd642960779ecc7c1e0b29dee076ea8271b60ae3"
+      }
+    },
+    {
+      "phase": 2,
+      "mode": "shared",
+      "id": "2a9c7e1d-5ae7-416e-bfb9-7fb7b518e5fd",
+      "medianMs": 24.835166666889563,
+      "matchedWindows": 106,
+      "eligibleWindows": 127,
+      "callbackFrames": 192,
+      "hardware": {
+        "activeFrames": 192,
+        "bufferChangeSkippedForExistingClient": true,
+        "channels": 16,
+        "firstChannel": 14,
+        "originalFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true,
+        "selectedChannels": 2,
+        "settingsPreservedAfterShutdown": true
+      },
+      "latencyMs": {
+        "p05": 24.835166666889563,
+        "median": 24.835166666889563,
+        "p95": 24.835166666889563
+      },
+      "reserveFrames": 432,
+      "minimumCallbackFrames": 192,
+      "maximumCallbackFrames": 192,
+      "sourceMissingFrames": 9088,
+      "nativeCounters": {
+        "concealedFrames": 37384,
+        "latePackets": 233,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1729152,
+      "functionalPassed": true,
+      "recordingAudio": {
+        "duration": 8.063666666666666,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.041599741967471376,
+        "peak": 0.24134628474712372
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-ownership-2.wav",
+        "duration": 33.108,
+        "sha256": "96346701c391cd1a4d75c002d60667a67c841f96497d5c8ddcdc2a3b2c8bd9e8"
+      }
+    },
+    {
+      "phase": 3,
+      "mode": "native-only",
+      "id": "d428ae56-72db-4c13-b11b-043c0ab83ad0",
+      "medianMs": 16.24945833464153,
+      "matchedWindows": 79,
+      "eligibleWindows": 126,
+      "callbackFrames": 64,
+      "hardware": {
+        "activeFrames": 64,
+        "bufferChangeSkippedForExistingClient": false,
+        "channels": 16,
+        "firstChannel": 14,
+        "originalFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": false,
+        "selectedChannels": 2,
+        "settingsPreservedAfterShutdown": true
+      },
+      "latencyMs": {
+        "p05": 7.149458336061798,
+        "median": 16.24945833464153,
+        "p95": 27.749458327889442
+      },
+      "reserveFrames": 432,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "sourceMissingFrames": 0,
+      "nativeCounters": {
+        "concealedFrames": 2640,
+        "latePackets": 21,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1728768,
+      "functionalPassed": true,
+      "recordingAudio": {
+        "duration": 7.957,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04216703927750553,
+        "peak": 0.23920577764511108
+      },
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-ownership-3.wav",
+        "duration": 33.008,
+        "sha256": "99f076108f8e9af785bac538b4d565b35e088a85c33e38ee673902ac4c788232"
+      }
+    }
+  ],
+  "meanRunMediansMs": {
+    "native-only": 16.604916669166414,
+    "shared": 25.21379166500992
+  },
+  "reductionMs": 8.608874995843507,
+  "reductionPercent": 34.14351601782429,
+  "decision": "Next private native-Blitz candidate: hardware-free recording mirror; both candidate runs faster and64 throughout. No production switch until quality,notifications/fallback,mixed sources,other browsers/devices,long-call acceptance.",
+  "invalidAttempts": [
+    {
+      "id": "f78646ba-f5f5-4217-b2f9-ea0175cdba01",
+      "reason": "sender browser still shared output; strict startup gate failed"
+    },
+    {
+      "id": "42d0aff0-269d-4f8a-b400-3d7d08b81e85",
+      "reason": "native64 reached but diagnostics stripped sink-type; scoring gate failed; excluded rather than scored retrospectively"
+    }
+  ],
+  "standaloneLeaseProbe": {
+    "passed": true,
+    "initial": {
+      "deviceUid": "RafaVirtualAudioDevice09",
+      "hardwareBufferFrames": 192,
+      "inputBufferFrames": 192,
+      "outputBufferFrames": 192,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    },
+    "rows": [
+      {
+        "stage": "none-initial",
+        "hardware": {
+          "deviceUid": "RafaVirtualAudioDevice09",
+          "hardwareBufferFrames": 192,
+          "inputBufferFrames": 192,
+          "outputBufferFrames": 192,
+          "readOnly": true,
+          "running": false,
+          "sampleRate": 48000
+        },
+        "context": {
+          "sampleRate": 48000,
+          "sink": "none",
+          "state": "running"
+        }
+      },
+      {
+        "stage": "owned-1",
+        "hardware": {
+          "deviceUid": "RafaVirtualAudioDevice09",
+          "hardwareBufferFrames": 192,
+          "inputBufferFrames": 192,
+          "outputBufferFrames": 192,
+          "readOnly": true,
+          "running": true,
+          "sampleRate": 48000
+        },
+        "context": {
+          "none": false,
+          "owned": true,
+          "advancedSeconds": 2.1919999999999997,
+          "recording": "recording",
+          "chunks": 11,
+          "state": "running"
+        }
+      },
+      {
+        "stage": "none-1",
+        "hardware": {
+          "deviceUid": "RafaVirtualAudioDevice09",
+          "hardwareBufferFrames": 192,
+          "inputBufferFrames": 192,
+          "outputBufferFrames": 192,
+          "readOnly": true,
+          "running": false,
+          "sampleRate": 48000
+        },
+        "context": {
+          "none": true,
+          "owned": false,
+          "advancedSeconds": 2.1253333333333333,
+          "recording": "recording",
+          "chunks": 20,
+          "state": "running"
+        }
+      },
+      {
+        "stage": "owned-2",
+        "hardware": {
+          "deviceUid": "RafaVirtualAudioDevice09",
+          "hardwareBufferFrames": 192,
+          "inputBufferFrames": 192,
+          "outputBufferFrames": 192,
+          "readOnly": true,
+          "running": true,
+          "sampleRate": 48000
+        },
+        "context": {
+          "none": false,
+          "owned": true,
+          "advancedSeconds": 2.192,
+          "recording": "recording",
+          "chunks": 31,
+          "state": "running"
+        }
+      },
+      {
+        "stage": "none-2",
+        "hardware": {
+          "deviceUid": "RafaVirtualAudioDevice09",
+          "hardwareBufferFrames": 192,
+          "inputBufferFrames": 192,
+          "outputBufferFrames": 192,
+          "readOnly": true,
+          "running": false,
+          "sampleRate": 48000
+        },
+        "context": {
+          "none": true,
+          "owned": false,
+          "advancedSeconds": 2.125333333333333,
+          "recording": "recording",
+          "chunks": 40,
+          "state": "running"
+        }
+      }
+    ],
+    "recording": {
+      "bytes": 159225,
+      "duration": 9.84,
+      "sampleRate": 48000,
+      "rms": 0.035409119469092414,
+      "channels": 2
+    },
+    "final": {
+      "deviceUid": "RafaVirtualAudioDevice09",
+      "hardwareBufferFrames": 192,
+      "inputBufferFrames": 192,
+      "outputBufferFrames": 192,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    },
+    "scope": "Isolated actual Chromium AudioContext on owned virtual Device09 only. Speaker branch zero; MediaRecorder signal survives two switches to/from none. Proves hardware lease release, not native receive latency or full-room recording acceptance."
+  },
+  "testsPassed": 90,
+  "limits": [
+    "Only unambiguous250ms original windows scored.",
+    "PLC covers entire receiver life including startup/control, not heard dropout count.",
+    "Source losses and PLC use different windows; never add/subtract.",
+    "No equal executed CPU-load, physical mic/speaker or distance claim.",
+    "Private candidate notifications intentionally silent; browser fallback not yet implemented.",
+    "Normal app audio transport unchanged."
+  ]
+}

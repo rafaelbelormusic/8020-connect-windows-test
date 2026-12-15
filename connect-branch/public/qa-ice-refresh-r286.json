@@ -1,0 +1,118 @@
+{
+  "at": "2026-10-30T22:38:43.480257+00:00",
+  "state": "Published and checked on both public origins; same stable signed Mac0.2.3 restarted. Scoped direct-route correction, not completion of all audio work.",
+  "before": {
+    "actualCredentialRefreshRequests": 1,
+    "negotiationFailure": "ssl-role",
+    "peerInstances": 2,
+    "peerRebuilds": 1,
+    "qaReportSha256": "b53fa9eaccc4cff693c0a0900efbb145c96d5f72d326a6d35028bfb39fd61d5f",
+    "standardReportSha256": "5251ad315b115a55ad93bfa58dddb66f4a127605dd33b7ed82059f0f780c8c32"
+  },
+  "after": [
+    {
+      "localNegotiatedDtlsRole": "passive",
+      "actualChangedCredentialConfigurations": 3,
+      "peerInstances": 1,
+      "rtpIdentities": 1,
+      "connectedSamples": 103,
+      "packetCountBefore": 46,
+      "packetCountAfter": 4994,
+      "negotiationErrors": 0,
+      "peerRebuilds": 0,
+      "route": "host/host UDP",
+      "events": [
+        {
+          "atMs": 113591.59999990463,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        },
+        {
+          "atMs": 120048.39999997616,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        },
+        {
+          "atMs": 146579.39999997616,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        }
+      ],
+      "qaReportSha256": "ed3fb0f6d8b126c06e4b8da33eb35cae21530c7bf100583cb2d12c851134f10c",
+      "standardReportSha256": "061faa221237b10cc433c5958b284ef579aabaa1101d7badfb6b663834b9ab85"
+    },
+    {
+      "localNegotiatedDtlsRole": "active",
+      "actualChangedCredentialConfigurations": 3,
+      "peerInstances": 1,
+      "rtpIdentities": 1,
+      "connectedSamples": 68,
+      "packetCountBefore": 5,
+      "packetCountAfter": 3198,
+      "negotiationErrors": 0,
+      "peerRebuilds": 0,
+      "route": "host/host UDP",
+      "events": [
+        {
+          "atMs": 283590.09999990463,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        },
+        {
+          "atMs": 288674.09999990463,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        },
+        {
+          "atMs": 294181.7999999523,
+          "kind": "ice-refresh",
+          "reason": "retained-direct",
+          "slot": 2
+        }
+      ],
+      "qaReportSha256": "139c09e4f61142d473c054a215ff013d9f2d5587fc87868872aa448e8b35045c",
+      "standardReportSha256": "13950ef77490c5c76015db749f2e4615290a8955d8b63ba716274a9b7c883291"
+    }
+  ],
+  "load": {
+    "workers": 4,
+    "boundedSeconds": 45,
+    "renewalsDuringLoad": 1,
+    "allWorkersNormallyStopped": true
+  },
+  "softwareTests": {
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0
+  },
+  "behavior": "Fresh relay credentials are applied without restarting a confirmed connected direct UDP route when transport policy is unchanged. Relay, unknown/error/timeout, disconnected and policy-change cases retain the existing restart path. Retired peers and superseded responses cannot apply after the asynchronous statistics read.",
+  "preservation": {
+    "version": "0.2.3",
+    "singleMainRestarted": true,
+    "permissionStatus": "4/4",
+    "originalDeviceSelectionsRestored": true,
+    "settingsSha256Unchanged": true,
+    "recordingsMetadataPreserved": 65
+  },
+  "limits": [
+    "Same Mac and direct host/host UDP with Firefox159 and installed signed Mac app0.2.3; not WAN/Windows/Android/physical hardware or long lesson acceptance.",
+    "Packet progress and retained identity are checked, not audible waveform continuity, HD or acoustic latency. No codec, quality or buffer-size improvement is claimed.",
+    "The underlying SSL-role conflict remains a separate risk when an ICE restart is required, particularly relay paths. Actual relay renewal is the next targeted test.",
+    "Six specific renewals are not a global statistical success rate. Two independent post-fix sessions cover active and passive local DTLS roles."
+  ],
+  "sourceHashes": {
+    "app.js": "73aa2b686ecb8c5b6a5636c482e918c61369a8ae6e8fbbfaaadb59b57be9a12e",
+    "ice-config.js": "9785acbb0103a73f829b36e954e1ca7e5ebeacca008b0a9e099a121af4f7de78",
+    "audio-timeline.js": "e0bcf48704f53145d2ded5f9caad3c0bb77ab57d9e6dcbbb3c7b192a8bbffcec"
+  },
+  "separateObservedIssue": {
+    "issue": "Native audio input enumeration temporarily failed during final startup.",
+    "currentState": "Targeted input-section reload restored the selected Virtual1+2 input in the actual app.",
+    "remaining": "Automatic one-time recovery of native catalog errors remains open; selection restoration is not proof of physical capture."
+  }
+}

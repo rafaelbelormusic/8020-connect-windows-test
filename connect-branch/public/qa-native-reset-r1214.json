@@ -1,0 +1,47 @@
+{
+  "revision": "r1214",
+  "date": "2026-11-03",
+  "stage": "local correction, not installed or published",
+  "result": "Reproduced and locally guarded new native capture dispatch before preceding navigation reset acknowledgement",
+  "before": {
+    "focusedTests": 2,
+    "failed": 2,
+    "confirmedFailures": [
+      "New capture already opened while preceding utility reset remained unacknowledged",
+      "New capture silently admitted despite failed reset"
+    ]
+  },
+  "after": {
+    "targetedTests": 76,
+    "passed": 76,
+    "newScenarios": [
+      "Replacement waits for reset acknowledgement",
+      "Failed reset rejects pending replacement; explicit retry launches a fresh utility",
+      "Overlapping resets serialize and invalidate outdated replacement ownership"
+    ]
+  },
+  "nativeUtilityProbe": {
+    "passed": false,
+    "failure": "Native Audioverbindung konnte nicht gestartet werden.",
+    "utilityExit": {
+      "code": 0,
+      "signal": null
+    },
+    "firstAttempt": "Network-only start offer did not establish capture readiness; mute rejected, retained as excluded trial",
+    "secondAttempt": "Renderer-like local PCM source failed before start receipt; no complete ownership cycle",
+    "scope": "Separate real Node IPC utility and native sender/capture child; no installed Electron navigation or receiver quality proof"
+  },
+  "limits": [
+    "Original host-reload failure not yet reproduced end to end or proven fixed",
+    "No change installed or published",
+    "Native UI automation service unavailable; Mac app currently closed",
+    "Mobile recording acceptance still pending"
+  ],
+  "sourceSha256": {
+    "desktop/native-audio-process.cjs": "c138a5cd31edd4443a475fc18b8344fe420d261037defc536b4f1b81c7691660",
+    "desktop/native-audio-service.cjs": "81c7c578b2e9c5551158b359b6e46bf1c80ecde53ae36dfff07b346c814d091f",
+    "test/native-audio-process.test.mjs": "e29b137e8040f19b0c608fe24357e0c929ca0a245d703c25fcd60d57ec45e378",
+    "script/qa-native-navigation-reset.mjs": "24200ae657646772d66e03ffa021758ea291fe4537c4c2184c01061cdae5c0ed"
+  },
+  "next": "Identify precise native source start failure using existing native diagnostics; then verify original Electron host-reload case before release"
+}

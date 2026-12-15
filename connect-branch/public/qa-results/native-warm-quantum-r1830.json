@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-06T05:06:28.236604+00:00",
+  "decision": "Reject global property-only buffer forcing; no latency gain established. Test smaller requested HAL/native client period next, preserving browser warm handoff.",
+  "scope": "Two actual signed private same-Mac audio calls with owned Virtual09 only. Failed hardware-size gate stopped trials before recording finalization. No acoustic quality, handoff continuity, WAN or jam-latency acceptance.",
+  "cases": [
+    {
+      "condition": "Beobachter durchgehend aktiv",
+      "testPassed": false,
+      "failedGate": "WARM_QUANTUM_NOT_64",
+      "nativeRestartPassed": true,
+      "initialHardware": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "immediateSetterReadback": 64,
+      "independentHardwareReadback": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "initialNativeCallback": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 19584
+      },
+      "observerPaused": false,
+      "hardwareRestored": true,
+      "leaseClosedCode": 0
+    },
+    {
+      "condition": "Beobachter nach nativer Wiederherstellung pausiert",
+      "testPassed": false,
+      "failedGate": "WARM_QUANTUM_NOT_64",
+      "nativeRestartPassed": true,
+      "initialHardware": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "immediateSetterReadback": 64,
+      "independentHardwareReadback": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "initialNativeCallback": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 19008
+      },
+      "observerPaused": true,
+      "hardwareRestored": true,
+      "leaseClosedCode": 0
+    }
+  ],
+  "applicationChanged": false
+}

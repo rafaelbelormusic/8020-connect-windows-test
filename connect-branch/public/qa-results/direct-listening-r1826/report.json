@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1826/3fa93ace-4c02-46c7-9fbe-bbb5c65f761a",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Klavier \u00b7 Original",
+          "file": "qa-native-r1826-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1826-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 602538,
+          "peak": 0.24000000953674316,
+          "rms": 0.04276102655021875,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "9d389dd1452f40542cafb747b86d8b8085c622e3d964f913c25bc01c7313c676"
+        },
+        {
+          "kind": "b1",
+          "label": "Klavier \u00b7 ruhiges Netz \u00b7 fr\u00fcherer Lauf",
+          "file": "qa-native-r1825-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1825-piano-b1.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 600931,
+          "peak": 0.2393447756767273,
+          "rms": 0.042581433168864896,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "5e5234844624c0b7a207fbd6a208a1ad7ec780c415aa4633bb0b1dab3993e6e8"
+        },
+        {
+          "kind": "direct",
+          "label": "Klavier \u00b7 Jitter und 1 % Paketverlust",
+          "file": "qa-native-r1826-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1826-piano-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 601516,
+          "peak": 0.24156245589256287,
+          "rms": 0.04144285779035495,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "234070909dbef007751a3e07e8a52ae30a6a0386748d98149a52f9ef7b550420"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 266424,
+      "decoderErrors": 0,
+      "receivedPackets": 15676,
+      "decodedPackets": 13782,
+      "backlogDrops": 0,
+      "sequenceGaps": 2219,
+      "directSelectedEmptyMs": 2656.8333333333335,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 119
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 271392,
+        "uncoveredFrames": 100208,
+        "latePlayoutFrames": 45264,
+        "reanchors": 6
+      }
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance.",
+  "referenceSeries": [
+    "r1825"
+  ]
+}

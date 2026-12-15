@@ -1,0 +1,400 @@
+{
+  "revision": "r294",
+  "at": "2026-10-31T07:28:16.127755+00:00",
+  "stage": "published-and-actual-Mac-Firefox-TURN-role-renewal-verified",
+  "decision": "Keep automatic role-coordinated ICE renewal; both tested DTLS roles retained the existing peer and inbound RTP identity through three renewals each. Original student audio stability, HD and Jam remain open.",
+  "tests": {
+    "softwarePassed": 69,
+    "softwareFailed": 0,
+    "softwareSkipped": 0,
+    "reportSHA256": "c3fc46556449e053f61fe80ae30e50e147ee56af5ef21db38e232980458bcf2b",
+    "firefoxTimerBefore": "TypeError: 'setTimeout' called on an object that does not implement interface Window.",
+    "firefoxTimerAfter": {
+      "passed": true,
+      "sent": 1,
+      "localRestarts": 0,
+      "pending": 0,
+      "events": [
+        "delegated",
+        "remote-offer"
+      ]
+    },
+    "legacyFallback": "Actual old PeerRecovery ignoring new message plus bounded single fallback tested in software; not a mixed-version live call."
+  },
+  "failedFirstRelease": {
+    "firstPairRebuilt": true,
+    "firstReleaseRolledBackBeforeCorrection": true,
+    "browserTimerReceiverDefectReproducedInActualFirefox": true,
+    "fixedTimerSchedulingAndCancellationReceivers": true
+  },
+  "cases": [
+    {
+      "firefoxDtlsRole": "Firefox server/passive",
+      "applicationHost": "Mac",
+      "renewalInitiator": "native",
+      "renewals": 3,
+      "renewalsDuringAdditionalFourWorkerLoad": 2,
+      "counterpartManuallyRestarted": false,
+      "endpoints": [
+        {
+          "endpoint": "Mac",
+          "peerConnections": 1,
+          "inboundAudioRtpIdentities": 1,
+          "sampleSeconds": 228.004,
+          "baselineReceived": 2248,
+          "finalReceived": 11352,
+          "lastTwoCounters": [
+            [
+              11306
+            ],
+            [
+              11352
+            ]
+          ],
+          "postRenewalCounterPairs": [
+            [
+              5341,
+              5385
+            ],
+            [
+              9559,
+              9607
+            ],
+            [
+              10556,
+              10607
+            ]
+          ],
+          "failedDescriptionOperations": 0,
+          "unchangedCounterIntervals": 0,
+          "maxUnchangedCounterIntervalSeconds": 0,
+          "localRouteTypes": [
+            "relay"
+          ],
+          "rawSHA256": "e93e0c8ba732503ba60e084be06f679fd0c37b1441e49fdf350283772911a7cb"
+        },
+        {
+          "endpoint": "Firefox",
+          "peerConnections": 1,
+          "inboundAudioRtpIdentities": 1,
+          "sampleSeconds": 227.604,
+          "baselineReceived": 2290,
+          "finalReceived": 11228,
+          "lastTwoCounters": [
+            [
+              11186
+            ],
+            [
+              11228
+            ]
+          ],
+          "postRenewalCounterPairs": [
+            [
+              5422,
+              5473
+            ],
+            [
+              9614,
+              9665
+            ],
+            [
+              10469,
+              10519
+            ]
+          ],
+          "failedDescriptionOperations": 0,
+          "unchangedCounterIntervals": 1,
+          "maxUnchangedCounterIntervalSeconds": 0.993,
+          "localRouteTypes": [
+            "relay"
+          ],
+          "rawSHA256": "b38b00cbe243d74367dbad3bd03d07581cbcf0fb08a0256edd1996d5c7db8231"
+        }
+      ],
+      "typedNativeEvents": [
+        {
+          "atMs": 251341.70000004768,
+          "kind": "ice-coordination",
+          "reason": "delegated",
+          "slot": 2
+        },
+        {
+          "atMs": 251341.70000004768,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 2
+        },
+        {
+          "atMs": 251548.89999997616,
+          "kind": "ice-coordination",
+          "reason": "acknowledged",
+          "slot": 2
+        },
+        {
+          "atMs": 251584.20000004768,
+          "kind": "ice-coordination",
+          "reason": "remote-offer",
+          "slot": 2
+        },
+        {
+          "atMs": 336338.89999997616,
+          "kind": "ice-coordination",
+          "reason": "delegated",
+          "slot": 2
+        },
+        {
+          "atMs": 336338.89999997616,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 2
+        },
+        {
+          "atMs": 336845,
+          "kind": "ice-coordination",
+          "reason": "acknowledged",
+          "slot": 2
+        },
+        {
+          "atMs": 336917.39999997616,
+          "kind": "ice-coordination",
+          "reason": "remote-offer",
+          "slot": 2
+        },
+        {
+          "atMs": 355962.60000002384,
+          "kind": "ice-coordination",
+          "reason": "delegated",
+          "slot": 2
+        },
+        {
+          "atMs": 355962.60000002384,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 2
+        },
+        {
+          "atMs": 356217.3000000715,
+          "kind": "ice-coordination",
+          "reason": "acknowledged",
+          "slot": 2
+        },
+        {
+          "atMs": 356271.3000000715,
+          "kind": "ice-coordination",
+          "reason": "remote-offer",
+          "slot": 2
+        }
+      ],
+      "standardReportSHA256": "71394a4f34ccb1135f4b4a98f92c6e2b26c3db82cb15934eecc92b8d1a4031f2",
+      "ownedLoadWorkersNormalExit": true
+    },
+    {
+      "firefoxDtlsRole": "Firefox client/active",
+      "applicationHost": "Firefox",
+      "renewalInitiator": "firefox",
+      "renewals": 3,
+      "renewalsDuringAdditionalFourWorkerLoad": 1,
+      "counterpartManuallyRestarted": false,
+      "endpoints": [
+        {
+          "endpoint": "Mac",
+          "peerConnections": 1,
+          "inboundAudioRtpIdentities": 1,
+          "sampleSeconds": 187.993,
+          "baselineReceived": 1235,
+          "finalReceived": 9417,
+          "lastTwoCounters": [
+            [
+              9365
+            ],
+            [
+              9417
+            ]
+          ],
+          "postRenewalCounterPairs": [
+            [
+              2434,
+              2484
+            ],
+            [
+              5927,
+              5972
+            ],
+            [
+              6872,
+              6917
+            ]
+          ],
+          "failedDescriptionOperations": 0,
+          "unchangedCounterIntervals": 0,
+          "maxUnchangedCounterIntervalSeconds": 0,
+          "localRouteTypes": [
+            "relay"
+          ],
+          "rawSHA256": "14b7699847474948bfb012133febd21ba24e7a482d811024f716b702908e9813"
+        },
+        {
+          "endpoint": "Firefox",
+          "peerConnections": 1,
+          "inboundAudioRtpIdentities": 1,
+          "sampleSeconds": 174.688,
+          "baselineReceived": 1052,
+          "finalReceived": 8673,
+          "lastTwoCounters": [
+            [
+              8623
+            ],
+            [
+              8673
+            ]
+          ],
+          "postRenewalCounterPairs": [
+            [
+              2235,
+              2285
+            ],
+            [
+              5715,
+              5763
+            ],
+            [
+              6648,
+              6698
+            ]
+          ],
+          "failedDescriptionOperations": 0,
+          "unchangedCounterIntervals": 0,
+          "maxUnchangedCounterIntervalSeconds": 0,
+          "localRouteTypes": [
+            "relay"
+          ],
+          "rawSHA256": "1c79c4e30e8bba817da8e62c6ae09d09f6ecd112d96e3531156dcf0964227215"
+        }
+      ],
+      "typedNativeEvents": [
+        {
+          "atMs": 137543.70000004768,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 1
+        },
+        {
+          "atMs": 137544.70000004768,
+          "kind": "ice-coordination",
+          "reason": "local-offer",
+          "slot": 1
+        },
+        {
+          "atMs": 207734.20000004768,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 1
+        },
+        {
+          "atMs": 207735.70000004768,
+          "kind": "ice-coordination",
+          "reason": "local-offer",
+          "slot": 1
+        },
+        {
+          "atMs": 226486.80000007153,
+          "kind": "ice-refresh",
+          "reason": "restart-required",
+          "slot": 1
+        },
+        {
+          "atMs": 226487.10000002384,
+          "kind": "ice-coordination",
+          "reason": "local-offer",
+          "slot": 1
+        }
+      ],
+      "standardReportSHA256": "eee989565b4ced658caa2578fd60dbfde91a48570c194000ad1d8eb284713261",
+      "ownedLoadWorkersNormalExit": true
+    }
+  ],
+  "totalRenewals": 6,
+  "renewalsDuringAdditionalCpuLoad": 3,
+  "scope": {
+    "codec": "ordinary unfiltered Opus",
+    "initialTransportOrder": "ordinary/data-first",
+    "audioDSPChanged": false,
+    "sdpRolesRewritten": false,
+    "healthyDirectRouteRetentionPreserved": true,
+    "ownEphemeralRoomsOnly": true
+  },
+  "preservation": {
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "oldTestMainExited": true,
+    "normalStableMainCount": 1,
+    "normalMainPID": 49788,
+    "permissions": 4,
+    "originalRoomNameAndSelectedDevicesRestored": true,
+    "ownCallsEnded": true,
+    "ownFirefoxTestTabClosed": true,
+    "userFirefoxTabsPreserved": 3
+  },
+  "limitations": [
+    "One approximately 0.993s unchanged Firefox receive-counter interval was observed; statistics sampling is not measured acoustic dropout duration.",
+    "No claim of complete dropout freedom, music listening acceptance, HD stability, acoustic latency improvement or Jam readiness.",
+    "Physical mobile, Windows Firefox, independent WAN, multi-peer and mixed-version live acceptance remain open."
+  ],
+  "publication": {
+    "at": "2026-10-31T07:08:32.227001+00:00",
+    "files": [
+      {
+        "url": "https://connect.8020musicschool.com/ice-restart-coordinator.js",
+        "sha256": "27bf1dcf8b0f0d1c796af3be57f3fa4689cfbbb62d1dee0c46f43c21efc4136f"
+      },
+      {
+        "url": "https://connect.8020musicschool.com/ice-config.js",
+        "sha256": "03d5b6dcf84bc18c2bdfc68efd044f79039c74192219274d0a9b429f34c7c71e"
+      },
+      {
+        "url": "https://connect.8020musicschool.com/audio-timeline.js",
+        "sha256": "7ad25d66f90485e5de2cca22a8d657f84e0135c3daf3c0470aebe9446abeca5f"
+      },
+      {
+        "url": "https://connect.8020musicschool.com/qa-audio-path-r284.js",
+        "sha256": "47b398aa128bc8acc08f77047f13bcddf4623f336bd9864c0d410032716dd520"
+      },
+      {
+        "url": "https://connect.8020musicschool.com/app.js",
+        "sha256": "c84ae9615de98b12992e5c88964a191ea2428b7bed1c8b4e727b2904aa9ad0cf"
+      },
+      {
+        "url": "https://www.8020musicschool.com/connect/ice-restart-coordinator.js",
+        "sha256": "27bf1dcf8b0f0d1c796af3be57f3fa4689cfbbb62d1dee0c46f43c21efc4136f"
+      },
+      {
+        "url": "https://www.8020musicschool.com/connect/ice-config.js",
+        "sha256": "03d5b6dcf84bc18c2bdfc68efd044f79039c74192219274d0a9b429f34c7c71e"
+      },
+      {
+        "url": "https://www.8020musicschool.com/connect/audio-timeline.js",
+        "sha256": "7ad25d66f90485e5de2cca22a8d657f84e0135c3daf3c0470aebe9446abeca5f"
+      },
+      {
+        "url": "https://www.8020musicschool.com/connect/qa-audio-path-r284.js",
+        "sha256": "47b398aa128bc8acc08f77047f13bcddf4623f336bd9864c0d410032716dd520"
+      },
+      {
+        "url": "https://www.8020musicschool.com/connect/app.js",
+        "sha256": "c84ae9615de98b12992e5c88964a191ea2428b7bed1c8b4e727b2904aa9ad0cf"
+      }
+    ],
+    "DSPPreserved": 5,
+    "actualFirefoxTimerBeforeFailedAfterPassed": true,
+    "actualCallAcceptance": true
+  },
+  "publicReportRendered": true,
+  "serverAdministration": {
+    "authorizedSingleAddressRotationVerified": true,
+    "oldAddressRuleRemoved": true,
+    "keyOnlyLoginVerified": true,
+    "otherPortsUnchanged": true,
+    "serviceStillActive": true
+  },
+  "screenshot": "https://connect.8020musicschool.com/qa-ice-auto-r294.png"
+}

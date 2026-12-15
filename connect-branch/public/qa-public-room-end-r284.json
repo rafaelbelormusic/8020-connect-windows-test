@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-30T20:33:04.602222+00:00",
+  "publicService": true,
+  "browser": "Codex internal browser",
+  "participants": "two owned QA tabs",
+  "checks": {
+    "hostCreatedRoomWithoutAvailableCameraOrMicrophone": true,
+    "guestReachedWaitingRoomWithoutAvailableCameraOrMicrophone": true,
+    "hostWaitingPopupVisible": true,
+    "individualAdmitWorked": true,
+    "guestCallToolbarEnabledAfterAdmit": true,
+    "dataChannelRoundTripMs": 1,
+    "hostUsedActualEndForAllButton": true,
+    "guestReturnedToMainWindow": true,
+    "exactHostEndedPopupVisible": true,
+    "popupOkReturnedToUsableEntryForm": true
+  },
+  "cleanup": {
+    "ownRoomEndedForAll": true,
+    "bothOwnedTabsClosed": true,
+    "noRecordingStarted": true
+  },
+  "scope": "Actual public UI lifecycle; no source or microphone/speaker media acceptance. Physical mobile/recording end transitions remain open.",
+  "image": "https://connect.8020musicschool.com/qa-public-room-end-r284.png"
+}

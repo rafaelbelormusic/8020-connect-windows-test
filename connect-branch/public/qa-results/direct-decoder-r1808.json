@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-05",
+  "scope": "Private native capture of own Virtual Device10 -> simultaneous identical Opus payloads over RTP and unreliable DTLS/SCTP -> Chromium decode -> actual own Virtual Device09 output15–16. One connection per trial, RTP/direct/direct/RTP,8s per phase; source/output captured independently on one verified hardware clock.",
+  "environment": {
+    "model": "MacBookPro18,1",
+    "logicalCpus": 10,
+    "macOS": "14.5",
+    "electron": "45.0.0",
+    "chromium": "156.0.8078.48",
+    "sampleRate": 48000,
+    "frameSamples": 120,
+    "requestedDirectReserveMs": 10
+  },
+  "normal": {
+    "trial": "8d78f4ec-bfaa-4d42-9ac8-7468a2af3cba",
+    "transportComplete": true,
+    "adequatePhaseCoverage": true,
+    "phaseLatencies": [
+      {
+        "phase": 0,
+        "mode": "rtp",
+        "matched": 71,
+        "medianMs": 58.433416663319804,
+        "p95Ms": 58.433416663319804
+      },
+      {
+        "phase": 1,
+        "mode": "direct",
+        "matched": 70,
+        "medianMs": 35.97508333041333,
+        "p95Ms": 35.97508334496524
+      },
+      {
+        "phase": 2,
+        "mode": "direct",
+        "matched": 70,
+        "medianMs": 35.97508333041333,
+        "p95Ms": 35.97508334496524
+      },
+      {
+        "phase": 3,
+        "mode": "rtp",
+        "matched": 70,
+        "medianMs": 58.433416663319804,
+        "p95Ms": 58.433416663319804
+      }
+    ],
+    "receivedPackets": 16002,
+    "decodedPackets": 16002,
+    "decoderErrors": 0,
+    "backlogDrops": 0,
+    "sequenceGaps": 0,
+    "sourceGapFrames": 0,
+    "phaseEmptyFrames": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "directSelectedEmptyMs": 0,
+    "directSelectedDurationSeconds": 16,
+    "allPhaseDirectBufferEmptyMs": 0,
+    "overflowFrames": 0,
+    "sourceFinished": true,
+    "stereoRequested": true,
+    "stress": false,
+    "load": null
+  },
+  "stress": {
+    "trial": "f419b345-ba30-4eb0-a681-dcc76c14762e",
+    "transportComplete": false,
+    "adequatePhaseCoverage": true,
+    "phaseLatencies": [
+      {
+        "phase": 0,
+        "mode": "rtp",
+        "matched": 71,
+        "medianMs": 65.14654165948741,
+        "p95Ms": 65.14654168859124
+      },
+      {
+        "phase": 1,
+        "mode": "direct",
+        "matched": 69,
+        "medianMs": 39.584041660418734,
+        "p95Ms": 48.58404168044217
+      },
+      {
+        "phase": 2,
+        "mode": "direct",
+        "matched": 70,
+        "medianMs": 48.58404168044217,
+        "p95Ms": 48.58404168044217
+      },
+      {
+        "phase": 3,
+        "mode": "rtp",
+        "matched": 68,
+        "medianMs": 95.45904165133834,
+        "p95Ms": 97.58404167951085
+      }
+    ],
+    "receivedPackets": 15981,
+    "decodedPackets": 15976,
+    "decoderErrors": 0,
+    "backlogDrops": 5,
+    "sequenceGaps": 0,
+    "sourceGapFrames": 2464,
+    "phaseEmptyFrames": [
+      496,
+      2536,
+      0,
+      728
+    ],
+    "directSelectedEmptyMs": 52.833333333333336,
+    "directSelectedDurationSeconds": 16,
+    "allPhaseDirectBufferEmptyMs": 78.33333333333333,
+    "overflowFrames": 0,
+    "sourceFinished": true,
+    "stereoRequested": true,
+    "stress": true,
+    "load": {
+      "workers": 24,
+      "cpuSeconds": 223.755851,
+      "wallSeconds": 40.678871,
+      "normal": true,
+      "watchdog": false
+    }
+  },
+  "measuredNormalGainMs": 22.458333332906477,
+  "regression": "Source capture discontinuities exposed an incorrect assumption that decoder timestamps equal source capture frame times. Decoder sample clock now independent; source-frame metadata preserved, original +/-1microsecond matching tolerance unchanged. Actual232frame-gap regression passes.",
+  "softwareTests": 15,
+  "failedSetupTrials": [
+    {
+      "trial": "de464b57-e011-4511-aec9-e1d4d4c50258",
+      "reason": "Decoder timestamp discontinuity; failed and retained."
+    },
+    {
+      "trial": "c1cd5480-5051-4510-a9b5-5692c006e548",
+      "reason": "Missing source-finished handoff and10second tap; excluded from full ABBA acceptance."
+    },
+    {
+      "trial": "89ddb770-0985-41b6-8b55-c17176652123",
+      "reason": "RTP stereo negotiation missing in new fixture; timing fingerprints not adequate in RTP phases. Corrected by reusing existing production stereo helper; excluded from comparison acceptance."
+    }
+  ],
+  "decision": "Direct decoding is a measured latency lever worth continuing. Normal finite trial passed; stress continuity did not fully pass. Next: music recordings and concealment/reordering/worker timing under load, then actual network impairment and cross-browser support. Do not publish this QA-only channel as a production jam mode.",
+  "limits": [
+    "Same-Mac loopback; no independent remote device, geographic Internet path or acoustic ADC/DAC latency proof.",
+    "Unique timing markers are not a music-quality listening sample.",
+    "No packet-loss concealment in the private direct decoder yet.",
+    "Three setup failures are preserved and excluded, never counted as successes.",
+    "All-phase direct-buffer empty time includes periods when RTP was selected; only direct-selected empty time can affect direct output. Counters are not additive fault totals.",
+    "Native app/Windows/Safari/Firefox/mobile production integration and longer sessions remain open."
+  ],
+  "publishedProductChange": false
+}

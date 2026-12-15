@@ -1,0 +1,207 @@
+{
+  "revision": "r1234",
+  "checkedAt": "2026-11-03T22:31:49.118208+00:00",
+  "source": "Existing completed r1233 WAN traces; no new calls or recordings.",
+  "rows": [
+    {
+      "frameSamples": 240,
+      "packetMs": 5.0,
+      "receivedAndMatchedPackets": 6918,
+      "unexplainedEncoderAttempts": 0,
+      "preNetworkDiscards": {
+        "fullDrops": 0,
+        "staleDrops": 8,
+        "shutdownDrops": 1
+      },
+      "stages": {
+        "inputEndToReadMs": {
+          "count": 6918,
+          "minMs": 0.01572925,
+          "p50Ms": 0.69572925,
+          "p95Ms": 1.10072925,
+          "p99Ms": 5.08072925,
+          "maxMs": 24.11272925
+        },
+        "readToSendMs": {
+          "count": 6918,
+          "minMs": 0.053,
+          "p50Ms": 0.099,
+          "p95Ms": 0.224,
+          "p99Ms": 0.736,
+          "maxMs": 13.017
+        },
+        "inputEndToSendMs": {
+          "count": 6918,
+          "minMs": 0.09472925,
+          "p50Ms": 0.77872925,
+          "p95Ms": 1.30372925,
+          "p99Ms": 5.99972925,
+          "maxMs": 25.54572925
+        },
+        "sendCallMs": {
+          "count": 6918,
+          "minMs": 0.007,
+          "p50Ms": 0.064,
+          "p95Ms": 0.136,
+          "p99Ms": 0.356,
+          "maxMs": 20.055
+        },
+        "postSendMs": {
+          "count": 6918,
+          "minMs": 14.014937375,
+          "p50Ms": 15.788437375,
+          "p95Ms": 30.341937375,
+          "p99Ms": 87.764937375,
+          "maxMs": 131.405937375
+        },
+        "inputEndToArrivalMs": {
+          "count": 6918,
+          "minMs": 14.184666625,
+          "p50Ms": 16.560666625,
+          "p95Ms": 31.671666625,
+          "p99Ms": 88.569666625,
+          "maxMs": 131.530666625
+        }
+      },
+      "matchedConsecutiveGapIntervals": 6905,
+      "excludedNonconsecutiveGapIntervals": 12,
+      "serverForwardingCall": {
+        "count": 6918,
+        "p50Ms": 0.017025,
+        "p99Ms": 0.05368,
+        "maxMs": 0.10894
+      },
+      "serverArrivalToForward": {
+        "count": 6918,
+        "p50Ms": 0.00188,
+        "p99Ms": 0.014839999999999999,
+        "maxMs": 0.30805
+      },
+      "largestConsecutiveReturnGap": {
+        "sourceGapMs": 5.361,
+        "vpsArrivalGapMs": 81.38887799999999,
+        "vpsForwardGapMs": 81.39804799999999,
+        "macReturnGapMs": 83.625,
+        "outboundIntervalDifferenceMs": 76.02787799999999,
+        "returnIntervalDifferenceMs": 2.2269520000000114
+      },
+      "kernelReceiptForLargestGap": {
+        "kernelGapMs": 83.57216666666666,
+        "userGapMs": 83.596125,
+        "nativeGapMs": 83.625,
+        "dispatchLagMs": 0.0515,
+        "vpsForwardGapMs": 81.39804799999999
+      }
+    },
+    {
+      "frameSamples": 120,
+      "packetMs": 2.5,
+      "receivedAndMatchedPackets": 13780,
+      "unexplainedEncoderAttempts": 0,
+      "preNetworkDiscards": {
+        "fullDrops": 5,
+        "staleDrops": 7,
+        "shutdownDrops": 0
+      },
+      "stages": {
+        "inputEndToReadMs": {
+          "count": 13780,
+          "minMs": 0.007999875,
+          "p50Ms": 0.688999875,
+          "p95Ms": 1.228999875,
+          "p99Ms": 5.227999875,
+          "maxMs": 21.131999875
+        },
+        "readToSendMs": {
+          "count": 13780,
+          "minMs": 0.03,
+          "p50Ms": 0.062,
+          "p95Ms": 0.155,
+          "p99Ms": 0.756,
+          "maxMs": 13.371
+        },
+        "inputEndToSendMs": {
+          "count": 13780,
+          "minMs": 0.061999875,
+          "p50Ms": 0.742999875,
+          "p95Ms": 1.336999875,
+          "p99Ms": 6.025999875,
+          "maxMs": 21.537999875
+        },
+        "sendCallMs": {
+          "count": 13780,
+          "minMs": 0.005,
+          "p50Ms": 0.041,
+          "p95Ms": 0.103,
+          "p99Ms": 0.297,
+          "maxMs": 19.531
+        },
+        "postSendMs": {
+          "count": 13780,
+          "minMs": 13.5899585,
+          "p50Ms": 15.9159585,
+          "p95Ms": 69.5709585,
+          "p99Ms": 114.8859585,
+          "maxMs": 144.1589585
+        },
+        "inputEndToArrivalMs": {
+          "count": 13780,
+          "minMs": 13.874958375,
+          "p50Ms": 16.707958375,
+          "p95Ms": 70.382958375,
+          "p99Ms": 115.822958375,
+          "maxMs": 145.268958375
+        }
+      },
+      "matchedConsecutiveGapIntervals": 13722,
+      "excludedNonconsecutiveGapIntervals": 57,
+      "serverForwardingCall": {
+        "count": 13781,
+        "p50Ms": 0.01227,
+        "p99Ms": 0.0438,
+        "maxMs": 0.326381
+      },
+      "serverArrivalToForward": {
+        "count": 13781,
+        "p50Ms": 0.00092,
+        "p99Ms": 0.009609999999999999,
+        "maxMs": 0.301591
+      },
+      "largestConsecutiveReturnGap": {
+        "sourceGapMs": 2.639,
+        "vpsArrivalGapMs": 2.8198879999999997,
+        "vpsForwardGapMs": 2.8200079999999996,
+        "macReturnGapMs": 99.615,
+        "outboundIntervalDifferenceMs": 0.18088799999999994,
+        "returnIntervalDifferenceMs": 96.794992
+      },
+      "kernelReceiptForLargestGap": {
+        "kernelGapMs": 99.673625,
+        "userGapMs": 99.694875,
+        "nativeGapMs": 99.615,
+        "dispatchLagMs": 0.03870833333333333,
+        "vpsForwardGapMs": 2.8200079999999996
+      }
+    }
+  ],
+  "decision": "Keep async sender private and existing2.5ms QA baseline. No evidence that faster server application forwarding solves the observed gaps. Next isolate network/socket/SDK queueing, preserving audio quality and source-clock gates; no unchanged codec/reserve sweeps.",
+  "limits": [
+    "Only2qualified separate trials. No causal5ms superiority claim.",
+    "PostSend includes SDK queues, both network legs/VPS and receiver scheduling; not wire-only or one-way delay.",
+    "Server forwarding metrics begin at its application callback; earlier server kernel/library scheduling is outside them.",
+    "Matched gaps are consecutive same-SSRC RTP pairs only. Kernel receipt is IP/socket-stage, not RF/NIC time.",
+    "Two earlier source clocks remain rejected. Raw media/traces and earlier failed analyzer evidence retained.",
+    "No heard-quality, physical microphone/speaker, two-device lesson or jam acceptance."
+  ],
+  "nextExperiment": {
+    "variable": "Verify effective audio DSCP marking and isolate socket/network delay before proposing a change.",
+    "state": "Source trace confirms native Audio Track already sets EF46 before the generic transport fallback; no new priority setting to implement. Actual wire marking/router treatment unverified.",
+    "standard": "https://www.rfc-editor.org/rfc/rfc8837.html#section-5",
+    "sourceEvidence": {
+      "audioTrack": "vendor/libdatachannel/src/impl/track.cpp transportSend sets46 for audio",
+      "fallback": "vendor/libdatachannel/src/impl/dtlssrtptransport.cpp uses36 only if track left dscp0",
+      "ownSource": "opus_browser_source.cpp creates Description::Audio"
+    },
+    "prerequisites": "Do not repeat an implementation already present. Any wire probe needs to observe actual RTP TOS/traffic class, not a selected setting. Network can remark or ignore DSCP."
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "at": "2026-11-06T04:54:55.088883+00:00",
+  "status": "private-recovery-candidate-verified-not-shipped",
+  "unitTests": 100,
+  "successfulCalls": [
+    {
+      "id": "60fdb2e1-c1cb-444f-ae18-a11520eb4805",
+      "signal": "SIGTERM",
+      "repeatSignal": null,
+      "fallbackConfirmedMs": 619,
+      "nativeConfirmedMs": 3601,
+      "nativeHardware": {
+        "originalFrames": 192,
+        "activeFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true
+      },
+      "sourceCaptureUnchanged": true,
+      "recordingContinued": true,
+      "hardwareRestored": true,
+      "receiverCount": 2,
+      "normalReceiversClosed": 1,
+      "intentionalAbnormalSignals": [
+        "SIGTERM"
+      ],
+      "browserRoutes": [
+        {
+          "selected": true,
+          "localKind": "host",
+          "remoteKind": "host",
+          "protocol": "udp"
+        }
+      ],
+      "repeatFallback": null,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.245
+        },
+        {
+          "label": "final-output",
+          "atSeconds": 8.057
+        }
+      ],
+      "recording": {
+        "url": "/qa-native-receiver-fault-r1830-0.mp4",
+        "bytes": 312584,
+        "sha256": "b4088626537c44307dd26f905f1cbbf5f8d0a4a3fdd67b113fb8d29e8682fd5f",
+        "audio": {
+          "duration": 15.999666666666666,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04266165244879036,
+          "peak": 0.24521206319332123
+        }
+      }
+    },
+    {
+      "id": "96ceeed1-c269-4838-bd67-5948f6e17f17",
+      "signal": "SIGKILL",
+      "repeatSignal": "SIGKILL",
+      "fallbackConfirmedMs": 612,
+      "nativeConfirmedMs": 4445,
+      "nativeHardware": {
+        "originalFrames": 192,
+        "activeFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true
+      },
+      "sourceCaptureUnchanged": true,
+      "recordingContinued": true,
+      "hardwareRestored": true,
+      "receiverCount": 2,
+      "normalReceiversClosed": 0,
+      "intentionalAbnormalSignals": [
+        "SIGKILL",
+        "SIGKILL"
+      ],
+      "browserRoutes": [
+        {
+          "selected": true,
+          "localKind": "host",
+          "remoteKind": "host",
+          "protocol": "udp"
+        }
+      ],
+      "repeatFallback": {
+        "passed": true,
+        "confirmedMs": 2855
+      },
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 6.11
+        },
+        {
+          "label": "final-output",
+          "atSeconds": 11.941
+        }
+      ],
+      "recording": {
+        "url": "/qa-native-receiver-fault-r1830-1.mp4",
+        "bytes": 389698,
+        "sha256": "e702ca9576102ed3ee47b52cb6d6cb9f8b2fe82793646ede872c2b4ed8ac7688",
+        "audio": {
+          "duration": 19.81833333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.042538093608212826,
+          "peak": 0.26254016160964966
+        }
+      }
+    }
+  ],
+  "independentOutputSamples": [
+    {
+      "id": "40a9e97d-4eea-4c86-88f5-6c10c8864c96",
+      "signal": "SIGTERM",
+      "continuous": true,
+      "seconds": 6.056,
+      "quietRuns": [
+        {
+          "from": 0.13,
+          "to": 0.24,
+          "seconds": 0.11
+        },
+        {
+          "from": 1.6,
+          "to": 2.75,
+          "seconds": 1.15
+        }
+      ],
+      "maxQuietSeconds": 1.15,
+      "nativeRestartConfirmationMs": 3128,
+      "nativeHardware": {
+        "originalFrames": 192,
+        "activeFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true
+      },
+      "sourceSha": "08a6b10eb9bb22218a1ad229e2cb9ccb62ffa620eeab4b2fdd273f07a4990319",
+      "url": "/qa-native-receiver-fault-r1830-output-0.wav",
+      "bytes": 1162796,
+      "sha256": "5fc032a0c3b265d8fd3f11ba04aa69d6cf9ca1d69b66d29700aab6ebae85ec6c"
+    },
+    {
+      "id": "60fdb2e1-c1cb-444f-ae18-a11520eb4805",
+      "signal": "SIGTERM",
+      "continuous": true,
+      "seconds": 6.54,
+      "quietRuns": [
+        {
+          "from": 0.14,
+          "to": 0.27,
+          "seconds": 0.13
+        }
+      ],
+      "maxQuietSeconds": 0.13,
+      "nativeRestartConfirmationMs": 3601,
+      "nativeHardware": {
+        "originalFrames": 192,
+        "activeFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true
+      },
+      "sourceSha": "08a6b10eb9bb22218a1ad229e2cb9ccb62ffa620eeab4b2fdd273f07a4990319",
+      "url": "/qa-native-receiver-fault-r1830-output-1.wav",
+      "bytes": 1255724,
+      "sha256": "5e58b29a16f14291261484fc4d9b5512395c278e3cb7aaa04e9a5c4284e61e34"
+    },
+    {
+      "id": "96ceeed1-c269-4838-bd67-5948f6e17f17",
+      "signal": "SIGKILL",
+      "continuous": true,
+      "seconds": 10.412,
+      "quietRuns": [
+        {
+          "from": 0.15,
+          "to": 0.32,
+          "seconds": 0.17
+        },
+        {
+          "from": 4.76,
+          "to": 4.81,
+          "seconds": 0.05
+        }
+      ],
+      "maxQuietSeconds": 0.17,
+      "nativeRestartConfirmationMs": 4445,
+      "nativeHardware": {
+        "originalFrames": 192,
+        "activeFrames": 192,
+        "requestedFrames": 64,
+        "runningBeforeOpen": true
+      },
+      "sourceSha": "08a6b10eb9bb22218a1ad229e2cb9ccb62ffa620eeab4b2fdd273f07a4990319",
+      "url": "/qa-native-receiver-fault-r1830-output-2.wav",
+      "bytes": 1999148,
+      "sha256": "70bd39014fb58362f1e7de7031b37d04e8d73911d6a9de0a27be74db4c886a8e"
+    }
+  ],
+  "rejectedColdRestart": {
+    "id": "40a9e97d-4eea-4c86-88f5-6c10c8864c96",
+    "reason": "Functional restart passed but independent physical virtual output had an extra1.15s quiet interval; not accepted as the final handoff."
+  },
+  "baselineFallbackOnly": [
+    {
+      "id": "a544bb79-5e32-4b57-b488-3c2ec82408a0",
+      "signal": "SIGTERM",
+      "passed": true
+    },
+    {
+      "id": "a9d8faba-a4a1-4e74-af4d-2c810476902a",
+      "signal": "SIGKILL",
+      "passed": true
+    }
+  ],
+  "additionalColdRepeatedFault": "91cafe18-c30c-4744-94dd-311c993413f8",
+  "scope": "Continuous independently captured owned Device09 stereo15-16 output. Quiet bins: 10ms RMS below -80dBFS, runs >=20ms. Fresh controlled same-Mac calls, not a general success percentage, codec quality or latency comparison.",
+  "open": [
+    "Safe64-sample native recovery after warm handoff; current recovered device is shared192.",
+    "Hung rather than exited process, original browser/mobile/physical devices, remote routes, long sessions and heard quality.",
+    "Full native candidate rollout; public app/media service unchanged in this unit."
+  ]
+}

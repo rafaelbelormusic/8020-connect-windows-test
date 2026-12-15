@@ -1,0 +1,662 @@
+{
+  "at": "2026-10-30T23:52:02.117292+00:00",
+  "decision": "Do not ship audio-first reservation as a general fix. The original data-first hypothesis is insufficient; failure also occurs when all media are uniformly passive and audio is first.",
+  "scope": "Three actual own Mac0.2.3/Firefox159 calls over relay/relay UDP, with distinct profile/host/DTLS-role observations. No acoustic quality, dropout-duration, WAN pupil or low-latency acceptance.",
+  "audioFirstFirefoxClient": {
+    "native": {
+      "peers": 1,
+      "rtpIdentities": [
+        "IT01A669295848"
+      ],
+      "sampleCount": 205,
+      "lastSamples": [
+        {
+          "at": 1793403341610,
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.069
+          },
+          "inbound": [
+            [
+              "IT01A669295848",
+              10120
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A2709299626",
+              "packetsSent": 10127,
+              "bytesSent": 37533
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 29170,
+              "packetsReceived": 34990,
+              "bytesSent": 14526376,
+              "bytesReceived": 18555749
+            }
+          ]
+        },
+        {
+          "at": 1793403342610,
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.069
+          },
+          "inbound": [
+            [
+              "IT01A669295848",
+              10171
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A2709299626",
+              "packetsSent": 10177,
+              "bytesSent": 37683
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 29243,
+              "packetsReceived": 35106,
+              "bytesSent": 14536126,
+              "bytesReceived": 18590973
+            }
+          ]
+        }
+      ]
+    },
+    "firefox": {
+      "peers": 1,
+      "rtpIdentities": [
+        "b1db2587"
+      ],
+      "sampleCount": 168,
+      "lastSamples": [
+        {
+          "at": 1793403305734,
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.052
+          },
+          "inbound": [
+            [
+              "b1db2587",
+              8119
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "1af1e21",
+              "packetsSent": 8332,
+              "bytesSent": 24996
+            }
+          ],
+          "transports": [
+            {
+              "id": "da8fe7a2",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 29543,
+              "packetsReceived": 23044,
+              "bytesSent": 15538617,
+              "bytesReceived": 10972044
+            }
+          ]
+        },
+        {
+          "at": 1793403306713,
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.052
+          },
+          "inbound": [
+            [
+              "b1db2587",
+              8168
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "1af1e21",
+              "packetsSent": 8381,
+              "bytesSent": 25143
+            }
+          ],
+          "transports": [
+            {
+              "id": "da8fe7a2",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 29720,
+              "packetsReceived": 23206,
+              "bytesSent": 15633428,
+              "bytesReceived": 11050399
+            }
+          ]
+        }
+      ]
+    },
+    "renewals": [
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793403195664,
+        "phase": "requested"
+      },
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793403277853,
+        "phase": "requested"
+      },
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793403263150,
+        "phase": "requested"
+      }
+    ],
+    "load": {
+      "started": 1793403254.8945742,
+      "ended": 1793403300.717479,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "descriptionFailures": [],
+    "limits": [
+      "One ~1s unchanged adjacent native receiver interval and two ~1s Firefox intervals observed; cumulative counters are not proof of uninterrupted audible music.",
+      "Transient data-channel warning under load later cleared; current round-trip replies resumed."
+    ]
+  },
+  "ordinaryFirefoxServer": {
+    "nativePeers": 2,
+    "firefoxPeers": 2,
+    "error": {
+      "kind": "description-operation",
+      "at": 1793403569787,
+      "peer": "5a5d014d-38e3-4174-91b4-b7df3568447f",
+      "action": "setRemoteDescription",
+      "phase": "failed",
+      "state": "have-local-offer",
+      "before": {
+        "local": {
+          "type": "answer",
+          "roles": [
+            "active",
+            "active",
+            "active"
+          ],
+          "sections": [
+            {
+              "kind": "application",
+              "role": "active"
+            },
+            {
+              "kind": "video",
+              "role": "active"
+            },
+            {
+              "kind": "audio",
+              "role": "active"
+            }
+          ],
+          "bundles": [
+            [
+              "application",
+              "video",
+              "audio"
+            ]
+          ]
+        },
+        "remote": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ],
+          "sections": [
+            {
+              "kind": "application",
+              "role": "actpass"
+            },
+            {
+              "kind": "video",
+              "role": "actpass"
+            },
+            {
+              "kind": "audio",
+              "role": "actpass"
+            }
+          ],
+          "bundles": [
+            [
+              "application",
+              "video",
+              "audio"
+            ]
+          ]
+        }
+      },
+      "description": {
+        "type": "answer",
+        "roles": [
+          "active",
+          "active",
+          "active"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "active"
+          },
+          {
+            "kind": "video",
+            "role": "active"
+          },
+          {
+            "kind": "audio",
+            "role": "active"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "local": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "actpass"
+          },
+          {
+            "kind": "video",
+            "role": "actpass"
+          },
+          {
+            "kind": "audio",
+            "role": "actpass"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "remote": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "actpass"
+          },
+          {
+            "kind": "video",
+            "role": "actpass"
+          },
+          {
+            "kind": "audio",
+            "role": "actpass"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "error": "ssl-role"
+    },
+    "firstFirefoxOffer": {
+      "type": "offer",
+      "roles": [
+        "actpass"
+      ],
+      "sections": [
+        {
+          "kind": "application",
+          "role": "actpass"
+        }
+      ],
+      "bundles": [
+        [
+          "application"
+        ]
+      ]
+    }
+  },
+  "audioFirstFirefoxServer": {
+    "nativePeers": 2,
+    "firefoxPeers": 2,
+    "beforeTransport": [
+      {
+        "id": "52d09af3",
+        "dtlsState": "connected",
+        "dtlsRole": "server",
+        "iceRole": "controlled",
+        "selectedPair": true,
+        "packetsSent": 5947,
+        "packetsReceived": 4927,
+        "bytesSent": 3348312,
+        "bytesReceived": 3153838
+      }
+    ],
+    "beforeAnswer": {
+      "type": "answer",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "sections": [
+        {
+          "kind": "audio",
+          "role": "passive"
+        },
+        {
+          "kind": "video",
+          "role": "passive"
+        },
+        {
+          "kind": "application",
+          "role": "passive"
+        },
+        {
+          "kind": "audio",
+          "role": "passive"
+        }
+      ],
+      "bundles": [
+        [
+          "audio",
+          "video",
+          "application",
+          "audio"
+        ]
+      ]
+    },
+    "error": {
+      "kind": "description-operation",
+      "at": 1793403802413,
+      "peer": "244bd5a0-d1d2-4501-8e0f-2c42541b9b27",
+      "action": "setRemoteDescription",
+      "phase": "failed",
+      "state": "have-local-offer",
+      "before": {
+        "local": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass",
+            "actpass"
+          ],
+          "sections": [
+            {
+              "kind": "audio",
+              "role": "actpass"
+            },
+            {
+              "kind": "video",
+              "role": "actpass"
+            },
+            {
+              "kind": "application",
+              "role": "actpass"
+            },
+            {
+              "kind": "audio",
+              "role": "actpass"
+            }
+          ],
+          "bundles": [
+            [
+              "audio",
+              "video",
+              "application",
+              "audio"
+            ]
+          ]
+        },
+        "remote": {
+          "type": "answer",
+          "roles": [
+            "passive",
+            "passive",
+            "passive",
+            "passive"
+          ],
+          "sections": [
+            {
+              "kind": "audio",
+              "role": "passive"
+            },
+            {
+              "kind": "video",
+              "role": "passive"
+            },
+            {
+              "kind": "application",
+              "role": "passive"
+            },
+            {
+              "kind": "audio",
+              "role": "passive"
+            }
+          ],
+          "bundles": [
+            [
+              "audio",
+              "video",
+              "application",
+              "audio"
+            ]
+          ]
+        }
+      },
+      "description": {
+        "type": "answer",
+        "roles": [
+          "active",
+          "active",
+          "active",
+          "active"
+        ],
+        "sections": [
+          {
+            "kind": "audio",
+            "role": "active"
+          },
+          {
+            "kind": "video",
+            "role": "active"
+          },
+          {
+            "kind": "application",
+            "role": "active"
+          },
+          {
+            "kind": "audio",
+            "role": "active"
+          }
+        ],
+        "bundles": [
+          [
+            "audio",
+            "video",
+            "application",
+            "audio"
+          ]
+        ]
+      },
+      "local": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass",
+          "actpass"
+        ],
+        "sections": [
+          {
+            "kind": "audio",
+            "role": "actpass"
+          },
+          {
+            "kind": "video",
+            "role": "actpass"
+          },
+          {
+            "kind": "application",
+            "role": "actpass"
+          },
+          {
+            "kind": "audio",
+            "role": "actpass"
+          }
+        ],
+        "bundles": [
+          [
+            "audio",
+            "video",
+            "application",
+            "audio"
+          ]
+        ]
+      },
+      "remote": {
+        "type": "answer",
+        "roles": [
+          "passive",
+          "passive",
+          "passive",
+          "passive"
+        ],
+        "sections": [
+          {
+            "kind": "audio",
+            "role": "passive"
+          },
+          {
+            "kind": "video",
+            "role": "passive"
+          },
+          {
+            "kind": "application",
+            "role": "passive"
+          },
+          {
+            "kind": "audio",
+            "role": "passive"
+          }
+        ],
+        "bundles": [
+          [
+            "audio",
+            "video",
+            "application",
+            "audio"
+          ]
+        ]
+      },
+      "error": "ssl-role"
+    },
+    "samplerGapMs": 46889,
+    "postReplacementFirefoxReceptionAccepted": false
+  },
+  "diagnosticImprovement": {
+    "softwareTestsPassed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "changes": [
+      "Per-media kind and role; actual transport state and DTLS role; outbound audio counters.",
+      "QA route toggle buttons avoid native selection-menu ambiguity.",
+      "Stats awaiting now bounded to1s; retired peers cleaned."
+    ],
+    "livePostRetirementStatsRecoveryVerified": false
+  },
+  "sourceFinding": {
+    "url": "https://github.com/mozilla-firefox/firefox/blob/main/dom/media/webrtc/jsep/JsepSessionImpl.cpp#L711-L719",
+    "sha256": "178e65ee3989f41be1fcc8a210cc7fbc98e26f9c5dfe1aeb51e2d72760d956ae",
+    "finding": "Public code preserves an existing DTLS role only when not ICE restarting; otherwise selects answer role, defaulting to active for actpass.",
+    "limit": "Active official main source; the superseded gecko-dev mirror was cross-checked against it. Not a verified source match to the installed Firefox159 binary.",
+    "archivedMirrorSha256": "d3edae9c0cfa8eb4fa6220556fb3fdc8d2dbb81946b18fbd549ee78c4ac2127d"
+  },
+  "preservation": {
+    "mainPidBefore": 29692,
+    "mainPidAfter": 31439,
+    "singleMain": true,
+    "permissionsGranted": 4,
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "originalSourcesAndRoomRestored": true,
+    "ownRoomsEnded": 3,
+    "fourLoadWorkersExited": true,
+    "ownFirefoxTabClosed": true,
+    "normalProductAudioOrderUnchanged": true
+  },
+  "privateReceiptSha256": {
+    "8020-receiver-r284-1793403342792.json": "4c38f8ee33be08abe056c8a0d8b8a6a5d03ecbe56a7750ed4ec591e619334a43",
+    "control-firefox-after.json": "5785b925268650df99993bcba22544e06fdb3ca8bfd6e78ed9fd56239948fa9b",
+    "host-health.json": "334161b0ff8bc4cb52e8239fd90ed133f076cf092987194b8fcbca7126daa538",
+    "firefox-first-renewal.json": "3b7dcf1d0917e6425256ce0dd8c1557c76d20250c3c51d2831b7face202fbbac",
+    "firefox-before.json": "55d9ba08292532ad0a1189c5aced7d07c56b6575448f0744ab5a03ef94d3641c",
+    "control-firefox-before.json": "ed50f6b25952677d143be3ef797470bf20d44a77829847ad9580347fca96d12b",
+    "8020-Audio-Pruefung-2026-10-30T23-37-05-134Z.json": "8efa328e9f86672de2d33b21c8ebf7f52e96ee4289d81716ee1be5f886f25a5c",
+    "load-finish.json": "5a09060bfb617ef64494ef64986922112906d682baf004c526306626675399c5",
+    "8020-receiver-r284-1793403649195.json": "e08a9f94f45c813bb2e9bbd59329bc3a667077191c51a60eedc5258e27485438",
+    "reverse-firefox-before.json": "f77ab30d88f0075e94ffeb081ee00f255f28dd901cfb9adcd4074c05d1582216",
+    "8020-receiver-r284-1793403850426.json": "5ab852814b5d66a7d2a17ed4bd755afde33c43a9938b8efb2fed140e4eab1156",
+    "firefox-after-load.json": "3f9c44cb08ef5079cbb7d89d835371a401d52786c002a2cb59efc22ce397e8fa",
+    "reverse-firefox-after.json": "8e1ce5304dfa26cb595cc84b9a893f86ab3b4680f33d8fe6f3585859b2d93246",
+    "load-start.json": "f54a66b0d72452cd27510de02e7e37a262452f3ec87f11ac9a8463d3858ea81b"
+  },
+  "next": "Test a QA-only coordinated ICE restart initiated by Firefox (especially DTLS server/passive) after the other endpoint has updated credentials, rather than letting Firefox generate the changing answer. Preserve full credential refresh; no SDP role rewriting. First prove actual bidirectional RTP and selected route, both roles and stress; then design production protocol/fallback. Verify the new bounded sampler after a real peer replacement."
+}

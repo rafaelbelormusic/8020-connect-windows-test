@@ -1,0 +1,854 @@
+{
+  "at": "2026-11-06T03:14:39.747894+00:00",
+  "status": "private-candidate-verified-not-normal-app-rollout",
+  "passed": true,
+  "testsPassed": 178,
+  "before": {
+    "id": "3cf408b2-56b0-471e-b79a-1db9d5f2591b",
+    "failure": "MODE_CYCLE_AUDIO_SILENT:mode:speech",
+    "scope": "Mode selected but actual own-output capture silent."
+  },
+  "fix": "Serial room output ownership. Retired native output closure is awaited before browser playback; browser hardware is released before native receive starts. Pending fallback checks actual current source catalog again. Notifications await ownership transitions.",
+  "continuousObserverCase": {
+    "id": "5878f046-a962-46c0-a0b1-40057549c9ce",
+    "modeCycle": [
+      {
+        "kind": "mode",
+        "value": "speech",
+        "nativeExpected": false,
+        "mode": "speech",
+        "guestMode": "speech",
+        "nativeSources": 0,
+        "observerActive": true,
+        "outputHardware": null,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.026760357894763748,
+          "peak": 0.076690673828125
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "opus",
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "observerActive": true,
+        "outputHardware": {
+          "originalFrames": 192,
+          "activeFrames": 192,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        },
+        "browserOutput": {
+          "route": "context",
+          "sinkType": "none",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [
+          {
+            "backend": "native",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.05785021710282692,
+          "peak": 0.18830600380897522
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "lossless",
+        "nativeExpected": false,
+        "mode": "lossless",
+        "guestMode": "lossless",
+        "nativeSources": 0,
+        "observerActive": true,
+        "outputHardware": null,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.03381122045785103,
+          "peak": 0.09692198038101196
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "opus",
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "observerActive": true,
+        "outputHardware": {
+          "originalFrames": 192,
+          "activeFrames": 192,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        },
+        "browserOutput": {
+          "route": "context",
+          "sinkType": "none",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [
+          {
+            "backend": "native",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.0498054626974453,
+          "peak": 0.1747739613056183
+        },
+        "passed": true
+      },
+      {
+        "kind": "priority",
+        "value": false,
+        "nativeExpected": false,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 0,
+        "observerActive": true,
+        "outputHardware": null,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.05227773293703798,
+          "peak": 0.15081787109375
+        },
+        "passed": true
+      },
+      {
+        "kind": "priority",
+        "value": true,
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "observerActive": true,
+        "outputHardware": {
+          "originalFrames": 192,
+          "activeFrames": 192,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        },
+        "browserOutput": {
+          "route": "context",
+          "sinkType": "none",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "receivers": [
+          {
+            "backend": "native",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.04724330353338095,
+          "peak": 0.17834840714931488
+        },
+        "passed": true
+      }
+    ],
+    "callbackFramesByReceiver": [
+      [
+        192,
+        192
+      ],
+      [
+        64,
+        64
+      ],
+      [
+        192,
+        192
+      ],
+      [
+        192,
+        192
+      ]
+    ],
+    "scope": "Independent capture remains active across all switches. Later native helpers retain legitimately shared192-frame hardware; not64-sample acceptance."
+  },
+  "isolatedObserverCalls": [
+    {
+      "id": "e7f48437-816a-4e09-8ab3-97c346e91cb5",
+      "modeCycle": [
+        {
+          "kind": "mode",
+          "value": "speech",
+          "nativeExpected": false,
+          "mode": "speech",
+          "guestMode": "speech",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 2.074,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.020814308180309948,
+            "peak": 0.0556657612323761
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "opus",
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 6.455,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.03030811734668775,
+            "peak": 0.08068165183067322
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "lossless",
+          "nativeExpected": false,
+          "mode": "lossless",
+          "guestMode": "lossless",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 8.178,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.05163953709817657,
+            "peak": 0.18443182110786438
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "opus",
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 12.575,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.039866185016394745,
+            "peak": 0.193807452917099
+          },
+          "passed": true
+        },
+        {
+          "kind": "priority",
+          "value": false,
+          "nativeExpected": false,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 14.32,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.056113156941977015,
+            "peak": 0.1571044921875
+          },
+          "passed": true
+        },
+        {
+          "kind": "priority",
+          "value": true,
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 18.853,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.037954751222166384,
+            "peak": 0.12618288397789001
+          },
+          "passed": true
+        }
+      ],
+      "recordingAudio": {
+        "duration": 26.602333333333334,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04226609717734865,
+        "peak": 0.24182282388210297,
+        "phaseAudio": [
+          {
+            "kind": "mode",
+            "value": "speech",
+            "at": 2.074,
+            "from": 1.6739791666666666,
+            "to": 2.0739791666666667,
+            "rms": 0.035389153130247035,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "opus",
+            "at": 6.455,
+            "from": 6.055,
+            "to": 6.455,
+            "rms": 0.03614096366790344,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "lossless",
+            "at": 8.178,
+            "from": 7.778,
+            "to": 8.178,
+            "rms": 0.044663199788840736,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "opus",
+            "at": 12.575,
+            "from": 12.175,
+            "to": 12.575,
+            "rms": 0.04144880244984634,
+            "samples": 38400
+          },
+          {
+            "kind": "priority",
+            "value": false,
+            "at": 14.32,
+            "from": 13.92,
+            "to": 14.32,
+            "rms": 0.04596949235355654,
+            "samples": 38400
+          },
+          {
+            "kind": "priority",
+            "value": true,
+            "at": 18.853,
+            "from": 18.453,
+            "to": 18.853,
+            "rms": 0.03903067947308596,
+            "samples": 38400
+          }
+        ]
+      },
+      "recordingStayedActive": true,
+      "receiverCallbacks": [
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 587,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 314,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 70,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 68,
+          "normal": true,
+          "settingsPreserved": true
+        }
+      ],
+      "outputHardwareBefore": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "outputHardwareAfter": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "recording": {
+        "url": "https://connect.8020musicschool.com/qa-native-mode-switch-r1830-0.mp4",
+        "bytes": 519244,
+        "sha256": "39928ae389722d177a720267a666b4cc023367b0bdd739cad52d2e4fb6d9c01b"
+      }
+    },
+    {
+      "id": "5d8f85e2-9688-4d02-93a8-378fd8e76696",
+      "modeCycle": [
+        {
+          "kind": "mode",
+          "value": "speech",
+          "nativeExpected": false,
+          "mode": "speech",
+          "guestMode": "speech",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 2.054,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.02854223378474289,
+            "peak": 0.1085205078125
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "opus",
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 7.003,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.027492667807540654,
+            "peak": 0.0694594532251358
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "lossless",
+          "nativeExpected": false,
+          "mode": "lossless",
+          "guestMode": "lossless",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 8.741,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.054671224784480055,
+            "peak": 0.18443182110786438
+          },
+          "passed": true
+        },
+        {
+          "kind": "mode",
+          "value": "opus",
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 13.183,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.05442578117566067,
+            "peak": 0.193807452917099
+          },
+          "passed": true
+        },
+        {
+          "kind": "priority",
+          "value": false,
+          "nativeExpected": false,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 0,
+          "observerActive": true,
+          "tapPausedForNative": false,
+          "recordingActive": true,
+          "recordingAtSeconds": 14.941,
+          "outputHardware": null,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [],
+          "output": {
+            "values": 19200,
+            "rms": 0.047099528780739364,
+            "peak": 0.13006591796875
+          },
+          "passed": true
+        },
+        {
+          "kind": "priority",
+          "value": true,
+          "nativeExpected": true,
+          "mode": "opus",
+          "guestMode": "opus",
+          "nativeSources": 1,
+          "observerActive": true,
+          "tapPausedForNative": true,
+          "recordingActive": true,
+          "recordingAtSeconds": 19.425,
+          "outputHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          },
+          "browserOutput": {
+            "route": "context",
+            "sinkType": "none",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "receivers": [
+            {
+              "backend": "native",
+              "ready": true,
+              "mounted": true
+            }
+          ],
+          "output": {
+            "values": 19200,
+            "rms": 0.03344924041743776,
+            "peak": 0.10086490958929062
+          },
+          "passed": true
+        }
+      ],
+      "recordingAudio": {
+        "duration": 27.178333333333335,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.042049903984277326,
+        "peak": 0.23464801907539368,
+        "phaseAudio": [
+          {
+            "kind": "mode",
+            "value": "speech",
+            "at": 2.054,
+            "from": 1.6539791666666666,
+            "to": 2.0539791666666667,
+            "rms": 0.032622682399808,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "opus",
+            "at": 7.003,
+            "from": 6.603,
+            "to": 7.003,
+            "rms": 0.039971338524818885,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "lossless",
+            "at": 8.741,
+            "from": 8.341,
+            "to": 8.741,
+            "rms": 0.044919142139099026,
+            "samples": 38400
+          },
+          {
+            "kind": "mode",
+            "value": "opus",
+            "at": 13.183,
+            "from": 12.783,
+            "to": 13.183,
+            "rms": 0.04311191932524955,
+            "samples": 38400
+          },
+          {
+            "kind": "priority",
+            "value": false,
+            "at": 14.941,
+            "from": 14.541,
+            "to": 14.941,
+            "rms": 0.03641354025640497,
+            "samples": 38400
+          },
+          {
+            "kind": "priority",
+            "value": true,
+            "at": 19.425,
+            "from": 19.025,
+            "to": 19.425,
+            "rms": 0.04545132187285079,
+            "samples": 38400
+          }
+        ]
+      },
+      "recordingStayedActive": true,
+      "receiverCallbacks": [
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 152,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 65,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 315,
+          "normal": true,
+          "settingsPreserved": true
+        },
+        {
+          "minimumFrames": 64,
+          "maximumFrames": 64,
+          "budgetOverruns": 0,
+          "maximumCallbackExecutionUs": 103,
+          "normal": true,
+          "settingsPreserved": true
+        }
+      ],
+      "outputHardwareBefore": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "outputHardwareAfter": {
+        "channels": 16,
+        "sampleRate": 48000,
+        "bufferFrames": 192
+      },
+      "recording": {
+        "url": "https://connect.8020musicschool.com/qa-native-mode-switch-r1830-1.mp4",
+        "bytes": 529700,
+        "sha256": "6bfa5da39780a23fa8de60816407f745b89329a817feeef0d127eb4294c7ba75"
+      }
+    }
+  ],
+  "scope": "Same Mac, signed normal-main sender and private receiving room UI, own virtual channels only. Six explicit room quality/priority changes per call. Independent capture is stopped only during native device acquisition and restarted afterward; APP RECORDING continues. Each mode sampled at output and in a .4-second recorded-audio window. This proves audible routed audio and recording continuity; not dropout-free quality, acoustic/distant latency or video-sync acceptance.",
+  "newLatencyMeasurement": false,
+  "open": [
+    "Mixed-source/native/browser room sum transitions",
+    "Rapid/concurrent mode choices and output-device failures",
+    "Firefox/Safari, mobile/physical devices, remote networks and60\u201390minute session",
+    "Normal app rollout after broader native acceptance"
+  ],
+  "publishedPlayers": {
+    "passed": true,
+    "players": [
+      {
+        "duration": 26.585021,
+        "advancedTo": 0.356081,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 519244,
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 26.602333333333334,
+          "rms": 0.04226609717734865,
+          "peak": 0.24182282388210297
+        }
+      },
+      {
+        "duration": 27.160646,
+        "advancedTo": 0.30758,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 529700,
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 27.178333333333335,
+          "rms": 0.042049903984277326,
+          "peak": 0.23464801907539368
+        }
+      }
+    ],
+    "scope": "Actual published HTML video players advanced and were paused/reset, stereo audio decoded. Both webContents and media elements muted; not physical-speaker or app download-button acceptance."
+  }
+}

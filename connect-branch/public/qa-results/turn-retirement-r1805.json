@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-05",
+  "scope": "Private native sender and receiver; own 8020 virtual input/output; actual public UDP TURN; independently recorded piano; normal endpoint shutdown.",
+  "trials": [
+    {
+      "variant": "baseline",
+      "passed": true,
+      "sourceNormal": true,
+      "receiverNormal": true,
+      "recordedFrames": 494976,
+      "allocations": 2,
+      "acknowledgedReleases": 0,
+      "faults": 0
+    },
+    {
+      "variant": "patched",
+      "passed": true,
+      "sourceNormal": true,
+      "receiverNormal": true,
+      "recordedFrames": 489408,
+      "allocations": 2,
+      "acknowledgedReleases": 2,
+      "faults": 0
+    }
+  ],
+  "backendProbe": {
+    "baseline": {
+      "allocation": 1,
+      "acknowledgedRelease": 0,
+      "normalExit": true
+    },
+    "patched": {
+      "allocation": 1,
+      "acknowledgedRelease": 1,
+      "normalExit": true
+    }
+  },
+  "change": "Authenticated Refresh with explicit LIFETIME=0 before native connection closes. Existing processing, packetization and receive reserve unchanged; no audio-path sleep added.",
+  "limits": [
+    "Finite tests, not a general reliability percentage.",
+    "One-shot best-effort shutdown packet; server expiry still protects complete network loss.",
+    "No end-to-end latency reduction or acoustic quality acceptance claimed.",
+    "Private candidate only; ordinary distribution app remains unchanged.",
+    "Original no-answer sender diagnostic ended with expected media-open cancellation; retained as a failed media test, not counted as a passing audio trial."
+  ],
+  "patchGuards": {
+    "apply": true,
+    "idempotence": true,
+    "changedInputRejected": true,
+    "nonPrivatePathRejected": true
+  },
+  "references": [
+    "https://www.rfc-editor.org/rfc/rfc8656.html#section-8",
+    "https://github.com/paullouisageneau/libjuice/blob/master/src/agent.c"
+  ],
+  "next": "Integrate guarded patch into reproducible private native build, validate normal app receiver path, then resume controlled end-to-end latency comparisons."
+}

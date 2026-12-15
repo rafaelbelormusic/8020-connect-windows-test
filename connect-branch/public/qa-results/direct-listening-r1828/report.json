@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "trial": "/Users/Rafi/.codex/.chatgpt-projects/g-p-6891201cbb208191b5e9c925aa9c90d9/work/8020-connect/dist/private/virtual-decoder-r1828/e052292d-3467-4a59-80e6-efd5ed04b7d5",
+      "transportComplete": false,
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Klavier \u00b7 Original",
+          "file": "qa-native-r1828-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1828-piano-reference.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 602238,
+          "peak": 0.24000000953674316,
+          "rms": 0.04277032343068183,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "b360ed7c17c393ba6a61f757b2b96e98de930b67232d79fc7af75c1927bffcbb"
+        },
+        {
+          "kind": "direct",
+          "label": "Klavier \u00b7 8 ms Sortierwartezeit \u00b7 fr\u00fcherer Lauf",
+          "file": "qa-native-r1826-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1826-piano-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 601516,
+          "peak": 0.24156245589256287,
+          "rms": 0.04144285779035495,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "234070909dbef007751a3e07e8a52ae30a6a0386748d98149a52f9ef7b550420"
+        },
+        {
+          "kind": "direct",
+          "label": "Klavier \u00b7 16 ms Sortierwartezeit",
+          "file": "qa-native-r1828-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1828-piano-direct.wav",
+          "seconds": 15,
+          "sourceCaptureFirstFrame": 601240,
+          "peak": 0.24850231409072876,
+          "rms": 0.041180318509120364,
+          "gain": 1,
+          "pcmBits": 16,
+          "channels": 1,
+          "sha256": "fc310a02a973e2e6ec98aae4f572f8238a470ed821c6fd8285f939945f7eec5d"
+        }
+      ],
+      "tapTimestampGaps": {
+        "source": [],
+        "received": [],
+        "intersectPublishedWindows": false
+      },
+      "sourceGapFrames": 94800,
+      "decoderErrors": 0,
+      "receivedPackets": 15650,
+      "decodedPackets": 15212,
+      "backlogDrops": 0,
+      "sequenceGaps": 788,
+      "directSelectedEmptyMs": 2084.5,
+      "load": null,
+      "networkRoute": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 134
+      },
+      "packetPolicy": "paced",
+      "playoutPolicy": "timeline",
+      "directWorklet": {
+        "concealedFrames": 154208,
+        "uncoveredFrames": 196704,
+        "latePlayoutFrames": 172784,
+        "reanchors": 18
+      }
+    }
+  ],
+  "scope": "Actual own virtual input/output recordings; actual load, route and playout policy per row. Mono listening copies from channel1/15. Direct/reference clips15s; RTP7s because each stable RTP phase is8s. Source and receive clips use actual same-clock phase times, not nominal packet positions. Fixed gain1, PCM16conversion only, no post-export normalization, fades, repair or concealment. Live synthesis/crossfades, if enabled, remain in the captured output. Not acoustic, stereo, remote-device or human-listening acceptance.",
+  "referenceSeries": [
+    "r1826"
+  ]
+}

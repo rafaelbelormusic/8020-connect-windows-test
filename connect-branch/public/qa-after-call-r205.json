@@ -1,0 +1,98 @@
+{
+  "unit": "r205",
+  "date": "2026-10-29",
+  "status": "Published; same existing Mac app normally restarted; real saved recording opened from re-enabled after-call list, native playback progress confirmed.",
+  "observed": {
+    "nativeOriginal": "Saved recording list play/delete controls remain disabled after regular host exit.",
+    "earlierHang": "Observed during r204; fresh solo exit without recording succeeded. A fresh 11s recording also reached after-call on confirmed click; do not claim the earlier hang fixed or reliably reproduced.",
+    "file": {
+      "name": "8020-Connect-2026-10-29T12-08-15-130Z-8523bf73f5a2.webm",
+      "bytes": 829748,
+      "sha256": "db04d60eae5d47b9f1831936b9d01b9722ec6c1c6ad760d94af442099074f39f",
+      "fullDecodeExit": 0,
+      "warnings": "ffmpeg null-video muxer reported duplicate rounded DTS; not hidden as clean timestamp acceptance."
+    }
+  },
+  "cause": "setSessionEnabled(false) disables retained recording row buttons. showAfterCall reuses them without rerendering; history allowed() already explicitly permits post-call review.",
+  "change": "Expose existing recording list render and call it after showing the after-call panel. No capture control, role permission or audio changes.",
+  "tests": {
+    "before": {
+      "targeted": 2,
+      "fail": 2
+    },
+    "after": {
+      "focused": 23,
+      "pass": 23,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "browser": {
+    "scope": "Loopback fixture with actual showAfterCall function and actual recording-history UI. Not native protocol or full app acceptance.",
+    "video": {
+      "paused": false,
+      "currentTime": 0.833279,
+      "readyState": 4,
+      "width": 64,
+      "height": 48
+    }
+  },
+  "publicationFiles": [
+    {
+      "path": "app.js",
+      "beforeSha256": "b77583e1b04198d70cd3fb5d8baa8cca06fe57f1fe1d801b465bbc8c353fa65a",
+      "afterSha256": "be0b490fc3bf0ffc62b0769ce74a77bc719999c7f80288ff82d7a2b531dd892e"
+    },
+    {
+      "path": "recording-history.js",
+      "beforeSha256": "ba3019d51cea3549837591ab85245cc07c7e58f033e2711502af3fc7542a8ab8",
+      "afterSha256": "ff194b83c801a64aa29dbaf72b24f6e487e2262dae1a3fdd030ef5539fc09c15"
+    }
+  ],
+  "liveVerification": [
+    {
+      "url": "https://connect.8020musicschool.com/recording-history.js",
+      "bytes": 9314,
+      "sha256": "ff194b83c801a64aa29dbaf72b24f6e487e2262dae1a3fdd030ef5539fc09c15"
+    },
+    {
+      "url": "https://connect.8020musicschool.com/app.js",
+      "bytes": 232693,
+      "sha256": "be0b490fc3bf0ffc62b0769ce74a77bc719999c7f80288ff82d7a2b531dd892e"
+    },
+    {
+      "url": "https://www.8020musicschool.com/connect/recording-history.js",
+      "bytes": 9314,
+      "sha256": "ff194b83c801a64aa29dbaf72b24f6e487e2262dae1a3fdd030ef5539fc09c15"
+    },
+    {
+      "url": "https://www.8020musicschool.com/connect/app.js",
+      "bytes": 232693,
+      "sha256": "be0b490fc3bf0ffc62b0769ce74a77bc719999c7f80288ff82d7a2b531dd892e"
+    }
+  ],
+  "authorization": "User granted standing Connect publication except explicitly announced teaching protection on29October2026. No protection currently active.",
+  "nativeAcceptance": {
+    "recording": "8020-Connect-2026-10-29T12-28-46-477Z-2665512d383a.webm",
+    "bytes": 2110443,
+    "sha256": "0e69741c7346717b900cf7c0db8900fff783cb086ebe85459477b206d9ddef3e",
+    "callExited": true,
+    "retainedPlayButtonEnabled": true,
+    "videoPlayingObserved": true,
+    "width": 1280,
+    "height": 720,
+    "videoTimelineValueAfterPlaying": 31.103,
+    "accessibleElapsed": "0:03",
+    "pausedNormallyAfterVerification": true,
+    "mainProcessCount": 1,
+    "mainProcessPid": 68039,
+    "restoredMainRoom": "rafaelbelor",
+    "retainedInputs": [
+      "Virtual 1+2 - 8020 Music School (Virtual)",
+      "Default - MacBook Pro-Mikrofon (Built-in)"
+    ],
+    "retainedCamera": "Rafa Virtual Cam 2",
+    "retainedScreen": "8020 Video Studio · Vorschauprojektor",
+    "scope": "Native host acceptance; physical mobile guest acceptance remains open. Earlier intermittent exit hang not claimed repaired."
+  }
+}

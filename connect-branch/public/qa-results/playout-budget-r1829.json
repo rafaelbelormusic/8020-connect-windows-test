@@ -1,0 +1,843 @@
+{
+  "series": "r1829",
+  "softwareTestsPassed": 41,
+  "plan": {
+    "question": "Can extra8\u219216ms conditional predecessor waiting use actual contiguous PCM headroom without creating the long holes of fixed16ms?",
+    "finiteOrder": [
+      "A-default8",
+      "B-headroom",
+      "B-headroom",
+      "A-default8"
+    ],
+    "profile": "Same publicTURN/owned18\u00b16ms UDP jitter, same20msfresh-tail,10msstartup,2.5msOpus/predictiondisabled,20msSCTP lifetime. Fresh room each40s run.",
+    "fairness": "COOP/COEP and shared32bytefeedback enabled in BOTH A/B; identical Worklet publishing/scanning overhead. Only use of read budget to extend gap differs. No production headers changed.",
+    "feedback": "Single Worklet writer publishes contiguous remaining prefix max960frames and wall epoch via versioned SharedArrayBuffer. Reader tries at most3times, rejects age>50ms or clock discrepancy<-3ms, deducts3ms margin. No waits or audio buffer added.",
+    "policy": "Default8ms. After8ms only extend toward16ms while existing output headroom permits; no unconditional extra wait. Existing20msencoded expiry/max960frames remain. Invalid/stale/unavailable feedback falls back8ms.",
+    "gates": [
+      "actual isolation/shared writes/reader state",
+      "extra-wait decisions exercised",
+      "original fingerprints and output clocks",
+      "original/repair/uncovered separately",
+      "actual queue counters and source/decoder stages",
+      "rooms/relays stopped"
+    ],
+    "scope": "Own virtual same-Mac endpoints, not actual remote physical devices or acoustic ensemble proof. Sources: developer.chrome.com/blog/audio-worklet-design-pattern and developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated.",
+    "excludedOriginalA2": {
+      "trial": "f84bfd6a-ad3d-4f6b-86d1-8ee9254152ae",
+      "reason": "flushError true, missing raw arrival audit; original failure retained, cause code not captured in old harness"
+    },
+    "recovery": {
+      "log": "a2-recovery.log",
+      "change": "Closing/audit-only preservation fix with strict clock acceptance unchanged. New failed-clock/flush tests preserve raw received packets; no audio processing/queue policy changed."
+    },
+    "acceptanceExtension": {
+      "reason": "Both B trials outperform both valid A trials in missing/uncovered audio. Check known fixed16ms failure case and healthy-path latency before integration.",
+      "finiteTrials": [
+        "loss-a piano default8 with same shared writer/isolation",
+        "loss-b piano headroom with same shared writer/isolation",
+        "clean-b markers headroom"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "case": "a1",
+      "predictionDisabled": 1,
+      "trial": "e28267f3-8d18-4530-986f-40e1224a32ba",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15955,
+        "p05Ms": 44.98395,
+        "medianMs": 53.89375,
+        "p95Ms": 65.883,
+        "p99Ms": 101.68576499999999,
+        "maximumMs": 161.847
+      },
+      "captureToHandoff": {
+        "count": 15926,
+        "p05Ms": 2.587666666030884,
+        "medianMs": 3.2263333320617678,
+        "p95Ms": 3.7626666660308836,
+        "p99Ms": 4.159583332538604,
+        "maximumMs": 40.01866666603088
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 29,
+      "workerEpochUncertaintyMs": 1.837460937909782,
+      "unreceivedByAuditEnd": 34,
+      "sourceMissingFrames": 1472,
+      "peak15s": 0.2193608582019806,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 348.6666666666667,
+      "catchUpEvents40s": 10,
+      "catchUpDiscardedMs40s": 254.33333333333334,
+      "tailKeepMs": 20,
+      "budgetedSort": false,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 7776,
+        "recoveredOutOfOrder": 7776,
+        "latePackets": 1577,
+        "duplicates": 0,
+        "missingPackets": 1611,
+        "pressureDrops": 0,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 12.044999999925494,
+        "gapTimeOnlyPackets": 1519,
+        "gapBudgetOnlyPackets": 91,
+        "gapBothLimitsPackets": 1,
+        "extraWaitDecisions": 0,
+        "headroomFallbacks": 0,
+        "maximumEffectiveGapMs": 8
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 0,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 0
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 568.8333333333334,
+      "predictedMs16s": 1699.6666666666667,
+      "originalMissingMs16s": 2268.5,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15980,
+      "fingerprints": {
+        "transportComplete": false,
+        "adequatePhaseCoverage": false,
+        "sourceFingerprintsFound": 460,
+        "sourceWideSearchRecovered": 0,
+        "phaseGuardMs": 500,
+        "coverageScope": "Denominator uses actually identified source markers projected into each guarded output phase by its fitted median delay. Reports missing fingerprint coverage separately; no claim that unmatched markers were silent or total packet loss.",
+        "bridgeUncertaintyMs": 0.003041666666666666,
+        "phases": [
+          {
+            "phase": 0,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 131.5465416664665,
+            "p95Ms": 131.5465416682855,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          },
+          {
+            "phase": 1,
+            "mode": "direct",
+            "matched": 29,
+            "medianMs": 83.40070833401114,
+            "p95Ms": 91.83404166687977,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 29,
+            "coverageFraction": 0.4142857142857143
+          },
+          {
+            "phase": 2,
+            "mode": "direct",
+            "matched": 45,
+            "medianMs": 86.73404166802356,
+            "p95Ms": 86.73404166802356,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 45,
+            "coverageFraction": 0.6428571428571429
+          },
+          {
+            "phase": 3,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 187.7340416667721,
+            "p95Ms": 240.0048750005226,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          }
+        ],
+        "route": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 104
+        },
+        "scope": "Actual own virtual input to actual own virtual output, unique marker waveforms and one verified CoreAudio hardware clock. Same-Mac endpoints; selected network route reported separately. Successfully matched originals only, not external geographic distance, physical ADC/DAC or music-quality acceptance."
+      }
+    },
+    {
+      "case": "b1",
+      "predictionDisabled": 1,
+      "trial": "84b6208a-cd46-4212-ad98-6c1ca27d648d",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15958,
+        "p05Ms": 44.844100000000005,
+        "medianMs": 54.091499999999996,
+        "p95Ms": 66.97938749999999,
+        "p99Ms": 107.48092000000035,
+        "maximumMs": 158.07925
+      },
+      "captureToHandoff": {
+        "count": 15956,
+        "p05Ms": 2.613666664123535,
+        "medianMs": 3.242666664123535,
+        "p95Ms": 3.7856666641235353,
+        "p99Ms": 4.600466664123538,
+        "maximumMs": 17.116666664123535
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 2,
+      "workerEpochUncertaintyMs": 1.8550390619784594,
+      "unreceivedByAuditEnd": 44,
+      "sourceMissingFrames": 0,
+      "peak15s": 0.26643139123916626,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 175.16666666666666,
+      "catchUpEvents40s": 13,
+      "catchUpDiscardedMs40s": 423.3333333333333,
+      "tailKeepMs": 20,
+      "budgetedSort": true,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 8111,
+        "recoveredOutOfOrder": 8110,
+        "latePackets": 736,
+        "duplicates": 0,
+        "missingPackets": 780,
+        "pressureDrops": 1,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 18.450000001117587,
+        "gapTimeOnlyPackets": 613,
+        "gapBudgetOnlyPackets": 167,
+        "gapBothLimitsPackets": 0,
+        "extraWaitDecisions": 4092,
+        "headroomFallbacks": 498,
+        "maximumEffectiveGapMs": 16
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 4590,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 17
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 383.3333333333333,
+      "predictedMs16s": 576.5,
+      "originalMissingMs16s": 959.8333333333334,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 16124,
+      "fingerprints": {
+        "transportComplete": false,
+        "adequatePhaseCoverage": true,
+        "sourceFingerprintsFound": 460,
+        "sourceWideSearchRecovered": 1,
+        "phaseGuardMs": 500,
+        "coverageScope": "Denominator uses actually identified source markers projected into each guarded output phase by its fitted median delay. Reports missing fingerprint coverage separately; no claim that unmatched markers were silent or total packet loss.",
+        "bridgeUncertaintyMs": 0.0017083333333333332,
+        "phases": [
+          {
+            "phase": 0,
+            "mode": "rtp",
+            "matched": 68,
+            "medianMs": 183.14858333360462,
+            "p95Ms": 194.56524999986868,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 68,
+            "coverageFraction": 0.9714285714285714
+          },
+          {
+            "phase": 1,
+            "mode": "direct",
+            "matched": 56,
+            "medianMs": 87.89858333329903,
+            "p95Ms": 90.0652500004071,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 56,
+            "coverageFraction": 0.8
+          },
+          {
+            "phase": 2,
+            "mode": "direct",
+            "matched": 57,
+            "medianMs": 88.89858333350276,
+            "p95Ms": 90.0652500004071,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 57,
+            "coverageFraction": 0.8142857142857143
+          },
+          {
+            "phase": 3,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 217.3569166661764,
+            "p95Ms": 217.3569166679954,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          }
+        ],
+        "route": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 112
+        },
+        "scope": "Actual own virtual input to actual own virtual output, unique marker waveforms and one verified CoreAudio hardware clock. Same-Mac endpoints; selected network route reported separately. Successfully matched originals only, not external geographic distance, physical ADC/DAC or music-quality acceptance."
+      }
+    },
+    {
+      "case": "b2",
+      "predictionDisabled": 1,
+      "trial": "aa017bd2-6717-41dd-a53c-d00cc77018d0",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15980,
+        "p05Ms": 44.9951,
+        "medianMs": 53.87125,
+        "p95Ms": 65.46793749999999,
+        "p99Ms": 103.01292249999999,
+        "maximumMs": 166.8745
+      },
+      "captureToHandoff": {
+        "count": 15978,
+        "p05Ms": 2.5972916679382325,
+        "medianMs": 3.2332916679382326,
+        "p95Ms": 3.7732916679382322,
+        "p99Ms": 4.604041667938222,
+        "maximumMs": 24.40129166793823
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 2,
+      "workerEpochUncertaintyMs": 1.9124121088534594,
+      "unreceivedByAuditEnd": 22,
+      "sourceMissingFrames": 0,
+      "peak15s": 0.24656963348388672,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 389.5,
+      "catchUpEvents40s": 16,
+      "catchUpDiscardedMs40s": 365.6666666666667,
+      "tailKeepMs": 20,
+      "budgetedSort": true,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 7896,
+        "recoveredOutOfOrder": 7896,
+        "latePackets": 1020,
+        "duplicates": 0,
+        "missingPackets": 1042,
+        "pressureDrops": 0,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 17.955000000074506,
+        "gapTimeOnlyPackets": 907,
+        "gapBudgetOnlyPackets": 132,
+        "gapBothLimitsPackets": 3,
+        "extraWaitDecisions": 2831,
+        "headroomFallbacks": 795,
+        "maximumEffectiveGapMs": 16
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 3626,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 16.671875
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 418.0,
+      "predictedMs16s": 1206.1666666666667,
+      "originalMissingMs16s": 1624.1666666666667,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15944,
+      "fingerprints": {
+        "transportComplete": false,
+        "adequatePhaseCoverage": true,
+        "sourceFingerprintsFound": 460,
+        "sourceWideSearchRecovered": 1,
+        "phaseGuardMs": 500,
+        "coverageScope": "Denominator uses actually identified source markers projected into each guarded output phase by its fitted median delay. Reports missing fingerprint coverage separately; no claim that unmatched markers were silent or total packet loss.",
+        "bridgeUncertaintyMs": 0.0029166666666666664,
+        "phases": [
+          {
+            "phase": 0,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 137.51500000034866,
+            "p95Ms": 137.51500000034866,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          },
+          {
+            "phase": 1,
+            "mode": "direct",
+            "matched": 44,
+            "medianMs": 81.64000000033411,
+            "p95Ms": 84.80666666764591,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 44,
+            "coverageFraction": 0.6285714285714286
+          },
+          {
+            "phase": 2,
+            "mode": "direct",
+            "matched": 51,
+            "medianMs": 85.4733333344484,
+            "p95Ms": 85.4733333344484,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 51,
+            "coverageFraction": 0.7285714285714285
+          },
+          {
+            "phase": 3,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 228.3900000002177,
+            "p95Ms": 260.39000000118904,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          }
+        ],
+        "route": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 106
+        },
+        "scope": "Actual own virtual input to actual own virtual output, unique marker waveforms and one verified CoreAudio hardware clock. Same-Mac endpoints; selected network route reported separately. Successfully matched originals only, not external geographic distance, physical ADC/DAC or music-quality acceptance."
+      }
+    },
+    {
+      "case": "a2-recovery",
+      "predictionDisabled": 1,
+      "trial": "9ca75bdf-b646-4f22-9f50-9a45812e4034",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15901,
+        "p05Ms": 45.552,
+        "medianMs": 55.40275,
+        "p95Ms": 72.285,
+        "p99Ms": 148.705,
+        "maximumMs": 458.945
+      },
+      "captureToHandoff": {
+        "count": 15624,
+        "p05Ms": 2.5949583320617675,
+        "medianMs": 3.320624998092651,
+        "p95Ms": 6.809524998188018,
+        "p99Ms": 14.198711664905554,
+        "maximumMs": 66.89762499809265
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 277,
+      "workerEpochUncertaintyMs": 1.659912109375,
+      "unreceivedByAuditEnd": 16,
+      "sourceMissingFrames": 9408,
+      "peak15s": 0.22306151688098907,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 742.5,
+      "catchUpEvents40s": 16,
+      "catchUpDiscardedMs40s": 384.3333333333333,
+      "tailKeepMs": 20,
+      "budgetedSort": false,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 7814,
+        "recoveredOutOfOrder": 7813,
+        "latePackets": 2125,
+        "duplicates": 0,
+        "missingPackets": 2141,
+        "pressureDrops": 2,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 13.884999999776483,
+        "gapTimeOnlyPackets": 2053,
+        "gapBudgetOnlyPackets": 88,
+        "gapBothLimitsPackets": 0,
+        "extraWaitDecisions": 0,
+        "headroomFallbacks": 0,
+        "maximumEffectiveGapMs": 8
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 0,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 0
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 787.5,
+      "predictedMs16s": 2353.0,
+      "originalMissingMs16s": 3140.5,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15944,
+      "fingerprints": {
+        "transportComplete": false,
+        "adequatePhaseCoverage": false,
+        "sourceFingerprintsFound": 460,
+        "sourceWideSearchRecovered": 1,
+        "phaseGuardMs": 500,
+        "coverageScope": "Denominator uses actually identified source markers projected into each guarded output phase by its fitted median delay. Reports missing fingerprint coverage separately; no claim that unmatched markers were silent or total packet loss.",
+        "bridgeUncertaintyMs": 0.0007499999999999999,
+        "phases": [
+          {
+            "phase": 0,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 138.5536666657572,
+            "p95Ms": 138.55366666757618,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          },
+          {
+            "phase": 1,
+            "mode": "direct",
+            "matched": 31,
+            "medianMs": 86.22033333267609,
+            "p95Ms": 87.55366666719056,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 31,
+            "coverageFraction": 0.44285714285714284
+          },
+          {
+            "phase": 2,
+            "mode": "direct",
+            "matched": 32,
+            "medianMs": 86.22033333449508,
+            "p95Ms": 98.72033333340369,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 32,
+            "coverageFraction": 0.45714285714285713
+          },
+          {
+            "phase": 3,
+            "mode": "rtp",
+            "matched": 69,
+            "medianMs": 228.82449999997334,
+            "p95Ms": 250.55366666674672,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 69,
+            "coverageFraction": 0.9857142857142858
+          }
+        ],
+        "route": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 98
+        },
+        "scope": "Actual own virtual input to actual own virtual output, unique marker waveforms and one verified CoreAudio hardware clock. Same-Mac endpoints; selected network route reported separately. Successfully matched originals only, not external geographic distance, physical ADC/DAC or music-quality acceptance."
+      }
+    },
+    {
+      "case": "loss-a",
+      "predictionDisabled": 1,
+      "trial": "e207b839-cf83-4f6b-a8cb-b86e0a22395d",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15676,
+        "p05Ms": 47.2354375,
+        "medianMs": 57.053375,
+        "p95Ms": 69.5180625,
+        "p99Ms": 104.58149999999999,
+        "maximumMs": 167.9675
+      },
+      "captureToHandoff": {
+        "count": 15521,
+        "p05Ms": 2.57575,
+        "medianMs": 3.2687500019073488,
+        "p95Ms": 5.873750001907348,
+        "p99Ms": 10.61635000190733,
+        "maximumMs": 25.52775000190735
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 155,
+      "workerEpochUncertaintyMs": 1.7950390633195639,
+      "unreceivedByAuditEnd": 321,
+      "sourceMissingFrames": 320,
+      "peak15s": 0.2402828186750412,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 892.0,
+      "catchUpEvents40s": 9,
+      "catchUpDiscardedMs40s": 244.33333333333334,
+      "tailKeepMs": 20,
+      "budgetedSort": false,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 8043,
+        "recoveredOutOfOrder": 8042,
+        "latePackets": 1755,
+        "duplicates": 0,
+        "missingPackets": 2076,
+        "pressureDrops": 1,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 16.65000000037253,
+        "gapTimeOnlyPackets": 2012,
+        "gapBudgetOnlyPackets": 63,
+        "gapBothLimitsPackets": 1,
+        "extraWaitDecisions": 0,
+        "headroomFallbacks": 0,
+        "maximumEffectiveGapMs": 8
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 0,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 0
+      },
+      "overflowReanchors": 3,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 705.1666666666666,
+      "predictedMs16s": 2373.1666666666665,
+      "originalMissingMs16s": 3078.3333333333335,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15952
+    },
+    {
+      "case": "loss-b",
+      "predictionDisabled": 1,
+      "trial": "f4b8f1f3-1545-4a2f-b554-86c4f2c2f896",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15717,
+        "p05Ms": 46.50895,
+        "medianMs": 55.9495,
+        "p95Ms": 67.49229999999999,
+        "p99Ms": 78.19758000000002,
+        "maximumMs": 162.13375
+      },
+      "captureToHandoff": {
+        "count": 15602,
+        "p05Ms": 2.5897916679382322,
+        "medianMs": 3.2637916679382326,
+        "p95Ms": 6.05147500123977,
+        "p99Ms": 11.853445000648499,
+        "maximumMs": 25.340791667938234
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 115,
+      "workerEpochUncertaintyMs": 1.64501953125,
+      "unreceivedByAuditEnd": 281,
+      "sourceMissingFrames": 384,
+      "peak15s": 0.2423269897699356,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 830.3333333333334,
+      "catchUpEvents40s": 5,
+      "catchUpDiscardedMs40s": 148.5,
+      "tailKeepMs": 20,
+      "budgetedSort": true,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 8238,
+        "recoveredOutOfOrder": 8238,
+        "latePackets": 1304,
+        "duplicates": 0,
+        "missingPackets": 1585,
+        "pressureDrops": 0,
+        "expiredPackets": 0,
+        "maxFrames": 960,
+        "maxResidenceMs": 18.544999999925494,
+        "gapTimeOnlyPackets": 1529,
+        "gapBudgetOnlyPackets": 56,
+        "gapBothLimitsPackets": 0,
+        "extraWaitDecisions": 2517,
+        "headroomFallbacks": 1251,
+        "maximumEffectiveGapMs": 16
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 3768,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 14.5
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 573.6666666666666,
+      "predictedMs16s": 1785.6666666666667,
+      "originalMissingMs16s": 2359.3333333333335,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15854
+    },
+    {
+      "case": "clean-b",
+      "predictionDisabled": 1,
+      "trial": "2d55d35a-2a71-45dd-a85c-ed025c5784eb",
+      "sourceBinarySha256": "af8829e0be756a40484e2937fdaebf91a566b320763e8a294c65c157d7e3f50e",
+      "afterHandoff": {
+        "count": 15997,
+        "p05Ms": 15.73875,
+        "medianMs": 18.4375,
+        "p95Ms": 26.938549999999996,
+        "p99Ms": 33.54292999999999,
+        "maximumMs": 58.9605
+      },
+      "captureToHandoff": {
+        "count": 15920,
+        "p05Ms": 2.598375,
+        "medianMs": 3.397375,
+        "p95Ms": 7.021941667270657,
+        "p99Ms": 12.750148333969104,
+        "maximumMs": 33.86570833396912
+      },
+      "captureClockFullyValid": true,
+      "captureMappingExcludedPackets": 77,
+      "workerEpochUncertaintyMs": 1.75,
+      "unreceivedByAuditEnd": 0,
+      "sourceMissingFrames": 512,
+      "peak15s": 0.19911625981330872,
+      "nearFullScaleSamples15s": 0,
+      "lateDecodedMs16s": 1736.6666666666667,
+      "catchUpEvents40s": 1,
+      "catchUpDiscardedMs40s": 13.333333333333334,
+      "tailKeepMs": 20,
+      "budgetedSort": true,
+      "arrivalQueue": {
+        "outOfOrderArrivals": 24,
+        "recoveredOutOfOrder": 24,
+        "latePackets": 0,
+        "duplicates": 0,
+        "missingPackets": 0,
+        "pressureDrops": 0,
+        "expiredPackets": 0,
+        "maxFrames": 480,
+        "maxResidenceMs": 1.599999999627471,
+        "gapTimeOnlyPackets": 0,
+        "gapBudgetOnlyPackets": 0,
+        "gapBothLimitsPackets": 0,
+        "extraWaitDecisions": 0,
+        "headroomFallbacks": 0,
+        "maximumEffectiveGapMs": 8
+      },
+      "sharedBudget": {
+        "writes": 0,
+        "validReads": 0,
+        "unavailableReads": 0,
+        "staleReads": 0,
+        "clockRejectedReads": 0,
+        "tornReads": 0,
+        "maxHeadroomMs": 0
+      },
+      "overflowReanchors": 0,
+      "outputClockContinuous15s": true,
+      "uncoveredMs16s": 679.0,
+      "predictedMs16s": 1079.5,
+      "originalMissingMs16s": 1758.5,
+      "relayRoomEnded": true,
+      "retirementConfirmed": true,
+      "sharedWriterCallbacks": 15752,
+      "fingerprints": {
+        "transportComplete": true,
+        "adequatePhaseCoverage": true,
+        "sourceFingerprintsFound": 456,
+        "sourceWideSearchRecovered": 0,
+        "phaseGuardMs": 500,
+        "coverageScope": "Denominator uses actually identified source markers projected into each guarded output phase by its fitted median delay. Reports missing fingerprint coverage separately; no claim that unmatched markers were silent or total packet loss.",
+        "bridgeUncertaintyMs": 0.0012499999999999998,
+        "phases": [
+          {
+            "phase": 0,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 83.29862499886076,
+            "p95Ms": 83.29862500067975,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          },
+          {
+            "phase": 1,
+            "mode": "direct",
+            "matched": 58,
+            "medianMs": 43.90279166545952,
+            "p95Ms": 43.90279166727851,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 58,
+            "coverageFraction": 0.8285714285714286
+          },
+          {
+            "phase": 2,
+            "mode": "direct",
+            "matched": 51,
+            "medianMs": 43.90279166545952,
+            "p95Ms": 43.90279166727851,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 51,
+            "coverageFraction": 0.7285714285714285
+          },
+          {
+            "phase": 3,
+            "mode": "rtp",
+            "matched": 70,
+            "medianMs": 99.73612499925366,
+            "p95Ms": 99.73612499925366,
+            "expectedSourceFingerprintsInGuardedWindow": 70,
+            "matchedExpectedSourceFingerprints": 70,
+            "coverageFraction": 1.0
+          }
+        ],
+        "route": {
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp",
+          "roundTripMs": 37
+        },
+        "scope": "Actual own virtual input to actual own virtual output, unique marker waveforms and one verified CoreAudio hardware clock. Same-Mac endpoints; selected network route reported separately. Successfully matched originals only, not external geographic distance, physical ADC/DAC or music-quality acceptance."
+      }
+    }
+  ],
+  "decision": {
+    "productionChanged": false,
+    "candidateAcceptedForIntegration": true,
+    "scope": "Integration candidate only; not production/media quality or remote acoustic jamming acceptance. All endpoints on same Mac, own virtual channels and public TURN.",
+    "finding": "Both adaptive jitter trials better than both valid controls for missing original and uncovered frames. One jitter+1percentloss comparison also improves both counters. Extra waiting consumes existing contiguous PCM headroom only; no larger startup/output reserve.",
+    "jitterMeans": {
+      "originalMissingMs16s": {
+        "control": 2704.5,
+        "adaptive": 1292.0
+      },
+      "uncoveredMs16s": {
+        "control": 678.1666666666667,
+        "adaptive": 400.66666666666663
+      }
+    },
+    "healthy": "43.903ms median for successfully matched originals,58/70 and51/70markers. No extra-wait decision on healthy path;679ms uncovered and1758.5ms missing original over16s remain. This is not clean audio or a proven latency improvement over earlier independent runs.",
+    "limitations": [
+      "Only2jitter runs per variant and1loss run per variant; no population probability or significance claim.",
+      "Control latency sparse in3of4guardedphases; do not compare conditional medians as whole-stream latency.",
+      "Uncovered counters are not a proven audible-silence duration. Listen to actual exported piano; no post-export repair or normalization.",
+      "Original A2 failed audit, retained and excluded; recovery followed closing-only audit-preservation repair, no audio policy change.",
+      "No physical/remote-device, long-session, recording/mixer/rights or normal-app integration acceptance."
+    ],
+    "next": "Carry adaptive candidate into existing authenticated app media route behind private QA gate, preserving mixer/recording/mode/rights. Test real app sender to receiver; prioritize healthy-path render underruns before reducing any reserve further. Do not repeat fixed-gap sweep or decoder-reset trials."
+  },
+  "excludedTrials": [
+    {
+      "trial": "f84bfd6a-ad3d-4f6b-86d1-8ee9254152ae",
+      "failure": "ARRIVAL_AUDIT_NOT_COMPLETE",
+      "exactFlushCause": "Not retained by previous harness; unknown. Raw waveform and counters preserved; no raw arrival audit."
+    }
+  ],
+  "listening": "https://connect.8020musicschool.com/qa-native-pair-r1829.html"
+}

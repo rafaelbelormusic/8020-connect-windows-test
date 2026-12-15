@@ -1,0 +1,58 @@
+{
+  "component": "80/20 Connect app-controlled echo cancellation",
+  "upstream": "webrtc-audio-processing 2.1",
+  "sources": [
+    {
+      "name": "webrtc-audio-processing-2.1.tar.xz",
+      "url": "https://freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-2.1.tar.xz",
+      "sha256": "ae9302824b2038d394f10213cab05312c564a038434269f11dbf68f511f9f9fe",
+      "bytes": 604192
+    },
+    {
+      "name": "abseil-cpp-20240722.0.tar.gz",
+      "url": "https://github.com/abseil/abseil-cpp/releases/download/20240722.0/abseil-cpp-20240722.0.tar.gz",
+      "sha256": "f50e5ac311a81382da7fa75b97310e4b9006474f9560ac46f54a9967f07d4ae3",
+      "bytes": 2242861
+    },
+    {
+      "name": "abseil-cpp-20240722.0-3-patch.zip",
+      "url": "https://github.com/mesonbuild/wrapdb/releases/download/abseil-cpp_20240722.0-3/abseil-cpp_20240722.0-3_patch.zip",
+      "sha256": "12dd8df1488a314c53e3751abd2750cf233b830651d168b6a9f15e7d0cf71f7b",
+      "bytes": 5929
+    },
+    {
+      "name": "meson-1.12.1.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/source/m/meson/meson-1.12.1.tar.gz",
+      "sha256": "ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743",
+      "bytes": 2524665
+    }
+  ],
+  "bindingSource": "desktop/native/own-echo/wap.cc",
+  "bindingSha256": "76c7858bce520e729687aa6ba4c3ee99657c2bcf6f32cd5d35644773726c8673",
+  "wasmSha256": "c68a877fc39e8bcd0132a9ff550d1d29135001c2f9d9e0af6d83fecd6c0a2b1b",
+  "compiler": "Emscripten 6.0.13 (arm64 build tools)",
+  "requiredConfigurationMask": 1,
+  "supportedDeviceRatesHz": [
+    8000,
+    16000,
+    24000,
+    32000,
+    44100,
+    48000,
+    88200,
+    96000,
+    176400,
+    192000
+  ],
+  "acceptance": "Private candidate; remaining device-rate, physical audio, stress and listening acceptance in WORKLIST.md.",
+  "rateRule": "Integer rates 8000..384000 divisible by 100; nominal algorithm delay unknown outside measured rates.",
+  "fast": {
+    "bindingSource": "desktop/native/own-echo/echo-block.cc",
+    "bindingSha256": "015214ff51a61ebec791c512ba8df4f197e5dcdb93104310dda7032a172e3bd0",
+    "wasmSha256": "5ab91fc16bb2296cc12af85fe6491f6f76f1e7ffaf8efb7e62e5cc16c375a605",
+    "delaySamples": 132,
+    "sampleRateHz": 48000,
+    "quantum": 128,
+    "compiler": "Emscripten 6.0.13 (GitHub Actions)"
+  }
+}

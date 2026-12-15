@@ -1,0 +1,15 @@
+export class BrowserRecordingSink {
+ static available(){return typeof Worker==='function'&&typeof navigator?.storage?.getDirectory==='function';}
+ static client(){const worker=new Worker(new URL('./browser-recording-worker.js',import.meta.url),{type:'module'}),pending=new Map();let serial=0,failure=null;
+  const fail=message=>{if(failure)return;failure=Error(message);for(const value of pending.values()){clearTimeout(value.timer);value.reject(failure);}pending.clear();worker.terminate();};
+  worker.onerror=()=>fail('Browser-Aufnahmespeicher unterbrochen. Bereits geschriebene Daten bleiben im Browser.');
+  worker.onmessage=({data})=>{const value=pending.get(data.request);if(!value)return;pending.delete(data.request);clearTimeout(value.timer);if(data.error)value.reject(Error(data.error));else value.resolve(data.result);};
+  return {call(op,input={},transfer=[]){if(failure)return Promise.reject(failure);return new Promise((resolve,reject)=>{const request=++serial,timer=setTimeout(()=>fail('Browser-Dateischreibung nicht bestätigt. Vorhandene Aufnahme über „Aufnahmen“ prüfen.'),op==='finish'?97000:15000);pending.set(request,{resolve,reject,timer});try{worker.postMessage({op,input,request},transfer);}catch(error){pending.delete(request);clearTimeout(timer);reject(error);}});},dispose(){fail('Browser-Aufnahmespeicher ist beendet.');}};
+ }
+ static async open(name,mime,context){const client=this.client();try{const receipt=await client.call('start',{name,mime,context,indexContainer:true});return new BrowserRecordingSink(client,receipt);}catch(error){client.dispose();throw error;}}
+ static async inspect(op,input){const client=this.client();try{return await client.call(op,input);}finally{client.dispose();}}
+ constructor(client,entry){this.client=client;this.id=entry.id;this.path='Browser-Speicher';this.bytes=0;this.sequence=0;this.closed=false;this.closeTimeoutMs=105000;}
+ async write(blob){if(this.closed)throw Error('Browser-Aufnahme ist beendet.');for(let offset=0;offset<blob.size;offset+=1024*1024){const data=new Uint8Array(await blob.slice(offset,offset+1024*1024).arrayBuffer()),receipt=await this.client.call('write',{id:this.id,sequence:this.sequence,data},[data.buffer]);const size=Math.min(1024*1024,blob.size-offset);if(receipt.sequence!==this.sequence+1||receipt.bytes!==this.bytes+size)throw Error('Browser-Dateischreibung wurde nicht bestätigt.');this.sequence=receipt.sequence;this.bytes=receipt.bytes;}}
+ async close(metadata={}){try{const result=await this.client.call('finish',{id:this.id,...metadata});const sizeConfirmed=result.containerFinalized===true?result.originalBytes===this.bytes&&Number.isSafeInteger(result.bytes)&&result.bytes>0:result.bytes===this.bytes;if(!result.complete||!sizeConfirmed||result.sequence!==this.sequence||result.blob?.size!==result.bytes)throw Error('Browser-Aufnahme ist unvollständig.');this.closed=true;return result;}finally{this.client.dispose();}}
+ async abort(){try{return await this.client.call('abort',{id:this.id});}finally{this.closed=true;this.client.dispose();}}
+}

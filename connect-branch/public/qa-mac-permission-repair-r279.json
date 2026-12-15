@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-30T18:48:44.604346+00:00",
+  "scope": "Installed Mac app0.2.1 permissions repair; no frontend deployment or new installer.",
+  "causeConfirmed": "Failed to match existing code requirement for subject com.paparafa.connect and service kTCCServiceAccessibility",
+  "repair": "Only stale Connect entries removed and current signed app re-added in Accessibility and Screen/System Audio Recording; macOS-requested normal restart.",
+  "userAuthenticationConfirmed": true,
+  "beforeGranted": 2,
+  "afterGranted": 4,
+  "actualScreenPreviewVerified": true,
+  "identityUnchanged": {
+    "appId": "com.paparafa.connect",
+    "team": "TBDB6NJ2JB"
+  },
+  "sameAppRestarted": true,
+  "oneMainProcessVerified": true,
+  "currentPid": 92127,
+  "originalDeviceChoicesRetained": true,
+  "ownTestScreenRemoved": true,
+  "futureReleaseIdentityGate": {
+    "implemented": true,
+    "buildPipelineWired": true,
+    "installedAndReleaseRequirementsMatch": true,
+    "unitTestsPassed": 4,
+    "actualNextVersionPermissionRetentionTest": "pending"
+  },
+  "requestRecoveryFlow": {
+    "localTestsPassed": 7,
+    "installed": false
+  },
+  "statusStrip": {
+    "implementedLocally": true,
+    "regressionsFailedBefore": 4,
+    "regressionsPassedAfter": 4,
+    "realPoorConnectionCall": "not executed; Firefox native permission interaction failed and Chrome window automation timed out",
+    "published": false
+  },
+  "previewCleanup": true,
+  "image": "mac-permissions-r279.png",
+  "published": false
+}

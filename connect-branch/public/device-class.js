@@ -1,0 +1,2 @@
+// Classify transient labels without retaining a personal Bluetooth/device name.
+export function deviceClass(label){const name=String(label??'');if(/Bluetooth|AirPods|HFP|A2DP/i.test(name))return'bluetooth';if(/Virtual|BlackHole|VB[- ]?Cable|Muse|ZoomAudio|Teams Audio|From SW|To SW/i.test(name))return'virtual';if(/USB/i.test(name))return'usb';if(/Built[- ]?in|MacBook|iPhone|iPad|Internal|Integriert|FaceTime/i.test(name))return'internal';if(/^(Default|Standard|Systemausgabe|System default)/i.test(name))return'system';return'unknown';}

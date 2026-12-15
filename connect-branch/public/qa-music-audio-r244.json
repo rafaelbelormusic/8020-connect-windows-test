@@ -1,0 +1,1448 @@
+{
+  "revision": "r244",
+  "checkedAtUtc": "2026-10-29T23:14:23.140264+00:00",
+  "stage": "Actual changing synthetic music through existing normal sender graph, public TURN, stable native Mac receiver and independent CoreAudio output; no product repair",
+  "result": "RED musical trial still shows degraded energy envelopes during impairment and recovery. Not accepted for uninterrupted music lessons. No plain-Opus musical comparator yet.",
+  "generator": {
+    "material": "Two separately generated deterministic arpeggios with6ms attacks, note changes, stereo differences and disjoint source bands; not real recorded instruments",
+    "rate": 48000,
+    "baseFrequenciesHz": [
+      [
+        220,
+        330
+      ],
+      [
+        2200,
+        3300
+      ]
+    ],
+    "offline": {
+      "scope": "Offline generator verification only, no media acceptance",
+      "frames": 384000,
+      "rate": 48000,
+      "peak": [
+        0.05701415613293648,
+        0.057161808013916016,
+        0.05724897235631943,
+        0.05717410892248154
+      ],
+      "rms": [
+        0.01214524544775486,
+        0.012145496904850006,
+        0.012146725319325924,
+        0.012146850116550922
+      ],
+      "beatBoundaryPeak": 0.0,
+      "differentChannels": true,
+      "musicalPatternSeconds": 2
+    },
+    "actualGeneratorCallbacks": [
+      {
+        "outputFrames": 14403584,
+        "zeroBufferCallbacks": 0,
+        "sampleClockJumps": 0,
+        "maxSampleClockJumpFrames": 0,
+        "maxCallbackGapMs": 11.859,
+        "gapsOver80ms": []
+      },
+      {
+        "outputFrames": 14404096,
+        "zeroBufferCallbacks": 0,
+        "sampleClockJumps": 0,
+        "maxSampleClockJumpFrames": 0,
+        "maxCallbackGapMs": 11.591,
+        "gapsOver80ms": []
+      }
+    ]
+  },
+  "actualRoute": {
+    "sender": "Chrome on same Mac, two real BlackHole input devices; not Windows or Android",
+    "receiver": "Same stable 8020 Connect Mac app, public normal audio unchanged",
+    "nativeOutputReference": "BlackHole64 first stereo pair via independent CoreAudio helper",
+    "sourceRecordingSeconds": [
+      210.011,
+      210.019
+    ],
+    "sourceRecorderReferencesSaved": true,
+    "qaTrialCompleted": true,
+    "nativeFrames": 12001280,
+    "nativeMissingFrames": 0,
+    "nativeDroppedBlocks": 0,
+    "nativeHelperNormallyClosed": true
+  },
+  "network": {
+    "requested": {
+      "delayMs": 30,
+      "jitterMs": 20,
+      "lossPerForwardingLeg": 0.05,
+      "seed": 8020244
+    },
+    "actualStressSeconds": 98.048,
+    "counts": {
+      "fromBrowser": {
+        "received": 44992,
+        "receivedBytes": 15228093,
+        "forwarded": 44123,
+        "forwardedBytes": 14890917,
+        "dropped": 869,
+        "queueDropped": 0,
+        "maxResidenceMs": 222.1770419999957,
+        "totalResidenceMs": 534908.3361200034
+      },
+      "fromTurn": {
+        "received": 29160,
+        "receivedBytes": 3874146,
+        "forwarded": 28627,
+        "forwardedBytes": 3791693,
+        "dropped": 533,
+        "queueDropped": 0,
+        "maxResidenceMs": 279.84579099999974,
+        "totalResidenceMs": 350401.61550800124
+      },
+      "errors": 0,
+      "rejected": 0
+    },
+    "rtpHeaders": {
+      "scope": "Pre-impairment clear-header candidates inside TURN ChannelData only. No ciphertext decoded; no authentication or redundant-block recovery proof.",
+      "candidates": 60746,
+      "counts": {
+        "fromBrowser": {
+          "63": {
+            "packets": 28937,
+            "packetBytes": 10453839
+          },
+          "97": {
+            "packets": 465,
+            "packetBytes": 134417
+          },
+          "111": {
+            "packets": 7,
+            "packetBytes": 287
+          },
+          "122": {
+            "packets": 5808,
+            "packetBytes": 1624703
+          },
+          "123": {
+            "packets": 2814,
+            "packetBytes": 2432439
+          }
+        },
+        "fromTurn": {
+          "63": {
+            "packets": 14648,
+            "packetBytes": 766633
+          },
+          "97": {
+            "packets": 2328,
+            "packetBytes": 672820
+          },
+          "122": {
+            "packets": 5014,
+            "packetBytes": 1367912
+          },
+          "123": {
+            "packets": 725,
+            "packetBytes": 531142
+          }
+        }
+      }
+    },
+    "interpretation": "Observed proxy residence exceeded requested10–50ms bounds under scheduling; actual worst residence retained, not a pure controlled20ms-jitter experiment."
+  },
+  "energyAnalysis": {
+    "scope": "Actual two musical QA sources -> TURN -> native app output; envelope evidence only",
+    "nativeMissingFrames": 0,
+    "rows": [
+      {
+        "source": 1,
+        "channel": 1,
+        "bandHz": [
+          100,
+          1700
+        ],
+        "sourceFrames": 10080000,
+        "baselineCorrelation": 0.9981097766522553,
+        "baselineRelativeAlignmentMs": 175.0,
+        "baselineGain": 0.9925670572572345,
+        "activeSourceRmsThreshold": 0.007252598098523045,
+        "phases": [
+          {
+            "phase": "baseline",
+            "segments": [
+              {
+                "startUtcMs": 1793314858055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9981423826834203,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314863055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9980537496046713,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314868055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.998117974887681,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314873055.0,
+                "seconds": 2.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9981656765325062,
+                "activeSeconds": 1.0,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.0,
+            "activeSeconds": 8.5,
+            "minimumCorrelation": 0.9980537496046713
+          },
+          {
+            "phase": "stress",
+            "segments": [
+              {
+                "startUtcMs": 1793314881055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 198.0,
+                "envelopeCorrelation": 0.9821945980587383,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314886055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 206.0,
+                "envelopeCorrelation": 0.9992152467308801,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314891055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 206.0,
+                "envelopeCorrelation": 0.9992438175182435,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314896055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 204.0,
+                "envelopeCorrelation": 0.9954103379010111,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314901055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 198.0,
+                "envelopeCorrelation": 0.35881641903000816,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.72
+              },
+              {
+                "startUtcMs": 1793314906055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 275.0,
+                "envelopeCorrelation": 0.9944646278143524,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314911055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9980329300112827,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314916055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9979972403230716,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314921055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9980419021416999,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314926055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 270.0,
+                "envelopeCorrelation": 0.9972328935315047,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314931055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 268.0,
+                "envelopeCorrelation": 0.9986398888353347,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314936055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9973649805512701,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314941055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9983087104536784,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314946055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9983129696222919,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314951055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9982467179933161,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314956055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 257.0,
+                "envelopeCorrelation": 0.5061343116299688,
+                "activeSeconds": 2.58,
+                "energyDeficit6dBSeconds": 0.5
+              },
+              {
+                "startUtcMs": 1793314961055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 297.0,
+                "envelopeCorrelation": 0.8620999504698088,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.14
+              },
+              {
+                "startUtcMs": 1793314966055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 278.0,
+                "envelopeCorrelation": 0.9807330804872068,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.3599999999999999,
+            "activeSeconds": 43.54,
+            "minimumCorrelation": 0.35881641903000816
+          },
+          {
+            "phase": "recovery",
+            "segments": [
+              {
+                "startUtcMs": 1793314981103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 253.0,
+                "envelopeCorrelation": 0.9978986287002902,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314986103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 438.0,
+                "envelopeCorrelation": 0.4639970337114568,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.64
+              },
+              {
+                "startUtcMs": 1793314991103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 290.0,
+                "envelopeCorrelation": 0.6392681503951705,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.26
+              },
+              {
+                "startUtcMs": 1793314996103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 261.0,
+                "envelopeCorrelation": 0.981184874078109,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315001103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.9983114906086176,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315006103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.9982054503302104,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315011103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.9966668600197512,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315016103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9979122491122523,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315021103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9977994220825047,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315026103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9978365039131962,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315031103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 235.0,
+                "envelopeCorrelation": 0.9163884430852044,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.08
+              },
+              {
+                "startUtcMs": 1793315036103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 224.0,
+                "envelopeCorrelation": 0.9996455201117027,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.98,
+            "activeSeconds": 28.94,
+            "minimumCorrelation": 0.4639970337114568
+          }
+        ],
+        "baselineEnergyDeficitFraction": 0.0
+      },
+      {
+        "source": 1,
+        "channel": 2,
+        "bandHz": [
+          100,
+          1700
+        ],
+        "sourceFrames": 10080000,
+        "baselineCorrelation": 0.9978083457366068,
+        "baselineRelativeAlignmentMs": 175.0,
+        "baselineGain": 0.9897415036109216,
+        "activeSourceRmsThreshold": 0.007251898764949267,
+        "phases": [
+          {
+            "phase": "baseline",
+            "segments": [
+              {
+                "startUtcMs": 1793314858055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9978102977990022,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314863055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.997831591750578,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314868055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9978154052406374,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314873055.0,
+                "seconds": 2.0,
+                "alignmentLagMs": 175.0,
+                "envelopeCorrelation": 0.9977325560552537,
+                "activeSeconds": 1.0,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.0,
+            "activeSeconds": 8.5,
+            "minimumCorrelation": 0.9977325560552537
+          },
+          {
+            "phase": "stress",
+            "segments": [
+              {
+                "startUtcMs": 1793314881055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 198.0,
+                "envelopeCorrelation": 0.9818488456910084,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314886055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 206.0,
+                "envelopeCorrelation": 0.9989227032589216,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314891055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 206.0,
+                "envelopeCorrelation": 0.9990940201401652,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314896055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 204.0,
+                "envelopeCorrelation": 0.9956791065643243,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314901055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 199.0,
+                "envelopeCorrelation": 0.35653571013197927,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.68
+              },
+              {
+                "startUtcMs": 1793314906055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 274.0,
+                "envelopeCorrelation": 0.9930986178834401,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314911055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9978457184605295,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314916055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9978766633446633,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314921055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 271.0,
+                "envelopeCorrelation": 0.9977386891683395,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314926055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 270.0,
+                "envelopeCorrelation": 0.9962955345043267,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314931055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 268.0,
+                "envelopeCorrelation": 0.9984157317980972,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314936055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9946316422888174,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314941055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9980263512688278,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314946055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9981856221489075,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314951055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 269.0,
+                "envelopeCorrelation": 0.9980942514282959,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314956055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 257.0,
+                "envelopeCorrelation": 0.5081474420370177,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.5
+              },
+              {
+                "startUtcMs": 1793314961055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 297.0,
+                "envelopeCorrelation": 0.8663927581907266,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.16
+              },
+              {
+                "startUtcMs": 1793314966055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 278.0,
+                "envelopeCorrelation": 0.9800058642171879,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.34,
+            "activeSeconds": 43.2,
+            "minimumCorrelation": 0.35653571013197927
+          },
+          {
+            "phase": "recovery",
+            "segments": [
+              {
+                "startUtcMs": 1793314981103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 253.0,
+                "envelopeCorrelation": 0.9975858123244836,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314986103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 438.0,
+                "envelopeCorrelation": 0.45727270353712457,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.64
+              },
+              {
+                "startUtcMs": 1793314991103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 290.0,
+                "envelopeCorrelation": 0.6396973528017745,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.26
+              },
+              {
+                "startUtcMs": 1793314996103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 261.0,
+                "envelopeCorrelation": 0.9813145709142395,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315001103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.9979777545305053,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315006103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.998131216357325,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315011103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 256.0,
+                "envelopeCorrelation": 0.9950691262457351,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315016103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9975537769403178,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315021103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9975740708698302,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315026103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.9976853379616247,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315031103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 235.0,
+                "envelopeCorrelation": 0.9162387444221343,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.08
+              },
+              {
+                "startUtcMs": 1793315036103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 224.0,
+                "envelopeCorrelation": 0.9995491466224109,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.98,
+            "activeSeconds": 28.900000000000002,
+            "minimumCorrelation": 0.45727270353712457
+          }
+        ],
+        "baselineEnergyDeficitFraction": 0.0
+      },
+      {
+        "source": 2,
+        "channel": 1,
+        "bandHz": [
+          1800,
+          18000
+        ],
+        "sourceFrames": 10080000,
+        "baselineCorrelation": 0.9970661390508782,
+        "baselineRelativeAlignmentMs": 173.0,
+        "baselineGain": 1.0050751434407936,
+        "activeSourceRmsThreshold": 0.008480571295969656,
+        "phases": [
+          {
+            "phase": "baseline",
+            "segments": [
+              {
+                "startUtcMs": 1793314858055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 173.0,
+                "envelopeCorrelation": 0.9970740540588717,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314863055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 173.0,
+                "envelopeCorrelation": 0.9971105874619957,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314868055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 173.0,
+                "envelopeCorrelation": 0.9970375003923588,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314873055.0,
+                "seconds": 2.0,
+                "alignmentLagMs": 173.0,
+                "envelopeCorrelation": 0.9970146639478918,
+                "activeSeconds": 1.0,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.0,
+            "activeSeconds": 8.5,
+            "minimumCorrelation": 0.9970146639478918
+          },
+          {
+            "phase": "stress",
+            "segments": [
+              {
+                "startUtcMs": 1793314881055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 205.0,
+                "envelopeCorrelation": 0.9806161584650798,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314886055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 207.0,
+                "envelopeCorrelation": 0.996776329212073,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314891055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 204.0,
+                "envelopeCorrelation": 0.997205278381641,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314896055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 203.0,
+                "envelopeCorrelation": 0.9988188072604556,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314901055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 202.0,
+                "envelopeCorrelation": 0.3998009212748659,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.64
+              },
+              {
+                "startUtcMs": 1793314906055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 259.0,
+                "envelopeCorrelation": 0.9184992292742831,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.12
+              },
+              {
+                "startUtcMs": 1793314911055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 255.0,
+                "envelopeCorrelation": 0.9966598846678675,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314916055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 255.0,
+                "envelopeCorrelation": 0.9970109591996192,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314921055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 257.0,
+                "envelopeCorrelation": 0.996928093516276,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314926055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.988728365262662,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314931055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 240.0,
+                "envelopeCorrelation": 0.9990334902966123,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314936055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 237.0,
+                "envelopeCorrelation": 0.9903363181251215,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314941055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 232.0,
+                "envelopeCorrelation": 0.9961029231350089,
+                "activeSeconds": 2.54,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314946055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 240.0,
+                "envelopeCorrelation": 0.9910559970754022,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314951055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 242.0,
+                "envelopeCorrelation": 0.9992521824331818,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314956055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.6242967264183108,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.4
+              },
+              {
+                "startUtcMs": 1793314961055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 267.0,
+                "envelopeCorrelation": 0.6440587401991826,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.46
+              },
+              {
+                "startUtcMs": 1793314966055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 254.0,
+                "envelopeCorrelation": 0.9935824157075805,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.62,
+            "activeSeconds": 47.22,
+            "minimumCorrelation": 0.3998009212748659
+          },
+          {
+            "phase": "recovery",
+            "segments": [
+              {
+                "startUtcMs": 1793314981103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 240.0,
+                "envelopeCorrelation": 0.9986103358432994,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314986103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 216.0,
+                "envelopeCorrelation": 0.4872984052305369,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.6
+              },
+              {
+                "startUtcMs": 1793314991103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 285.0,
+                "envelopeCorrelation": 0.612212955545929,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.4
+              },
+              {
+                "startUtcMs": 1793314996103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 260.0,
+                "envelopeCorrelation": 0.8734327851872556,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.14
+              },
+              {
+                "startUtcMs": 1793315001103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 237.0,
+                "envelopeCorrelation": 0.9979111099460009,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315006103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 236.0,
+                "envelopeCorrelation": 0.9979323835235029,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315011103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 237.0,
+                "envelopeCorrelation": 0.9946643147402447,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315016103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 238.0,
+                "envelopeCorrelation": 0.9890087544009017,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315021103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 229.0,
+                "envelopeCorrelation": 0.9974399514629462,
+                "activeSeconds": 2.54,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315026103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 229.0,
+                "envelopeCorrelation": 0.9974658447580811,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315031103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 229.0,
+                "envelopeCorrelation": 0.9974598818004221,
+                "activeSeconds": 2.54,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315036103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 229.0,
+                "envelopeCorrelation": 0.9974273471950144,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.1400000000000001,
+            "activeSeconds": 31.46,
+            "minimumCorrelation": 0.4872984052305369
+          }
+        ],
+        "baselineEnergyDeficitFraction": 0.0
+      },
+      {
+        "source": 2,
+        "channel": 2,
+        "bandHz": [
+          1800,
+          18000
+        ],
+        "sourceFrames": 10080000,
+        "baselineCorrelation": 0.9914238563403142,
+        "baselineRelativeAlignmentMs": 172.0,
+        "baselineGain": 0.9877148439934691,
+        "activeSourceRmsThreshold": 0.0084557499710687,
+        "phases": [
+          {
+            "phase": "baseline",
+            "segments": [
+              {
+                "startUtcMs": 1793314858055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 172.0,
+                "envelopeCorrelation": 0.9903650883601697,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314863055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 172.0,
+                "envelopeCorrelation": 0.9926113097654777,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314868055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 172.0,
+                "envelopeCorrelation": 0.9910663483273175,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314873055.0,
+                "seconds": 2.0,
+                "alignmentLagMs": 172.0,
+                "envelopeCorrelation": 0.9920280379880447,
+                "activeSeconds": 1.0,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 0.0,
+            "activeSeconds": 8.5,
+            "minimumCorrelation": 0.9903650883601697
+          },
+          {
+            "phase": "stress",
+            "segments": [
+              {
+                "startUtcMs": 1793314881055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 204.0,
+                "envelopeCorrelation": 0.9768820830528965,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314886055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 208.0,
+                "envelopeCorrelation": 0.9956844763953863,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314891055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 204.0,
+                "envelopeCorrelation": 0.9958481728100377,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314896055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 203.0,
+                "envelopeCorrelation": 0.9976124396665927,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314901055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 202.0,
+                "envelopeCorrelation": 0.39902110206907987,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.62
+              },
+              {
+                "startUtcMs": 1793314906055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 259.0,
+                "envelopeCorrelation": 0.9146949053430417,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.12
+              },
+              {
+                "startUtcMs": 1793314911055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 255.0,
+                "envelopeCorrelation": 0.9958669521252429,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314916055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 255.0,
+                "envelopeCorrelation": 0.995935276401828,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314921055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 257.0,
+                "envelopeCorrelation": 0.9960650743108507,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314926055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 252.0,
+                "envelopeCorrelation": 0.986419501322543,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314931055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 240.0,
+                "envelopeCorrelation": 0.998156931437708,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314936055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 237.0,
+                "envelopeCorrelation": 0.988944285675874,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314941055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 232.0,
+                "envelopeCorrelation": 0.9935041648290044,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314946055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 240.0,
+                "envelopeCorrelation": 0.9900787061352443,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314951055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 242.0,
+                "envelopeCorrelation": 0.9985078821849872,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314956055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.6206277402303699,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.36
+              },
+              {
+                "startUtcMs": 1793314961055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 267.0,
+                "envelopeCorrelation": 0.644827385929134,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.4
+              },
+              {
+                "startUtcMs": 1793314966055.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 254.0,
+                "envelopeCorrelation": 0.992886926619624,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.5,
+            "activeSeconds": 47.22,
+            "minimumCorrelation": 0.39902110206907987
+          },
+          {
+            "phase": "recovery",
+            "segments": [
+              {
+                "startUtcMs": 1793314981103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 241.0,
+                "envelopeCorrelation": 0.9982566762089987,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793314986103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 215.0,
+                "envelopeCorrelation": 0.4685628380413076,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.64
+              },
+              {
+                "startUtcMs": 1793314991103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 284.0,
+                "envelopeCorrelation": 0.6035311631214711,
+                "activeSeconds": 2.66,
+                "energyDeficit6dBSeconds": 0.42
+              },
+              {
+                "startUtcMs": 1793314996103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 260.0,
+                "envelopeCorrelation": 0.8675699511918684,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.14
+              },
+              {
+                "startUtcMs": 1793315001103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 236.0,
+                "envelopeCorrelation": 0.9940517654627286,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315006103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 236.0,
+                "envelopeCorrelation": 0.9922564633867127,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315011103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 236.0,
+                "envelopeCorrelation": 0.9881062158585433,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "startUtcMs": 1793315016103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 238.0,
+                "envelopeCorrelation": 0.9839338598030628,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315021103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.9933979527672283,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315026103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.9917526484326126,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315031103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.9931621094408195,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "startUtcMs": 1793315036103.0,
+                "seconds": 5.0,
+                "alignmentLagMs": 228.0,
+                "envelopeCorrelation": 0.9912397937347892,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              }
+            ],
+            "energyDeficit6dBSeconds": 1.22,
+            "activeSeconds": 31.66,
+            "minimumCorrelation": 0.4685628380413076
+          }
+        ],
+        "baselineEnergyDeficitFraction": 0.0
+      }
+    ],
+    "limitations": [
+      "Synthetic arpeggios, not real instruments.",
+      "Reference MediaRecorder Opus encoding and approximate wall alignment add uncertainty.",
+      "5-second local alignment +/-400ms intentionally separates energy loss from delay variation; all alignments and correlations retained.",
+      "100ms overlapping energy windows with20ms hop: deficit time is window occupancy, not exact silence duration.",
+      "Energy deficit is not necessarily a silent dropout. No acoustic latency or waveform fidelity pass."
+    ]
+  },
+  "nativeDiagnostic": {
+    "actualAppReportSavedPrivately": true,
+    "journalDroppedSamples": 0,
+    "clockInterpretation": "Within scored interval, audio-clock progress differs from wall-step by at most a few milliseconds per sampled second. No native-reference frame loss.",
+    "maxAbsoluteClockAdvanceErrorMs": 4.367,
+    "maxSampleGapMs": 1007.3999999761581,
+    "observedConcealmentIncrease": true,
+    "maxObservedReceiverBufferMs": 291.0457516339872,
+    "interpretation": "Low-correlated envelope segments overlap increases in receiver concealedSamples and receive-buffer growth. Correlation, not proof of unique cause. RED duplicate/discard counters are not interpreted as unique lost audio packets."
+  },
+  "softwareValidation": {
+    "objectiveCBuild": "clang -Wall -Wextra -Werror passed",
+    "analyzerRegressionTests": 3,
+    "knownDelayTest": "23ms input delay must align without false attack deficits",
+    "silentOutputGuard": true,
+    "missingNativeReferenceGuard": true
+  },
+  "limits": [
+    "No proof of uninterrupted classroom transmission, original Firefox/Android interoperability, true acoustic latency, HD reliability or instrument fidelity.",
+    "Envelope deficit is occupancy of100ms overlapping analysis windows, not exact duration of silence.",
+    "5-second local relative alignment is retained; do not present it as microphone-to-speaker latency.",
+    "Actual source recorder references were preserved; generator callback continuity is not itself a complete capture-fidelity proof."
+  ],
+  "cleanup": {
+    "guestNormallyLeft": true,
+    "hostNormallyLeft": true,
+    "extraBlackHole64OutputRemoved": true,
+    "normalRoomSelectionRestored": "rafaelbelor",
+    "proxyNormallyClosed": true,
+    "toneGeneratorsNormalTimedExit": true,
+    "ownChromeTabClosed": true,
+    "noProductAudioPublished": true
+  },
+  "next": "Use the saved native concealment/buffering diagnostics to test the original Firefox/Android paths; maintain RED as isolated experiment until actual musical and platform acceptance passes."
+}

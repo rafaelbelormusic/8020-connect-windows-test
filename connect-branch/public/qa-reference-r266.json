@@ -1,0 +1,54 @@
+{
+  "revision": "r266",
+  "checkedAtUtc": "2026-10-30T07:49:14.282716+00:00",
+  "stage": "QA reference persistence; not an audio transport fix",
+  "implementation": [
+    "Committed OPFS file per MediaRecorder chunk; no whole-call RAM chunk array",
+    "Run/phase checkpoints stored separately and serialized",
+    "Recover audio and diagnostic report after a new document loads",
+    "Interrupted references remain incomplete; missing chunk sequences fail recovery"
+  ],
+  "softwareTests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "actualBrowser": {
+    "browser": "Codex internal browser",
+    "source": "Generated 440Hz audio; no microphone, speaker monitoring or call",
+    "trial1": {
+      "navigationBeforeRecorderStop": true,
+      "recovered": true,
+      "complete": false,
+      "bytes": 574040,
+      "chunks": 66,
+      "decodedDurationSeconds": 35.58,
+      "sampleRate": 48000,
+      "decodedPeak": 0.10147291421890259,
+      "phaseCheckpointRecovered": true
+    },
+    "trial2": {
+      "committedChunksBeforeNavigationAttempt": 55,
+      "recoveryVerified": false,
+      "blocker": "Browser control became unavailable during navigation; same tab still in inventory; close attempt also unavailable"
+    },
+    "downloadClickSent": true,
+    "downloadFileIndependentlyVerified": false
+  },
+  "cleanup": {
+    "qaTabId": "23",
+    "closeVerified": false,
+    "reason": "Browser control unavailable; preserve tab and references for next verification"
+  },
+  "limits": [
+    "Only already committed chunks survive; a current uncommitted recorder slice can be lost",
+    "Origin/browser storage removal still removes these QA references",
+    "No continuity, microphone, network or latency acceptance",
+    "Actual QA panel integration in a call and second browser navigation recovery remain to verify"
+  ],
+  "normalAppChanged": false,
+  "next": [
+    "Recover/check second interrupted trial and close owned QA tab",
+    "Verify real QA panel persistence with actual sources",
+    "Resume browser/native recovery and long default-vs-fast stress comparison"
+  ]
+}

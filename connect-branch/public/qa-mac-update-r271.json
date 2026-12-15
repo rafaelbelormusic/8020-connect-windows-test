@@ -1,0 +1,76 @@
+{
+  "revision": "r271",
+  "date": "2026-10-30",
+  "version": "0.2.1",
+  "stage": "published-installed-restarted-and-real-update-verified",
+  "scope": "Actual Apple-Silicon Mac running macOS14.5; no clean-Mac or actual Intel-Mac claim",
+  "downloadPage": "https://connect.8020musicschool.com/connect",
+  "downloads": {
+    "mac": {
+      "file": "8020-Connect-0.2.1-universal.dmg",
+      "arch": "universal",
+      "bytes": 226414293,
+      "sha512": "7d24802e2fc15190f5bd6e25376c07c6d3d70e03708fb7e87fb0670d35dce8dd69172c8627cd550f01d1d02bdefb0ca9bc3f9442cc3501951e8c818c35758174"
+    }
+  },
+  "apple": {
+    "appAccepted": true,
+    "appSubmission": "9e69bf07-9d8a-4530-88f5-5c2df8136a42",
+    "installerAccepted": true,
+    "installerSubmission": "490da0f8-4603-4785-8473-e139b35907b0",
+    "appTicketValidated": true,
+    "installerTicketValidated": true,
+    "installedSignatureAndGatekeeperPassed": true
+  },
+  "runtimeFilesMatched": 36,
+  "universalBinariesVerified": 16,
+  "runtime": "Electron45.0.0",
+  "realUpdate": {
+    "from": "0.2.0",
+    "to": "0.2.1",
+    "successfulCycles": 2,
+    "firstSuccessfulCycle": "previously validated cached update",
+    "secondSuccessfulCycle": "fresh full ZIP download with isolated prior cache",
+    "freshDownloadBytes": 225730054,
+    "oneFinalMainInstance": true,
+    "nativeUpdaterSuccessLogCount": 2,
+    "initialAttempt": "interrupted by observer reopening old app during installer; rejected as a pass; subsequent observations used read-only process/file checks"
+  },
+  "manualMenuCheck": {
+    "label": "Nach Updates suchen …",
+    "actualCurrentVersionDialogsPassed": 2
+  },
+  "preservation": {
+    "recordingFiles": 65,
+    "recordingFilesUnchanged": true,
+    "settingsUnchanged": {
+      "screen-selections.json": true,
+      "recording-folder.json": true,
+      "window-presentation.json": true
+    }
+  },
+  "focusedTests": {
+    "passed": 47,
+    "failed": 0
+  },
+  "normalAudioSourceHashes": {
+    "https://connect.8020musicschool.com/app.js": "75a498688491cb6a5d71bba69229770b45743cd55f77cd528215fd8dd714b29c",
+    "https://www.8020musicschool.com/connect/app.js": "75a498688491cb6a5d71bba69229770b45743cd55f77cd528215fd8dd714b29c"
+  },
+  "audioImprovementClaim": false,
+  "remaining": [
+    "Original Windows-Firefox/Android pupil-to-Mac audio dropout fault",
+    "clean-Mac initial installation and actual Intel-Mac acceptance",
+    "Windows signing and target-system installation/update acceptance",
+    "iOS/iPadOS/Android production apps and native audio integration",
+    "screen capture and remote control permission transition from older development signature"
+  ],
+  "buildRepair": {
+    "actualVendorBasenameFailureReproduced": true,
+    "absolutePathSignatureCheckPassed": true,
+    "explicitAppleSubmissionPassed": true,
+    "packagingEnvironmentRepaired": true,
+    "directoryStageUpdaterConfigWrittenBeforeSigning": true,
+    "patchedCombinedBuildCommandNotRerunToAvoidRebuildingAcceptedArtifact": true
+  }
+}

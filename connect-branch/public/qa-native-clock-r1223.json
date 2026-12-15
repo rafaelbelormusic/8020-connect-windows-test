@@ -1,0 +1,190 @@
+{
+  "revision": "r1223",
+  "date": "2026-11-03",
+  "stage": "Private QA trace and actual native capture/encoder tests; no product installation",
+  "result": "All six earlier large capture-clock steps overlap independent source gaps. New actual64-frame runs, including24 CPU workers, have no missing blocks or clock drift over8seconds. Original anomaly not reproduced in these new runs.",
+  "productAccepted": false,
+  "historicalAttribution": [
+    {
+      "runId": "f87b888d-9a56-400e-a04e-fedc51ba5269",
+      "quantum": 128,
+      "steps": [
+        {
+          "fromFrame": 0,
+          "captureExtraMs": 181.08333333333337,
+          "independentSourceGapOverlapMs": 180.33333333333331
+        },
+        {
+          "fromFrame": 199424,
+          "captureExtraMs": 113.16666666666667,
+          "independentSourceGapOverlapMs": 113.75
+        }
+      ],
+      "allLargeStepsOverlapSourceGap": true,
+      "timebaseScope": "Both observations use CoreAudio mHostTime on same Mac; factor from actual native helper mach_timebase_info",
+      "sourceTraceOverflow": 0
+    },
+    {
+      "runId": "21aaeee5-4c2c-4930-9535-2e13ed431152",
+      "quantum": 64,
+      "steps": [
+        {
+          "fromFrame": 0,
+          "captureExtraMs": 86.33333333333331,
+          "independentSourceGapOverlapMs": 86.08333333333333
+        },
+        {
+          "fromFrame": 62400,
+          "captureExtraMs": 208.58333333333331,
+          "independentSourceGapOverlapMs": 209.91666666666666
+        },
+        {
+          "fromFrame": 153600,
+          "captureExtraMs": 352.0833333333333,
+          "independentSourceGapOverlapMs": 352.6666666666667
+        },
+        {
+          "fromFrame": 254400,
+          "captureExtraMs": 31.916666666666657,
+          "independentSourceGapOverlapMs": 34.416666666666664
+        }
+      ],
+      "allLargeStepsOverlapSourceGap": true,
+      "timebaseScope": "Both observations use CoreAudio mHostTime on same Mac; factor from actual native helper mach_timebase_info",
+      "sourceTraceOverflow": 0
+    }
+  ],
+  "trials": [
+    {
+      "profile": "current-load",
+      "runId": "0a9da89d-9896-4761-9180-22a979d6347d",
+      "throughputPassed": true,
+      "acceptedFrames": 384576,
+      "acceptedAudioSeconds": 8.012,
+      "missingBlocks": 0,
+      "missingSourceFrames": 0,
+      "encodedPackets": 3204,
+      "clockResidualMs": 9.094947017729282e-13,
+      "traceRows": 81,
+      "traceOverflow": 0,
+      "sparseTraceCoversWindow": true,
+      "sampleCounterResidualMs": 0.0,
+      "sparseHostCounterResidualMs": 0.0,
+      "allDeviceSampleAndHostTimesValid": true,
+      "normalStop": true,
+      "sourceRestored": true,
+      "hashes": {
+        "helper": "1141081b602029a29805dd4e5d9576db145ab6de7b2fe4c3aaac226731d01ac1",
+        "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+        "stimulus": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "harness": "04832e65f656c98bfd29b6fcd5fb0e32e964af376e57764d79cde97df35e61d1"
+      },
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:39:05.123Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 9.8,
+        "loadPerCPU": 0.9800000000000001,
+        "swapBytes": 24208149053.44,
+        "cameraResidentBytes": 6963200
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:39:15.175Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 9.3,
+        "loadPerCPU": 0.93,
+        "swapBytes": 24095102074.88,
+        "cameraResidentBytes": 6979584
+      }
+    },
+    {
+      "profile": "cpu24",
+      "runId": "b7219751-3513-4861-a6ff-7195bee693f1",
+      "throughputPassed": true,
+      "acceptedFrames": 384448,
+      "acceptedAudioSeconds": 8.009333333333334,
+      "missingBlocks": 0,
+      "missingSourceFrames": 0,
+      "encodedPackets": 3203,
+      "clockResidualMs": 9.094947017729282e-13,
+      "traceRows": 81,
+      "traceOverflow": 0,
+      "sparseTraceCoversWindow": true,
+      "sampleCounterResidualMs": 0.0,
+      "sparseHostCounterResidualMs": 0.0,
+      "allDeviceSampleAndHostTimesValid": true,
+      "normalStop": true,
+      "sourceRestored": true,
+      "hashes": {
+        "helper": "1141081b602029a29805dd4e5d9576db145ab6de7b2fe4c3aaac226731d01ac1",
+        "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+        "stimulus": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "harness": "04832e65f656c98bfd29b6fcd5fb0e32e964af376e57764d79cde97df35e61d1"
+      },
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:41:44.478Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 8.73,
+        "loadPerCPU": 0.873,
+        "swapBytes": 24162535997.44,
+        "cameraResidentBytes": 6995968
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:41:54.437Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 14.31,
+        "loadPerCPU": 1.431,
+        "swapBytes": 24214639738.88,
+        "cameraResidentBytes": 6979584
+      }
+    }
+  ],
+  "stress": {
+    "coveredEntireTrial": true,
+    "load": {
+      "type": "final",
+      "workers": 24,
+      "cpuSeconds": 58.199579,
+      "wallSeconds": 10.251517,
+      "checksum": "4824186430602034582",
+      "watchdog": false,
+      "normal": true
+    },
+    "loadExit": {
+      "code": 0,
+      "signal": null
+    },
+    "trialExit": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  "implementation": {
+    "factoryOnlyAbsoluteSparseAudit": true,
+    "rendererAndInheritedAuditOptionsRejected": true,
+    "preallocatedBoundedCallbackTrace": true,
+    "traceWrittenOnlyAfterCaptureStops": true,
+    "regressionFailedBeforeFix": true,
+    "focusedTestsPassed": 30,
+    "nonQaSyntaxPassed": true,
+    "qaHelperBuiltAndSigned": true
+  },
+  "decision": "No guessed correction to device/RTP time and no realtime-priority default. Stop unchanged CPU/clock repetitions. Qualify the original receiver/piano path using the now-proven direct capture option and actual clock validation; retain diagnostics for the original VM/driver condition.",
+  "limits": [
+    "Two short runs do not prove long-term teaching or ensemble latency",
+    "CPU-only stress did not reproduce the earlier virtual-device anomaly; VM pressure/driver interactions are not established causes",
+    "No device SampleTime trace exists for the earlier failing runs. New no-anomaly traces cannot prove how SampleTime behaves during the old interruption",
+    "No peer, receiver, piano listening or WAN participated in the two new encoder runs"
+  ]
+}

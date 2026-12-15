@@ -1,0 +1,81 @@
+{
+  "scope": "Offline actual shared native encoder/libopus1.5.2, own8s source, same deterministic isolated loss1of8, exact120frame PLC. Seven-second unnormalized stereo16bit excerpts. Not live network, device, acoustic or human-quality acceptance. Browser separate no-PLC confirmation recorded in main report.",
+  "rows": [
+    {
+      "stimulus": "piano",
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Ohne Paketverlust \u00b7 bisheriger Encoder",
+          "file": "qa-native-r1820-piano-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-piano-reference.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.2425425797700882,
+          "sha256": "f7f4783610569f65c9d2a9ab39a11ad074e109d78174f74d9ff8b8c9cf71f54d"
+        },
+        {
+          "kind": "a1",
+          "label": "12,5 % Paketverlust \u00b7 bisherig + Opus-Kaschierung",
+          "file": "qa-native-r1820-piano-a1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-piano-a1.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.551417350769043,
+          "sha256": "161219594ce09f3e74ba48f6d3689e0e97c328d8c7f20a2293ddd1513889d3a2"
+        },
+        {
+          "kind": "b1",
+          "label": "12,5 % Paketverlust \u00b7 unabh\u00e4ngigere Pakete + Opus-Kaschierung",
+          "file": "qa-native-r1820-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-piano-b1.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.2437337040901184,
+          "sha256": "d33f03461e33c11cda89ef13a26cb6169d22f9b7bd662e9c56a40f844298e96c"
+        }
+      ]
+    },
+    {
+      "stimulus": "speech",
+      "files": [
+        {
+          "kind": "reference",
+          "label": "Ohne Paketverlust \u00b7 bisheriger Encoder",
+          "file": "qa-native-r1820-speech-reference.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-speech-reference.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.19077278673648834,
+          "sha256": "3743699e92c587f89ae2e6045e097ac87d6f4bcff419c50fb2ddd87b98f25b98"
+        },
+        {
+          "kind": "a1",
+          "label": "12,5 % Paketverlust \u00b7 bisherig + Opus-Kaschierung",
+          "file": "qa-native-r1820-speech-a1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-speech-a1.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.2601512670516968,
+          "sha256": "3702c9a5574bc8f7e0fe13fe621d0099293230e90ed5e5c177fdc2ea23aaa111"
+        },
+        {
+          "kind": "b1",
+          "label": "12,5 % Paketverlust \u00b7 unabh\u00e4ngigere Pakete + Opus-Kaschierung",
+          "file": "qa-native-r1820-speech-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1820-speech-b1.wav",
+          "seconds": 7,
+          "channels": 2,
+          "gain": 1,
+          "peak": 0.1936170756816864,
+          "sha256": "ebdf672bd6b8d3ea9427e680fbf5e82a66c42773b26b9a8adcb94e6124ab3fe9"
+        }
+      ]
+    }
+  ]
+}

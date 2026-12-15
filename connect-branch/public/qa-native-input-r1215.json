@@ -1,0 +1,132 @@
+{
+  "revision": "r1215",
+  "date": "2026-11-03",
+  "result": "Native startup timeout narrowed to AudioComponentFindNext; direct CoreAudio input IOProc prototype receives frames without component discovery",
+  "stage": "Private diagnosis and prototype; not installed or published as product",
+  "uidLookup": [
+    {
+      "mode": "main",
+      "ms": 1334,
+      "code": 0,
+      "timedOut": false
+    },
+    {
+      "mode": "gcd",
+      "ms": 539,
+      "code": 0,
+      "timedOut": false
+    },
+    {
+      "mode": "owned",
+      "ms": 2742,
+      "code": 0,
+      "timedOut": false
+    },
+    {
+      "mode": "warmed-gcd",
+      "ms": 1416,
+      "code": 0,
+      "timedOut": false
+    }
+  ],
+  "componentDiscovery": [
+    {
+      "mode": "component-main",
+      "ms": 6215,
+      "code": null,
+      "timedOut": true,
+      "stages": [
+        "UID_RESOLVED"
+      ]
+    },
+    {
+      "mode": "component-gcd",
+      "ms": 6456,
+      "code": null,
+      "timedOut": true,
+      "stages": [
+        "UID_RESOLVED"
+      ]
+    },
+    {
+      "mode": "component-owned",
+      "ms": 6397,
+      "code": null,
+      "timedOut": true,
+      "stages": [
+        "UID_RESOLVED"
+      ]
+    }
+  ],
+  "extendedDiscovery": {
+    "scope": "Single extended read-only HAL component discovery; distinguishes slow service warm-up from persistent failure",
+    "ms": 27105,
+    "code": 0,
+    "timedOut": false,
+    "stages": [
+      "UID_RESOLVED",
+      "COMPONENT_FOUND"
+    ]
+  },
+  "directIOProc": {
+    "hardwareFrames": 512,
+    "minFrames": 512,
+    "settingsUnchanged": true,
+    "scope": "Direct CoreAudio IOProc on BlackHole64 only; callback timing, no audio recording, audible playback, signal-quality or end-to-end latency proof",
+    "stopped": 0,
+    "maxFrames": 512,
+    "callbacks": 194,
+    "created": 0,
+    "started": 0,
+    "frames": 99328,
+    "invalidShape": 0,
+    "firstCallbackMs": 191.56754166666667,
+    "sampleRate": 48000,
+    "destroyed": 0
+  },
+  "nativeUtilityAcceptance": {
+    "passed": false,
+    "failure": "Native Audioverbindung konnte nicht gestartet werden.",
+    "cycles": [],
+    "normalUtilityExit": {
+      "code": 0,
+      "signal": null
+    }
+  },
+  "directHelperAttempts": {
+    "priorBothHelpers": "Timed out before next component stage marker; no frames",
+    "laterInstalledHelper": {
+      "scope": "Read-only one-second stack sample of own installed capture helper during device-stage timeout; no output",
+      "opened": true,
+      "failure": null,
+      "sampleResult": {
+        "saved": false,
+        "code": null
+      }
+    },
+    "interpretation": "One later direct helper start succeeded. Failure is intermittent; no general reliability fix proven."
+  },
+  "diagnosticCorrection": "NA_STAGE:component moved before AudioComponentFindNext locally; previous device-stage message included component discovery. Syntax checked, not rebuilt/installed.",
+  "systemObservations": [
+    "AudioComponentRegistrar repeatedly started during these probes",
+    "System log contained AudioComponents metadata parse warnings and x86-64 component scanner connection",
+    "No causation attributed to any particular third-party plug-in; no system daemon or plug-in modified"
+  ],
+  "limits": [
+    "Direct input probe is virtual BlackHole64 only",
+    "No recorded audio samples or acoustic/end-to-end latency measurement",
+    "No proof of lower live audio latency from 192ms startup measurement",
+    "No actual Electron host-reload acceptance",
+    "Native window automation remains unavailable and stable app is closed"
+  ],
+  "next": "Integrate an opt-in direct IOProc capture branch into existing ring/writer in private helper, verify channel selection, real frames and normal shutdown, then revisit native owner-reset and original app navigation; do not rerun unchanged UID/thread comparisons",
+  "sources": {
+    "AppleIOProc": "https://developer.apple.com/documentation/coreaudio/audiodeviceioproc?language=objc",
+    "AppleStart": "https://developer.apple.com/documentation/coreaudio/audiodevicestart%28_%3A_%3A%29?language=objc"
+  },
+  "sourceSha256": {
+    "script/native/direct-input-probe.m": "7dc43e8d3d938e4b443899a49156117518205443435b33de05b65c431379a987",
+    "test/native-audio-device-thread.m": "3532910d1dbf6dd0c489c94eaf3af371210bba3baf489c5d243e93498ecb8e84",
+    "desktop/native/audio-capture.m": "ea2a520b4c297d3b2efd80910a19ca23475626bccc218b9f3ada8044fbfaa7a1"
+  }
+}

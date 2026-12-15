@@ -1,0 +1,250 @@
+{
+  "unit": "r204",
+  "date": "2026-10-29",
+  "status": "Measured normal Opus on same-Mac direct UDP only. Original Windows Firefox/Android classroom dropout and HD investigation remain open. No product change.",
+  "test": {
+    "sender": "Chrome 156 QA frontend using current production audio modules, isolated settings",
+    "receiver": "stable installed 8020 Connect Mac app",
+    "sources": [
+      "BlackHole 2ch (Virtual)",
+      "BlackHole 16ch (Virtual)"
+    ],
+    "sampleRate": 48000,
+    "channelsPerSource": 2,
+    "mode": "unfiltered Opus",
+    "lightning": true,
+    "trialSeconds": 210,
+    "normalSteadySeconds": 180,
+    "hostRecordingSeconds": 225.36,
+    "selectedCandidateTypes": [
+      "host",
+      "host"
+    ],
+    "protocol": "udp",
+    "relay": false,
+    "sourcesRemainUnchanged": true,
+    "receiverVideoCodec": "VP9",
+    "receiverAudioCodec": "Opus",
+    "videoWidth": 1280,
+    "videoHeight": 720,
+    "hostLoadAverageSample": [
+      24.75,
+      22.27,
+      17.31
+    ]
+  },
+  "measurements": [
+    {
+      "file": "receiver.f32",
+      "seconds": 225.36,
+      "peak": 0.14873604476451874,
+      "measurementSeconds": 221.36,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "medianAmplitude": 0.06364167233832473,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "medianAmplitude": 0.06377082888179841,
+          "weak6dBSeconds": 0.04,
+          "longest6dBSeconds": 0.02,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "medianAmplitude": 0.07965687875573198,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "medianAmplitude": 0.07973615606862375,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "file": "8020-QA-r182-1793274755783-processed-1.f32",
+      "seconds": 210.0,
+      "peak": 0.06847166270017624,
+      "measurementSeconds": 206.0,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "medianAmplitude": 0.06351722027706236,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "medianAmplitude": 0.06338932000680264,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "file": "8020-QA-r182-1793274755783-processed-2.f32",
+      "seconds": 210.0,
+      "peak": 0.08791045844554901,
+      "measurementSeconds": 206.0,
+      "tones": [
+        {
+          "frequency": 660,
+          "channel": 0,
+          "medianAmplitude": 0.08000577833024386,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "medianAmplitude": 0.08001693360794308,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    }
+  ],
+  "reports": {
+    "sender": {
+      "savedReports": 7,
+      "maxSnapshotIntervalSeconds": 61.274,
+      "files": [
+        {
+          "at": "2026-10-29T11:52:48.252Z",
+          "bytes": 4498179,
+          "sha256": "090ec6d2c89466d7d7b6971086a12109fcbcf63b5de1bc35168d63aed046d96d",
+          "detailedSamples": 57
+        },
+        {
+          "at": "2026-10-29T11:53:19.602Z",
+          "bytes": 4882200,
+          "sha256": "28858ca8047a4d367895218c3c98e29581cae72ed1f5e029deeefa0aae415884",
+          "detailedSamples": 89
+        },
+        {
+          "at": "2026-10-29T11:53:58.455Z",
+          "bytes": 5330440,
+          "sha256": "919592ede4e1f09968ccf96691a71365967fe59fc34b8f01b4cfb0b1f2d1a888",
+          "detailedSamples": 127
+        },
+        {
+          "at": "2026-10-29T11:54:33.036Z",
+          "bytes": 5748263,
+          "sha256": "166316c2835f8549f5b8c29ed6315879d57d003ee849c2cf7d61c465e47c8630",
+          "detailedSamples": 162
+        },
+        {
+          "at": "2026-10-29T11:55:06.874Z",
+          "bytes": 6151726,
+          "sha256": "fcd444f4527e07e761401cd0c5a00164157f2ab3b8c06a076b071d64fc9e0bac",
+          "detailedSamples": 196
+        },
+        {
+          "at": "2026-10-29T11:55:38.498Z",
+          "bytes": 6518144,
+          "sha256": "4c3e67b4dac148fce3b475224ed15acd2c9d0115e14b7e1f123382bf00e62016",
+          "detailedSamples": 227
+        },
+        {
+          "at": "2026-10-29T11:56:39.772Z",
+          "bytes": 7250711,
+          "sha256": "9dc38a44b5cc1da36ea93b31d880df406d1864494e70f501e8824ab2dde728bf",
+          "detailedSamples": 289
+        }
+      ]
+    },
+    "receiver": {
+      "savedReports": 7,
+      "maxSnapshotIntervalSeconds": 61.388,
+      "files": [
+        {
+          "at": "2026-10-29T11:52:55.640Z",
+          "bytes": 10688614,
+          "sha256": "d2868260d8941038b2dd1082afa231e3d29a1b309cc86d601b58049f74fbba11",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:53:32.588Z",
+          "bytes": 11184472,
+          "sha256": "8d3a6a53d039bbad194ee0f92bedfa658e62ca3f7ce9d033746067f2fe0266d4",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:53:59.490Z",
+          "bytes": 11547074,
+          "sha256": "63e2719cfaea5579fca3c70bb7b5abad95eaf9710b8e396c996f79781a979d19",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:54:34.505Z",
+          "bytes": 12013131,
+          "sha256": "09011a20abe145096f2dc0246f43bf1ac211188cec0dc9037c6e50ec037dd4c6",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:55:07.763Z",
+          "bytes": 12456792,
+          "sha256": "842a014c9b4e6983f085a66109ca5fe7f8286c7a2bdb5fc34bdf36d38773bcdc",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:55:39.172Z",
+          "bytes": 12876902,
+          "sha256": "f8cc6b741f180f2570362316a839546400105e80c34c52c1209e4c299584c0aa",
+          "detailedSamples": 360
+        },
+        {
+          "at": "2026-10-29T11:56:40.560Z",
+          "bytes": 13695509,
+          "sha256": "817fdc2f0ad7fef274239fc961602ec44a5b8f3af31bc3b8bde87c8b0925374a",
+          "detailedSamples": 360
+        }
+      ]
+    }
+  },
+  "toneClock": {
+    "BlackHole2chMaxCallbackGapMs": 13.571,
+    "BlackHole16chMaxCallbackGapMs": 15.73,
+    "zeroBufferCallbacks": 0,
+    "sampleClockJumps": 0
+  },
+  "limits": [
+    "No physical Windows/Android/iOS, WAN, TURN, acoustic latency, HD or lossless acceptance.",
+    "Opus RTP provides no custom PCM packet ranges; snapshots cannot close r196 HD packet correlation.",
+    "Frequent JSON exports add workload and are part of this run; no causal fault localization from these snapshots alone.",
+    "20ms tone-window analysis; 30dB attenuation criterion, not proof of every audible artifact."
+  ],
+  "failedAcceptance": {
+    "action": "Host leave after saved recording",
+    "observed": "Room leaving dialog remains disabled; did not reach home.",
+    "recovery": "Normal Quit, verified process exit, reopened same installed app without install, restored rafaelbelor and original selected inputs/camera/screen. Recording preserved."
+  },
+  "next": "Complete actual HD browser to native receiver run with complete paired packet reports, then compare only falsifiable candidate under matched escalating stress and recovery."
+}

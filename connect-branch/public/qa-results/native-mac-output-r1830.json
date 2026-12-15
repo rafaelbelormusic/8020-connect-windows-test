@@ -1,0 +1,741 @@
+{
+  "at": "2026-11-06T07:33:46.664828+00:00",
+  "status": "physical-selected-speaker64-client-arrival-passed-twice-private",
+  "binarySha256": "361811288d9cc8ff50207882c70f7fc1c0fa8f58b8394685c1c71e4af86bdfb2",
+  "compilePolicy": "CONNECT_NATIVE_LOW_LATENCY_CLIENT only; no QoS setter, no direct ICE-thread transport, no UDP diagnostic instrumentation. Existing Source stats formatting fix retained.",
+  "scope": "Exact selected BuiltInSpeakerDevice stereo0, 48kHz on this Mac; controlled PCM through real Opus/RTP and native receive callback; arrival independently measured by actual built-in microphone. Includes ordinary afplay positive control. No raw microphone recording retained. No acoustic latency, speech/music quality, WAN, other hardware or full app/UI qualification.",
+  "calls": [
+    {
+      "id": "000bbac2-68f2-4243-9dd0-8fe969462a2d",
+      "control": false,
+      "passed": false,
+      "failure": "SOURCE",
+      "probeVolume": 20,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "passed": false,
+        "error": "SOURCE_CLOCK_REQUIRED"
+      },
+      "sourceStart": null,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      }
+    },
+    {
+      "id": "141c9ace-6e8e-41c0-992d-4ddfa2438780",
+      "control": false,
+      "passed": true,
+      "failure": null,
+      "probeVolume": 65,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 250,
+        "onWindows": 84,
+        "offWindows": 226,
+        "onPower": 2.718434632726277e-11,
+        "offPower": 7.89180444933325e-13,
+        "ratio": 34.446299958128684,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.6578752868557993e-11,
+            "offPower": 8.971762361825799e-13,
+            "ratio": 29.62489619837532
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.963774621291787e-11,
+            "offPower": 8.823718779769646e-13,
+            "ratio": 33.58872483659503
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.8444671179673622e-11,
+            "offPower": 9.596148473976784e-13,
+            "ratio": 29.641758104109172
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.5150853505544214e-11,
+            "offPower": 5.034473972226162e-13,
+            "ratio": 49.95726195883562
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.6141419165269447e-11,
+            "offPower": 6.675942882643944e-13,
+            "ratio": 39.157643534116616
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.7152635031613448e-11,
+            "offPower": 8.218438476808143e-13,
+            "ratio": 33.038678951282876
+          }
+        ],
+        "passed": true
+      },
+      "sourceStart": 1793950274129.197,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      },
+      "native": {
+        "callbackMinimum": 64,
+        "callbackMaximum": 64,
+        "renderedFrames": 604480,
+        "settings": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": true,
+          "channels": 2,
+          "firstChannel": 0,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "sourceCounters": [
+          {
+            "packets": 4800,
+            "decodedFrames": 600000,
+            "concealedFrames": 35520,
+            "decodeErrors": 0,
+            "queueDrops": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "33d6f14d-b2be-4e9e-8c7c-110d454d6a97",
+      "control": true,
+      "passed": true,
+      "failure": null,
+      "probeVolume": 65,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 600,
+        "onWindows": 84,
+        "offWindows": 224,
+        "onPower": 3.3198510469874646e-11,
+        "offPower": 2.4390672705952484e-12,
+        "ratio": 13.611149995782048,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.765753911439571e-11,
+            "offPower": 3.077179256508702e-12,
+            "ratio": 8.987951889996596
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 3.24302722364466e-11,
+            "offPower": 1.7700380859576885e-12,
+            "ratio": 18.321793465195427
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 5.5311904821325164e-11,
+            "offPower": 1.4955178946295098e-12,
+            "ratio": 36.98511734293075
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.770684183687915e-11,
+            "offPower": 4.606971823240989e-12,
+            "ratio": 6.014111416333231
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.933377811477926e-11,
+            "offPower": 2.0385794045536778e-12,
+            "ratio": 14.389323295062688
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.6750726695422044e-11,
+            "offPower": 1.613026478230109e-12,
+            "ratio": 16.584183245878418
+          }
+        ],
+        "passed": true
+      },
+      "sourceStart": 1793950229111,
+      "rawMicrophoneAudioSaved": false
+    },
+    {
+      "id": "5c5c0303-0437-4d7c-9be3-6fcd8a8cf1f6",
+      "control": false,
+      "passed": false,
+      "failure": null,
+      "probeVolume": 20,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 725,
+        "onWindows": 84,
+        "offWindows": 225,
+        "onPower": 7.231443657871238e-13,
+        "offPower": 6.628324834759935e-13,
+        "ratio": 1.090991138507343,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 6.592166527658977e-13,
+            "offPower": 9.517880892190453e-13,
+            "ratio": 0.6926086386590461
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 9.15058877596236e-13,
+            "offPower": 7.987290177005471e-13,
+            "ratio": 1.145643713096326
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 5.923779919933483e-13,
+            "offPower": 6.453458902776006e-13,
+            "ratio": 0.917923242276374
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 4.801709717373387e-13,
+            "offPower": 4.76910772420391e-13,
+            "ratio": 1.0068360781628012
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 6.737394513404234e-13,
+            "offPower": 4.615895640493502e-13,
+            "ratio": 1.4596072004530662
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 1.0183022492894998e-12,
+            "offPower": 6.452858651549547e-13,
+            "ratio": 1.578063776501553
+          }
+        ],
+        "passed": false
+      },
+      "sourceStart": 1793949965231.667,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      },
+      "native": {
+        "callbackMinimum": 64,
+        "callbackMaximum": 64,
+        "renderedFrames": 604544,
+        "settings": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": true,
+          "channels": 2,
+          "firstChannel": 0,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "sourceCounters": [
+          {
+            "packets": 4800,
+            "decodedFrames": 600000,
+            "concealedFrames": 30240,
+            "decodeErrors": 0,
+            "queueDrops": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "6cd0bf3e-e732-4b48-969c-28739bb018ec",
+      "control": true,
+      "passed": false,
+      "failure": null,
+      "probeVolume": 40,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 575,
+        "onWindows": 84,
+        "offWindows": 225,
+        "onPower": 7.826598486607197e-13,
+        "offPower": 8.709348957742623e-13,
+        "ratio": 0.8986433457404804,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 4.196762354454951e-13,
+            "offPower": 8.951982009190473e-13,
+            "ratio": 0.46880817568069083
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 7.628254532711399e-13,
+            "offPower": 7.94169282814648e-13,
+            "ratio": 0.9605325587103783
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 1.2511614683743137e-12,
+            "offPower": 7.202141365145308e-13,
+            "ratio": 1.7372075955483146
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 5.986746060199874e-13,
+            "offPower": 1.1296048024906831e-12,
+            "ratio": 0.5299858894898114
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 1.2100074634074486e-12,
+            "offPower": 1.0689583519638497e-12,
+            "ratio": 1.131950053231231
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 4.536138654459327e-13,
+            "offPower": 6.301213543652072e-13,
+            "ratio": 0.7198833404129106
+          }
+        ],
+        "passed": false
+      },
+      "sourceStart": 1793950125767,
+      "rawMicrophoneAudioSaved": false
+    },
+    {
+      "id": "73115265-5478-4605-bde8-3797e060dd99",
+      "control": false,
+      "passed": false,
+      "failure": null,
+      "probeVolume": 20,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 750,
+        "onWindows": 84,
+        "offWindows": 226,
+        "onPower": 6.202544895859904e-13,
+        "offPower": 8.092234211433399e-13,
+        "ratio": 0.7664811390526018,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 8.314327896893189e-13,
+            "offPower": 1.4121756924683383e-12,
+            "ratio": 0.58876016215522
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 6.849512553893057e-13,
+            "offPower": 1.0557052046992203e-12,
+            "ratio": 0.6488092057710886
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 5.949836289792805e-13,
+            "offPower": 6.740419885154483e-13,
+            "ratio": 0.8827100375300198
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 7.723872347287509e-13,
+            "offPower": 6.365111077725967e-13,
+            "ratio": 1.2134701583317822
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 5.437646565689818e-13,
+            "offPower": 6.032973855001293e-13,
+            "ratio": 0.9013210891311997
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.9400737216030675e-13,
+            "offPower": 4.655066809043412e-13,
+            "ratio": 0.63158571986365
+          }
+        ],
+        "passed": false
+      },
+      "sourceStart": 1793950046893.552,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      },
+      "native": {
+        "callbackMinimum": 64,
+        "callbackMaximum": 64,
+        "renderedFrames": 604544,
+        "settings": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": true,
+          "channels": 2,
+          "firstChannel": 0,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "sourceCounters": [
+          {
+            "packets": 4800,
+            "decodedFrames": 600000,
+            "concealedFrames": 31080,
+            "decodeErrors": 0,
+            "queueDrops": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "a16e67c5-7403-44db-970c-0d08d1942a72",
+      "control": false,
+      "passed": true,
+      "failure": null,
+      "probeVolume": 65,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 250,
+        "onWindows": 85,
+        "offWindows": 225,
+        "onPower": 2.8800042070379717e-11,
+        "offPower": 1.941977193403286e-12,
+        "ratio": 14.830267918804996,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.764379310058459e-11,
+            "offPower": 2.6539455262277815e-12,
+            "ratio": 10.416111720226768
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.7862683673050403e-11,
+            "offPower": 1.9766679604205123e-12,
+            "ratio": 14.095783526092543
+          },
+          {
+            "onWindows": 15,
+            "offWindows": 39,
+            "onPower": 2.6987507320794013e-11,
+            "offPower": 1.6052451015890504e-12,
+            "ratio": 16.812078911861356
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 3.1133765902204035e-11,
+            "offPower": 1.7228740791392508e-12,
+            "ratio": 18.070830758425764
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.953842597419621e-11,
+            "offPower": 1.5723893520736283e-12,
+            "ratio": 18.78569448161275
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.976354321927661e-11,
+            "offPower": 2.1489317362386376e-12,
+            "ratio": 13.850390274087044
+          }
+        ],
+        "passed": true
+      },
+      "sourceStart": 1793950330547.972,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      },
+      "native": {
+        "callbackMinimum": 64,
+        "callbackMaximum": 64,
+        "renderedFrames": 604160,
+        "settings": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": true,
+          "channels": 2,
+          "firstChannel": 0,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "sourceCounters": [
+          {
+            "packets": 4800,
+            "decodedFrames": 599880,
+            "concealedFrames": 32040,
+            "decodeErrors": 0,
+            "queueDrops": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "ca352567-c5bc-4dab-b1d1-cac53d6248bc",
+      "control": false,
+      "passed": false,
+      "failure": null,
+      "probeVolume": 40,
+      "restored": true,
+      "volumeRestored": true,
+      "volumeBefore": {
+        "level": 31,
+        "muted": false
+      },
+      "volumeAfter": {
+        "level": 31,
+        "muted": false
+      },
+      "toneAnalysis": {
+        "scope": "Periodic tone arrival only; phase estimated on seconds1\u20134, validation on seconds5\u201311. Not acoustic latency.",
+        "estimatedBurstPhaseMs": 250,
+        "onWindows": 84,
+        "offWindows": 224,
+        "onPower": 1.8795879093710416e-12,
+        "offPower": 7.373214411555484e-13,
+        "ratio": 2.5492109742872864,
+        "cycles": [
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 2.108328408346201e-12,
+            "offPower": 6.680061554398457e-13,
+            "ratio": 3.1561511689334387
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 2.2337636359857094e-12,
+            "offPower": 7.295047638992194e-13,
+            "ratio": 3.0620274829271743
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 37,
+            "onPower": 1.6334579531681454e-12,
+            "offPower": 9.372125191085764e-13,
+            "ratio": 1.742889600665811
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 1.8693904419430866e-12,
+            "offPower": 8.029982206476517e-13,
+            "ratio": 2.328013180944965
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 36,
+            "onPower": 1.5687834335719825e-12,
+            "offPower": 8.376841984046272e-13,
+            "ratio": 1.8727623566968752
+          },
+          {
+            "onWindows": 14,
+            "offWindows": 38,
+            "onPower": 1.863803583211129e-12,
+            "offPower": 4.588596293069195e-13,
+            "ratio": 4.061816433985039
+          }
+        ],
+        "passed": false
+      },
+      "sourceStart": 1793950181116.938,
+      "rawMicrophoneAudioSaved": false,
+      "selectedOutput": {
+        "uid": "BuiltInSpeakerDevice",
+        "channels": 2,
+        "initialHardware": {
+          "activeFrames": 64,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true
+        }
+      },
+      "native": {
+        "callbackMinimum": 64,
+        "callbackMaximum": 64,
+        "renderedFrames": 604160,
+        "settings": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": true,
+          "channels": 2,
+          "firstChannel": 0,
+          "originalFrames": 512,
+          "requestedFrames": 64,
+          "runningBeforeOpen": true,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "sourceCounters": [
+          {
+            "packets": 4800,
+            "decodedFrames": 599880,
+            "concealedFrames": 30600,
+            "decodeErrors": 0,
+            "queueDrops": 0
+          }
+        ]
+      }
+    }
+  ],
+  "acceptedNativeTrials": [
+    "141c9ace-6e8e-41c0-992d-4ddfa2438780",
+    "a16e67c5-7403-44db-970c-0d08d1942a72"
+  ],
+  "positiveControl": "33d6f14d-b2be-4e9e-8c7c-110d454d6a97",
+  "harnessErrors": [
+    "Initial trial awaited old ready/final protocol and never started source; retained separately.",
+    "Second used wrong mix message; failed and retained.",
+    "Third reused reserved controlId1; output remained muted. Corrected to id2 and required enabled acknowledgement before source."
+  ],
+  "lowLevelTrials": "Earlier insufficient-level native/control trials retained as failed acoustic gates, not reclassified as passed.",
+  "normalAppUpdated": false,
+  "remaining": "Actual room/UI device switching, browser/native warm overlap and recording migration; universal native helper packaging and production enablement; other original devices and broader platform/WAN/endurance qualification."
+}

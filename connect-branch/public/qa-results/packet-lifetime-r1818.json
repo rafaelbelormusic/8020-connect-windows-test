@@ -1,0 +1,3620 @@
+{
+  "date": "2026-11-05",
+  "scope": "Four private actualTURN/UDP A/B/B/A40second own-piano trials. Same signedARM64helper/hash, actual64input,2.5msOpus,worker,pacing,10msreserve and same-packet clock audit. A=unordered/maxRetransmits0;B=unordered/maxPacketLifeTime20. Actual channel metadata verified. Not acoustic, geographically remote-device, production or subjective quality acceptance.",
+  "trials": [
+    {
+      "trial": "1286d664-9403-428c-9b43-4be0197b3269",
+      "life": 0,
+      "postMedian": 140.1295,
+      "postP95": 583.6407499999992,
+      "postP99": 822.82216,
+      "unreceived": 0,
+      "originalMissingMs": 7567.5,
+      "uncoveredMs": 6302.666666666667,
+      "captureFullyValid": true,
+      "binary": "a4e9d7b508de4f5620d9a3b405a4f2e7c300f708e9a426e090bba3d099ae95cf",
+      "actual": {
+        "label": "own-short-opus",
+        "protocol": "8020-qa-opus-v1",
+        "ordered": false,
+        "maxRetransmits": 0,
+        "maxPacketLifeTime": null
+      },
+      "retirement": {
+        "requestedFlows": [
+          2,
+          1
+        ],
+        "acknowledgedFlows": [
+          2,
+          1
+        ],
+        "confirmed": true,
+        "observedMs": 0.31362500000250293
+      },
+      "jointTiming": {
+        "clockValid": true,
+        "matchedPackets": 15990,
+        "nativeHandedOffPackets": 15990,
+        "unreceivedByAuditEnd": 0,
+        "workerEpochUncertaintyMs": 1.599853515625,
+        "nativeBridgeUncertaintyUs": 2.1875,
+        "nativeBridgeDriftUs": 0.0,
+        "captureMappingExcludedPackets": 70,
+        "captureToHandoff": {
+          "count": 15920,
+          "p05Ms": 2.5895,
+          "medianMs": 3.2385,
+          "p95Ms": 4.491549999999999,
+          "p99Ms": 9.562519999999978,
+          "maximumMs": 22.8375
+        },
+        "afterHandoff": {
+          "count": 15990,
+          "p05Ms": 60.08285,
+          "medianMs": 140.1295,
+          "p95Ms": 583.6407499999992,
+          "p99Ms": 822.82216,
+          "maximumMs": 921.3305
+        },
+        "sendCall": {
+          "count": 15990,
+          "p05Ms": 0.013,
+          "medianMs": 0.025500000000000002,
+          "p95Ms": 0.077,
+          "p99Ms": 0.189,
+          "maximumMs": 11.912
+        },
+        "highPostHandoffPackets": 11019,
+        "highPostHandoffWithCaptureUnder10ms": 10941,
+        "sourceMissingFrames": 1408,
+        "bins": [
+          {
+            "sourceSecond": 0,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 55.26555,
+              "medianMs": 99.637,
+              "p95Ms": 167.05315,
+              "p99Ms": 180.00354999999996,
+              "maximumMs": 189.5605
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.61845,
+              "medianMs": 3.27,
+              "p95Ms": 7.253599999999998,
+              "p99Ms": 14.496329999999993,
+              "maximumMs": 19.3705
+            }
+          },
+          {
+            "sourceSecond": 1,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 110.9003,
+              "medianMs": 160.09699999999998,
+              "p95Ms": 228.1646,
+              "p99Ms": 256.05021999999997,
+              "maximumMs": 264.0485
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6124,
+              "medianMs": 3.399,
+              "p95Ms": 10.532499999999999,
+              "p99Ms": 17.530259999999995,
+              "maximumMs": 22.8375
+            }
+          },
+          {
+            "sourceSecond": 2,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 58.3322,
+              "medianMs": 81.416,
+              "p95Ms": 137.93409999999994,
+              "p99Ms": 162.17333,
+              "maximumMs": 173.6565
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6214500000000003,
+              "medianMs": 3.393,
+              "p95Ms": 8.411949999999994,
+              "p99Ms": 13.262129999999999,
+              "maximumMs": 15.5675
+            }
+          },
+          {
+            "sourceSecond": 3,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 58.62185,
+              "medianMs": 107.5995,
+              "p95Ms": 176.79329999999996,
+              "p99Ms": 198.73178,
+              "maximumMs": 200.3155
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.60645,
+              "medianMs": 3.4050000000000002,
+              "p95Ms": 8.011,
+              "p99Ms": 11.601429999999997,
+              "maximumMs": 15.8825
+            }
+          },
+          {
+            "sourceSecond": 4,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 62.408699999999996,
+              "medianMs": 100.166,
+              "p95Ms": 162.24125,
+              "p99Ms": 182.31529999999998,
+              "maximumMs": 190.8185
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6243,
+              "medianMs": 3.4175,
+              "p95Ms": 8.496499999999996,
+              "p99Ms": 11.190029999999995,
+              "maximumMs": 12.6885
+            }
+          },
+          {
+            "sourceSecond": 5,
+            "afterHandoff": {
+              "count": 398,
+              "p05Ms": 59.90045,
+              "medianMs": 98.926,
+              "p95Ms": 158.67859999999996,
+              "p99Ms": 178.58023999999992,
+              "maximumMs": 182.9315
+            },
+            "captureToHandoff": {
+              "count": 360,
+              "p05Ms": 2.5854500000000002,
+              "medianMs": 3.248,
+              "p95Ms": 6.259650000000005,
+              "p99Ms": 13.078590000000014,
+              "maximumMs": 18.2745
+            }
+          },
+          {
+            "sourceSecond": 6,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 57.3722,
+              "medianMs": 91.09700000000001,
+              "p95Ms": 149.40904999999998,
+              "p99Ms": 161.48592999999997,
+              "maximumMs": 165.7245
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5954,
+              "medianMs": 3.4055,
+              "p95Ms": 8.297199999999984,
+              "p99Ms": 13.155239999999997,
+              "maximumMs": 18.4035
+            }
+          },
+          {
+            "sourceSecond": 7,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 59.943599999999996,
+              "medianMs": 95.2885,
+              "p95Ms": 137.39195,
+              "p99Ms": 154.11011999999997,
+              "maximumMs": 164.7285
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5913,
+              "medianMs": 3.3925,
+              "p95Ms": 7.215449999999996,
+              "p99Ms": 10.892609999999996,
+              "maximumMs": 14.4295
+            }
+          },
+          {
+            "sourceSecond": 8,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 56.1181,
+              "medianMs": 90.91900000000001,
+              "p95Ms": 162.02464999999992,
+              "p99Ms": 180.48578999999998,
+              "maximumMs": 184.4475
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6014,
+              "medianMs": 3.2775,
+              "p95Ms": 6.800249999999999,
+              "p99Ms": 11.618069999999996,
+              "maximumMs": 16.4835
+            }
+          },
+          {
+            "sourceSecond": 9,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 54.703050000000005,
+              "medianMs": 78.75,
+              "p95Ms": 134.86019999999988,
+              "p99Ms": 153.5377,
+              "maximumMs": 161.3885
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5845,
+              "medianMs": 3.223,
+              "p95Ms": 3.7455499999999997,
+              "p99Ms": 3.76351,
+              "maximumMs": 4.4795
+            }
+          },
+          {
+            "sourceSecond": 10,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 56.020450000000004,
+              "medianMs": 76.24549999999999,
+              "p95Ms": 122.06294999999997,
+              "p99Ms": 138.83151,
+              "maximumMs": 142.7215
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.58645,
+              "medianMs": 3.2279999999999998,
+              "p95Ms": 3.75055,
+              "p99Ms": 3.76653,
+              "maximumMs": 3.7885
+            }
+          },
+          {
+            "sourceSecond": 11,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 56.0107,
+              "medianMs": 97.22749999999999,
+              "p95Ms": 183.27349999999996,
+              "p99Ms": 202.28392999999997,
+              "maximumMs": 210.2855
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5865,
+              "medianMs": 3.1980000000000004,
+              "p95Ms": 3.7495,
+              "p99Ms": 3.77154,
+              "maximumMs": 3.8395
+            }
+          },
+          {
+            "sourceSecond": 12,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 63.8522,
+              "medianMs": 113.35149999999999,
+              "p95Ms": 167.04484999999997,
+              "p99Ms": 181.67313,
+              "maximumMs": 197.2515
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5894500000000003,
+              "medianMs": 3.1790000000000003,
+              "p95Ms": 3.74755,
+              "p99Ms": 3.7655899999999995,
+              "maximumMs": 3.7895
+            }
+          },
+          {
+            "sourceSecond": 13,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 122.61595,
+              "medianMs": 182.8255,
+              "p95Ms": 242.1669999999999,
+              "p99Ms": 260.11705,
+              "maximumMs": 264.1385
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5885,
+              "medianMs": 3.1950000000000003,
+              "p95Ms": 3.7465,
+              "p99Ms": 3.76052,
+              "maximumMs": 3.7815
+            }
+          },
+          {
+            "sourceSecond": 14,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 133.47445,
+              "medianMs": 214.47449999999998,
+              "p95Ms": 287.80349999999993,
+              "p99Ms": 299.65360999999996,
+              "maximumMs": 304.9675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5905,
+              "medianMs": 3.223,
+              "p95Ms": 3.7545,
+              "p99Ms": 3.79555,
+              "maximumMs": 6.4665
+            }
+          },
+          {
+            "sourceSecond": 15,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 121.28720000000001,
+              "medianMs": 284.0385,
+              "p95Ms": 378.9033,
+              "p99Ms": 416.47318,
+              "maximumMs": 425.6915
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5954,
+              "medianMs": 3.1775,
+              "p95Ms": 3.7475,
+              "p99Ms": 3.76061,
+              "maximumMs": 3.7835
+            }
+          },
+          {
+            "sourceSecond": 16,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 62.63655,
+              "medianMs": 164.00549999999998,
+              "p95Ms": 389.4922499999999,
+              "p99Ms": 436.955379999999,
+              "maximumMs": 553.2295
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5844,
+              "medianMs": 3.221,
+              "p95Ms": 3.74855,
+              "p99Ms": 3.7848699999999997,
+              "maximumMs": 3.8745
+            }
+          },
+          {
+            "sourceSecond": 17,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 461.40845,
+              "medianMs": 572.2145,
+              "p95Ms": 665.3375,
+              "p99Ms": 675.28052,
+              "maximumMs": 680.1195
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.58645,
+              "medianMs": 3.1765,
+              "p95Ms": 3.7405,
+              "p99Ms": 3.77352,
+              "maximumMs": 3.7905
+            }
+          },
+          {
+            "sourceSecond": 18,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 648.04975,
+              "medianMs": 802.8275,
+              "p95Ms": 893.2952,
+              "p99Ms": 910.62403,
+              "maximumMs": 921.3305
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5845,
+              "medianMs": 3.183,
+              "p95Ms": 3.74755,
+              "p99Ms": 3.7665100000000002,
+              "maximumMs": 3.7895
+            }
+          },
+          {
+            "sourceSecond": 19,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 414.94865,
+              "medianMs": 627.9365,
+              "p95Ms": 806.60945,
+              "p99Ms": 829.51516,
+              "maximumMs": 841.5505
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5815,
+              "medianMs": 3.206,
+              "p95Ms": 3.7505,
+              "p99Ms": 3.7785100000000003,
+              "maximumMs": 4.6545
+            }
+          },
+          {
+            "sourceSecond": 20,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 89.33695,
+              "medianMs": 215.428,
+              "p95Ms": 390.84965,
+              "p99Ms": 416.19104999999996,
+              "maximumMs": 425.3815
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5894500000000003,
+              "medianMs": 3.1955,
+              "p95Ms": 3.7495,
+              "p99Ms": 3.77053,
+              "maximumMs": 3.8855
+            }
+          },
+          {
+            "sourceSecond": 21,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 57.64935,
+              "medianMs": 101.339,
+              "p95Ms": 336.1572499999999,
+              "p99Ms": 354.79781,
+              "maximumMs": 358.6455
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5925,
+              "medianMs": 3.2199999999999998,
+              "p95Ms": 3.74855,
+              "p99Ms": 3.7645299999999997,
+              "maximumMs": 3.7755
+            }
+          },
+          {
+            "sourceSecond": 22,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 402.14480000000003,
+              "medianMs": 495.4155,
+              "p95Ms": 570.72415,
+              "p99Ms": 582.95696,
+              "maximumMs": 589.6035
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5855,
+              "medianMs": 3.1685,
+              "p95Ms": 3.7415,
+              "p99Ms": 3.7585100000000002,
+              "maximumMs": 3.7755
+            }
+          },
+          {
+            "sourceSecond": 23,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 59.899950000000004,
+              "medianMs": 193.652,
+              "p95Ms": 385.51684999999986,
+              "p99Ms": 410.70383,
+              "maximumMs": 417.2335
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5855,
+              "medianMs": 3.178,
+              "p95Ms": 3.74455,
+              "p99Ms": 3.7655499999999997,
+              "maximumMs": 5.1145
+            }
+          },
+          {
+            "sourceSecond": 24,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 57.004000000000005,
+              "medianMs": 93.1545,
+              "p95Ms": 141.8456499999999,
+              "p99Ms": 182.94296,
+              "maximumMs": 194.9055
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5843499999999997,
+              "medianMs": 3.17,
+              "p95Ms": 3.7395,
+              "p99Ms": 3.75752,
+              "maximumMs": 3.7695
+            }
+          },
+          {
+            "sourceSecond": 25,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 58.557100000000005,
+              "medianMs": 148.358,
+              "p95Ms": 218.59574999999998,
+              "p99Ms": 234.82622999999998,
+              "maximumMs": 241.2425
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5894500000000003,
+              "medianMs": 3.224,
+              "p95Ms": 3.7515,
+              "p99Ms": 3.8611099999999996,
+              "maximumMs": 6.3875
+            }
+          },
+          {
+            "sourceSecond": 26,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 62.7618,
+              "medianMs": 105.8905,
+              "p95Ms": 152.0801,
+              "p99Ms": 160.70164999999997,
+              "maximumMs": 168.1465
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6025,
+              "medianMs": 3.2255000000000003,
+              "p95Ms": 3.7606499999999996,
+              "p99Ms": 4.363569999999996,
+              "maximumMs": 6.1605
+            }
+          },
+          {
+            "sourceSecond": 27,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 105.32589999999999,
+              "medianMs": 170.64249999999998,
+              "p95Ms": 232.08474999999999,
+              "p99Ms": 240.13683,
+              "maximumMs": 244.0285
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5894,
+              "medianMs": 3.229,
+              "p95Ms": 3.76355,
+              "p99Ms": 6.458249999999999,
+              "maximumMs": 11.2875
+            }
+          },
+          {
+            "sourceSecond": 28,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 55.5428,
+              "medianMs": 80.4075,
+              "p95Ms": 170.83884999999998,
+              "p99Ms": 185.58601,
+              "maximumMs": 193.5085
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5855,
+              "medianMs": 3.229,
+              "p95Ms": 3.7455499999999997,
+              "p99Ms": 3.77261,
+              "maximumMs": 7.9615
+            }
+          },
+          {
+            "sourceSecond": 29,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 58.6997,
+              "medianMs": 100.1785,
+              "p95Ms": 165.31019999999998,
+              "p99Ms": 193.72418,
+              "maximumMs": 204.1575
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.58445,
+              "medianMs": 3.176,
+              "p95Ms": 3.7415499999999997,
+              "p99Ms": 3.75951,
+              "maximumMs": 3.7725
+            }
+          },
+          {
+            "sourceSecond": 30,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 55.924350000000004,
+              "medianMs": 72.148,
+              "p95Ms": 122.81984999999999,
+              "p99Ms": 135.30525999999998,
+              "maximumMs": 144.5685
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5895,
+              "medianMs": 3.2279999999999998,
+              "p95Ms": 3.7575,
+              "p99Ms": 4.111869999999978,
+              "maximumMs": 13.2785
+            }
+          },
+          {
+            "sourceSecond": 31,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 57.4549,
+              "medianMs": 102.7075,
+              "p95Ms": 156.07195,
+              "p99Ms": 165.50513999999998,
+              "maximumMs": 173.3855
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5845,
+              "medianMs": 3.2235,
+              "p95Ms": 3.7575499999999997,
+              "p99Ms": 3.8322199999999995,
+              "maximumMs": 4.8785
+            }
+          },
+          {
+            "sourceSecond": 32,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 90.93835,
+              "medianMs": 306.154,
+              "p95Ms": 532.06845,
+              "p99Ms": 544.09669,
+              "maximumMs": 549.4185
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5764,
+              "medianMs": 3.1835,
+              "p95Ms": 3.7525,
+              "p99Ms": 3.77553,
+              "maximumMs": 3.7915
+            }
+          },
+          {
+            "sourceSecond": 33,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 285.09565,
+              "medianMs": 403.29650000000004,
+              "p95Ms": 487.4917,
+              "p99Ms": 504.06588,
+              "maximumMs": 510.6855
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5775,
+              "medianMs": 3.2325,
+              "p95Ms": 3.7605999999999997,
+              "p99Ms": 4.04293,
+              "maximumMs": 4.5005
+            }
+          },
+          {
+            "sourceSecond": 34,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 262.86345,
+              "medianMs": 345.26649999999995,
+              "p95Ms": 414.4223,
+              "p99Ms": 433.5426499999999,
+              "maximumMs": 444.1995
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.57445,
+              "medianMs": 3.2175000000000002,
+              "p95Ms": 3.74355,
+              "p99Ms": 3.830569999999999,
+              "maximumMs": 5.9205
+            }
+          },
+          {
+            "sourceSecond": 35,
+            "afterHandoff": {
+              "count": 390,
+              "p05Ms": 245.07335,
+              "medianMs": 407.315,
+              "p95Ms": 493.9492,
+              "p99Ms": 505.28946,
+              "maximumMs": 511.5745
+            },
+            "captureToHandoff": {
+              "count": 360,
+              "p05Ms": 2.59445,
+              "medianMs": 3.2585,
+              "p95Ms": 4.181600000000002,
+              "p99Ms": 10.909340000000018,
+              "maximumMs": 18.4065
+            }
+          },
+          {
+            "sourceSecond": 36,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 56.23195,
+              "medianMs": 108.51050000000001,
+              "p95Ms": 245.0969999999999,
+              "p99Ms": 282.18548999999996,
+              "maximumMs": 292.7555
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.59645,
+              "medianMs": 3.4145,
+              "p95Ms": 8.330249999999998,
+              "p99Ms": 12.638779999999997,
+              "maximumMs": 14.9735
+            }
+          },
+          {
+            "sourceSecond": 37,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 142.1443,
+              "medianMs": 197.35899999999998,
+              "p95Ms": 261.13749999999993,
+              "p99Ms": 278.44959,
+              "maximumMs": 283.7615
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.59415,
+              "medianMs": 3.3115,
+              "p95Ms": 6.755149999999999,
+              "p99Ms": 9.530539999999997,
+              "maximumMs": 13.1285
+            }
+          },
+          {
+            "sourceSecond": 38,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 153.7534,
+              "medianMs": 253.55700000000002,
+              "p95Ms": 350.5031,
+              "p99Ms": 361.51207999999997,
+              "maximumMs": 367.7365
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5884,
+              "medianMs": 3.2665,
+              "p95Ms": 6.633399999999994,
+              "p99Ms": 13.622499999999986,
+              "maximumMs": 18.4435
+            }
+          },
+          {
+            "sourceSecond": 39,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 98.70595,
+              "medianMs": 166.5905,
+              "p95Ms": 235.46914999999996,
+              "p99Ms": 244.67109,
+              "maximumMs": 252.7275
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.59625,
+              "medianMs": 3.395,
+              "p95Ms": 7.22724999999998,
+              "p99Ms": 11.412419999999994,
+              "maximumMs": 14.4825
+            }
+          }
+        ],
+        "scope": "Same encoded packet matched by source/RTPtimestamp and sequence. Actual CoreAudio source-slot time to native handoff, then native call return to JS worker receipt. Same-host calibrated clocks; after-handoff includes library queues, network, ownedTURNshaper and worker dispatch. Not pure network, DAC/acoustic, geographically remote-device or heard-quality latency. Two audio copies RTP+datachannel were sent for comparison. Unreceived-by-end is not attributed packet loss. Source mapping excludes clock gaps/anchor edges; codec lookahead is reported separately.",
+        "codecLookaheadFrames": 120
+      },
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 136
+      },
+      "relayRoomEnded": true,
+      "sourceFormat": {
+        "channels": 2,
+        "deviceChannels": 64,
+        "qaActualInputFrames": 64,
+        "qaDirectInput": true,
+        "qaInjectedMusic": false,
+        "qaOriginalInputFrames": 192,
+        "qaOwnedCaptureThread": false,
+        "qaReferenceFrames": 0,
+        "qaRequestedInputFrames": 64,
+        "qaWriterComputationTicks": 0,
+        "qaWriterConstraintTicks": 0,
+        "qaWriterPeriodTicks": 0,
+        "qaWriterRealtime": false,
+        "sampleRate": 48000
+      }
+    },
+    {
+      "trial": "145b26d5-11ea-4234-9124-2f58de4b2d71",
+      "life": 20,
+      "postMedian": 63.09675,
+      "postP95": 77.547675,
+      "postP99": 144.24596000000003,
+      "unreceived": 7,
+      "originalMissingMs": 4820.666666666667,
+      "uncoveredMs": 1463.1666666666667,
+      "captureFullyValid": true,
+      "binary": "a4e9d7b508de4f5620d9a3b405a4f2e7c300f708e9a426e090bba3d099ae95cf",
+      "actual": {
+        "label": "own-short-opus",
+        "protocol": "8020-qa-opus-v1",
+        "ordered": false,
+        "maxRetransmits": null,
+        "maxPacketLifeTime": 20
+      },
+      "retirement": {
+        "requestedFlows": [
+          2,
+          1
+        ],
+        "acknowledgedFlows": [
+          2,
+          1
+        ],
+        "confirmed": true,
+        "observedMs": 0.10954099999798927
+      },
+      "jointTiming": {
+        "clockValid": true,
+        "matchedPackets": 15983,
+        "nativeHandedOffPackets": 15990,
+        "unreceivedByAuditEnd": 7,
+        "workerEpochUncertaintyMs": 1.5,
+        "nativeBridgeUncertaintyUs": 5.166666666666666,
+        "nativeBridgeDriftUs": 0.5,
+        "captureMappingExcludedPackets": 190,
+        "captureToHandoff": {
+          "count": 15793,
+          "p05Ms": 2.5960416564941404,
+          "medianMs": 3.3530416564941405,
+          "p95Ms": 7.739708319091796,
+          "p99Ms": 12.65652165649414,
+          "maximumMs": 27.19070831298828
+        },
+        "afterHandoff": {
+          "count": 15983,
+          "p05Ms": 52.906375,
+          "medianMs": 63.09675,
+          "p95Ms": 77.547675,
+          "p99Ms": 144.24596000000003,
+          "maximumMs": 385.4435
+        },
+        "sendCall": {
+          "count": 15983,
+          "p05Ms": 0.023,
+          "medianMs": 0.041,
+          "p95Ms": 0.177,
+          "p99Ms": 0.705,
+          "maximumMs": 13.626
+        },
+        "highPostHandoffPackets": 263,
+        "highPostHandoffWithCaptureUnder10ms": 256,
+        "sourceMissingFrames": 1216,
+        "bins": [
+          {
+            "sourceSecond": 0,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.044999999999995,
+              "medianMs": 61.846000000000004,
+              "p95Ms": 70.9717,
+              "p99Ms": 75.95659,
+              "maximumMs": 80.05
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5860416564941406,
+              "medianMs": 3.2290416564941404,
+              "p95Ms": 3.7560916564941405,
+              "p99Ms": 3.7978516564941383,
+              "maximumMs": 9.31104165649414
+            }
+          },
+          {
+            "sourceSecond": 1,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 50.8476,
+              "medianMs": 60.8115,
+              "p95Ms": 70.86975,
+              "p99Ms": 75.17184999999999,
+              "maximumMs": 78.77
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5919916564941405,
+              "medianMs": 3.2310416564941407,
+              "p95Ms": 3.7550916564941406,
+              "p99Ms": 3.782051656494141,
+              "maximumMs": 5.75804165649414
+            }
+          },
+          {
+            "sourceSecond": 2,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 51.89665,
+              "medianMs": 62.825500000000005,
+              "p95Ms": 73.42814999999999,
+              "p99Ms": 82.08042999999999,
+              "maximumMs": 94.624
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.600991656494141,
+              "medianMs": 3.2865416564941405,
+              "p95Ms": 7.403041656494129,
+              "p99Ms": 10.292291656494134,
+              "maximumMs": 12.41004165649414
+            }
+          },
+          {
+            "sourceSecond": 3,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.37255,
+              "medianMs": 62.6465,
+              "p95Ms": 73.71855,
+              "p99Ms": 79.49162999999999,
+              "maximumMs": 85.06
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5979416564941404,
+              "medianMs": 3.4170416564941406,
+              "p95Ms": 9.469591656494124,
+              "p99Ms": 15.408161656494139,
+              "maximumMs": 17.82304165649414
+            }
+          },
+          {
+            "sourceSecond": 4,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.281,
+              "medianMs": 61.424,
+              "p95Ms": 72.44995,
+              "p99Ms": 75.69660999999999,
+              "maximumMs": 80.219
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6039416564941407,
+              "medianMs": 3.3330416564941405,
+              "p95Ms": 7.702841656494139,
+              "p99Ms": 11.45254165649414,
+              "maximumMs": 12.59204165649414
+            }
+          },
+          {
+            "sourceSecond": 5,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.0186,
+              "medianMs": 63.405,
+              "p95Ms": 74.65395000000001,
+              "p99Ms": 78.64072,
+              "maximumMs": 84.151
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5989916564941407,
+              "medianMs": 3.316541656494141,
+              "p95Ms": 7.26129165649414,
+              "p99Ms": 11.085371656494129,
+              "maximumMs": 13.85504165649414
+            }
+          },
+          {
+            "sourceSecond": 6,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 51.841300000000004,
+              "medianMs": 62.620000000000005,
+              "p95Ms": 72.26369999999994,
+              "p99Ms": 76.13024999999999,
+              "maximumMs": 81.625
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5949916564941407,
+              "medianMs": 3.2625416564941405,
+              "p95Ms": 5.704341656494119,
+              "p99Ms": 9.146751656494141,
+              "maximumMs": 12.825041656494141
+            }
+          },
+          {
+            "sourceSecond": 7,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 51.926849999999995,
+              "medianMs": 61.427499999999995,
+              "p95Ms": 72.0504,
+              "p99Ms": 78.74238999999999,
+              "maximumMs": 81.642
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5920416564941404,
+              "medianMs": 3.1775416564941406,
+              "p95Ms": 3.7530916564941403,
+              "p99Ms": 3.775061656494141,
+              "maximumMs": 3.8730416564941406
+            }
+          },
+          {
+            "sourceSecond": 8,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 51.28135,
+              "medianMs": 61.712,
+              "p95Ms": 114.92214999999997,
+              "p99Ms": 154.14712999999998,
+              "maximumMs": 164.289
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5909916564941406,
+              "medianMs": 3.1775416564941406,
+              "p95Ms": 3.7570916564941403,
+              "p99Ms": 3.7820916564941407,
+              "maximumMs": 10.05104165649414
+            }
+          },
+          {
+            "sourceSecond": 9,
+            "afterHandoff": {
+              "count": 398,
+              "p05Ms": 53.2973,
+              "medianMs": 64.1945,
+              "p95Ms": 110.1367999999999,
+              "p99Ms": 144.32569999999998,
+              "maximumMs": 157.831
+            },
+            "captureToHandoff": {
+              "count": 398,
+              "p05Ms": 2.5980416564941406,
+              "medianMs": 3.2525416564941407,
+              "p95Ms": 5.51939165649414,
+              "p99Ms": 9.28857165649414,
+              "maximumMs": 14.03504165649414
+            }
+          },
+          {
+            "sourceSecond": 10,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.9179,
+              "medianMs": 62.49275,
+              "p95Ms": 73.47799999999997,
+              "p99Ms": 77.79372999999998,
+              "maximumMs": 89.51675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5949416564941408,
+              "medianMs": 3.258541656494141,
+              "p95Ms": 6.862841656494134,
+              "p99Ms": 11.306891656494138,
+              "maximumMs": 13.06504165649414
+            }
+          },
+          {
+            "sourceSecond": 11,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.359899999999996,
+              "medianMs": 64.18225,
+              "p95Ms": 80.8814,
+              "p99Ms": 94.85429,
+              "maximumMs": 104.98075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5979416564941404,
+              "medianMs": 3.4050416564941406,
+              "p95Ms": 8.413491656494138,
+              "p99Ms": 15.54885165649414,
+              "maximumMs": 20.36104165649414
+            }
+          },
+          {
+            "sourceSecond": 12,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.45445,
+              "medianMs": 63.396249999999995,
+              "p95Ms": 75.99695,
+              "p99Ms": 83.05357,
+              "maximumMs": 86.00575
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5959916564941405,
+              "medianMs": 3.2710416564941402,
+              "p95Ms": 7.853141656494134,
+              "p99Ms": 13.100151656494122,
+              "maximumMs": 17.90904165649414
+            }
+          },
+          {
+            "sourceSecond": 13,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.17765,
+              "medianMs": 61.94325,
+              "p95Ms": 73.38729999999998,
+              "p99Ms": 78.87361999999997,
+              "maximumMs": 85.47175
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5939416564941404,
+              "medianMs": 3.2515416564941404,
+              "p95Ms": 5.907791656494138,
+              "p99Ms": 13.427651656494133,
+              "maximumMs": 18.833041656494142
+            }
+          },
+          {
+            "sourceSecond": 14,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.08545,
+              "medianMs": 64.14675,
+              "p95Ms": 77.43064999999999,
+              "p99Ms": 82.35544,
+              "maximumMs": 88.02075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6089416564941406,
+              "medianMs": 3.3305416564941406,
+              "p95Ms": 11.785391656494134,
+              "p99Ms": 16.58509165649414,
+              "maximumMs": 19.21204165649414
+            }
+          },
+          {
+            "sourceSecond": 15,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.4423,
+              "medianMs": 63.137249999999995,
+              "p95Ms": 76.40665,
+              "p99Ms": 82.99203999999999,
+              "maximumMs": 88.04875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6178916564941406,
+              "medianMs": 3.4435416564941406,
+              "p95Ms": 9.422341656494126,
+              "p99Ms": 12.774271656494133,
+              "maximumMs": 15.91904165649414
+            }
+          },
+          {
+            "sourceSecond": 16,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.38525,
+              "medianMs": 62.75675,
+              "p95Ms": 73.80044999999996,
+              "p99Ms": 78.74025999999999,
+              "maximumMs": 84.13175
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6000416564941404,
+              "medianMs": 3.2680416564941406,
+              "p95Ms": 8.073241656494135,
+              "p99Ms": 12.871001656494139,
+              "maximumMs": 16.481041656494142
+            }
+          },
+          {
+            "sourceSecond": 17,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.931650000000005,
+              "medianMs": 62.71325,
+              "p95Ms": 75.75145,
+              "p99Ms": 81.43427,
+              "maximumMs": 84.28775
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.600991656494141,
+              "medianMs": 3.4005416564941404,
+              "p95Ms": 8.43559165649413,
+              "p99Ms": 13.441051656494135,
+              "maximumMs": 15.55204165649414
+            }
+          },
+          {
+            "sourceSecond": 18,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.1454,
+              "medianMs": 62.310249999999996,
+              "p95Ms": 71.70929999999998,
+              "p99Ms": 74.72104999999999,
+              "maximumMs": 78.98975
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5949916564941407,
+              "medianMs": 3.2320416564941405,
+              "p95Ms": 3.78159165649414,
+              "p99Ms": 5.411661656494139,
+              "maximumMs": 10.357041656494141
+            }
+          },
+          {
+            "sourceSecond": 19,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.31015,
+              "medianMs": 62.65375,
+              "p95Ms": 74.73155,
+              "p99Ms": 80.61363,
+              "maximumMs": 90.66775
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5960416564941404,
+              "medianMs": 3.2725416564941407,
+              "p95Ms": 7.940341656494136,
+              "p99Ms": 12.210981656494141,
+              "maximumMs": 14.69204165649414
+            }
+          },
+          {
+            "sourceSecond": 20,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.3758,
+              "medianMs": 64.25075000000001,
+              "p95Ms": 76.85375,
+              "p99Ms": 82.86051999999998,
+              "maximumMs": 88.22375
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6030416564941405,
+              "medianMs": 3.4305416564941407,
+              "p95Ms": 10.653441656494135,
+              "p99Ms": 15.476901656494126,
+              "maximumMs": 19.99104165649414
+            }
+          },
+          {
+            "sourceSecond": 21,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.675000000000004,
+              "medianMs": 62.79025,
+              "p95Ms": 76.60694999999998,
+              "p99Ms": 83.08036,
+              "maximumMs": 85.37975
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.592991656494141,
+              "medianMs": 3.316541656494141,
+              "p95Ms": 7.0422916564941325,
+              "p99Ms": 11.391561656494133,
+              "maximumMs": 18.62304165649414
+            }
+          },
+          {
+            "sourceSecond": 22,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.140950000000004,
+              "medianMs": 62.863249999999994,
+              "p95Ms": 74.24495,
+              "p99Ms": 79.90789,
+              "maximumMs": 82.67775
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6008916564941407,
+              "medianMs": 3.4340416564941405,
+              "p95Ms": 8.162591656494106,
+              "p99Ms": 14.192131656494137,
+              "maximumMs": 18.38304165649414
+            }
+          },
+          {
+            "sourceSecond": 23,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.00925,
+              "medianMs": 63.076750000000004,
+              "p95Ms": 75.59405,
+              "p99Ms": 81.01295,
+              "maximumMs": 84.39875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6019916564941408,
+              "medianMs": 3.3940416564941405,
+              "p95Ms": 6.205691656494137,
+              "p99Ms": 10.758371656494138,
+              "maximumMs": 13.50404165649414
+            }
+          },
+          {
+            "sourceSecond": 24,
+            "afterHandoff": {
+              "count": 395,
+              "p05Ms": 53.54085,
+              "medianMs": 63.99275,
+              "p95Ms": 120.51114999999989,
+              "p99Ms": 147.67508999999998,
+              "maximumMs": 158.41475
+            },
+            "captureToHandoff": {
+              "count": 395,
+              "p05Ms": 2.6051416564941405,
+              "medianMs": 3.4360416564941407,
+              "p95Ms": 7.7660416564941155,
+              "p99Ms": 11.656481656494142,
+              "maximumMs": 16.71504165649414
+            }
+          },
+          {
+            "sourceSecond": 25,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.50615,
+              "medianMs": 63.011250000000004,
+              "p95Ms": 72.81649999999999,
+              "p99Ms": 81.13235,
+              "maximumMs": 90.70875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5890416564941408,
+              "medianMs": 3.420541656494141,
+              "p95Ms": 8.20049165649414,
+              "p99Ms": 11.068661656494124,
+              "maximumMs": 14.98404165649414
+            }
+          },
+          {
+            "sourceSecond": 26,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.5378,
+              "medianMs": 64.54525000000001,
+              "p95Ms": 75.00095,
+              "p99Ms": 80.05626,
+              "maximumMs": 82.68675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5950416564941405,
+              "medianMs": 3.4290416564941406,
+              "p95Ms": 7.543191656494134,
+              "p99Ms": 9.864811656494139,
+              "maximumMs": 12.23104165649414
+            }
+          },
+          {
+            "sourceSecond": 27,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.9185,
+              "medianMs": 61.81875,
+              "p95Ms": 74.98564999999998,
+              "p99Ms": 78.89039000000001,
+              "maximumMs": 82.73175
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5950416564941405,
+              "medianMs": 3.289041656494141,
+              "p95Ms": 8.51719165649414,
+              "p99Ms": 12.55781165649414,
+              "maximumMs": 15.83904165649414
+            }
+          },
+          {
+            "sourceSecond": 28,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.3451,
+              "medianMs": 62.553250000000006,
+              "p95Ms": 72.05639999999998,
+              "p99Ms": 77.0518,
+              "maximumMs": 80.69475
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.592991656494141,
+              "medianMs": 3.4080416564941407,
+              "p95Ms": 7.049791656494124,
+              "p99Ms": 10.881151656494126,
+              "maximumMs": 15.46504165649414
+            }
+          },
+          {
+            "sourceSecond": 29,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.0418,
+              "medianMs": 63.08125,
+              "p95Ms": 74.81184999999999,
+              "p99Ms": 79.10936,
+              "maximumMs": 84.37275
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5999916564941405,
+              "medianMs": 3.4020416564941405,
+              "p95Ms": 7.483291656494129,
+              "p99Ms": 11.173681656494137,
+              "maximumMs": 15.399041656494141
+            }
+          },
+          {
+            "sourceSecond": 30,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 54.7284,
+              "medianMs": 69.22200000000001,
+              "p95Ms": 334.5925999999999,
+              "p99Ms": 373.41148999999996,
+              "maximumMs": 385.4435
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5899916564941408,
+              "medianMs": 3.2590416564941407,
+              "p95Ms": 6.47914165649414,
+              "p99Ms": 10.337341656494134,
+              "maximumMs": 11.76604165649414
+            }
+          },
+          {
+            "sourceSecond": 31,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 55.2242,
+              "medianMs": 66.0795,
+              "p95Ms": 89.76649999999998,
+              "p99Ms": 120.92079999999994,
+              "maximumMs": 131.8795
+            },
+            "captureToHandoff": {
+              "count": 360,
+              "p05Ms": 2.592991656494141,
+              "medianMs": 3.4273749847412107,
+              "p95Ms": 8.30565831298828,
+              "p99Ms": 11.588351656494162,
+              "maximumMs": 14.431041656494141
+            }
+          },
+          {
+            "sourceSecond": 32,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.44095,
+              "medianMs": 64.1865,
+              "p95Ms": 78.8783,
+              "p99Ms": 84.20670000000001,
+              "maximumMs": 87.9925
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.607558312988281,
+              "medianMs": 3.407708312988281,
+              "p95Ms": 11.206608312988276,
+              "p99Ms": 17.998578312988272,
+              "maximumMs": 24.98670831298828
+            }
+          },
+          {
+            "sourceSecond": 33,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.46535,
+              "medianMs": 63.5895,
+              "p95Ms": 75.0952,
+              "p99Ms": 78.7614,
+              "maximumMs": 83.7925
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6016583129882815,
+              "medianMs": 3.4677083129882815,
+              "p95Ms": 9.22990831298828,
+              "p99Ms": 12.35555831298828,
+              "maximumMs": 14.09870831298828
+            }
+          },
+          {
+            "sourceSecond": 34,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.36895,
+              "medianMs": 63.825500000000005,
+              "p95Ms": 75.55284999999999,
+              "p99Ms": 81.18517,
+              "maximumMs": 88.0575
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6136583129882816,
+              "medianMs": 3.430708312988281,
+              "p95Ms": 9.938208312988275,
+              "p99Ms": 15.104528312988275,
+              "maximumMs": 20.47770831298828
+            }
+          },
+          {
+            "sourceSecond": 35,
+            "afterHandoff": {
+              "count": 398,
+              "p05Ms": 53.623149999999995,
+              "medianMs": 65.47800000000001,
+              "p95Ms": 79.98615,
+              "p99Ms": 93.17403999999995,
+              "maximumMs": 101.7785
+            },
+            "captureToHandoff": {
+              "count": 360,
+              "p05Ms": 2.600608312988281,
+              "medianMs": 3.454708312988281,
+              "p95Ms": 9.614458312988281,
+              "p99Ms": 18.472028312988343,
+              "maximumMs": 27.19070831298828
+            }
+          },
+          {
+            "sourceSecond": 36,
+            "afterHandoff": {
+              "count": 394,
+              "p05Ms": 54.6986,
+              "medianMs": 66.718,
+              "p95Ms": 97.0515,
+              "p99Ms": 118.85447999999998,
+              "maximumMs": 129.8335
+            },
+            "captureToHandoff": {
+              "count": 320,
+              "p05Ms": 2.5985083129882813,
+              "medianMs": 3.4167083129882814,
+              "p95Ms": 7.625758312988283,
+              "p99Ms": 10.504068312988283,
+              "maximumMs": 15.690708312988281
+            }
+          },
+          {
+            "sourceSecond": 37,
+            "afterHandoff": {
+              "count": 398,
+              "p05Ms": 54.09375,
+              "medianMs": 65.224,
+              "p95Ms": 79.83915,
+              "p99Ms": 90.78014999999996,
+              "maximumMs": 100.0215
+            },
+            "captureToHandoff": {
+              "count": 398,
+              "p05Ms": 2.579225,
+              "medianMs": 3.2813749999999997,
+              "p95Ms": 6.963575,
+              "p99Ms": 9.538534999999992,
+              "maximumMs": 11.750375
+            }
+          },
+          {
+            "sourceSecond": 38,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.11505,
+              "medianMs": 63.8885,
+              "p95Ms": 76.86489999999999,
+              "p99Ms": 82.12108,
+              "maximumMs": 83.5755
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.590275,
+              "medianMs": 3.477375,
+              "p95Ms": 8.919974999999994,
+              "p99Ms": 14.015644999999997,
+              "maximumMs": 16.658375
+            }
+          },
+          {
+            "sourceSecond": 39,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 53.406299999999995,
+              "medianMs": 63.5055,
+              "p95Ms": 73.6737,
+              "p99Ms": 77.42894999999999,
+              "maximumMs": 81.9415
+            },
+            "captureToHandoff": {
+              "count": 362,
+              "p05Ms": 2.582575,
+              "medianMs": 3.446375,
+              "p95Ms": 8.905874999999998,
+              "p99Ms": 12.555904999999992,
+              "maximumMs": 16.163375
+            }
+          }
+        ],
+        "scope": "Same encoded packet matched by source/RTPtimestamp and sequence. Actual CoreAudio source-slot time to native handoff, then native call return to JS worker receipt. Same-host calibrated clocks; after-handoff includes library queues, network, ownedTURNshaper and worker dispatch. Not pure network, DAC/acoustic, geographically remote-device or heard-quality latency. Two audio copies RTP+datachannel were sent for comparison. Unreceived-by-end is not attributed packet loss. Source mapping excludes clock gaps/anchor edges; codec lookahead is reported separately.",
+        "codecLookaheadFrames": 120
+      },
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 127
+      },
+      "relayRoomEnded": true,
+      "sourceFormat": {
+        "channels": 2,
+        "deviceChannels": 64,
+        "qaActualInputFrames": 64,
+        "qaDirectInput": true,
+        "qaInjectedMusic": false,
+        "qaOriginalInputFrames": 192,
+        "qaOwnedCaptureThread": false,
+        "qaReferenceFrames": 0,
+        "qaRequestedInputFrames": 64,
+        "qaWriterComputationTicks": 0,
+        "qaWriterConstraintTicks": 0,
+        "qaWriterPeriodTicks": 0,
+        "qaWriterRealtime": false,
+        "sampleRate": 48000
+      }
+    },
+    {
+      "trial": "d8150734-ebf7-4972-9cd2-7948ed675be0",
+      "life": 20,
+      "postMedian": 55.265,
+      "postP95": 985.91525,
+      "postP99": 1597.6062500000003,
+      "unreceived": 105,
+      "originalMissingMs": 6244.0,
+      "uncoveredMs": 3528.1666666666665,
+      "captureFullyValid": false,
+      "binary": "a4e9d7b508de4f5620d9a3b405a4f2e7c300f708e9a426e090bba3d099ae95cf",
+      "actual": {
+        "label": "own-short-opus",
+        "protocol": "8020-qa-opus-v1",
+        "ordered": false,
+        "maxRetransmits": null,
+        "maxPacketLifeTime": 20
+      },
+      "retirement": {
+        "requestedFlows": [
+          2,
+          1
+        ],
+        "acknowledgedFlows": [
+          2,
+          1
+        ],
+        "confirmed": true,
+        "observedMs": 0.05774999999994179
+      },
+      "jointTiming": {
+        "clockValid": true,
+        "handoffClockValid": true,
+        "captureClockFullyValid": false,
+        "invalidCaptureClockSpans": [
+          140,
+          152
+        ],
+        "invalidCaptureAges": 0,
+        "matchedPackets": 15831,
+        "nativeHandedOffPackets": 15936,
+        "unreceivedByAuditEnd": 105,
+        "workerEpochUncertaintyMs": 1.5,
+        "nativeBridgeUncertaintyUs": 1.125,
+        "nativeBridgeDriftUs": 0.5,
+        "captureMappingExcludedPackets": 410,
+        "captureToHandoff": {
+          "count": 15421,
+          "p05Ms": 2.5836666259765626,
+          "medianMs": 3.2416666259765625,
+          "p95Ms": 3.7886666259765627,
+          "p99Ms": 8.147399975585927,
+          "maximumMs": 44.249333312988284
+        },
+        "afterHandoff": {
+          "count": 15831,
+          "p05Ms": 45.4585,
+          "medianMs": 55.265,
+          "p95Ms": 985.91525,
+          "p99Ms": 1597.6062500000003,
+          "maximumMs": 1746.56675
+        },
+        "sendCall": {
+          "count": 15831,
+          "p05Ms": 0.022,
+          "medianMs": 0.038,
+          "p95Ms": 0.08,
+          "p99Ms": 0.26870000000000077,
+          "maximumMs": 53.728
+        },
+        "highPostHandoffPackets": 1274,
+        "highPostHandoffWithCaptureUnder10ms": 1183,
+        "sourceMissingFrames": 7168,
+        "bins": [
+          {
+            "sourceSecond": 0,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 44.5568,
+              "medianMs": 54.928,
+              "p95Ms": 104.7430999999998,
+              "p99Ms": 141.79187999999988,
+              "maximumMs": 158.81
+            },
+            "captureToHandoff": {
+              "count": 399,
+              "p05Ms": 2.5969999694824217,
+              "medianMs": 3.243999969482422,
+              "p95Ms": 3.781399969482422,
+              "p99Ms": 4.0235599694823785,
+              "maximumMs": 12.853999969482421
+            }
+          },
+          {
+            "sourceSecond": 1,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.574000000000005,
+              "medianMs": 54.1515,
+              "p95Ms": 62.79125,
+              "p99Ms": 65.59344999999998,
+              "maximumMs": 77.57
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.590999969482422,
+              "medianMs": 3.216999969482422,
+              "p95Ms": 3.7690499694824218,
+              "p99Ms": 3.7851699694824217,
+              "maximumMs": 3.848999969482422
+            }
+          },
+          {
+            "sourceSecond": 2,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.42515,
+              "medianMs": 53.86750000000001,
+              "p95Ms": 62.3261,
+              "p99Ms": 66.64049,
+              "maximumMs": 68.275
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.594849969482422,
+              "medianMs": 3.185499969482422,
+              "p95Ms": 3.7590999694824214,
+              "p99Ms": 3.805009969482422,
+              "maximumMs": 3.845999969482422
+            }
+          },
+          {
+            "sourceSecond": 3,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.5282,
+              "medianMs": 54.179500000000004,
+              "p95Ms": 64.2016,
+              "p99Ms": 69.01503,
+              "maximumMs": 74.7
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.588949969482422,
+              "medianMs": 3.242999969482422,
+              "p95Ms": 3.7709999694824217,
+              "p99Ms": 3.854189969482421,
+              "maximumMs": 8.152999969482423
+            }
+          },
+          {
+            "sourceSecond": 4,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.262800000000006,
+              "medianMs": 54.3825,
+              "p95Ms": 64.13385,
+              "p99Ms": 70.05627,
+              "maximumMs": 77.642
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.592949969482422,
+              "medianMs": 3.1874999694824218,
+              "p95Ms": 3.7610499694824218,
+              "p99Ms": 3.796059969482422,
+              "maximumMs": 3.824999969482422
+            }
+          },
+          {
+            "sourceSecond": 5,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.3392,
+              "medianMs": 53.685500000000005,
+              "p95Ms": 63.58729999999998,
+              "p99Ms": 69.929,
+              "maximumMs": 76.081
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.593999969482422,
+              "medianMs": 3.174499969482422,
+              "p95Ms": 3.7710499694824215,
+              "p99Ms": 3.795019969482422,
+              "maximumMs": 3.817999969482422
+            }
+          },
+          {
+            "sourceSecond": 6,
+            "afterHandoff": {
+              "count": 398,
+              "p05Ms": 44.1755,
+              "medianMs": 54.831500000000005,
+              "p95Ms": 101.15074999999992,
+              "p99Ms": 142.86366,
+              "maximumMs": 152.505
+            },
+            "captureToHandoff": {
+              "count": 398,
+              "p05Ms": 2.594999969482422,
+              "medianMs": 3.190999969482422,
+              "p95Ms": 3.773999969482422,
+              "p99Ms": 3.809119969482422,
+              "maximumMs": 3.843999969482422
+            }
+          },
+          {
+            "sourceSecond": 7,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.6142,
+              "medianMs": 53.081,
+              "p95Ms": 62.7661,
+              "p99Ms": 65.44444999999999,
+              "maximumMs": 72.196
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5968499694824216,
+              "medianMs": 3.2354999694824222,
+              "p95Ms": 3.7699999694824218,
+              "p99Ms": 3.8312299694824214,
+              "maximumMs": 6.460999969482422
+            }
+          },
+          {
+            "sourceSecond": 8,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.18555,
+              "medianMs": 52.8665,
+              "p95Ms": 61.81809999999999,
+              "p99Ms": 65.05632,
+              "maximumMs": 70.317
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.589949969482422,
+              "medianMs": 3.184999969482422,
+              "p95Ms": 3.7690999694824217,
+              "p99Ms": 3.7900299694824215,
+              "maximumMs": 3.816999969482422
+            }
+          },
+          {
+            "sourceSecond": 9,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.6628625,
+              "medianMs": 53.488,
+              "p95Ms": 62.85615,
+              "p99Ms": 66.95267,
+              "maximumMs": 70.84875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.587999969482422,
+              "medianMs": 3.1789999694824216,
+              "p95Ms": 3.7631999694824216,
+              "p99Ms": 3.7890299694824217,
+              "maximumMs": 3.801999969482422
+            }
+          },
+          {
+            "sourceSecond": 10,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.980399999999996,
+              "medianMs": 53.59075,
+              "p95Ms": 63.40735,
+              "p99Ms": 66.95489999999998,
+              "maximumMs": 73.36875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.583999969482422,
+              "medianMs": 3.231499969482422,
+              "p95Ms": 3.764999969482422,
+              "p99Ms": 3.7820399694824216,
+              "maximumMs": 3.8029999694824217
+            }
+          },
+          {
+            "sourceSecond": 11,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.85225,
+              "medianMs": 53.47425,
+              "p95Ms": 62.087450000000004,
+              "p99Ms": 64.67052,
+              "maximumMs": 67.13475
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5969999694824217,
+              "medianMs": 3.231499969482422,
+              "p95Ms": 3.777999969482422,
+              "p99Ms": 3.8186899694824206,
+              "maximumMs": 6.945999969482422
+            }
+          },
+          {
+            "sourceSecond": 12,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.5813,
+              "medianMs": 53.59275,
+              "p95Ms": 64.06905,
+              "p99Ms": 70.12512,
+              "maximumMs": 79.36375
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.599999969482422,
+              "medianMs": 3.200499969482422,
+              "p95Ms": 3.7830999694824214,
+              "p99Ms": 3.812079969482422,
+              "maximumMs": 3.873999969482422
+            }
+          },
+          {
+            "sourceSecond": 13,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.24145,
+              "medianMs": 54.09975,
+              "p95Ms": 1188.4917,
+              "p99Ms": 1314.43544,
+              "maximumMs": 1330.07375
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5948999694824217,
+              "medianMs": 3.2574999694824216,
+              "p95Ms": 3.89769996948242,
+              "p99Ms": 6.960909969482415,
+              "maximumMs": 14.452999969482422
+            }
+          },
+          {
+            "sourceSecond": 14,
+            "afterHandoff": {
+              "count": 377,
+              "p05Ms": 1241.33675,
+              "medianMs": 1575.29675,
+              "p95Ms": 1716.83875,
+              "p99Ms": 1735.6492700000001,
+              "maximumMs": 1746.56675
+            },
+            "captureToHandoff": {
+              "count": 307,
+              "p05Ms": 2.7346666259765624,
+              "medianMs": 3.7526666259765626,
+              "p95Ms": 13.472566622924804,
+              "p99Ms": 22.97131328308105,
+              "maximumMs": 27.996666625976562
+            }
+          },
+          {
+            "sourceSecond": 15,
+            "afterHandoff": {
+              "count": 382,
+              "p05Ms": 1101.6149,
+              "medianMs": 1335.13125,
+              "p95Ms": 1544.461,
+              "p99Ms": 1578.30033,
+              "maximumMs": 1590.91875
+            },
+            "captureToHandoff": {
+              "count": 240,
+              "p05Ms": 2.650883282470703,
+              "medianMs": 3.5143332977294923,
+              "p95Ms": 8.299883282470699,
+              "p99Ms": 33.05371331298824,
+              "maximumMs": 38.87033331298828
+            }
+          },
+          {
+            "sourceSecond": 16,
+            "afterHandoff": {
+              "count": 363,
+              "p05Ms": 532.98505,
+              "medianMs": 759.96675,
+              "p95Ms": 1017.4958499999997,
+              "p99Ms": 1056.88051,
+              "maximumMs": 1061.98075
+            },
+            "captureToHandoff": {
+              "count": 231,
+              "p05Ms": 2.7223333129882814,
+              "medianMs": 3.9933333129882813,
+              "p95Ms": 24.751499969482424,
+              "p99Ms": 39.05143331298825,
+              "maximumMs": 44.249333312988284
+            }
+          },
+          {
+            "sourceSecond": 17,
+            "afterHandoff": {
+              "count": 393,
+              "p05Ms": 47.53455,
+              "medianMs": 174.11075,
+              "p95Ms": 446.52414999999996,
+              "p99Ms": 475.21879,
+              "maximumMs": 481.68475
+            },
+            "captureToHandoff": {
+              "count": 354,
+              "p05Ms": 2.5889666259765627,
+              "medianMs": 3.2681666259765625,
+              "p95Ms": 7.113166625976549,
+              "p99Ms": 14.122006625976562,
+              "maximumMs": 16.627666625976563
+            }
+          },
+          {
+            "sourceSecond": 18,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.607200000000006,
+              "medianMs": 53.80775,
+              "p95Ms": 63.969049999999996,
+              "p99Ms": 69.58906999999999,
+              "maximumMs": 74.03775
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5846166259765626,
+              "medianMs": 3.2656666259765625,
+              "p95Ms": 3.923716625976559,
+              "p99Ms": 10.64378662597656,
+              "maximumMs": 12.367666625976563
+            }
+          },
+          {
+            "sourceSecond": 19,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.4484,
+              "medianMs": 53.42375,
+              "p95Ms": 64.27629999999999,
+              "p99Ms": 69.65706999999999,
+              "maximumMs": 77.55575
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5776666259765624,
+              "medianMs": 3.232666625976562,
+              "p95Ms": 3.7697166259765624,
+              "p99Ms": 3.8856766259765627,
+              "maximumMs": 4.002666625976563
+            }
+          },
+          {
+            "sourceSecond": 20,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.34435,
+              "medianMs": 52.84225,
+              "p95Ms": 62.35924999999999,
+              "p99Ms": 65.57969,
+              "maximumMs": 70.85775
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5766166259765626,
+              "medianMs": 3.2221666259765627,
+              "p95Ms": 3.7547166259765623,
+              "p99Ms": 3.7927166259765626,
+              "maximumMs": 4.223666625976563
+            }
+          },
+          {
+            "sourceSecond": 21,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.37555,
+              "medianMs": 53.48325,
+              "p95Ms": 62.40605,
+              "p99Ms": 65.42222,
+              "maximumMs": 75.10975
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5766666259765625,
+              "medianMs": 3.2386666259765624,
+              "p95Ms": 3.7646666259765627,
+              "p99Ms": 3.8269166259765615,
+              "maximumMs": 4.384666625976562
+            }
+          },
+          {
+            "sourceSecond": 22,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.091750000000005,
+              "medianMs": 53.62325,
+              "p95Ms": 62.68695,
+              "p99Ms": 65.56606000000001,
+              "maximumMs": 68.49875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5756666259765626,
+              "medianMs": 3.1821666259765626,
+              "p95Ms": 3.7566666259765626,
+              "p99Ms": 3.7806666259765627,
+              "maximumMs": 3.7926666259765627
+            }
+          },
+          {
+            "sourceSecond": 23,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.51565,
+              "medianMs": 53.574749999999995,
+              "p95Ms": 63.06469999999998,
+              "p99Ms": 68.21576999999999,
+              "maximumMs": 77.54675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5776166259765625,
+              "medianMs": 3.2386666259765624,
+              "p95Ms": 3.7606666259765626,
+              "p99Ms": 3.7856666259765626,
+              "maximumMs": 4.102666625976562
+            }
+          },
+          {
+            "sourceSecond": 24,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 45.25455,
+              "medianMs": 54.21875,
+              "p95Ms": 63.328749999999985,
+              "p99Ms": 65.77716999999997,
+              "maximumMs": 70.86475
+            },
+            "captureToHandoff": {
+              "count": 399,
+              "p05Ms": 2.5825666259765625,
+              "medianMs": 3.2336666259765625,
+              "p95Ms": 3.7777666259765623,
+              "p99Ms": 3.946466625976561,
+              "maximumMs": 5.102666625976562
+            }
+          },
+          {
+            "sourceSecond": 25,
+            "afterHandoff": {
+              "count": 357,
+              "p05Ms": 53.50015,
+              "medianMs": 98.90875,
+              "p95Ms": 154.35075,
+              "p99Ms": 159.05563,
+              "maximumMs": 166.76175
+            },
+            "captureToHandoff": {
+              "count": 357,
+              "p05Ms": 2.5756666259765626,
+              "medianMs": 3.2466666259765624,
+              "p95Ms": 4.336666625976558,
+              "p99Ms": 10.866666625976558,
+              "maximumMs": 16.894666625976562
+            }
+          },
+          {
+            "sourceSecond": 26,
+            "afterHandoff": {
+              "count": 361,
+              "p05Ms": 48.27775,
+              "medianMs": 60.33875,
+              "p95Ms": 143.19775,
+              "p99Ms": 149.56575,
+              "maximumMs": 156.61075
+            },
+            "captureToHandoff": {
+              "count": 361,
+              "p05Ms": 2.5786666259765627,
+              "medianMs": 3.2436666259765623,
+              "p95Ms": 3.7806666259765627,
+              "p99Ms": 7.1382666259765575,
+              "maximumMs": 9.665666625976563
+            }
+          },
+          {
+            "sourceSecond": 27,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 49.638299999999994,
+              "medianMs": 58.967749999999995,
+              "p95Ms": 69.7188,
+              "p99Ms": 76.57634999999996,
+              "maximumMs": 84.46075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5796666259765626,
+              "medianMs": 3.184666625976562,
+              "p95Ms": 3.7567666259765624,
+              "p99Ms": 3.7887066259765625,
+              "maximumMs": 3.8026666259765625
+            }
+          },
+          {
+            "sourceSecond": 28,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.07655,
+              "medianMs": 61.648250000000004,
+              "p95Ms": 72.15405,
+              "p99Ms": 78.91122,
+              "maximumMs": 82.19675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5786666259765627,
+              "medianMs": 3.2311666259765626,
+              "p95Ms": 3.754766625976562,
+              "p99Ms": 3.7907066259765623,
+              "maximumMs": 3.8106666259765625
+            }
+          },
+          {
+            "sourceSecond": 29,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 55.0371,
+              "medianMs": 66.80475,
+              "p95Ms": 82.12979999999997,
+              "p99Ms": 89.61139999999999,
+              "maximumMs": 91.70375
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5816166259765625,
+              "medianMs": 3.2356666259765623,
+              "p95Ms": 3.7769666259765624,
+              "p99Ms": 7.22310662597654,
+              "maximumMs": 16.102666625976564
+            }
+          },
+          {
+            "sourceSecond": 30,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.12215,
+              "medianMs": 62.7675,
+              "p95Ms": 80.0911,
+              "p99Ms": 89.76404,
+              "maximumMs": 97.4805
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.590616625976563,
+              "medianMs": 3.2641666259765625,
+              "p95Ms": 4.232816625976562,
+              "p99Ms": 12.032156625976539,
+              "maximumMs": 21.602666625976564
+            }
+          },
+          {
+            "sourceSecond": 31,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.21805,
+              "medianMs": 53.5095,
+              "p95Ms": 62.9152,
+              "p99Ms": 67.31213,
+              "maximumMs": 73.5415
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5776666259765624,
+              "medianMs": 3.2001666259765624,
+              "p95Ms": 3.7567166259765625,
+              "p99Ms": 3.7817366259765626,
+              "maximumMs": 3.7936666259765626
+            }
+          },
+          {
+            "sourceSecond": 32,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.36135,
+              "medianMs": 53.5835,
+              "p95Ms": 64.4593,
+              "p99Ms": 69.53390999999999,
+              "maximumMs": 73.8715
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5726666259765625,
+              "medianMs": 3.1816666259765625,
+              "p95Ms": 3.7527166259765625,
+              "p99Ms": 3.7796666259765623,
+              "maximumMs": 3.8726666259765623
+            }
+          },
+          {
+            "sourceSecond": 33,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.1943,
+              "medianMs": 53.3785,
+              "p95Ms": 62.6609,
+              "p99Ms": 66.83627,
+              "maximumMs": 70.8815
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.570616625976563,
+              "medianMs": 3.1771666259765623,
+              "p95Ms": 3.747716625976562,
+              "p99Ms": 3.7737066259765624,
+              "maximumMs": 3.7906666259765625
+            }
+          },
+          {
+            "sourceSecond": 34,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.4487,
+              "medianMs": 53.2815,
+              "p95Ms": 62.943799999999996,
+              "p99Ms": 66.38452,
+              "maximumMs": 73.5685
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5716666259765626,
+              "medianMs": 3.2286666259765626,
+              "p95Ms": 3.7516666259765623,
+              "p99Ms": 3.8015566259765414,
+              "maximumMs": 13.106666625976562
+            }
+          },
+          {
+            "sourceSecond": 35,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.48795,
+              "medianMs": 53.508,
+              "p95Ms": 61.63555,
+              "p99Ms": 65.58362,
+              "maximumMs": 74.7805
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5776666259765624,
+              "medianMs": 3.1996666259765627,
+              "p95Ms": 3.758766625976562,
+              "p99Ms": 3.7886666259765627,
+              "maximumMs": 6.6326666259765625
+            }
+          },
+          {
+            "sourceSecond": 36,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.36295,
+              "medianMs": 53.646,
+              "p95Ms": 64.1232,
+              "p99Ms": 68.09023,
+              "maximumMs": 73.6635
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5736666259765624,
+              "medianMs": 3.1916666259765627,
+              "p95Ms": 3.7646666259765627,
+              "p99Ms": 3.7886766259765627,
+              "maximumMs": 3.8246666259765627
+            }
+          },
+          {
+            "sourceSecond": 37,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.372699999999995,
+              "medianMs": 54.434,
+              "p95Ms": 64.29169999999999,
+              "p99Ms": 72.11196,
+              "maximumMs": 77.6815
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5686166259765626,
+              "medianMs": 3.2276666259765623,
+              "p95Ms": 3.7566666259765626,
+              "p99Ms": 3.8940766259765565,
+              "maximumMs": 8.135666625976562
+            }
+          },
+          {
+            "sourceSecond": 38,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.15615,
+              "medianMs": 53.5145,
+              "p95Ms": 61.67539999999998,
+              "p99Ms": 65.57224,
+              "maximumMs": 71.4455
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5726166259765626,
+              "medianMs": 3.1951666259765625,
+              "p95Ms": 3.7429166259765623,
+              "p99Ms": 3.7716766259765624,
+              "maximumMs": 3.8116666259765624
+            }
+          },
+          {
+            "sourceSecond": 39,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 44.7303,
+              "medianMs": 54.242999999999995,
+              "p95Ms": 64.34309999999999,
+              "p99Ms": 69.56493999999999,
+              "maximumMs": 76.0095
+            },
+            "captureToHandoff": {
+              "count": 375,
+              "p05Ms": 2.5771666259765627,
+              "medianMs": 3.2316666259765623,
+              "p95Ms": 3.7576666259765625,
+              "p99Ms": 6.019706625976555,
+              "maximumMs": 9.533666625976563
+            }
+          }
+        ],
+        "scope": "Same encoded packet matched by source/RTPtimestamp and sequence. Actual CoreAudio source-slot time to native handoff, then native call return to JS worker receipt. Same-host calibrated clocks; after-handoff includes library queues, network, ownedTURNshaper and worker dispatch. Not pure network, DAC/acoustic, geographically remote-device or heard-quality latency. Two audio copies RTP+datachannel were sent for comparison. Unreceived-by-end is not attributed packet loss. Source mapping excludes clock gaps/anchor edges, invalid source-clock spans and invalid capture ages; those do not invalidate the independent handoff/receipt bridge. Codec lookahead is reported separately.",
+        "codecLookaheadFrames": 120
+      },
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 123
+      },
+      "relayRoomEnded": true,
+      "sourceFormat": {
+        "channels": 2,
+        "deviceChannels": 64,
+        "qaActualInputFrames": 64,
+        "qaDirectInput": true,
+        "qaInjectedMusic": false,
+        "qaOriginalInputFrames": 192,
+        "qaOwnedCaptureThread": false,
+        "qaReferenceFrames": 0,
+        "qaRequestedInputFrames": 64,
+        "qaWriterComputationTicks": 0,
+        "qaWriterConstraintTicks": 0,
+        "qaWriterPeriodTicks": 0,
+        "qaWriterRealtime": false,
+        "sampleRate": 48000
+      }
+    },
+    {
+      "trial": "68c0b0d4-727e-4611-9707-ad47fe40ca51",
+      "life": 0,
+      "postMedian": 102.72775,
+      "postP95": 1308.7151999999994,
+      "postP99": 1469.6513200000002,
+      "unreceived": 24,
+      "originalMissingMs": 8015.0,
+      "uncoveredMs": 6711.333333333333,
+      "captureFullyValid": true,
+      "binary": "a4e9d7b508de4f5620d9a3b405a4f2e7c300f708e9a426e090bba3d099ae95cf",
+      "actual": {
+        "label": "own-short-opus",
+        "protocol": "8020-qa-opus-v1",
+        "ordered": false,
+        "maxRetransmits": 0,
+        "maxPacketLifeTime": null
+      },
+      "retirement": {
+        "requestedFlows": [
+          2,
+          1
+        ],
+        "acknowledgedFlows": [
+          2,
+          1
+        ],
+        "confirmed": true,
+        "observedMs": 0.05929199999809498
+      },
+      "jointTiming": {
+        "clockValid": true,
+        "handoffClockValid": true,
+        "captureClockFullyValid": true,
+        "invalidCaptureClockSpans": [],
+        "invalidCaptureAges": 0,
+        "matchedPackets": 15973,
+        "nativeHandedOffPackets": 15997,
+        "unreceivedByAuditEnd": 24,
+        "workerEpochUncertaintyMs": 2,
+        "nativeBridgeUncertaintyUs": 1.7708333333333333,
+        "nativeBridgeDriftUs": 0.25,
+        "captureMappingExcludedPackets": 37,
+        "captureToHandoff": {
+          "count": 15936,
+          "p05Ms": 2.60025,
+          "medianMs": 3.2345833435058595,
+          "p95Ms": 3.78225,
+          "p99Ms": 4.028766673278808,
+          "maximumMs": 27.50058334350586
+        },
+        "afterHandoff": {
+          "count": 15973,
+          "p05Ms": 49.718,
+          "medianMs": 102.72775,
+          "p95Ms": 1308.7151999999994,
+          "p99Ms": 1469.6513200000002,
+          "maximumMs": 1556.304
+        },
+        "sendCall": {
+          "count": 15973,
+          "p05Ms": 0.014,
+          "medianMs": 0.028,
+          "p95Ms": 0.056,
+          "p99Ms": 0.10028000000000066,
+          "maximumMs": 5.021
+        },
+        "highPostHandoffPackets": 8187,
+        "highPostHandoffWithCaptureUnder10ms": 8178,
+        "sourceMissingFrames": 512,
+        "bins": [
+          {
+            "sourceSecond": 0,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 45.81655,
+              "medianMs": 69.036,
+              "p95Ms": 137.5556,
+              "p99Ms": 161.11616999999998,
+              "maximumMs": 169.262
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6082,
+              "medianMs": 3.25525,
+              "p95Ms": 3.80035,
+              "p99Ms": 5.204979999999995,
+              "maximumMs": 12.46525
+            }
+          },
+          {
+            "sourceSecond": 1,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 50.643950000000004,
+              "medianMs": 87.42150000000001,
+              "p95Ms": 180.00775000000002,
+              "p99Ms": 197.73774999999998,
+              "maximumMs": 204.273
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.60125,
+              "medianMs": 3.24275,
+              "p95Ms": 3.7833999999999994,
+              "p99Ms": 3.8085299999999997,
+              "maximumMs": 6.72925
+            }
+          },
+          {
+            "sourceSecond": 2,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 48.238699999999994,
+              "medianMs": 71.34700000000001,
+              "p95Ms": 122.99305,
+              "p99Ms": 142.88582,
+              "maximumMs": 150.984
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6072,
+              "medianMs": 3.2352499999999997,
+              "p95Ms": 3.77345,
+              "p99Ms": 3.79726,
+              "maximumMs": 3.84225
+            }
+          },
+          {
+            "sourceSecond": 3,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 46.85485,
+              "medianMs": 71.418,
+              "p95Ms": 132.29579999999993,
+              "p99Ms": 149.72296,
+              "maximumMs": 161.277
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.60115,
+              "medianMs": 3.22525,
+              "p95Ms": 3.7702999999999998,
+              "p99Ms": 3.7883,
+              "maximumMs": 3.83725
+            }
+          },
+          {
+            "sourceSecond": 4,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 50.90755,
+              "medianMs": 199.1395,
+              "p95Ms": 300.44384999999994,
+              "p99Ms": 318.75486,
+              "maximumMs": 327.981
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6041,
+              "medianMs": 3.25225,
+              "p95Ms": 3.77825,
+              "p99Ms": 3.8144699999999996,
+              "maximumMs": 4.09625
+            }
+          },
+          {
+            "sourceSecond": 5,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 46.8897,
+              "medianMs": 71.5515,
+              "p95Ms": 228.3905999999999,
+              "p99Ms": 260.33688,
+              "maximumMs": 268.308
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.61215,
+              "medianMs": 3.25725,
+              "p95Ms": 3.8004,
+              "p99Ms": 13.990519999999979,
+              "maximumMs": 23.56625
+            }
+          },
+          {
+            "sourceSecond": 6,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.8889,
+              "medianMs": 84.537,
+              "p95Ms": 142.75679999999997,
+              "p99Ms": 154.76656,
+              "maximumMs": 162.743
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.59815,
+              "medianMs": 3.23575,
+              "p95Ms": 3.76735,
+              "p99Ms": 3.78829,
+              "maximumMs": 5.26225
+            }
+          },
+          {
+            "sourceSecond": 7,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 46.5998,
+              "medianMs": 60.051,
+              "p95Ms": 200.31149999999994,
+              "p99Ms": 228.27931999999998,
+              "maximumMs": 234.257
+            },
+            "captureToHandoff": {
+              "count": 399,
+              "p05Ms": 2.59315,
+              "medianMs": 3.14725,
+              "p95Ms": 3.76635,
+              "p99Ms": 3.79331,
+              "maximumMs": 3.82325
+            }
+          },
+          {
+            "sourceSecond": 8,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 136.1001,
+              "medianMs": 211.23399999999998,
+              "p95Ms": 266.7742,
+              "p99Ms": 280.31033,
+              "maximumMs": 285.65
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6002,
+              "medianMs": 3.21875,
+              "p95Ms": 3.77225,
+              "p99Ms": 3.79438,
+              "maximumMs": 3.90025
+            }
+          },
+          {
+            "sourceSecond": 9,
+            "afterHandoff": {
+              "count": 379,
+              "p05Ms": 124.18,
+              "medianMs": 321.61,
+              "p95Ms": 1189.6915999999999,
+              "p99Ms": 1227.4860399999998,
+              "maximumMs": 1248.05
+            },
+            "captureToHandoff": {
+              "count": 379,
+              "p05Ms": 2.60105,
+              "medianMs": 3.23925,
+              "p95Ms": 3.76845,
+              "p99Ms": 3.8004700000000002,
+              "maximumMs": 3.84825
+            }
+          },
+          {
+            "sourceSecond": 10,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 1153.08835,
+              "medianMs": 1301.483,
+              "p95Ms": 1402.4546,
+              "p99Ms": 1417.48335,
+              "maximumMs": 1430.694
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.59715,
+              "medianMs": 3.23475,
+              "p95Ms": 3.7703499999999996,
+              "p99Ms": 3.80232,
+              "maximumMs": 5.03925
+            }
+          },
+          {
+            "sourceSecond": 11,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 1394.85585,
+              "medianMs": 1459.204,
+              "p95Ms": 1524.0121000000001,
+              "p99Ms": 1545.7447300000001,
+              "maximumMs": 1556.304
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6162,
+              "medianMs": 3.2517500000000004,
+              "p95Ms": 3.79325,
+              "p99Ms": 3.857779999999984,
+              "maximumMs": 11.38225
+            }
+          },
+          {
+            "sourceSecond": 12,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 1151.9279,
+              "medianMs": 1317.0855000000001,
+              "p95Ms": 1412.1210500000002,
+              "p99Ms": 1424.7038,
+              "maximumMs": 1428.679
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5982000000000003,
+              "medianMs": 3.2032499999999997,
+              "p95Ms": 3.7693499999999998,
+              "p99Ms": 3.79127,
+              "maximumMs": 3.82525
+            }
+          },
+          {
+            "sourceSecond": 13,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 866.78475,
+              "medianMs": 1008.7635,
+              "p95Ms": 1186.0613999999998,
+              "p99Ms": 1209.40979,
+              "maximumMs": 1214.745
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5992,
+              "medianMs": 3.19275,
+              "p95Ms": 3.7702999999999998,
+              "p99Ms": 3.79925,
+              "maximumMs": 3.82125
+            }
+          },
+          {
+            "sourceSecond": 14,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 425.52340000000004,
+              "medianMs": 679.0685000000001,
+              "p95Ms": 836.6615999999999,
+              "p99Ms": 865.71308,
+              "maximumMs": 876.248
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6002,
+              "medianMs": 3.22825,
+              "p95Ms": 3.7663499999999996,
+              "p99Ms": 3.79726,
+              "maximumMs": 3.81725
+            }
+          },
+          {
+            "sourceSecond": 15,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 49.2096,
+              "medianMs": 120.939,
+              "p95Ms": 382.8584,
+              "p99Ms": 402.60612,
+              "maximumMs": 414.811
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6102000000000003,
+              "medianMs": 3.2407500000000002,
+              "p95Ms": 3.7713,
+              "p99Ms": 3.8033699999999997,
+              "maximumMs": 3.83225
+            }
+          },
+          {
+            "sourceSecond": 16,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 48.4302,
+              "medianMs": 68.266,
+              "p95Ms": 149.76489999999995,
+              "p99Ms": 181.82290999999998,
+              "maximumMs": 189.802
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.60915,
+              "medianMs": 3.2662500000000003,
+              "p95Ms": 3.79425,
+              "p99Ms": 4.04977,
+              "maximumMs": 6.68225
+            }
+          },
+          {
+            "sourceSecond": 17,
+            "afterHandoff": {
+              "count": 396,
+              "p05Ms": 60.722,
+              "medianMs": 115.90899999999999,
+              "p95Ms": 174.39375,
+              "p99Ms": 203.8231,
+              "maximumMs": 213.09
+            },
+            "captureToHandoff": {
+              "count": 360,
+              "p05Ms": 2.6155333435058594,
+              "medianMs": 3.261583343505859,
+              "p95Ms": 4.89948334350586,
+              "p99Ms": 18.695903343505922,
+              "maximumMs": 27.50058334350586
+            }
+          },
+          {
+            "sourceSecond": 18,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 134.3631,
+              "medianMs": 207.751,
+              "p95Ms": 307.10649999999987,
+              "p99Ms": 326.83038999999997,
+              "maximumMs": 334.875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6045333435058593,
+              "medianMs": 3.2340833435058594,
+              "p95Ms": 3.788683343505859,
+              "p99Ms": 4.230753343505859,
+              "maximumMs": 6.243583343505859
+            }
+          },
+          {
+            "sourceSecond": 19,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 293.3149625,
+              "medianMs": 381.773375,
+              "p95Ms": 463.7276,
+              "p99Ms": 485.27153,
+              "maximumMs": 492.511
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6125333435058593,
+              "medianMs": 3.2510833435058593,
+              "p95Ms": 3.822633343505859,
+              "p99Ms": 4.543003343505859,
+              "maximumMs": 6.750583343505859
+            }
+          },
+          {
+            "sourceSecond": 20,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 51.03745,
+              "medianMs": 98.86975,
+              "p95Ms": 253.46474999999995,
+              "p99Ms": 285.47060999999997,
+              "maximumMs": 290.90975
+            },
+            "captureToHandoff": {
+              "count": 399,
+              "p05Ms": 2.6073833435058593,
+              "medianMs": 3.237583343505859,
+              "p95Ms": 3.7849833435058593,
+              "p99Ms": 3.8653633435058588,
+              "maximumMs": 5.59258334350586
+            }
+          },
+          {
+            "sourceSecond": 21,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.4151,
+              "medianMs": 81.79275,
+              "p95Ms": 121.48229999999994,
+              "p99Ms": 133.31072,
+              "maximumMs": 140.08675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6025333435058595,
+              "medianMs": 3.2305833435058595,
+              "p95Ms": 3.7847833435058593,
+              "p99Ms": 3.8335933435058593,
+              "maximumMs": 3.9585833435058593
+            }
+          },
+          {
+            "sourceSecond": 22,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 49.56525,
+              "medianMs": 81.55125,
+              "p95Ms": 152.92844999999997,
+              "p99Ms": 163.58525999999998,
+              "maximumMs": 168.68075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.598483343505859,
+              "medianMs": 3.1855833435058596,
+              "p95Ms": 3.7806333435058592,
+              "p99Ms": 3.829613343505859,
+              "maximumMs": 4.364583343505859
+            }
+          },
+          {
+            "sourceSecond": 23,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 50.29600000000001,
+              "medianMs": 97.85925,
+              "p95Ms": 161.61669999999998,
+              "p99Ms": 175.35404,
+              "maximumMs": 179.62475
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6055833435058595,
+              "medianMs": 3.2325833435058593,
+              "p95Ms": 3.8026833435058593,
+              "p99Ms": 5.110673343505844,
+              "maximumMs": 11.558583343505859
+            }
+          },
+          {
+            "sourceSecond": 24,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.10385,
+              "medianMs": 94.71475000000001,
+              "p95Ms": 159.16879999999998,
+              "p99Ms": 177.41420999999997,
+              "maximumMs": 185.42675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5995833435058593,
+              "medianMs": 3.2255833435058596,
+              "p95Ms": 3.777733343505859,
+              "p99Ms": 3.8076333435058594,
+              "maximumMs": 5.4725833435058595
+            }
+          },
+          {
+            "sourceSecond": 25,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.2911,
+              "medianMs": 64.40425,
+              "p95Ms": 109.70024999999995,
+              "p99Ms": 116.29799999999997,
+              "maximumMs": 124.10275
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5995333435058594,
+              "medianMs": 3.2255833435058596,
+              "p95Ms": 3.774733343505859,
+              "p99Ms": 3.8045933435058594,
+              "maximumMs": 3.8475833435058595
+            }
+          },
+          {
+            "sourceSecond": 26,
+            "afterHandoff": {
+              "count": 399,
+              "p05Ms": 47.02075,
+              "medianMs": 60.11375,
+              "p95Ms": 127.4907499999999,
+              "p99Ms": 165.77695,
+              "maximumMs": 174.87775
+            },
+            "captureToHandoff": {
+              "count": 399,
+              "p05Ms": 2.5943833435058594,
+              "medianMs": 3.217583343505859,
+              "p95Ms": 3.7715833435058594,
+              "p99Ms": 3.789783343505859,
+              "maximumMs": 3.8195833435058595
+            }
+          },
+          {
+            "sourceSecond": 27,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 54.96385,
+              "medianMs": 124.25825,
+              "p95Ms": 214.79414999999997,
+              "p99Ms": 232.27448,
+              "maximumMs": 240.29175
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5945333435058595,
+              "medianMs": 3.1855833435058596,
+              "p95Ms": 3.768633343505859,
+              "p99Ms": 3.7916533435058595,
+              "maximumMs": 3.983583343505859
+            }
+          },
+          {
+            "sourceSecond": 28,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 49.5563,
+              "medianMs": 116.18625,
+              "p95Ms": 192.12359999999998,
+              "p99Ms": 206.47202,
+              "maximumMs": 215.79075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5975833435058595,
+              "medianMs": 3.228083343505859,
+              "p95Ms": 3.775683343505859,
+              "p99Ms": 3.7975933435058593,
+              "maximumMs": 4.106583343505859
+            }
+          },
+          {
+            "sourceSecond": 29,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 48.39755,
+              "medianMs": 82.28025,
+              "p95Ms": 129.65685,
+              "p99Ms": 137.59945,
+              "maximumMs": 141.53275
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5985833435058594,
+              "medianMs": 3.234583343505859,
+              "p95Ms": 3.7855833435058592,
+              "p99Ms": 3.8146233435058594,
+              "maximumMs": 5.080583343505859
+            }
+          },
+          {
+            "sourceSecond": 30,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 49.612950000000005,
+              "medianMs": 78.96725,
+              "p95Ms": 120.58124999999994,
+              "p99Ms": 142.79187999999996,
+              "maximumMs": 152.09675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5975833435058595,
+              "medianMs": 3.2465833435058595,
+              "p95Ms": 3.8126333435058593,
+              "p99Ms": 5.1704233435058375,
+              "maximumMs": 14.15758334350586
+            }
+          },
+          {
+            "sourceSecond": 31,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.370200000000004,
+              "medianMs": 77.32275,
+              "p95Ms": 114.26514999999993,
+              "p99Ms": 126.23413999999998,
+              "maximumMs": 134.13675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5905833435058594,
+              "medianMs": 3.1795833435058594,
+              "p95Ms": 3.7705833435058596,
+              "p99Ms": 3.816803343505859,
+              "maximumMs": 6.394583343505859
+            }
+          },
+          {
+            "sourceSecond": 32,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.2943,
+              "medianMs": 73.66075000000001,
+              "p95Ms": 138.84109999999998,
+              "p99Ms": 156.31313,
+              "maximumMs": 165.62575
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5925333435058593,
+              "medianMs": 3.2345833435058595,
+              "p95Ms": 3.7836333435058593,
+              "p99Ms": 10.21045334350585,
+              "maximumMs": 17.59358334350586
+            }
+          },
+          {
+            "sourceSecond": 33,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 47.89345,
+              "medianMs": 69.06125,
+              "p95Ms": 113.58915,
+              "p99Ms": 125.93547999999998,
+              "maximumMs": 138.70075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.594483343505859,
+              "medianMs": 3.191083343505859,
+              "p95Ms": 3.7745833435058596,
+              "p99Ms": 3.808823343505859,
+              "maximumMs": 5.977583343505859
+            }
+          },
+          {
+            "sourceSecond": 34,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 50.76795,
+              "medianMs": 170.88475,
+              "p95Ms": 273.86909999999995,
+              "p99Ms": 290.67007,
+              "maximumMs": 297.24675
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5895333435058596,
+              "medianMs": 3.228083343505859,
+              "p95Ms": 3.7705833435058596,
+              "p99Ms": 3.797813343505859,
+              "maximumMs": 4.0895833435058595
+            }
+          },
+          {
+            "sourceSecond": 35,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 51.2181,
+              "medianMs": 80.28975,
+              "p95Ms": 155.15684999999996,
+              "p99Ms": 172.20587999999998,
+              "maximumMs": 178.70075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.600583343505859,
+              "medianMs": 3.202583343505859,
+              "p95Ms": 3.7886333435058592,
+              "p99Ms": 3.965233343505859,
+              "maximumMs": 6.7545833435058595
+            }
+          },
+          {
+            "sourceSecond": 36,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 48.3294,
+              "medianMs": 72.16375,
+              "p95Ms": 109.54125,
+              "p99Ms": 120.25456999999997,
+              "maximumMs": 124.89975
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.5955333435058594,
+              "medianMs": 3.2345833435058595,
+              "p95Ms": 3.7846333435058592,
+              "p99Ms": 9.206353343505842,
+              "maximumMs": 13.302583343505859
+            }
+          },
+          {
+            "sourceSecond": 37,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.124249999999996,
+              "medianMs": 85.27175,
+              "p95Ms": 130.76725,
+              "p99Ms": 141.6300999999998,
+              "maximumMs": 168.30475
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6035333435058594,
+              "medianMs": 3.2405833435058593,
+              "p95Ms": 3.798983343505859,
+              "p99Ms": 5.97732334350585,
+              "maximumMs": 10.751583343505859
+            }
+          },
+          {
+            "sourceSecond": 38,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 52.02385,
+              "medianMs": 139.97175,
+              "p95Ms": 220.48629999999994,
+              "p99Ms": 235.13863999999998,
+              "maximumMs": 244.06875
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.596583343505859,
+              "medianMs": 3.2370833435058595,
+              "p95Ms": 3.779683343505859,
+              "p99Ms": 3.825633343505859,
+              "maximumMs": 7.43358334350586
+            }
+          },
+          {
+            "sourceSecond": 39,
+            "afterHandoff": {
+              "count": 400,
+              "p05Ms": 54.44885,
+              "medianMs": 195.52175,
+              "p95Ms": 275.0705,
+              "p99Ms": 291.13023000000004,
+              "maximumMs": 296.29075
+            },
+            "captureToHandoff": {
+              "count": 400,
+              "p05Ms": 2.6045333435058593,
+              "medianMs": 3.2450833435058595,
+              "p95Ms": 3.7876333435058593,
+              "p99Ms": 4.595413343505857,
+              "maximumMs": 9.01858334350586
+            }
+          }
+        ],
+        "scope": "Same encoded packet matched by source/RTPtimestamp and sequence. Actual CoreAudio source-slot time to native handoff, then native call return to JS worker receipt. Same-host calibrated clocks; after-handoff includes library queues, network, ownedTURNshaper and worker dispatch. Not pure network, DAC/acoustic, geographically remote-device or heard-quality latency. Two audio copies RTP+datachannel were sent for comparison. Unreceived-by-end is not attributed packet loss. Source mapping excludes clock gaps/anchor edges, invalid source-clock spans and invalid capture ages; those do not invalidate the independent handoff/receipt bridge. Codec lookahead is reported separately.",
+        "codecLookaheadFrames": 120
+      },
+      "route": {
+        "localKind": "relay",
+        "remoteKind": "relay",
+        "protocol": "udp",
+        "roundTripMs": 105
+      },
+      "relayRoomEnded": true,
+      "sourceFormat": {
+        "channels": 2,
+        "deviceChannels": 64,
+        "qaActualInputFrames": 64,
+        "qaDirectInput": true,
+        "qaInjectedMusic": false,
+        "qaOriginalInputFrames": 192,
+        "qaOwnedCaptureThread": false,
+        "qaReferenceFrames": 0,
+        "qaRequestedInputFrames": 64,
+        "qaWriterComputationTicks": 0,
+        "qaWriterConstraintTicks": 0,
+        "qaWriterPeriodTicks": 0,
+        "qaWriterRealtime": false,
+        "sampleRate": 48000
+      }
+    }
+  ],
+  "listening": {
+    "rows": [
+      {
+        "stimulus": "piano",
+        "files": [
+          {
+            "kind": "a1",
+            "label": "A1 \u00b7 Bisherige Einstellung",
+            "file": "qa-native-r1818-piano-a1.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-a1.wav",
+            "seconds": 15,
+            "channels": 1,
+            "pcmBits": 16,
+            "gain": 1,
+            "peak": 1.0,
+            "nearFullScaleSamples": 384,
+            "audioAmplitudeAcceptance": "failed-near-full-scale",
+            "captureFirstFrame": 1116466,
+            "sha256": "5000846a35f67d9949870a67ed8631ea39aa1182dfd667f1ca2324a83e0a7b45"
+          },
+          {
+            "kind": "b1",
+            "label": "B1 \u00b7 20 ms Paketlebensdauer",
+            "file": "qa-native-r1818-piano-b1.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-b1.wav",
+            "seconds": 15,
+            "channels": 1,
+            "pcmBits": 16,
+            "gain": 1,
+            "peak": 1.0,
+            "nearFullScaleSamples": 5154,
+            "audioAmplitudeAcceptance": "failed-near-full-scale",
+            "captureFirstFrame": 832858,
+            "sha256": "95e4c68dffed7b0e2043ddf58bfb08f8ee257b3e27b93da997ad0bc085f23fed"
+          },
+          {
+            "kind": "b2",
+            "label": "B2 \u00b7 20 ms Paketlebensdauer",
+            "file": "qa-native-r1818-piano-b2.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-b2.wav",
+            "seconds": 15,
+            "channels": 1,
+            "pcmBits": 16,
+            "gain": 1,
+            "peak": 1.0,
+            "nearFullScaleSamples": 2620,
+            "audioAmplitudeAcceptance": "failed-near-full-scale",
+            "captureFirstFrame": 806946,
+            "sha256": "6bf866856b6d7728487aeaf2cc57a1296cf2a0ebbbb7587b250886ae577f22da"
+          },
+          {
+            "kind": "a2",
+            "label": "A2 \u00b7 Bisherige Einstellung",
+            "file": "qa-native-r1818-piano-a2.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-a2.wav",
+            "seconds": 15,
+            "channels": 1,
+            "pcmBits": 16,
+            "gain": 1,
+            "peak": 1.0,
+            "nearFullScaleSamples": 372,
+            "audioAmplitudeAcceptance": "failed-near-full-scale",
+            "captureFirstFrame": 702324,
+            "sha256": "949f957b1f155c14a6521b2664ed61ab999b5934e622fd820f906b76a6f18684"
+          }
+        ]
+      }
+    ],
+    "initialExportRejection": "Inherited<.99peak gate rejected the captures. That amplitude failure is retained, not waived. These explicitly labelled raw failure copies fit PCM16 without additional clipping and let the faults be heard. No audio-quality acceptance.",
+    "scope": "Four separate sequential actualTURN A/B/B/A trials; same owned source file, different live arrival schedules/source phases. Fixed direct-phase+500ms15s receive windows with continuous capture clocks. Mono/PCM16 conversion only, gain1,no normalization or post repair. Captures already reach full scale; B2source clock anomaly remains disclosed."
+  },
+  "interpretation": [
+    "B post-handoff medians55/63ms vs A103/140ms favor20ms lifetime in this finite series; live conditions vary and four runs are not a reliability percentage.",
+    "Tail result remains mixed: Bp9578/986ms vs A584/1309ms.20ms SCTP lifetime is not a20ms Internet-delivery limit and does not remove all long tails.",
+    "B2has two invalid source-clock spans; unchanged strict source-clock gate excludes those mappings. Independent native-handoff/worker-epoch timing is valid. Initial combined-analysis rejection retained, no recapture used to hide it.",
+    "Output still has large missing-original/zero-output intervals. All four raw hearing windows reach full scale despite source peak0.24; captured peaks are failure evidence, not accepted quality. No normalization/repair applied after recording.",
+    "More near-full-scale samples inB can reflect more recovered/played audio as well as decoder recovery artifacts; this alone does not establish a new TTL-induced amplitude fault. Proper codec/mixer continuity must be checked before integration.",
+    "All four rooms ended; retirement acknowledgements observed for both flows in all four."
+  ],
+  "decision": "Retain20ms lifetime as the preferred private transport candidate, but do not enable in released app. Before integration verify no-added-impairment audio and investigate source/decoder recovery peak behavior using existing raw packets and captures; preserve actual OpusPLC/browser fallback. Do not run arbitrary TTL/RTO sweeps.",
+  "productChanged": false,
+  "manualInputNeeded": false,
+  "verificationStatus": "Scoped timing/serialization/playback/download checks complete; amplitude/audio quality failed and production integration not accepted.",
+  "publicPlayback": {
+    "passed": true,
+    "rows": [
+      {
+        "id": "piano-a1",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-b1",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-b2",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-a2",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      }
+    ],
+    "singlePlayerVerified": true,
+    "allStopped": true,
+    "silentSink": true,
+    "scope": "Actual public WAV media decode, controls/progress/seek/end, single-player policy. Inaudible validation, not human listening or cross-browser acceptance.",
+    "downloads": [
+      {
+        "file": "qa-native-r1818-piano-a1.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1818-piano-b1.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1818-piano-b2.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1818-piano-a2.wav",
+        "savedBytes": 1440044,
+        "sha256Equal": true
+      }
+    ],
+    "actualBrowserDownloadsVerified": true,
+    "verifiedDownloadCopiesRemoved": true
+  },
+  "publicFileChecks": [
+    {
+      "file": "qa-native-r1818-piano-a1.wav",
+      "bytes": 1440044,
+      "sha256Equal": true,
+      "mime": "audio/wav",
+      "range206": true
+    },
+    {
+      "file": "qa-native-r1818-piano-b1.wav",
+      "bytes": 1440044,
+      "sha256Equal": true,
+      "mime": "audio/wav",
+      "range206": true
+    },
+    {
+      "file": "qa-native-r1818-piano-b2.wav",
+      "bytes": 1440044,
+      "sha256Equal": true,
+      "mime": "audio/wav",
+      "range206": true
+    },
+    {
+      "file": "qa-native-r1818-piano-a2.wav",
+      "bytes": 1440044,
+      "sha256Equal": true,
+      "mime": "audio/wav",
+      "range206": true
+    }
+  ],
+  "nonQaSourceSyntaxPassed": true,
+  "softwareTests": 32,
+  "analyzerSelfTest": {
+    "passed": true,
+    "sameClockOffsetVerified": true,
+    "driftRejected": true,
+    "sampleMicrosecondUnitsVerified": true
+  },
+  "nextStep": "Use the existing captured rawOpus packets to isolate the full-scale peak behavior before another network trial; compare complete sequence vs controlled gaps with the actual browser decoder and existing native OpusPLC. TTL20 remains the private transport candidate, not production."
+}

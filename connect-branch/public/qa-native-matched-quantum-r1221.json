@@ -1,0 +1,164 @@
+{
+  "revision": "r1221",
+  "date": "2026-11-03",
+  "stage": "Private QA signal producer only; no product update",
+  "result": "Matched source/capture callback size removes repeated marker frames in these trials but does not establish stable64/128-frame capture under stress",
+  "accepted": false,
+  "decision": "Use matched source/capture periods for future quantum experiments. Do not attribute all signal failures to capture: repeated64 trial includes independently observed source interruption. Stop the JavaScript-only consumer comparison and check the actual native encoder path.",
+  "trials": [
+    {
+      "name": "64.stdout.txt",
+      "runId": "04fd88f0-978c-4cab-9150-614369bb6aad",
+      "strictPassed": false,
+      "sourceQuantum": 64,
+      "captureQuantum": [
+        64
+      ],
+      "receivedFrames": 384000,
+      "matchedFrames": 383872,
+      "warmupFrames": 128,
+      "warmupMs": 2.6666666666666665,
+      "invalidSamplesAfterFirstMarker": 0,
+      "droppedBlocks": 0,
+      "markerGaps": 0,
+      "repeatedMarkerFrames": 0,
+      "sourceObservations": 6492,
+      "sourceObservationOverflow": 0,
+      "sourceInvalid": 5,
+      "maximumSourceTimestampGapMs": 4.916666666666667,
+      "badCapturePackets": 0,
+      "exactTimestampControlMatches": 0,
+      "bothInvalidAtSameTimestamp": 0,
+      "missingControlForBadPackets": 0,
+      "sourceRestored": true,
+      "nativeClosed": {
+        "code": 0,
+        "signal": null
+      },
+      "hashes": {
+        "producerBinary": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "privateInputHelper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "captureParser": "ef8028316fbcbc33d93a1f9cd4b8557edaf9b73b60fe7707bd05f1a90a483c33",
+        "markerChecker": "5c4cb1968323a047450f5d74c68d66cf8ed8b3cd3fa5bf517f5158fd87047fbc",
+        "harness": "14a7f99ea78a4e60c67a7481648514be6d7a99c70a500d24f61c403eb2dbe405"
+      }
+    },
+    {
+      "name": "control512.stdout.txt",
+      "runId": "aaf6c4a3-54a5-45a9-8632-b50e27eca790",
+      "strictPassed": false,
+      "sourceQuantum": 512,
+      "captureQuantum": [
+        64
+      ],
+      "receivedFrames": 384000,
+      "matchedFrames": 381568,
+      "warmupFrames": 0,
+      "warmupMs": 0.0,
+      "invalidSamplesAfterFirstMarker": 4572,
+      "droppedBlocks": 64,
+      "markerGaps": 42708,
+      "repeatedMarkerFrames": 33788,
+      "sourceObservations": 912,
+      "sourceObservationOverflow": 0,
+      "sourceInvalid": 13,
+      "maximumSourceTimestampGapMs": 274.25,
+      "badCapturePackets": 38,
+      "exactTimestampControlMatches": 0,
+      "bothInvalidAtSameTimestamp": 0,
+      "missingControlForBadPackets": 38,
+      "sourceRestored": true,
+      "nativeClosed": {
+        "code": 0,
+        "signal": null
+      },
+      "hashes": {
+        "producerBinary": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "privateInputHelper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "captureParser": "ef8028316fbcbc33d93a1f9cd4b8557edaf9b73b60fe7707bd05f1a90a483c33",
+        "markerChecker": "5c4cb1968323a047450f5d74c68d66cf8ed8b3cd3fa5bf517f5158fd87047fbc",
+        "harness": "91e73cfc896b272e6f4f8f7c65bbbbfa247da57e3d1a52c91a7615a4a59b33a8"
+      }
+    },
+    {
+      "name": "64-repeat.stdout.txt",
+      "runId": "5d7b811e-5752-4979-bb0b-afe03d46ef8a",
+      "strictPassed": false,
+      "sourceQuantum": 64,
+      "captureQuantum": [
+        64
+      ],
+      "receivedFrames": 384000,
+      "matchedFrames": 383232,
+      "warmupFrames": 0,
+      "warmupMs": 0.0,
+      "invalidSamplesAfterFirstMarker": 1302,
+      "droppedBlocks": 33,
+      "markerGaps": 2816,
+      "repeatedMarkerFrames": 0,
+      "sourceObservations": 7953,
+      "sourceObservationOverflow": 0,
+      "sourceInvalid": 14,
+      "maximumSourceTimestampGapMs": 307.25,
+      "badCapturePackets": 12,
+      "exactTimestampControlMatches": 1,
+      "bothInvalidAtSameTimestamp": 1,
+      "missingControlForBadPackets": 11,
+      "sourceRestored": true,
+      "nativeClosed": {
+        "code": 0,
+        "signal": null
+      },
+      "hashes": {
+        "producerBinary": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "privateInputHelper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "captureParser": "ef8028316fbcbc33d93a1f9cd4b8557edaf9b73b60fe7707bd05f1a90a483c33",
+        "markerChecker": "5c4cb1968323a047450f5d74c68d66cf8ed8b3cd3fa5bf517f5158fd87047fbc",
+        "harness": "91e73cfc896b272e6f4f8f7c65bbbbfa247da57e3d1a52c91a7615a4a59b33a8"
+      }
+    },
+    {
+      "name": "128.stdout.txt",
+      "runId": "93a1d003-73b4-41a9-976f-9f8cbf6b1f8c",
+      "strictPassed": false,
+      "sourceQuantum": 128,
+      "captureQuantum": [
+        128
+      ],
+      "receivedFrames": 384000,
+      "matchedFrames": 381824,
+      "warmupFrames": 384,
+      "warmupMs": 8.0,
+      "invalidSamplesAfterFirstMarker": 2972,
+      "droppedBlocks": 0,
+      "markerGaps": 1924,
+      "repeatedMarkerFrames": 0,
+      "sourceObservations": 3499,
+      "sourceObservationOverflow": 0,
+      "sourceInvalid": 16,
+      "maximumSourceTimestampGapMs": 220.91666666666666,
+      "badCapturePackets": 14,
+      "exactTimestampControlMatches": 1,
+      "bothInvalidAtSameTimestamp": 1,
+      "missingControlForBadPackets": 13,
+      "sourceRestored": true,
+      "nativeClosed": {
+        "code": 0,
+        "signal": null
+      },
+      "hashes": {
+        "producerBinary": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "privateInputHelper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "captureParser": "ef8028316fbcbc33d93a1f9cd4b8557edaf9b73b60fe7707bd05f1a90a483c33",
+        "markerChecker": "5c4cb1968323a047450f5d74c68d66cf8ed8b3cd3fa5bf517f5158fd87047fbc",
+        "harness": "91e73cfc896b272e6f4f8f7c65bbbbfa247da57e3d1a52c91a7615a4a59b33a8"
+      }
+    }
+  ],
+  "limits": [
+    "First64 run has2.667ms startup silence then7.9973seconds with no later mismatch/gap/drop; strict full-window gate remains false",
+    "Repeated64 run has one bad block also invalid in same-timestamp source control;11 bad blocks lack exact control coverage",
+    "Different dynamic host conditions and source/capture epochs preclude a universal causal success rate",
+    "No piano, network, receiver or acoustic-latency acceptance"
+  ]
+}

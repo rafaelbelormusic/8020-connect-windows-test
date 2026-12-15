@@ -1,0 +1,95 @@
+{
+  "at": "2026-10-30T23:00:01.634002+00:00",
+  "state": "Published; exact bytes on both public origins verified; actual signed app QA passed and same app restarted normally.",
+  "scope": "Controlled first renderer catalog read failure followed by actual native list read. Not a naturally reproduced backend timeout or acoustic/network audio acceptance.",
+  "software": {
+    "passed": 47,
+    "failed": 0,
+    "skipped": 0,
+    "newRegressionsFailedBeforeFix": 3
+  },
+  "integration": {
+    "events": [
+      {
+        "kind": "catalog-retry-test",
+        "at": 1793401066487,
+        "phase": "intent",
+        "injectedFirstFailure": true
+      },
+      {
+        "kind": "catalog-retry-event",
+        "at": 1793401066562,
+        "phase": "intent",
+        "index": 2,
+        "result": "pending"
+      },
+      {
+        "kind": "catalog-retry-event",
+        "at": 1793401067851,
+        "phase": "confirmed",
+        "index": 2,
+        "result": "ready"
+      },
+      {
+        "kind": "catalog-retry-test",
+        "at": 1793401068851,
+        "phase": "confirmed",
+        "reads": 2,
+        "realReads": 1,
+        "returned": 28,
+        "catalog": 28,
+        "fault": false,
+        "selectionPreserved": true
+      }
+    ],
+    "standardActivity": [
+      {
+        "sequence": 7,
+        "atMs": 5968.100000023842,
+        "kind": "media",
+        "action": "devices",
+        "phase": "intent",
+        "section": "audio",
+        "index": 2,
+        "result": "pending",
+        "actor": 0
+      },
+      {
+        "sequence": 8,
+        "atMs": 7257.200000047684,
+        "kind": "media",
+        "action": "devices",
+        "phase": "confirmed",
+        "section": "audio",
+        "index": 2,
+        "result": "ready",
+        "actor": 0
+      }
+    ],
+    "qaReportSha256": "4de64dd18e1559215ed71d16db43ff57f2acdb7c530c77144595b7efed5d5178",
+    "standardReportSha256": "4695889491aa70861c97af144631fe0675d3d0f132035d1cc76b1df926d10c27",
+    "localMeter": "Pegelprüfung läuft · nur lokal; selected virtual source does not prove physical input sound"
+  },
+  "restart": {
+    "oldMainPid": 25565,
+    "newMainPid": 27735,
+    "singleMain": true,
+    "version": "0.2.3",
+    "permissionsGranted": 4,
+    "permissionsTotal": 4,
+    "originalSelectionsPreserved": true,
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65
+  },
+  "sourceSha256": {
+    "app.js": "90cf880cdfa8b9772c31e5248d2562dbfb98341e3294bc6c14f690acad4ffa54",
+    "native-audio-input.js": "1a9d97f64237440ec89eb62d8f07e04a1dbed1d2e92757d7e1495160957d9c85",
+    "qa-catalog-r287.js": "bf828dade3288fb6b32e45a5e0f5909c2e6020554727eae210fbe6886260400a"
+  },
+  "open": [
+    "Underlying native enumeration timeout cause",
+    "TURN credential renewal and SSL-role failure",
+    "Original Windows/Android to Mac dropout scenario",
+    "HD continuity, physical audio and acoustic latency"
+  ]
+}

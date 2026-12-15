@@ -1,0 +1,35 @@
+{
+  "name": "8020-connect",
+  "version": "0.2.96",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "desktop:dev": "electron .",
+    "desktop:build": "node script/prepare-desktop.mjs && node script/build-native.mjs && electron-builder --config desktop/electron-builder.yml --mac --dir && node script/sign-desktop-dev.mjs --app=\"dist/desktop/mac-arm64/8020 Connect.app\"",
+    "desktop:build:windows": "node script/prepare-desktop.mjs && node script/build-windows-native.mjs && node script/verify-windows-helper.mjs && electron-builder --config desktop/electron-builder.yml --win --x64 --dir",
+    "desktop:direct": "node script/build-direct.mjs",
+    "desktop:release:mac": "node script/build-desktop-release.mjs --mac",
+    "desktop:release:windows": "node script/build-desktop-release.mjs --win"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3",
+    "ws": "8.22.0",
+    "electron-updater": "6.8.11"
+  },
+  "engines": {
+    "node": ">=24.15"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3",
+    "classic-level": "3.0.0",
+    "electron": "45.0.0",
+    "electron-builder": "26.15.3"
+  },
+  "description": "Geschützte Musikräume mit getrenntem PCM- und Sprachmodus",
+  "author": "PAPA RAFA",
+  "main": "desktop/main.cjs"
+}

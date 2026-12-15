@@ -1,0 +1,35 @@
+{
+  "revision": "r1236",
+  "checkedAt": "2026-11-03T23:06:28.165469+00:00",
+  "status": "private-candidate-socket-priority-confirmed-no-latency-acceptance",
+  "trials": [
+    {
+      "variant": "original",
+      "socketPackets": 80,
+      "ipTos": 144,
+      "dscp": 36,
+      "rtpPacketsSentAndDecoded": 800,
+      "wrongFingerprintRejected": true
+    },
+    {
+      "variant": "fixed",
+      "socketPackets": 80,
+      "ipTos": 184,
+      "dscp": 46,
+      "rtpPacketsSentAndDecoded": 800,
+      "wrongFingerprintRejected": true
+    }
+  ],
+  "scope": "Actual own IPv4 RTP socket options immediately before libc sendto in native loopback DTLS/SRTP, not wire/NIC or Internet treatment. No device/speaker opened. No packet payload or peer addresses stored by socket observer.",
+  "finding": "Actual packet copy fix changes own audio socket DSCP36 to46, all80 observed packets per variant. Actual original and corrected paths each decode800packets and reject wrong fingerprint.",
+  "remoteEvidence": "Earlier r1235 actual VPS header samples remain ingress0/egress36 before and after. These observations do not identify where marking changes after socket readback, or prove a latency/quality benefit.",
+  "restoration": {
+    "fixedSourceRestored": true,
+    "observerOptionOff": true,
+    "normalSourceBinaryHasNoObserverSymbol": true,
+    "restoredRegressionPassed": true
+  },
+  "productRuntimeChanged": false,
+  "installedVersionUnchanged": "0.2.5",
+  "decision": "Retain exact source-copy correction privately. Stop unchanged priority probes: no demonstrated latency benefit on current Internet route. Next move measured async sender into existing feature-gated native application capture service, preserving normal default/fallback and actual device/source ownership; test real utility/local PCM/recording and native receiver rather than rebuilding completed components."
+}

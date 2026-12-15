@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/shiguredo-webrtc-build/webrtc-build/releases/download/m157.8103.4.0/webrtc.macos_arm64.tar.gz",
+  "sha256": "be46ce0351da021ba5c26e009a9c28295554b4fa013437fe90c3cfbd1f196e47",
+  "version": "m157.8103.4.0",
+  "expandedBytes": 1277275696,
+  "archiveMembers": 40872,
+  "safeInternalLinks": 12,
+  "scope": "private QA only; no product install",
+  "revision": "r260",
+  "at": "2026-10-30T05:20:20.125570+00:00",
+  "status": "Native C++ SDK preparation only; no receiving, playout or product acceptance",
+  "host": {
+    "os": "macOS 14.5",
+    "architecture": "arm64",
+    "compiler": "AppleClang 16.0.0",
+    "sdk": "MacOSX15.2",
+    "deploymentTarget": "14.0"
+  },
+  "webrtcCommit": "95554e4a0c5c343fdc989387d9d0ce18e2a2294b",
+  "build": {
+    "cmake": true,
+    "serial": true,
+    "exitCode": 0
+  },
+  "softwareTest": {
+    "dummyDeviceLifecyclePasses": 2,
+    "exitCode": 0
+  },
+  "nativeDeviceEnumeration": {
+    "platformDeviceLifecyclePasses": 2,
+    "outputCount": 28,
+    "captureStarted": false,
+    "playoutStarted": false,
+    "exitCode": 0
+  },
+  "limits": [
+    "No network session or received audio",
+    "No CoreAudio playout or measured latency",
+    "No product integration or installation",
+    "Package is macOS arm64 only; other platforms remain open"
+  ],
+  "next": "Native PeerConnection using existing signaling and pull-driven native audio device playout; compare actual music and stress cases.",
+  "privateEvidenceHashes": {
+    "self-test.log": "3c244a73c976e6bc6dd01c052bc45a7f34bbdc4bfdfe36a500c2ee7ce780548e",
+    "cmake.log": "d46b7edbc380a06bd4a8387ac5d9656c51e3efd83b3316d01f8a9075d16b2ad3",
+    "cmake-output-list.log": "091b09fdf3b88b56c3b4ce602c04e4bc4f88d356d2caff485a52692600bc6ac3"
+  }
+}

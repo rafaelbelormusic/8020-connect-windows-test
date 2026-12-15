@@ -1,0 +1,42 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "files": [
+        {
+          "kind": "rtp",
+          "label": "Bisherige Erholung",
+          "file": "qa-native-r1815-piano-rtp.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1815-piano-rtp.wav",
+          "seconds": 15,
+          "sourceFrames": [
+            48000,
+            768000
+          ],
+          "gain": 1,
+          "channels": 2,
+          "pcmBits": 16,
+          "peak": 0.6518445611000061,
+          "sha256": "5fedef33a5221dd5f0f78c2e7a0b03757c5778d2d4b1d7b35076f5d8855c8990"
+        },
+        {
+          "kind": "direct",
+          "label": "Neue Erholung",
+          "file": "qa-native-r1815-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1815-piano-direct.wav",
+          "seconds": 15,
+          "sourceFrames": [
+            48000,
+            768000
+          ],
+          "gain": 1,
+          "channels": 2,
+          "pcmBits": 16,
+          "peak": 0.7834221720695496,
+          "sha256": "5b7541b27d3d835d6b6352bb36b7da2d46ae4ca852cae74d51b51bd2e7e48a9c"
+        }
+      ]
+    }
+  ],
+  "scope": "Identical actual raw arrival trace and codec payloads, existing native Opus decoder, ideal64-sample output clock, fixed10msreserve, same exact1\u201316s modeled-time window. Same built-in sum limiter, only PCM16 conversion after replay, no normalization. No devices opened and no live/acoustic latency or subjective sound-quality acceptance. New recovery is rejected for excessive resets/latency tradeoff."
+}

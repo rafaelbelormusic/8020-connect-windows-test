@@ -1,0 +1,45 @@
+{
+  "referenceSeries": [
+    "r1815"
+  ],
+  "rows": [
+    {
+      "stimulus": "piano",
+      "files": [
+        {
+          "kind": "rtp",
+          "label": "Bisheriges sofortiges Aufholen",
+          "file": "qa-native-r1815-piano-rtp.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1815-piano-rtp.wav",
+          "seconds": 15,
+          "sourceFrames": [
+            48000,
+            768000
+          ],
+          "gain": 1,
+          "channels": 2,
+          "pcmBits": 16,
+          "peak": 0.6518445611000061,
+          "sha256": "5fedef33a5221dd5f0f78c2e7a0b03757c5778d2d4b1d7b35076f5d8855c8990"
+        },
+        {
+          "kind": "direct",
+          "label": "Aufholen erst nach40ms",
+          "file": "qa-native-r1816-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1816-piano-direct.wav",
+          "seconds": 15,
+          "sourceFrames": [
+            48000,
+            768000
+          ],
+          "gain": 1,
+          "channels": 2,
+          "pcmBits": 16,
+          "peak": 0.3789043128490448,
+          "sha256": "999eb85b5bc04149afc94c70b0d00d57653a089a53e5a05a23f2d17fb6be0eac"
+        }
+      ]
+    }
+  ],
+  "scope": "Same exact r1815recorded raw Opus/arrivals, ideal64sample output clock,10msreserve, actual native OpusPLC. Same1\u201316s modeled-time crop, existing sum limiter, PCM16conversion only. Baseline reused byte-identical existing public artifact; no new baseline copy. No live device/acoustic latency or human quality acceptance."
+}

@@ -1,0 +1,3372 @@
+{
+  "accepted": false,
+  "normalAppChanged": true,
+  "stage": "Private native direct/RTP integration including mono and mixed guests passed; actual Firefox device enumeration and Safari automation remain unresolved.",
+  "componentTests": {
+    "continuousStereoAndMixer": 37,
+    "sourceLifecycleAndAppBridge": 112,
+    "note": "Overlapping existing tests; do not sum these as independent end-to-end cases."
+  },
+  "nativeComponent": "Actual packaged service captures ownVirtual10 stereo in64-frame blocks and retires normally, with and without local PCM, in isolated utility preflight.",
+  "failedTrials": [
+    "0bc58bae-d027-42b4-93d6-faf6410969fa",
+    "27f9b09e-f458-4e38-b7e4-93372621329e",
+    "287c7a01-4482-4367-9dd9-e051c23bcb03",
+    "7048eaa4-dd60-49b9-9377-7a8aa70603cd",
+    "717a1f7c-bee4-4796-ac27-ff78826b10b4",
+    "abedf771-a4c0-40f4-8a17-d94c0d7faf0a",
+    "c46b1d7a-dda1-4c7a-a001-5a4cee033c33",
+    "c4ea50e2-311d-4d2f-8387-915d330df11b"
+  ],
+  "next": "Inspect and reuse existing native receive/output pipeline for lower same-Mac software floor, then original Firefox/Safari and physical-device qualification. Do not rerun unchanged output-hint/CPU/direct-route comparisons.",
+  "resources": "Both gain and fallback controllers exited0; all corresponding QA room servers confirmed relayRoomEnded=true. Stable distributed app remains unchanged by these audio experiments.",
+  "integrationPassed": true,
+  "productionReady": false,
+  "successfulTrials": [
+    "3d709e99-251e-4dfa-8c94-5483086231a2",
+    "96412d88-a47b-4fa1-8e90-ec40c728f4bb"
+  ],
+  "publicEvidence": "https://connect.8020musicschool.com/qa-results/native-app-direct-r1830.json",
+  "cleanup": {
+    "logicalBytes": 8231994,
+    "freeBefore": 60016631808,
+    "freeAfter": 60027588608
+  },
+  "recordingAba": {
+    "scope": "Same connected peer/source/codec/buffer and relay/UDP route. Three10s windows: recording off/on/off. No imposed network/CPU stress. Counters observed asynchronously; exact counts and denominators retained. Output stream independently captured for all3windows.",
+    "phases": [
+      {
+        "label": "recording-off-before",
+        "counters": {
+          "frames": 478688,
+          "uncoveredFrames": 176,
+          "concealedFrames": 1136,
+          "catchUpEvents": 0,
+          "catchUpFrames": 0
+        },
+        "totalScoredFrames": 480000,
+        "uncoveredMs": 3.6666666666666665,
+        "uncoveredPercentOfTotal": 0.03666666666666667,
+        "actualOutputValues": 971136,
+        "actualOutputRms": 0.04283474697170257
+      },
+      {
+        "label": "recording-on",
+        "counters": {
+          "frames": 465240,
+          "uncoveredFrames": 8712,
+          "concealedFrames": 6048,
+          "catchUpEvents": 5,
+          "catchUpFrames": 3864
+        },
+        "totalScoredFrames": 480000,
+        "uncoveredMs": 181.5,
+        "uncoveredPercentOfTotal": 1.815,
+        "actualOutputValues": 974208,
+        "actualOutputRms": 0.042874477955883825
+      },
+      {
+        "label": "recording-off-after",
+        "counters": {
+          "frames": 456000,
+          "uncoveredFrames": 17320,
+          "concealedFrames": 6680,
+          "catchUpEvents": 8,
+          "catchUpFrames": 8312
+        },
+        "totalScoredFrames": 480000,
+        "uncoveredMs": 360.8333333333333,
+        "uncoveredPercentOfTotal": 3.6083333333333334,
+        "actualOutputValues": 980736,
+        "actualOutputRms": 0.042495555255008255
+      }
+    ],
+    "recordingAudio": {
+      "duration": 11.690333333333333,
+      "channels": 2,
+      "sampleRate": 48000,
+      "rms": 0.04283262615626645,
+      "peak": 0.23889590799808502
+    },
+    "sourceFinal": {
+      "acceptedSourceFrames": 2392128,
+      "encodedPackets": 19932,
+      "missingBlocks": 28,
+      "missingSourceFrames": 1792,
+      "monoPackets": 0,
+      "stereoPackets": 19932
+    },
+    "conclusion": "Uncovered audio worsened during recording and further after stopping. This one time-ordered ABA does not isolate recording as sole cause; secular drift, arrival jitter and residual background work remain candidates.",
+    "next": "Integrated same-call packet/source timing completed separately (16,733 matched packets). Investigate remaining downstream dispatch pauses; do not repeat the completed trace or codec/buffer sweep without a new hypothesis.",
+    "confound": "Normal app restart overlapped firstABA; not a causal recording comparison."
+  },
+  "channelSelectionFix": {
+    "exactCandidate": true,
+    "sha256": "5f1fb373bb6b9acce3d62f37f92c0e74ca138c2736fa3a8c5771b5bafae0d6f3",
+    "publicURL": "https://connect.8020musicschool.com/device-check-ui.js"
+  },
+  "historicalFindings": [
+    "First readiness gate did not capture its initial browser state; do not infer audio failure.",
+    "Second700ms channel wait was invalid; independent UI inspection confirms64mono/32stereo channels.",
+    "Third full room report shows no active host sources and microphone-off. Utility stop errors do not alone establish the cause.",
+    "Main bridge source stopped withcode1; configured transport-audit directory absent; C++ audit write requires it.",
+    "New CMake target linked the unpatched default libjuice archive. Relink with already validated r1805library before another publicTURN trial.",
+    "Early prejoin channel selection raced input readiness and reset stereo selection. Regression fails before fix and passes after; 40 targeted tests pass. Not yet published: no publication receipt or live postimage exists.",
+    "Signaling whitelist discarded direct transport marker; locally corrected and tested.",
+    "Latest trial717a1f7c confirms native source/session startup, but receiver route not confirmed and host reports missing input data. Utility exit0 on closure does not prove crash.",
+    "Safe source fault-code rebuild completed; new object still needs relinking with pinned patched r1805 TURN archive before repack."
+  ],
+  "packetTimingEvidence": "dist/private/native-negotiation-r1830/cfb94b82-ada0-43a9-a6f7-bdd3936db8fe/packet-timing-analysis.json",
+  "packetFinding": {
+    "samePacketsMatched": 16733,
+    "worstReceivedPauseMs": 89.86,
+    "correspondingNativeHandoffPauseMs": 2.727,
+    "nativeSourceMissingFrames": 0,
+    "arrivalSorterLatePackets": 0,
+    "decoderBacklogDrops": 0,
+    "medianRelativeHandoffDelayByPhaseMs": [
+      1.6095,
+      1.64,
+      1.8565
+    ],
+    "note": "Changes relative to first packet, not absolute latency. Scope after native handoff includes library/network/browser dispatch."
+  },
+  "initialOfferFix": {
+    "published": true,
+    "sha256": "4b592c0f31cea01fcf7d403ba92c49749c6eb3eb1b3034e4ce15169b26712921",
+    "rollbackSha256": "34c30142567844a1ac48b6c1a3122620a890791536845a072e4325641d82af7a",
+    "serviceRestarted": false
+  },
+  "initialOfferColdCalls": [
+    {
+      "hostRole": "initial-answerer",
+      "pianoMuteUnmutePassed": true,
+      "recordingDecoded": true,
+      "recordingSeconds": 7.871666666666667,
+      "receivedRms": 0.02031632859124158
+    },
+    {
+      "hostRole": "initial-initiator",
+      "pianoMuteUnmutePassed": true,
+      "recordingDecoded": true,
+      "recordingSeconds": 7.871666666666667,
+      "receivedRms": 0.02553110220870799
+    },
+    {
+      "hostRole": "initial-answerer",
+      "pianoMuteUnmutePassed": true,
+      "recordingDecoded": true,
+      "recordingSeconds": 7.637,
+      "receivedRms": 0.018795440797156858
+    },
+    {
+      "hostRole": "initial-initiator",
+      "pianoMuteUnmutePassed": true,
+      "recordingDecoded": true,
+      "recordingSeconds": 7.893,
+      "receivedRms": 0.033899018713893635
+    }
+  ],
+  "integratedLatency": [
+    {
+      "hostRole": "initial-answerer",
+      "latencyMs": {
+        "p05": 49.500499998430314,
+        "median": 51.12549999830662,
+        "p95": 56.62550000124611
+      },
+      "matchedSignalWindows": 66,
+      "eligibleSignalWindows": 127,
+      "unmatchedSignalWindows": 61,
+      "rejections": {
+        "belowReceiveFloor": 6,
+        "lowCorrelation": 5,
+        "ambiguous": 50
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      }
+    },
+    {
+      "hostRole": "initial-initiator",
+      "latencyMs": {
+        "p05": 50.454916666240024,
+        "median": 54.20491666882299,
+        "p95": 59.20491666984162
+      },
+      "matchedSignalWindows": 56,
+      "eligibleSignalWindows": 127,
+      "unmatchedSignalWindows": 71,
+      "rejections": {
+        "belowReceiveFloor": 5,
+        "lowCorrelation": 10,
+        "ambiguous": 56
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      }
+    }
+  ],
+  "latestCleanup": {
+    "closedGeneratedGuestCaches": [
+      "dist/private/native-app-receive-r1155/72dd664b-ecef-4237-89c5-e994d61a2d61/Cache",
+      "dist/private/native-app-receive-r1155/72dd664b-ecef-4237-89c5-e994d61a2d61/Code Cache",
+      "dist/private/native-app-receive-r1155/72dd664b-ecef-4237-89c5-e994d61a2d61/GPUCache",
+      "dist/private/native-app-receive-r1155/a5b9b661-ae2c-4029-8568-c023d6547d33/Cache",
+      "dist/private/native-app-receive-r1155/a5b9b661-ae2c-4029-8568-c023d6547d33/Code Cache",
+      "dist/private/native-app-receive-r1155/a5b9b661-ae2c-4029-8568-c023d6547d33/GPUCache",
+      "dist/private/native-app-receive-r1155/76045d7e-85af-4a6b-bf37-3b9901e48f5a/Cache",
+      "dist/private/native-app-receive-r1155/76045d7e-85af-4a6b-bf37-3b9901e48f5a/Code Cache",
+      "dist/private/native-app-receive-r1155/76045d7e-85af-4a6b-bf37-3b9901e48f5a/GPUCache"
+    ],
+    "logicalBytes": 1832953,
+    "freeBefore": 54917767168,
+    "freeAfter": 54921981952,
+    "qualifiedAndExcludedReportsAndRecordingsPreserved": true
+  },
+  "integratedComparison": [
+    {
+      "name": "default",
+      "title": "Browser-Voreinstellung",
+      "phases": [
+        {
+          "phase": 0,
+          "mode": "rtp",
+          "latencyMs": {
+            "median": 157.29812499921536,
+            "p95": 157.29812500285334
+          },
+          "matchedWindows": 25,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-default-0-rtp.wav",
+          "listeningSeconds": 8.009,
+          "directUncoveredMs": 307.1666666666667,
+          "rtpConcealedSamples": 732,
+          "rtpMeanJitterBufferMs": 101.18648310387985
+        },
+        {
+          "phase": 1,
+          "mode": "direct",
+          "latencyMs": {
+            "median": 52.04812499869149,
+            "p95": 82.49812500289401
+          },
+          "matchedWindows": 17,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-default-1-direct.wav",
+          "listeningSeconds": 8.008,
+          "directUncoveredMs": 98.33333333333333,
+          "rtpConcealedSamples": 0,
+          "rtpMeanJitterBufferMs": 105.17232767232767
+        },
+        {
+          "phase": 2,
+          "mode": "direct",
+          "latencyMs": {
+            "median": 55.04812499566469,
+            "p95": 59.498124998208354
+          },
+          "matchedWindows": 15,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-default-2-direct.wav",
+          "listeningSeconds": 8.015,
+          "directUncoveredMs": 102.33333333333333,
+          "rtpConcealedSamples": 0,
+          "rtpMeanJitterBufferMs": 104.90509490509487
+        },
+        {
+          "phase": 3,
+          "mode": "rtp",
+          "latencyMs": {
+            "median": 157.29812499921536,
+            "p95": 157.29812500285334
+          },
+          "matchedWindows": 25,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-default-3-rtp.wav",
+          "listeningSeconds": 8.007,
+          "directUncoveredMs": 99.5,
+          "rtpConcealedSamples": 0,
+          "rtpMeanJitterBufferMs": 105.10239760239762
+        }
+      ],
+      "meanPhaseMedianDifferenceMs": 103.75000000203727,
+      "scope": "Four fixed-duration windows on one unchanged peer/source/route/output. Discard1s at each edge. Latency of confidently matched original250ms windows only, minimum8per phase; not intact-stream or acoustic/distance proof. Direct Worklet and RTPdecoder run continuously; counters for both are retained in every phase, regardless of audible branch. PLC counters differ in meaning and are not audible-dropout counts."
+    },
+    {
+      "name": "zero",
+      "title": "RTP mit angeforderten 0 ms",
+      "phases": [
+        {
+          "phase": 0,
+          "mode": "rtp",
+          "latencyMs": {
+            "median": 111.36958333372604,
+            "p95": 168.36958333078655
+          },
+          "matchedWindows": 16,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-zero-0-rtp.wav",
+          "listeningSeconds": 8.01,
+          "directUncoveredMs": 183.16666666666666,
+          "rtpConcealedSamples": 2015,
+          "rtpMeanJitterBufferMs": 81.13036925395629
+        },
+        {
+          "phase": 1,
+          "mode": "direct",
+          "latencyMs": {
+            "median": 51.36958333241637,
+            "p95": 54.244583332547336
+          },
+          "matchedWindows": 16,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-zero-1-direct.wav",
+          "listeningSeconds": 8.006,
+          "directUncoveredMs": 24.5,
+          "rtpConcealedSamples": 0,
+          "rtpMeanJitterBufferMs": 107.4452736318408
+        },
+        {
+          "phase": 2,
+          "mode": "direct",
+          "latencyMs": {
+            "median": 57.1195833326783,
+            "p95": 57.1195833326783
+          },
+          "matchedWindows": 26,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-zero-2-direct.wav",
+          "listeningSeconds": 8.009,
+          "directUncoveredMs": 195.5,
+          "rtpConcealedSamples": 1574,
+          "rtpMeanJitterBufferMs": 106.69089997493103
+        },
+        {
+          "phase": 3,
+          "mode": "rtp",
+          "latencyMs": {
+            "median": 194.99458333120856,
+            "p95": 216.11958333232906
+          },
+          "matchedWindows": 14,
+          "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-zero-3-rtp.wav",
+          "listeningSeconds": 8.009,
+          "directUncoveredMs": 295.1666666666667,
+          "rtpConcealedSamples": 2919,
+          "rtpMeanJitterBufferMs": 141.8679387396435
+        }
+      ],
+      "meanPhaseMedianDifferenceMs": 98.93749999991996,
+      "scope": "Four fixed-duration windows on one unchanged peer/source/route/output. Discard1s at each edge. Latency of confidently matched original250ms windows only, minimum8per phase; not intact-stream or acoustic/distance proof. Direct Worklet and RTPdecoder run continuously; counters for both are retained in every phase, regardless of audible branch. PLC counters differ in meaning and are not audible-dropout counts."
+    }
+  ],
+  "listeningValidation": {
+    "passed": true,
+    "players": 9,
+    "downloads": 9
+  },
+  "perTargetIntegration": {
+    "privateOnly": true,
+    "regularNativeTargetBuilt": true,
+    "signed": true,
+    "patchedTurnLibraryVerified": true,
+    "lifecycleTestsPassed": 97,
+    "perTargetTransportRequiresNativeEcho": true,
+    "actualMediaCases": [
+      {
+        "mode": "direct",
+        "confirmedBackend": "direct",
+        "route": {
+          "selected": true,
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp"
+        },
+        "ready": true,
+        "nativeSources": 1,
+        "receivedRmsBefore": 0.04162602758556707,
+        "mutedPeak": 0,
+        "receivedRmsAfter": 0.03528929059160712,
+        "recordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.042665880701063516,
+          "peak": 0.24082133173942566
+        }
+      },
+      {
+        "mode": "rtp-fallback",
+        "confirmedBackend": "browser",
+        "route": {
+          "selected": true,
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp"
+        },
+        "ready": true,
+        "nativeSources": 1,
+        "receivedRmsBefore": 0.024001092671794733,
+        "mutedPeak": 0,
+        "receivedRmsAfter": 0.015813635079398917,
+        "recordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.041900826601970885,
+          "peak": 0.23697198927402496
+        }
+      }
+    ],
+    "scope": "Same-Mac signed native app and owned virtual input/output, public TURN/UDP. Separate direct mono plus simultaneous direct/RTP guests on one stereo or mono capture source; mute/unmute and saved MP4 audio verified. Primary direct mono output planes identical. Advertised RTP-only capability is not actual Firefox/Safari/device acceptance.",
+    "remaining": [
+      "Actual selected physical hardware, other real browsers and long sessions",
+      "Normal release activation, guest rights/mode/DSP and update compatibility acceptance"
+    ],
+    "additionalActualMediaCases": [
+      {
+        "case": "mixed-stereo",
+        "passed": true,
+        "monoInput": false,
+        "mixedGuests": true,
+        "primaryOutputBefore": {
+          "values": 19200,
+          "rms": 0.049346402355127376,
+          "peak": 0.19463172554969788
+        },
+        "primaryMuted": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "primaryOutputAfter": {
+          "values": 19200,
+          "rms": 0.04527270789241185,
+          "peak": 0.1666509211063385
+        },
+        "recordingAudio": {
+          "duration": 7.893,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.042077070655889344,
+          "peak": 0.24150773882865906
+        },
+        "nativeSources": 1,
+        "simultaneousActiveTargets": 2,
+        "rtpOutputBefore": {
+          "values": 19200,
+          "rms": 0.027188243295638622,
+          "peak": 0.19464111328125
+        },
+        "rtpMuted": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "rtpOutputAfter": {
+          "values": 19200,
+          "rms": 0.06290112137652963,
+          "peak": 0.193084716796875
+        }
+      },
+      {
+        "case": "mono-direct",
+        "passed": true,
+        "monoInput": true,
+        "mixedGuests": false,
+        "primaryOutputBefore": {
+          "values": 19200,
+          "rms": 0.04144113128360729,
+          "peak": 0.11682317405939102
+        },
+        "primaryMuted": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "primaryOutputAfter": {
+          "values": 19200,
+          "rms": 0.03185628480258358,
+          "peak": 0.08784587681293488
+        },
+        "recordingAudio": {
+          "duration": 7.957,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04245781172712732,
+          "peak": 0.23918728530406952
+        },
+        "monoStereoOutput": {
+          "difference": 0,
+          "left": 0.04954010993242264,
+          "right": 0.04954010993242264
+        }
+      },
+      {
+        "case": "mixed-mono",
+        "passed": true,
+        "monoInput": true,
+        "mixedGuests": true,
+        "primaryOutputBefore": {
+          "values": 19200,
+          "rms": 0.053844067872708,
+          "peak": 0.1757560521364212
+        },
+        "primaryMuted": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "primaryOutputAfter": {
+          "values": 19200,
+          "rms": 0.04189954257147905,
+          "peak": 0.13977915048599243
+        },
+        "recordingAudio": {
+          "duration": 7.935666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04265162968467868,
+          "peak": 0.23906707763671875
+        },
+        "monoStereoOutput": {
+          "difference": 0,
+          "left": 0.0626644492149353,
+          "right": 0.0626644492149353
+        },
+        "nativeSources": 1,
+        "simultaneousActiveTargets": 2,
+        "rtpOutputBefore": {
+          "values": 19200,
+          "rms": 0.05297996443731706,
+          "peak": 0.175750732421875
+        },
+        "rtpMuted": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "rtpOutputAfter": {
+          "values": 19200,
+          "rms": 0.05263029975472834,
+          "peak": 0.157867431640625
+        }
+      }
+    ]
+  },
+  "browserCompatibility": {
+    "firefox": {
+      "browserVersion": "159.0.1",
+      "capabilityProbe": {
+        "AudioDecoder": true,
+        "AudioContextSetSinkId": false,
+        "HTMLMediaElementSetSinkId": true,
+        "selectAudioOutput": true
+      },
+      "actualAppTrialPassed": false,
+      "stage": "prejoin device enumeration",
+      "failure": "APP_READY_TIMEOUT",
+      "minimalPageIsolation": {
+        "enumeration": false,
+        "ms": 8003,
+        "error": "ENUMERATION_TIMEOUT_8S"
+      },
+      "scope": "Native Firefox with a fresh owned profile and receiver-only getUserMedia refusal. enumerateDevices also times out on a minimal non-Connect page with the same profile policy; browser/OS/profile cause not identified. No transport or playback acceptance."
+    },
+    "safari": {
+      "actualCallTestPassed": false,
+      "stage": "WebDriver session creation",
+      "failure": "Safari requires Allow remote automation in Developer settings",
+      "permissionRequested": true,
+      "existingMicrophonePromptUnchanged": true
+    },
+    "remaining": [
+      "Investigate Firefox enumeration outside the app without repeating failed media trials",
+      "Actual Safari call after scoped automation approval",
+      "Production-seam mode/rights/DSP and normal activation",
+      "Physical devices and long sessions"
+    ]
+  },
+  "modeCycle": {
+    "passed": true,
+    "changes": [
+      {
+        "kind": "mode",
+        "value": "speech",
+        "nativeExpected": false,
+        "mode": "speech",
+        "guestMode": "speech",
+        "nativeSources": 0,
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.02947384334896896,
+          "peak": 0.08133182674646378
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "opus",
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "receivers": [
+          {
+            "backend": "direct",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.05665406670826931,
+          "peak": 0.1662282943725586
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "lossless",
+        "nativeExpected": false,
+        "mode": "lossless",
+        "guestMode": "lossless",
+        "nativeSources": 0,
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.031082673182573985,
+          "peak": 0.0896964892745018
+        },
+        "passed": true
+      },
+      {
+        "kind": "mode",
+        "value": "opus",
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "receivers": [
+          {
+            "backend": "direct",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.04966869859804651,
+          "peak": 0.17550534009933472
+        },
+        "passed": true
+      },
+      {
+        "kind": "priority",
+        "value": false,
+        "nativeExpected": false,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 0,
+        "receivers": [],
+        "output": {
+          "values": 19200,
+          "rms": 0.04772350906900791,
+          "peak": 0.172821044921875
+        },
+        "passed": true
+      },
+      {
+        "kind": "priority",
+        "value": true,
+        "nativeExpected": true,
+        "mode": "opus",
+        "guestMode": "opus",
+        "nativeSources": 1,
+        "receivers": [
+          {
+            "backend": "direct",
+            "ready": true,
+            "mounted": true
+          }
+        ],
+        "output": {
+          "values": 19200,
+          "rms": 0.039097617757272204,
+          "peak": 0.1921270340681076
+        },
+        "passed": true
+      }
+    ],
+    "savedRecordingAudio": {
+      "duration": 7.957,
+      "channels": 2,
+      "sampleRate": 48000,
+      "rms": 0.04155957840735758,
+      "peak": 0.2440209686756134
+    },
+    "scope": "Signed private Mac app -> actual Chromium receiver through public TURN/UDP, own virtual audio. Six master changes: Filter/Opus/HD/Opus/priority off/on. Audio present after every settled change; source transport disabled/restored as expected. Not filter acoustic efficacy or bit-exact lossless proof."
+  },
+  "incomingModeGateFix": {
+    "privateOnly": true,
+    "redReproduced": true,
+    "targetedTestsPassed": 62,
+    "behavior": "Authenticated incoming Opus eligibility does not depend on local participant capture mode; room audio priority and source catalog ownership remain required. Applies both direct worker and native receive eligibility.",
+    "actualChangedGateCallPassed": true,
+    "remaining": "Real cross-browser/device and longer-session acceptance; new audio feature still private.",
+    "actualCases": [
+      {
+        "guestMode": "speech",
+        "hostMode": "opus",
+        "captureTrackChanged": true,
+        "passed": true,
+        "output": {
+          "values": 19200,
+          "rms": 0.06226211999470827,
+          "peak": 0.24119751155376434
+        }
+      },
+      {
+        "guestMode": "lossless",
+        "hostMode": "opus",
+        "captureTrackChanged": true,
+        "passed": true,
+        "output": {
+          "values": 19200,
+          "rms": 0.019712355830016424,
+          "peak": 0.15895679593086243
+        }
+      },
+      {
+        "guestMode": "opus",
+        "hostMode": "opus",
+        "captureTrackChanged": true,
+        "passed": true,
+        "output": {
+          "values": 19200,
+          "rms": 0.01829719668065579,
+          "peak": 0.06297935545444489
+        }
+      }
+    ],
+    "actualScope": "Own-input-free guest chooses own Filter/HD/Opus; host reopens own native source after every choice. Fresh immutable generated-track UUID required, then active direct receiver and actual own-virtual output. Guest transmit filter/HD efficacy not covered."
+  },
+  "gainCheck": {
+    "actualTestPassed": true,
+    "outputMeasurements": [
+      {
+        "db": 0,
+        "readback": 0,
+        "output": {
+          "values": 192000,
+          "rms": 0.0447820361614755,
+          "peak": 0.2239697128534317
+        }
+      },
+      {
+        "db": -20,
+        "readback": -20,
+        "output": {
+          "values": 192000,
+          "rms": 0.004200856026452212,
+          "peak": 0.024211740121245384
+        }
+      },
+      {
+        "db": 0,
+        "readback": 0,
+        "output": {
+          "values": 192384,
+          "rms": 0.04132081684145692,
+          "peak": 0.19150063395500183
+        }
+      },
+      {
+        "db": 20,
+        "readback": 20,
+        "output": {
+          "values": 192000,
+          "rms": 0.30694502655984657,
+          "peak": 0.9440608620643616
+        }
+      },
+      {
+        "db": 0,
+        "readback": 0,
+        "output": {
+          "values": 192000,
+          "rms": 0.04434593705565234,
+          "peak": 0.20202499628067017
+        }
+      }
+    ],
+    "relativeRms": {
+      "attenuated": 0.09660931369081158,
+      "boosted": 7.058977544107472
+    },
+    "maximumBoostedOutputPeak": 0.9440608620643616,
+    "recordingAudio": {
+      "duration": 7.893,
+      "channels": 2,
+      "sampleRate": 48000,
+      "rms": 0.042708247976319946,
+      "peak": 0.2412087619304657
+    },
+    "scope": "Actual signed native app -> direct Chromium receiver -> own Virtual09 output captured independently. Source fader0/-20/0/+20/0dB; broad signal-level effect and output peak below1 confirmed. Different piano windows, not a precision gain calibration or exhaustive true-peak proof.",
+    "previousBlockedAttemptsPreserved": true
+  },
+  "enumerationFallbackFix": {
+    "published": true,
+    "targetedTestsPassed": 85,
+    "actualSignedAppCases": [
+      {
+        "passed": true,
+        "forcedBrowserEnumerationNeverResolves": false,
+        "forcedBrowserReadCount": null,
+        "reloadReturnedReady": null,
+        "selectedInput": "Virtual 1-64 - 8020 Music School (Virtual)",
+        "preservedCamera": true,
+        "preservedOutput": true,
+        "meters": [
+          {
+            "value": 0.7414070715614265,
+            "max": 1
+          },
+          {
+            "value": 0,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "passed": true,
+        "forcedBrowserEnumerationNeverResolves": true,
+        "forcedBrowserReadCount": 3,
+        "reloadReturnedReady": true,
+        "selectedInput": "Virtual 1-64 - 8020 Music School (Virtual)",
+        "preservedCamera": true,
+        "preservedOutput": true,
+        "meters": [
+          {
+            "value": 0.7934037529896394,
+            "max": 1
+          },
+          {
+            "value": 0,
+            "max": 1
+          }
+        ]
+      }
+    ],
+    "files": [
+      "device-enumeration.js",
+      "device-check-ui.js",
+      "app.js"
+    ],
+    "externalFullByteVerificationPassed": true,
+    "stableAppRestarted": true,
+    "stableMainInstances": 1,
+    "restored": {
+      "permissions": "4/4 shown",
+      "input": "Virtual 1+2 - 8020 Music School (Virtual)",
+      "output": "MacBook Pro-Lautsprecher (Built-in)",
+      "camera": "Rafa Virtual Cam 2",
+      "savedRooms": 4
+    },
+    "scope": "Fresh native CoreAudio input catalog may recover prejoin and input-section reload only after two timed-out browser enumeration attempts. Browser permission denial cannot trigger fallback. Existing camera/output choices retained without claiming their refresh; camera/output section reloads still require real browser enumeration. No new native audio transport shipped.",
+    "remaining": "Underlying browser/OS enumeration stall remains unresolved. Gain/limiter and independent incoming-mode acceptance completed in the linked private calls; do not repeat unchanged."
+  },
+  "normalAppChangeScope": "Only bounded device enumeration recovery, initial-offer fix, channel readiness and native source-menu identity published; native audio transport experiments remain private.",
+  "receiverRtpFallback": {
+    "privateOnly": true,
+    "targetedTestsPassed": 126,
+    "actualCallPassed": true,
+    "intentionallyRejectedDirectWorkers": 1,
+    "reportedDirectFailure": [
+      {
+        "backend": "direct",
+        "code": "DIRECT_APP_DECODER",
+        "cause": "NotSupportedError"
+      }
+    ],
+    "confirmedReceiverBackend": "browser",
+    "nativeSourceCount": 1,
+    "receivedBeforeMute": {
+      "values": 19200,
+      "rms": 0.0669446279972003,
+      "peak": 0.241241455078125
+    },
+    "muted": {
+      "values": 19200,
+      "rms": 0,
+      "peak": 0
+    },
+    "receivedAfterUnmute": {
+      "values": 19200,
+      "rms": 0.03234877443893362,
+      "peak": 0.1053466796875
+    },
+    "savedRecordingAudio": {
+      "duration": 7.935666666666667,
+      "channels": 2,
+      "sampleRate": 48000,
+      "rms": 0.04283271933162782,
+      "peak": 0.24105560779571533
+    },
+    "scope": "Authenticated explicit direct failure triggers one fresh RTP target on same native source, other peers retained and stale epochs fenced in tests. Actual own-virtual TURN/UDP call verifies audio, mute/unmute and saved recording after controlled decoder rejection. Not Firefox/Safari physical-device acceptance."
+  },
+  "guestStartupRepair": {
+    "isolatedStartPassed": true,
+    "actualCallsAfterRepairPassed": 2,
+    "change": "QA guest first loads same-origin static module before attaching debugger and preloading receive-only guards; start failures and renderer exits preserved.",
+    "normalAppChanged": false
+  },
+  "sourceDeviceSelectionFix": {
+    "published": true,
+    "targetedTestsPassed": 55,
+    "regressionFailedBeforeFix": true,
+    "actualNativeSourceReopens": 3,
+    "scope": "One expression uses authoritative native input identity in source replacement menu; explicit user choices and missing-device retention preserved.",
+    "externalBytesVerified": true,
+    "normalAppRestartPendingFinalReadback": false,
+    "normalAppRestartVerified": true,
+    "retained": {
+      "permissions": "4/4",
+      "rooms": 4,
+      "input": "Virtual 1+2 - 8020 Music School (Virtual)",
+      "output": "MacBook Pro-Lautsprecher (Built-in)",
+      "camera": "Rafa Virtual Cam 2"
+    }
+  },
+  "measurementAudit": {
+    "unqualifiedDynamicMeterTrial": "85ee2c17-b750-4454-98f8-f304c59f32a7",
+    "invalidated": true,
+    "replacement": "Latest own activity sample immutable UUID; remote/retained samples and meter changes cannot satisfy it. Two regression tests passed."
+  },
+  "catalogActivationFix": {
+    "privateOnly": true,
+    "targetedTestsPassed": 43,
+    "regressionFailedBeforeFix": true,
+    "behavior": "Recheck native capture eligibility after actual device catalog population. Prevent missed activation when a valid selected channel predates catalog readiness.",
+    "actualHostNativeSessionConfirmed": true,
+    "browserAcceptance": false
+  },
+  "firefoxFocusProbe": {
+    "completed": true,
+    "result": "Inconclusive: only before-focus state saved; no after-focus enumeration result. Not a passed device or call test."
+  },
+  "firefoxEnumerationIsolation": {
+    "scope": "Isolated native Firefox profiles, inert loopback page, no getUserMedia call and no audio playback. Not a room or media acceptance.",
+    "sameStateDenied": {
+      "enumerationResolved": true,
+      "elapsedMs": 5072,
+      "focused": false,
+      "outputCount": 0
+    },
+    "sameStateGranted": {
+      "enumerationResolved": true,
+      "elapsedMs": 1024,
+      "focused": false,
+      "outputCount": 0
+    },
+    "receiverPolicy": {
+      "microphone": "granted",
+      "camera": "denied",
+      "enumerationTimeoutMs": 9000,
+      "withCaptureGuard": true,
+      "withoutCaptureGuard": true
+    },
+    "conclusions": [
+      "Missing native focus alone is insufficient to explain timeout.",
+      "Removing receiver-only getUserMedia guard did not resolve timeout under the existing mixed permission policy.",
+      "No authorized output device was exposed; absence of selected virtual output is not proof that Connect transport failed.",
+      "Synthetic DOM click did not satisfy Firefox transient activation for selectAudioOutput; trusted test input remains required."
+    ],
+    "unresolved": "Distinguish mixed permission/browser device exposure from actual native enumeration failure, then authorize only owned output through real browser interaction. No Firefox playback pass."
+  },
+  "firefoxTrustedInput": {
+    "actualNativeBrowserTestPassed": true,
+    "eventIsTrusted": true,
+    "transientUserActivation": true,
+    "outputSelectionCompleted": false,
+    "outputSelectionResult": "pending until normal browser close; no output device granted",
+    "scope": "Only isolated loopback QA page; native Firefox WebDriver BiDi pointer action. User Firefox profile unchanged."
+  },
+  "tenMinuteRecording": {
+    "lifecyclePassed": true,
+    "audioQualityAccepted": false,
+    "productionReady": false,
+    "durationSeconds": 600.356,
+    "sampledOutputWindows": 59,
+    "allSampledWindowsContainAudio": true,
+    "uncoveredMs": 15649.333333333334,
+    "concealedMs": 9353.666666666666,
+    "uncoveredPercent": 2.6082222222222224,
+    "maxSampledQueuedMs": 20.5,
+    "recording": {
+      "durationSeconds": 601.8556666666667,
+      "channels": 2,
+      "sampleRate": 48000,
+      "peak": 0.243425190448761,
+      "bytes": 11462551,
+      "mime": "video/mp4;codecs=avc1.424028,mp4a.40.2",
+      "url": "https://connect.8020musicschool.com/qa-native-r1830-soak-10min.mp4"
+    },
+    "scope": "Signed private Mac sender -> Chromium receive-only guest through public TURN/UDP, own virtual input/output, fixed piano loop, concurrent browser MP4 recording. Full diagnostic report exported every10s; this adds measurement load. Same-Mac test, no additional network impairment and no real camera video/hardware microphone acceptance.",
+    "relayCredentialGenerationsObserved": 2,
+    "teardownRelayRoomEnded": true,
+    "next": "Compare lightweight counter-only observation with this full-report-export load before assigning causality to transport. Do not repeat unchanged.",
+    "publicDelivery": {
+      "completeByteReadbackPassed": true,
+      "recordingBytes": 11462551,
+      "recordingSha256": "8965aaf110fd3548179293852cbeed46aa01f5d91ec3335874cb352d31de1e7e",
+      "delivery": "Download file, not browser streaming acceptance",
+      "contentType": "application/octet-stream",
+      "byteRangesSupported": false
+    }
+  },
+  "tenMinuteReportArchive": {
+    "files": [
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-0.json.gz",
+        "sha256": "00d9757491e7d4491cebaf4df203aa3cbd6fd1fff16132681fac40f14f21e990",
+        "originalBytes": 321152
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-1.json.gz",
+        "sha256": "b6b2fff217f1d662216f928e2ae16ff04159b59064a62fe338d31babce6ec290",
+        "originalBytes": 436056
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-10.json.gz",
+        "sha256": "d9deccd379fa3683492737f517fb2dbf2642468cfe2e7ff1274829f75e343cfa",
+        "originalBytes": 1483468
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-11.json.gz",
+        "sha256": "418fa2c2e9831e26832feaa480d38c64102794e1e2ca2512d310a0446f979cf6",
+        "originalBytes": 1602939
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-12.json.gz",
+        "sha256": "67c10e3ad7aa5f949c95056b446432df56e5a6ad68b693993cec131b75272b23",
+        "originalBytes": 1729805
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-13.json.gz",
+        "sha256": "5db36a7eecd4a931e93f3525714bebfd8d63b0dab47ae129ccf95cc646cc11ee",
+        "originalBytes": 1844942
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-14.json.gz",
+        "sha256": "0812e5dd33ae9616f396f716dc12c94455470f7d3a205ab3ca398060d8f30569",
+        "originalBytes": 1960063
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-15.json.gz",
+        "sha256": "8b80407f63c6b3c1ba74fdb0e68c4afc777feceb22c4adc78fb7bc0b3116de56",
+        "originalBytes": 2073140
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-16.json.gz",
+        "sha256": "068e8104d84c86548e1e4313bf758591cd4565efb95860d8e37c622d8f0641f3",
+        "originalBytes": 2184112
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-17.json.gz",
+        "sha256": "b32ce89e667903e940fbb1a573e71418be37fd36652a5b0fb3da2fb32c6457a8",
+        "originalBytes": 2301479
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-18.json.gz",
+        "sha256": "0259825d535db9b4912dad40ef74a43e2e8c1bdb4c5b8c1d723bd2e55682a3af",
+        "originalBytes": 2432737
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-19.json.gz",
+        "sha256": "e7b90101f566084a4b814aef5bd2656864f6f1854470c23f02365aaaa450551d",
+        "originalBytes": 2548020
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-2.json.gz",
+        "sha256": "ed5ddebe96189b83801dee129513cdc3d5b62daa5edf93ff9b824ace3f7a9ce4",
+        "originalBytes": 548916
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-20.json.gz",
+        "sha256": "5ae89eed18e9759a13d6db2e191553572007dc00cd817f691abb0ece2b4e7e6d",
+        "originalBytes": 2663233
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-21.json.gz",
+        "sha256": "6c0c83dc54529df64d846615512242956a30436a6fee22e0f43fccde8d444acf",
+        "originalBytes": 2778398
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-22.json.gz",
+        "sha256": "df0d5f12c39f33f3ff2d2650dc99f530f47cce8ace8f0a840c6224b6c504e5d0",
+        "originalBytes": 2889391
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-23.json.gz",
+        "sha256": "37ad3e8b73e64d20afb5c7254f4ab62f7b189c6f59330dd3d14219bcb8efca57",
+        "originalBytes": 3016453
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-24.json.gz",
+        "sha256": "7028655b140107acee7b59dc1e68afba6709f1e83b938b9bdb450ba3cf39e7c5",
+        "originalBytes": 3135971
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-25.json.gz",
+        "sha256": "72367101e2f618bf3ad80882d7f7ed496c36af0efb67893e76dc18de5d1a021d",
+        "originalBytes": 3251209
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-26.json.gz",
+        "sha256": "d0a9d367580423ba08aa0c45b4727ed43cf1464c3712429c415fd8e551f2a96f",
+        "originalBytes": 3366394
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-27.json.gz",
+        "sha256": "4152c62e14487115456eaf91f0a7107e10543db05414e8918296074c78b2928e",
+        "originalBytes": 3481676
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-28.json.gz",
+        "sha256": "7871c8937fba888430ede9f3cf56b97fa6990919c206da45a6930e39d97fdc46",
+        "originalBytes": 3600187
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-29.json.gz",
+        "sha256": "c6a375843b7ae586a46df083432fc894543be60c1eb1a788227ce66e353edb1e",
+        "originalBytes": 3715481
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-3.json.gz",
+        "sha256": "f8b8f2bbe4ba1816ae6b0c1204035f84bcd5af23b375190d354f2a9abb9fb4b9",
+        "originalBytes": 661887
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-30.json.gz",
+        "sha256": "b4948db8571ce223256364441d3400580812cf06cfcc78859b85a0d63ab8a6bd",
+        "originalBytes": 3834876
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-31.json.gz",
+        "sha256": "de098610149cd1c086651e4746cb8357ef13eb8a0e4ea8322bdbf361120a44b5",
+        "originalBytes": 3954387
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-32.json.gz",
+        "sha256": "9f212da47b2535aa438fbec2685df417ce058dc0e12d3776189c8547b9bdf361",
+        "originalBytes": 4081414
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-33.json.gz",
+        "sha256": "e133ecf628a4f33b84b380cdd9c6e4769b87206405d91bcb90c8ef81c59aa0ef",
+        "originalBytes": 4196651
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-34.json.gz",
+        "sha256": "dc7cd11e6b559c5eb8daa110f000802732e6198d11657876337cfa9e92f9b993",
+        "originalBytes": 4310716
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-35.json.gz",
+        "sha256": "6b44aa2a54c424817a1564550f31945c63d74e64681099dc3b51d1c1469b4803",
+        "originalBytes": 4419826
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-36.json.gz",
+        "sha256": "948a57570cbfa95bc01879a9529542a8f0cf9d8bb805edf4646faa171873ec68",
+        "originalBytes": 4549019
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-37.json.gz",
+        "sha256": "7039b5e5ea831cc3185adb554dc939a581fee644e8d9ba98fab82b1e05d9f045",
+        "originalBytes": 4666521
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-38.json.gz",
+        "sha256": "fc91ac9878cb412d2aa75c80b1d62823c85c64b86870587fb50210acdce21c11",
+        "originalBytes": 4779911
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-39.json.gz",
+        "sha256": "31f63904b2433106d6c4356d963cd2dbac55f9ac044817489190003396ce921e",
+        "originalBytes": 4893267
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-4.json.gz",
+        "sha256": "6d18bced70be9def07254bac93e6f8b8d8fab68958c238e2ec9f8008552f9bb5",
+        "originalBytes": 781188
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-40.json.gz",
+        "sha256": "c609693d4f5d9559b9407f9796540971b5c83ba329251933b9b1e993b6ba885e",
+        "originalBytes": 5018158
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-41.json.gz",
+        "sha256": "3091409a47b93c7ceed7e704a89dd63a19fddb691edf9a1be318b9ac937f8ff9",
+        "originalBytes": 5127859
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-42.json.gz",
+        "sha256": "90ebe2bc775bde7cd15ded25f80aab75162d94d242e69714b576a6cd2ff647fa",
+        "originalBytes": 5241192
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-43.json.gz",
+        "sha256": "0a89384f0350917d522fe919f660d102f2fea0d1da7356beac9277012e4d3f24",
+        "originalBytes": 5370403
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-44.json.gz",
+        "sha256": "16ef418409b32aefe22f57ea73b03252f4ca05da4c4f3136a83632dd03b97c5c",
+        "originalBytes": 5485835
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-45.json.gz",
+        "sha256": "0367213322ee04e651e17e5a67ca71bd4244a92508d5a2307047c45afe18671d",
+        "originalBytes": 5599209
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-46.json.gz",
+        "sha256": "bd6867f1f9ac5759d1b85c568f496abd6e918175dd6bc1d4b7f3060c73a0c8d2",
+        "originalBytes": 5721974
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-47.json.gz",
+        "sha256": "a1093423b5c35463f307428b4aaa715d07daaa8cacbe0f11457ee555687f93f7",
+        "originalBytes": 5835302
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-48.json.gz",
+        "sha256": "4dab9900f61987e578cf56d39b4e04d25751ef643709a2161fe6b36e1bdbe13b",
+        "originalBytes": 5944363
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-49.json.gz",
+        "sha256": "02aa2809bc010685119955c9acc5333567d47d005004c085d26d869f8357c028",
+        "originalBytes": 6053427
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-5.json.gz",
+        "sha256": "3ea315ccb5f5906817f86ac8847a1acd51d1ce846561beb9a528265ce24c1825",
+        "originalBytes": 912206
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-50.json.gz",
+        "sha256": "3069d543bab57d15be11f4cd4fd63eb97a70858d1e3c96e01654723e2243d2bb",
+        "originalBytes": 6176281
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-51.json.gz",
+        "sha256": "ce777aa3fde698039896573e5d630d7864779840b26a62d0dcd81dd233b0bf47",
+        "originalBytes": 6289558
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-52.json.gz",
+        "sha256": "ec1115954950946915a68b8b16b3ecdcc2f82c8e3d8b6992e198f7b02249b449",
+        "originalBytes": 6402877
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-53.json.gz",
+        "sha256": "937d1ca56f8565cb22c0b8e72c4f4d4b338b4dad539c9c63368b9dc6f5e5731a",
+        "originalBytes": 6527820
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-54.json.gz",
+        "sha256": "9c589315fcfd5257737490d8ecd639f51dce5350ffc4fb01896fd90e8b2dea48",
+        "originalBytes": 6636809
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-55.json.gz",
+        "sha256": "47d2951ff7c094da6bae45749a82c89a5eab8722a50b27d772436340f50553d1",
+        "originalBytes": 6745758
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-56.json.gz",
+        "sha256": "622c512534449a42f2d18d66fad7189d7b2fa055740d8e1392c98e761978ab25",
+        "originalBytes": 6874808
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-57.json.gz",
+        "sha256": "d901ab4716d5de3f63016768c374e1931489ea0cc2b095a41543c854f5368377",
+        "originalBytes": 6988145
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-58.json.gz",
+        "sha256": "6c2338e0d6bf0968ec959afa094092ee8bbdd614b87bd01a063942eab272481e",
+        "originalBytes": 7070850
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-6.json.gz",
+        "sha256": "83e1c3029f9587cb2ac6fc040591e5b07f92cd2b08e181583f79878d52a4cce0",
+        "originalBytes": 1027224
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-7.json.gz",
+        "sha256": "7e75a758e06fdb779a88b611aabad0d90ed3d6a6490634178f255ce2083cef07",
+        "originalBytes": 1142307
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-8.json.gz",
+        "sha256": "efb0cee371e46d96c43c95bc660f149318d385ad923a5c7712e22c3578182649",
+        "originalBytes": 1257305
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-9.json.gz",
+        "sha256": "0051cf3a272775082ff09ca975ea044c5ad53467f2c7dfe21c0435d1e8ed4867",
+        "originalBytes": 1368203
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/424688ff-9e00-4af9-8557-782162880cef/soak-start.json.gz",
+        "sha256": "1a37045c166a9dd5e2d0cf4e7ea820e85c649d551a0d034a287d4239ef1f2369",
+        "originalBytes": 206153
+      }
+    ],
+    "losslessVerified": true,
+    "logicalBytesSaved": 213597522,
+    "freeBefore": 51828219904,
+    "freeAfter": 52041719808,
+    "restore": "gzip -dk <file.json.gz>"
+  },
+  "reportObserverComparison": {
+    "lifecyclePassed": true,
+    "qualityAccepted": false,
+    "nativeTransportChanged": false,
+    "componentTestsPassed": 3,
+    "baseline": {
+      "seconds": 600.021,
+      "fullReportsDuringBaseline": 0,
+      "sampledWindows": 60,
+      "allSampledWindowsContainAudio": true,
+      "uncoveredMs": 21059.166666666668
+    },
+    "sameCallPhases": [
+      {
+        "phase": 0,
+        "fullReports": false,
+        "durationSeconds": 32.269,
+        "delta": {
+          "frames": 1377256,
+          "uncoveredFrames": 130952,
+          "concealedFrames": 27792
+        },
+        "uncoveredPercent": 8.525520833333333,
+        "exports": [],
+        "output": {
+          "values": 96000,
+          "rms": 0.02417638990425044,
+          "peak": 0.17514288425445557
+        }
+      },
+      {
+        "phase": 1,
+        "fullReports": true,
+        "durationSeconds": 31.854,
+        "delta": {
+          "frames": 1154592,
+          "uncoveredFrames": 345232,
+          "concealedFrames": 36176
+        },
+        "uncoveredPercent": 22.476041666666667,
+        "exports": [
+          {
+            "elapsedMs": 585,
+            "serializedBytes": 3744015
+          },
+          {
+            "elapsedMs": 542,
+            "serializedBytes": 3805481
+          },
+          {
+            "elapsedMs": 637,
+            "serializedBytes": 3860510
+          }
+        ],
+        "output": {
+          "values": 96000,
+          "rms": 0.032001431845315176,
+          "peak": 0.17320185899734497
+        }
+      },
+      {
+        "phase": 2,
+        "fullReports": true,
+        "durationSeconds": 31.869,
+        "delta": {
+          "frames": 1224224,
+          "uncoveredFrames": 232480,
+          "concealedFrames": 79296
+        },
+        "uncoveredPercent": 15.135416666666666,
+        "exports": [
+          {
+            "elapsedMs": 676,
+            "serializedBytes": 3922212
+          },
+          {
+            "elapsedMs": 601,
+            "serializedBytes": 3985102
+          },
+          {
+            "elapsedMs": 512,
+            "serializedBytes": 4043143
+          }
+        ],
+        "output": {
+          "values": 96000,
+          "rms": 0.04405671667297046,
+          "peak": 0.22792582213878632
+        }
+      },
+      {
+        "phase": 3,
+        "fullReports": false,
+        "durationSeconds": 30.046,
+        "delta": {
+          "frames": 1293312,
+          "uncoveredFrames": 104024,
+          "concealedFrames": 42664
+        },
+        "uncoveredPercent": 7.223888888888889,
+        "exports": [],
+        "output": {
+          "values": 96000,
+          "rms": 0.04098974891607497,
+          "peak": 0.19653332233428955
+        }
+      }
+    ],
+    "weighted": {
+      "light": {
+        "uncoveredPercent": 7.895698924731183,
+        "scoredSeconds": 62.0,
+        "phases": 2
+      },
+      "fullExport": {
+        "uncoveredPercent": 18.805729166666666,
+        "scoredSeconds": 64.0,
+        "phases": 2
+      }
+    },
+    "recording": {
+      "audio": {
+        "duration": 727.6796666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04120430899469249,
+        "peak": 0.24670810997486115
+      },
+      "bytes": 13717884,
+      "mime": "video/mp4;codecs=avc1.424028,mp4a.40.2"
+    },
+    "listeningClips": {
+      "scope": "Interior excerpts from same recorded AAC/MP4, decoded to PCM WAV; phase boundaries derived from recorded UI start clock, approximate. No normalization, concealment or additional denoising.",
+      "clips": [
+        {
+          "phase": 0,
+          "fullReports": false,
+          "recordingExcerptStartSeconds": 604.5749999999999,
+          "durationSeconds": 20,
+          "url": "https://connect.8020musicschool.com/qa-native-r1830-report-load-0.wav",
+          "sha256": "29cd8bbc7f79603c4ffe021d8980009eca840265c4cbf60fb15819cbc5473ea1"
+        },
+        {
+          "phase": 1,
+          "fullReports": true,
+          "recordingExcerptStartSeconds": 636.8439999999999,
+          "durationSeconds": 20,
+          "url": "https://connect.8020musicschool.com/qa-native-r1830-report-load-1.wav",
+          "sha256": "1b8e7fe7cbf21c81466e18ec330a8c4ee99f634eb846bd1ab9c6fc29221e052a"
+        },
+        {
+          "phase": 2,
+          "fullReports": true,
+          "recordingExcerptStartSeconds": 668.698,
+          "durationSeconds": 20,
+          "url": "https://connect.8020musicschool.com/qa-native-r1830-report-load-2.wav",
+          "sha256": "0bd82d65224760e30111eacf68166be16b0faf80d88e06a9f9ca8ee46824120c"
+        },
+        {
+          "phase": 3,
+          "fullReports": false,
+          "recordingExcerptStartSeconds": 700.567,
+          "durationSeconds": 20,
+          "url": "https://connect.8020musicschool.com/qa-native-r1830-report-load-3.wav",
+          "sha256": "03d46dc04f5b045fa30fbf9e12a9cdca016bc198ded806ad6bf3fd328335ac3f"
+        }
+      ]
+    },
+    "conclusion": "Both full-export phases have more uncovered audio than either lightweight phase in this same unchanged call. Full reports are a demonstrated added load under these test conditions, not the sole cause: gaps persist throughout the lightweight baseline. Default measurement now reads bounded existing counters; no further unchanged full-report polling benchmark.",
+    "scope": "Same-Mac signed private native sender -> Chromium guest via public TURN/UDP, own virtual I/O, fixed piano loop and concurrent browser MP4 recording. Ten-minute lightweight baseline followed by A/B/B/A30-second phases. No additional network impairment; not physical-device acceptance, acoustic latency or product audio release.",
+    "teardownRelayRoomEnded": true,
+    "setupFailure": {
+      "id": "9a094ee3-c121-4d7b-89aa-e068105b14cb",
+      "cause": "Requested producer960s exceeded documented900s validation limit before device opening. Harness now limits soak to600s and reserves300s producer overhead.",
+      "audioFailure": false
+    },
+    "clipDelivery": {
+      "completePublicByteReadbackPassed": true,
+      "actualChromiumOfflineDecode": {
+        "passed": true,
+        "clips": [
+          {
+            "phase": 0,
+            "bytes": 3840044,
+            "duration": 20,
+            "channels": 2,
+            "sampleRate": 48000,
+            "rms": 0.04206794119999948,
+            "peak": 0.23809814453125
+          },
+          {
+            "phase": 1,
+            "bytes": 3840044,
+            "duration": 20,
+            "channels": 2,
+            "sampleRate": 48000,
+            "rms": 0.03537346313245249,
+            "peak": 0.24517822265625
+          },
+          {
+            "phase": 2,
+            "bytes": 3840044,
+            "duration": 20,
+            "channels": 2,
+            "sampleRate": 48000,
+            "rms": 0.03880790471557634,
+            "peak": 0.2352294921875
+          },
+          {
+            "phase": 3,
+            "bytes": 3840044,
+            "duration": 20,
+            "channels": 2,
+            "sampleRate": 48000,
+            "rms": 0.040302256067302616,
+            "peak": 0.240264892578125
+          }
+        ],
+        "scope": "Actual Chromium same-origin HTTP retrieval and offline audio decode. No speaker playback or browser download-button acceptance."
+      },
+      "speakerPlaybackClaimed": false
+    },
+    "exportDurationScope": "Observed export duration includes app snapshot/Blob interception, browser JSON parse, CDP serialization/transfer and Node parse/file write; not isolated app export CPU time."
+  },
+  "reportObserverCleanup": {
+    "losslessArchives": [
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-1-0.json.gz",
+        "sha256": "0556e17186f632525688c0d3b965d389eefa7c0b0f5e33e92ce7b42c9ceca954",
+        "originalBytes": 7465536,
+        "compressedBytes": 192018
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-1-1.json.gz",
+        "sha256": "ebccafd449f7fa8750ee0deb02123889b4b4f572adcd7289a934bb8095977ee7",
+        "originalBytes": 7588232,
+        "compressedBytes": 195336
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-1-2.json.gz",
+        "sha256": "8d6c3d6c3068c5087350efcae8f5a777dc189528d73f7de23040c456a83e1ad0",
+        "originalBytes": 7697581,
+        "compressedBytes": 198055
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-2-0.json.gz",
+        "sha256": "ae1675742c227397dc0402ad8e9661edb9990db97befff87845bc94fe0e55a72",
+        "originalBytes": 7820513,
+        "compressedBytes": 200898
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-2-1.json.gz",
+        "sha256": "6df5afd93eaa0176c578d605de5fc1ff4d4e03758b9b2caeb35aa99b65bedc59",
+        "originalBytes": 7945741,
+        "compressedBytes": 203617
+      },
+      {
+        "file": "dist/private/native-negotiation-r1830/b272f922-95e5-4a5f-8520-5d9b5cf5ae0b/report-load-2-2.json.gz",
+        "sha256": "d1a71e8e1aece293eea20989aa2073f94b0457383f7e29b41dcd3e0cf85506e5",
+        "originalBytes": 8061426,
+        "compressedBytes": 206903
+      }
+    ],
+    "freeBefore": 52928753664,
+    "freeAfter": 52975546368,
+    "recordingAndSummariesPreserved": true
+  },
+  "upstreamGapFinding": {
+    "sourceTerminalSequence": 50,
+    "sourceMissingFrames": 157184,
+    "sourceMissingMs": 3274.6666666666665,
+    "acceptedSourceFrames": 35839552,
+    "pcmMirrorDroppedFrames": 162240,
+    "pcmMirrorDeliveredBlocks": 557458,
+    "scope": "Actual terminal encoder counters of the controlled12-minute trial. Native source missing frames precede network handoff. PCM mirror drops are separate and must not be added to or subtracted from frontend capture counters. This does not assign all receiver gaps to the source."
+  },
+  "reportComponentTiming": {
+    "scope": "Offline Node component timing on exact saved QA report; not browser main-thread or live audio proof.",
+    "sourceBytes": 8061426,
+    "audioRuns": [
+      {
+        "samples": 705,
+        "chronology": 1300
+      }
+    ],
+    "activityRuns": [
+      {
+        "samples": 595
+      }
+    ],
+    "rows": [
+      {
+        "cloneMs": 11.590875000000011,
+        "mergeMs": 0.89224999999999,
+        "annotateMs": 0.24774999999999636,
+        "stringifyMs": 20.937583000000018,
+        "blobMs": 5.026957999999979,
+        "bytes": 8061425
+      },
+      {
+        "cloneMs": 26.708665999999994,
+        "mergeMs": 0.3592089999999928,
+        "annotateMs": 0.2592910000000188,
+        "stringifyMs": 22.51429200000001,
+        "blobMs": 6.2999169999999935,
+        "bytes": 8061425
+      },
+      {
+        "cloneMs": 9.908333000000027,
+        "mergeMs": 0.26833299999998417,
+        "annotateMs": 0.3215420000000222,
+        "stringifyMs": 22.60633299999995,
+        "blobMs": 10.09316700000005,
+        "bytes": 8061425
+      },
+      {
+        "cloneMs": 8.759290999999962,
+        "mergeMs": 0.3201670000000263,
+        "annotateMs": 0.22587499999997362,
+        "stringifyMs": 19.478125000000034,
+        "blobMs": 3.9114169999999717,
+        "bytes": 8061425
+      },
+      {
+        "cloneMs": 10.335959000000003,
+        "mergeMs": 0.17525000000000546,
+        "annotateMs": 0.17225000000001955,
+        "stringifyMs": 22.912040999999988,
+        "blobMs": 3.5257500000000164,
+        "bytes": 8061425
+      }
+    ]
+  },
+  "asyncDirectExperiment": {
+    "privateOnly": true,
+    "targetedTestsPassed": 83,
+    "guardRegressionFailedBeforeChange": true,
+    "existingQueueReused": true,
+    "queueCapacityPackets": 4,
+    "maximumQueuedAgeUs": 5000,
+    "actualActivationConfirmed": true,
+    "conclusion": "After the private ICE coverage correction, all four A/B/B/A media calls pass. No speed or gap benefit from the additional sender worker in these conditions; synchronous default retained. Initial ICE failures remain separately preserved.",
+    "initialTrials": [
+      {
+        "asyncDirectRequested": true,
+        "passed": false,
+        "failure": "NATIVE_ROUTE_NOT_CONFIRMED",
+        "directFailureCodes": [
+          "DIRECT_APP_ICE_TIMEOUT"
+        ],
+        "sourceTerminals": [
+          {
+            "sequence": 51,
+            "at": 1793917475750,
+            "normal": true,
+            "code": 0,
+            "source": {
+              "acceptedSourceFrames": 1145664,
+              "encodedPackets": 9542,
+              "missingBlocks": 53,
+              "missingSourceFrames": 3392,
+              "monoPackets": 0,
+              "stereoPackets": 9542
+            },
+            "captureChildClosed": true,
+            "pcmFork": {
+              "enqueuedBlocks": 17657,
+              "deliveredBlocks": 17657,
+              "pendingBlocks": 0,
+              "droppedBlocks": 244,
+              "droppedFrames": 15616,
+              "failed": false
+            },
+            "delivery": {
+              "deliveryDroppedBlocks": 119,
+              "deliveryDroppedFrames": 7616
+            },
+            "sendQueue": {
+              "accepted": 9461,
+              "fullDrops": 81,
+              "staleDrops": 56,
+              "sendCallsAccepted": 9405,
+              "sendCallsFailed": 0,
+              "shutdownDrops": 0,
+              "capacity": 4,
+              "maximumQueuedAgeUs": 5000
+            },
+            "captureProfile": {
+              "minimumBlockFrames": 64,
+              "maximumBlockFrames": 64,
+              "inputFrames": 64,
+              "directInput": true
+            }
+          }
+        ]
+      },
+      {
+        "asyncDirectRequested": false,
+        "passed": false,
+        "failure": "NATIVE_ROUTE_NOT_CONFIRMED",
+        "directFailureCodes": [
+          "DIRECT_APP_ICE_TIMEOUT"
+        ],
+        "sourceTerminals": [
+          {
+            "sequence": 52,
+            "at": 1793917626994,
+            "normal": true,
+            "code": 0,
+            "source": {
+              "acceptedSourceFrames": 1319552,
+              "encodedPackets": 10992,
+              "missingBlocks": 73,
+              "missingSourceFrames": 4672,
+              "monoPackets": 0,
+              "stereoPackets": 10992
+            },
+            "captureChildClosed": true,
+            "pcmFork": {
+              "enqueuedBlocks": 20481,
+              "deliveredBlocks": 20481,
+              "pendingBlocks": 0,
+              "droppedBlocks": 137,
+              "droppedFrames": 8768,
+              "failed": false
+            },
+            "delivery": {
+              "deliveryDroppedBlocks": 25,
+              "deliveryDroppedFrames": 1600
+            },
+            "sendQueue": null,
+            "captureProfile": {
+              "minimumBlockFrames": 64,
+              "maximumBlockFrames": 64,
+              "inputFrames": 64,
+              "directInput": true
+            }
+          }
+        ]
+      }
+    ],
+    "initialPerformanceComparisonQualified": false,
+    "postIceFixActualCallsPassed": 4,
+    "selectedForOrdinaryProfile": false
+  },
+  "directIceCoverageFix": {
+    "privateOnly": true,
+    "targetedTestsPassed": 7,
+    "observedFailure": {
+      "code": "DIRECT_APP_ICE_TIMEOUT",
+      "elapsedMs": 8003.4,
+      "relayCandidates": 2,
+      "iceErrorCount": 0
+    },
+    "change": "Send one-shot answer after complete gathering OR validated UDP relay/component1 coverage for every active ICE transport, respecting BUNDLE and RTCP mux. Do not wait for unrelated candidate discovery. Stale ownership and existing timeout remain enforced.",
+    "actualCases": [
+      {
+        "passed": true,
+        "asyncDirect": false,
+        "iceReady": [
+          {
+            "elapsedMs": 86.44999999925494,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "connecting",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "savedRecordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04115395019006143,
+          "peak": 0.23868267238140106
+        }
+      },
+      {
+        "passed": true,
+        "asyncDirect": true,
+        "iceReady": [
+          {
+            "elapsedMs": 90.77500000223517,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "new",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "savedRecordingAudio": {
+          "duration": 7.893,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04259201588172377,
+          "peak": 0.24213512241840363
+        }
+      },
+      {
+        "passed": true,
+        "asyncDirect": true,
+        "iceReady": [
+          {
+            "elapsedMs": 86.20000000298023,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "new",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "savedRecordingAudio": {
+          "duration": 7.786333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04227640816205873,
+          "peak": 0.23831650614738464
+        }
+      },
+      {
+        "passed": true,
+        "asyncDirect": false,
+        "iceReady": [
+          {
+            "elapsedMs": 96.05499999970198,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "connecting",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "savedRecordingAudio": {
+          "duration": 7.850333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04213167691415964,
+          "peak": 0.24574986100196838
+        }
+      }
+    ],
+    "productionAudioTransportChanged": false
+  },
+  "asyncDirectAbba": {
+    "actualCallsPassed": 4,
+    "order": "sync/async/async/sync",
+    "rows": [
+      {
+        "phase": 0,
+        "asyncSend": false,
+        "latencyMs": {
+          "p05": 47.738916666276054,
+          "median": 53.23891666921554,
+          "p95": 63.988916667767604
+        },
+        "matchedWindows": 62,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1757184,
+        "uncoveredFrames": 69536,
+        "uncoveredPercent": 3.957240675990676,
+        "sourceMissingFrames": 8576,
+        "sourceAcceptedFrames": 2185600,
+        "sourceQueue": null,
+        "ice": [
+          {
+            "elapsedMs": 86.44999999925494,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "connecting",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "recordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04115395019006143,
+          "peak": 0.23868267238140106
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-send-abba-0.wav"
+      },
+      {
+        "phase": 1,
+        "asyncSend": true,
+        "latencyMs": {
+          "p05": 51.19137500150828,
+          "median": 53.691375000198605,
+          "p95": 54.94137500136276
+        },
+        "matchedWindows": 51,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1719040,
+        "uncoveredFrames": 55720,
+        "uncoveredPercent": 3.241344005956813,
+        "sourceMissingFrames": 4672,
+        "sourceAcceptedFrames": 2214912,
+        "sourceQueue": {
+          "accepted": 18375,
+          "fullDrops": 78,
+          "staleDrops": 44,
+          "sendCallsAccepted": 18330,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 1,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "ice": [
+          {
+            "elapsedMs": 90.77500000223517,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "new",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "recordingAudio": {
+          "duration": 7.893,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04259201588172377,
+          "peak": 0.24213512241840363
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-send-abba-1.wav"
+      },
+      {
+        "phase": 2,
+        "asyncSend": true,
+        "latencyMs": {
+          "p05": 40.72995833485038,
+          "median": 55.97995833522873,
+          "p95": 69.1049583339918
+        },
+        "matchedWindows": 55,
+        "eligibleWindows": 128,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1718272,
+        "uncoveredFrames": 64944,
+        "uncoveredPercent": 3.7796111442193085,
+        "sourceMissingFrames": 9600,
+        "sourceAcceptedFrames": 2328832,
+        "sourceQueue": {
+          "accepted": 19238,
+          "fullDrops": 159,
+          "staleDrops": 102,
+          "sendCallsAccepted": 19136,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 0,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "ice": [
+          {
+            "elapsedMs": 86.20000000298023,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "new",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "recordingAudio": {
+          "duration": 7.786333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04227640816205873,
+          "peak": 0.23831650614738464
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-send-abba-2.wav"
+      },
+      {
+        "phase": 3,
+        "asyncSend": false,
+        "latencyMs": {
+          "p05": 48.977458329318324,
+          "median": 49.47745833123918,
+          "p95": 54.977458330540685
+        },
+        "matchedWindows": 85,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1707392,
+        "uncoveredFrames": 33664,
+        "uncoveredPercent": 1.9716620436314567,
+        "sourceMissingFrames": 2688,
+        "sourceAcceptedFrames": 2136000,
+        "sourceQueue": null,
+        "ice": [
+          {
+            "elapsedMs": 96.05499999970198,
+            "gathering": "gathering",
+            "ice": "checking",
+            "connection": "connecting",
+            "candidates": {
+              "host": 0,
+              "srflx": 0,
+              "prflx": 0,
+              "relay": 1
+            },
+            "errors": [],
+            "relayCoverage": true
+          }
+        ],
+        "recordingAudio": {
+          "duration": 7.850333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04213167691415964,
+          "peak": 0.24574986100196838
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-send-abba-3.wav"
+      }
+    ],
+    "weighted": {
+      "sync": {
+        "meanRunMedianMs": 51.35818750022736,
+        "uncoveredPercent": 2.9787194738981047,
+        "sourceMissingPercent": 0.2599666179229258
+      },
+      "async": {
+        "meanRunMedianMs": 54.83566666771367,
+        "uncoveredPercent": 3.5104174424666716,
+        "sourceMissingPercent": 0.31311869023715583
+      }
+    },
+    "selectedDefault": "synchronous unchanged",
+    "decision": "Existing asynchronous sender works end-to-end, but this ABBA shows no latency or gap benefit; do not enable it in the ordinary profile. Not a universal statistical claim; no unchanged rerun.",
+    "scope": "Same-Mac controlled virtual I/O through public TURN/UDP with no added impairment, same piano loop, native64-frame capture,120-frame Opus and recording. Latency only for qualified original-signal windows; source counters include startup and mute periods.20s listening files are mono excerpts of the independently captured measurement channel, converted to16-bit WAV without normalization or extra concealment. Native source main opt-in remains private; all physical/browser/long-quality release gates remain open.",
+    "listeningValidation": {
+      "publicFilesByteExact": true,
+      "actualChromiumOfflineDecode": {
+        "passed": true,
+        "clips": [
+          {
+            "phase": 0,
+            "bytes": 1920044,
+            "duration": 20,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04214814131976746,
+            "peak": 0.23455810546875
+          },
+          {
+            "phase": 1,
+            "bytes": 1920044,
+            "duration": 20,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.042333778618553246,
+            "peak": 0.2430419921875
+          },
+          {
+            "phase": 2,
+            "bytes": 1920044,
+            "duration": 20,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04235269416042412,
+            "peak": 0.23907470703125
+          },
+          {
+            "phase": 3,
+            "bytes": 1920044,
+            "duration": 20,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04250549064173007,
+            "peak": 0.24798583984375
+          }
+        ],
+        "scope": "Actual Chromium same-origin HTTP retrieval and offline audio decode. No speaker playback or browser download-button acceptance."
+      },
+      "speakerPlaybackClaimed": false
+    }
+  },
+  "microphoneUnmuteFix": {
+    "published": true,
+    "targetedTestsPassed": 19,
+    "regressionFailedBeforeFix": true,
+    "actualCallsPassed": [
+      "21eff234-d284-4b35-8c1d-0bfc3611e1f8",
+      "30e32544-7c2b-4043-94b4-9319998264ca"
+    ],
+    "normalAppRestartVerified": true,
+    "retained": {
+      "permissions": "4/4 shown",
+      "savedRooms": 4,
+      "input": "Virtual 1+2 - 8020 Music School (Virtual)",
+      "output": "MacBook Pro-Lautsprecher (Built-in)",
+      "camera": "Rafa Virtual Cam 2"
+    },
+    "scope": "Only live-selected-input unmute short path; no transport or output hint shipped",
+    "publicByteExact": true
+  },
+  "outputHintExperiment": {
+    "privateOnly": true,
+    "preflightCorrection": "Page.enable required before new-document script; actual Chromium confirmed constructor replacement only after correction. Runtime gate now rejects uninstalled or unused override.",
+    "excludedTrials": [
+      {
+        "id": "4d27cbc2-b5da-46b7-af58-c344f8ea3641",
+        "reason": "Baseline unmute silent at 1.8s; source remained active"
+      },
+      {
+        "id": "4aa05f7f-8ba4-422f-9788-52bd897010df",
+        "reason": "Guest entry evaluation timeout; candidate activation not proven"
+      },
+      {
+        "id": "886490cb-405e-4823-b68a-36a3ca80193c",
+        "reason": "Call functional but output override was not installed; not a candidate comparison"
+      },
+      {
+        "id": "a5ab6174-6749-4c64-a910-0b455a0a8a51",
+        "reason": "Second baseline unmute silent at 1.8s; host button still off"
+      },
+      {
+        "id": "35b49b4f-6007-49dc-9e52-b87fd2470a8a",
+        "reason": "Receiver startup ERR_FAILED navigating to JavaScript asset; no candidate media"
+      },
+      {
+        "id": "38939337-d493-4adf-ae08-14726dde0553",
+        "reason": "Receiver navigation ERR_FAILED before own output readiness; no candidate media"
+      }
+    ],
+    "validTrials": [
+      {
+        "id": "21eff234-d284-4b35-8c1d-0bfc3611e1f8",
+        "hint": "interactive",
+        "callPassed": true,
+        "latencyMs": {
+          "p05": 46.45933333231369,
+          "median": 52.259333333495306,
+          "p95": 63.759333334019175
+        },
+        "matchedWindows": 45,
+        "eligibleWindows": 127,
+        "uncoveredFrames": 23720,
+        "scoredFrames": 1725440,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.01,
+          "outputLatency": 0.012
+        },
+        "requestedContexts": [],
+        "outputHardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "outputHardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "recordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.0428422285277394,
+          "peak": 0.23532816767692566
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-hint-0.wav"
+      },
+      {
+        "id": "30e32544-7c2b-4043-94b4-9319998264ca",
+        "hint": 0,
+        "callPassed": true,
+        "latencyMs": {
+          "p05": 41.072416665519995,
+          "median": 47.73491666855989,
+          "p95": 55.98491666751215
+        },
+        "matchedWindows": 60,
+        "eligibleWindows": 127,
+        "uncoveredFrames": 53808,
+        "scoredFrames": 1763712,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "requestedContexts": [
+          {
+            "requestedHint": 0,
+            "originalHint": null,
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": null,
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": "interactive",
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": "interactive",
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          }
+        ],
+        "outputHardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "outputHardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "recordingAudio": {
+          "duration": 7.807666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04164618596102503,
+          "peak": 0.238115593791008
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-hint-1.wav"
+      },
+      {
+        "id": "7e9c8a5f-b1fd-49b7-a4bd-0b0ffa321bd3",
+        "hint": 0,
+        "callPassed": true,
+        "latencyMs": {
+          "p05": 42.20025000395253,
+          "median": 53.250249999109656,
+          "p95": 72.95025000203157
+        },
+        "matchedWindows": 69,
+        "eligibleWindows": 128,
+        "uncoveredFrames": 114320,
+        "scoredFrames": 1805184,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "requestedContexts": [
+          {
+            "requestedHint": 0,
+            "originalHint": null,
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": null,
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": "interactive",
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          },
+          {
+            "requestedHint": 0,
+            "originalHint": "interactive",
+            "sinkSpecified": true,
+            "sampleRate": 48000
+          }
+        ],
+        "outputHardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "outputHardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "recordingAudio": {
+          "duration": 7.786333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.041006674344039984,
+          "peak": 0.22458399832248688
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-hint-2.wav"
+      },
+      {
+        "id": "fafa644b-06ee-4b9b-bc67-f899446282fc",
+        "hint": "interactive",
+        "callPassed": true,
+        "latencyMs": {
+          "p05": 46.390458337555174,
+          "median": 49.64045833912678,
+          "p95": 64.95295833883574
+        },
+        "matchedWindows": 86,
+        "eligibleWindows": 128,
+        "uncoveredFrames": 68792,
+        "scoredFrames": 1810176,
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.01,
+          "outputLatency": 0.012
+        },
+        "requestedContexts": [],
+        "outputHardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "outputHardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "recordingAudio": {
+          "duration": 7.765,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04223589881566064,
+          "peak": 0.2412405014038086
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-hint-3.wav"
+      }
+    ],
+    "decision": "Initial no-added-load series showed no consistent benefit; subsequent controlled CPU stress series in outputCpuStress selects minimum as next private Blitz candidate, with no production output change.",
+    "groups": {
+      "interactive": {
+        "meanRunMedianMs": 50.94989583631104,
+        "uncoveredPercent": 2.6165737455651294
+      },
+      "minimum": {
+        "meanRunMedianMs": 50.49258333383477,
+        "uncoveredPercent": 4.710924610860053
+      }
+    },
+    "scope": "Same Mac, own virtual input/output, public TURN/UDP, no added network/CPU stress. A/B/B/A successful calls interleaved with preserved failed preflights; bootstrap/readiness fixes between pairs. Not a fully invariant statistical ABBA or remote hardware/acoustic pass. Latency only for qualified original windows; output deficits include startup/mute and are not audible-dropout counts.",
+    "listeningValidation": {
+      "publicByteExact": true,
+      "browserDecode": {
+        "passed": true,
+        "clips": [
+          {
+            "phase": 0,
+            "bytes": 3171500,
+            "duration": 33.036,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.041701206974262224,
+            "peak": 0.238189697265625
+          },
+          {
+            "phase": 1,
+            "bytes": 3181484,
+            "duration": 33.14,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04081524355939763,
+            "peak": 0.25042724609375
+          },
+          {
+            "phase": 2,
+            "bytes": 3213740,
+            "duration": 33.476,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.040154485356880786,
+            "peak": 0.24676513671875
+          },
+          {
+            "phase": 3,
+            "bytes": 3208748,
+            "duration": 33.424,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.040683979791749376,
+            "peak": 0.242767333984375
+          }
+        ],
+        "scope": "Actual Chromium same-origin HTTP retrieval and offline audio decode. No speaker playback or browser download-button acceptance."
+      },
+      "scope": "Full received mono measurement channel, 33s per trial, 16-bit WAV without normalization or extra concealment. Includes intentional initial mute/unmute; not speaker-playback proof."
+    }
+  },
+  "updatedAt": "2026-11-06T00:04:18.734125+00:00",
+  "outputCpuStress": {
+    "privateCandidate": true,
+    "productionAudioChanged": false,
+    "frozenHashesVerified": true,
+    "trials": [
+      {
+        "id": "c1e1563b-6c31-42f1-a3c5-4ff5d65ab7f2",
+        "minimumOutputLatency": false,
+        "callPassed": true,
+        "cpuLoad": {
+          "type": "final",
+          "workers": 24,
+          "cpuSeconds": 137.129729,
+          "wallSeconds": 34.2301,
+          "checksum": "9857729516717075946",
+          "watchdog": false,
+          "normal": true
+        },
+        "cpuEffectiveCores": 4.006115348771987,
+        "phases": {
+          "baseline": {
+            "captureRelativeSeconds": [
+              18.124944091796873,
+              50.10894409179687
+            ],
+            "sampledCounterRelativeSeconds": [
+              30.107,
+              40.121
+            ],
+            "delta": {
+              "frames": 461792,
+              "uncoveredFrames": 14664,
+              "concealedFrames": 3544
+            },
+            "uncoveredPercent": 3.055,
+            "latencyMs": {
+              "p05": 50.02316666650586,
+              "median": 53.77316666999832,
+              "p95": 57.02316666429397
+            },
+            "matchedWindows": 85,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          },
+          "stress": {
+            "captureRelativeSeconds": [
+              51.48832006835938,
+              83.47232006835938
+            ],
+            "sampledCounterRelativeSeconds": [
+              60.17,
+              80.262
+            ],
+            "delta": {
+              "frames": 657256,
+              "uncoveredFrames": 263856,
+              "concealedFrames": 38888
+            },
+            "uncoveredPercent": 27.485,
+            "latencyMs": {
+              "p05": 50.77316666574916,
+              "median": 57.023166671569925,
+              "p95": 110.87316666234966
+            },
+            "matchedWindows": 37,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          }
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.01,
+          "outputLatency": 0.012
+        },
+        "recordingAudio": {
+          "duration": 121.32233333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04072572651908264,
+          "peak": 0.2457333505153656
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 7132544,
+          "encodedPackets": 59306,
+          "missingBlocks": 4863,
+          "missingSourceFrames": 311232,
+          "monoPackets": 0,
+          "stereoPackets": 59306
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-cpu-0.wav"
+      },
+      {
+        "id": "8fde260f-6b3a-4293-aeda-7437cc85508a",
+        "minimumOutputLatency": true,
+        "callPassed": true,
+        "cpuLoad": {
+          "type": "final",
+          "workers": 24,
+          "cpuSeconds": 110.244861,
+          "wallSeconds": 34.136509,
+          "checksum": "15618150248538580720",
+          "watchdog": false,
+          "normal": true
+        },
+        "cpuEffectiveCores": 3.229529446025076,
+        "phases": {
+          "baseline": {
+            "captureRelativeSeconds": [
+              18.772838134765625,
+              50.740838134765625
+            ],
+            "sampledCounterRelativeSeconds": [
+              30.176,
+              40.232
+            ],
+            "delta": {
+              "frames": 468912,
+              "uncoveredFrames": 8568,
+              "concealedFrames": 2520
+            },
+            "uncoveredPercent": 1.785,
+            "latencyMs": {
+              "p05": 46.52462500962429,
+              "median": 46.52462500962429,
+              "p95": 51.524624999728985
+            },
+            "matchedWindows": 70,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          },
+          "stress": {
+            "captureRelativeSeconds": [
+              52.623754638671876,
+              84.61975463867188
+            ],
+            "sampledCounterRelativeSeconds": [
+              60.276,
+              80.295
+            ],
+            "delta": {
+              "frames": 892952,
+              "uncoveredFrames": 53008,
+              "concealedFrames": 14040
+            },
+            "uncoveredPercent": 5.5216666666666665,
+            "latencyMs": {
+              "p05": 44.691291674098466,
+              "median": 46.94129167182837,
+              "p95": 55.441291675379034
+            },
+            "matchedWindows": 69,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          }
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "recordingAudio": {
+          "duration": 121.32233333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04190284787587287,
+          "peak": 0.2431616187095642
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 6942976,
+          "encodedPackets": 57822,
+          "missingBlocks": 895,
+          "missingSourceFrames": 57280,
+          "monoPackets": 0,
+          "stereoPackets": 57822
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-cpu-1.wav"
+      },
+      {
+        "id": "2bd3c6c7-fb95-4d6d-927f-c7360b795ad6",
+        "minimumOutputLatency": true,
+        "callPassed": true,
+        "cpuLoad": {
+          "type": "final",
+          "workers": 24,
+          "cpuSeconds": 125.904608,
+          "wallSeconds": 35.854131,
+          "checksum": "4988591827759296257",
+          "watchdog": false,
+          "normal": true
+        },
+        "cpuEffectiveCores": 3.5115788470790155,
+        "phases": {
+          "baseline": {
+            "captureRelativeSeconds": [
+              18.204010498046873,
+              50.20001049804687
+            ],
+            "sampledCounterRelativeSeconds": [
+              30.069,
+              40.078
+            ],
+            "delta": {
+              "frames": 452760,
+              "uncoveredFrames": 22824,
+              "concealedFrames": 4416
+            },
+            "uncoveredPercent": 4.755,
+            "latencyMs": {
+              "p05": 37.51816666990635,
+              "median": 47.81816666218219,
+              "p95": 52.5681666622404
+            },
+            "matchedWindows": 60,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          },
+          "stress": {
+            "captureRelativeSeconds": [
+              51.4709248046875,
+              83.4509248046875
+            ],
+            "sampledCounterRelativeSeconds": [
+              60.117,
+              80.158
+            ],
+            "delta": {
+              "frames": 932272,
+              "uncoveredFrames": 23424,
+              "concealedFrames": 4304
+            },
+            "uncoveredPercent": 2.44,
+            "latencyMs": {
+              "p05": 46.068166666373145,
+              "median": 49.818166669865604,
+              "p95": 49.818166669865604
+            },
+            "matchedWindows": 86,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          }
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "recordingAudio": {
+          "duration": 121.429,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04203167988014405,
+          "peak": 0.2464303970336914
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 6810240,
+          "encodedPackets": 56734,
+          "missingBlocks": 696,
+          "missingSourceFrames": 44544,
+          "monoPackets": 0,
+          "stereoPackets": 56734
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-cpu-2.wav"
+      },
+      {
+        "id": "b961e492-6d74-4302-ae34-5887ac848828",
+        "minimumOutputLatency": false,
+        "callPassed": true,
+        "cpuLoad": {
+          "type": "final",
+          "workers": 24,
+          "cpuSeconds": 141.269277,
+          "wallSeconds": 33.319506,
+          "checksum": "1028389986817754163",
+          "watchdog": false,
+          "normal": true
+        },
+        "cpuEffectiveCores": 4.239837079217201,
+        "phases": {
+          "baseline": {
+            "captureRelativeSeconds": [
+              17.31214501953125,
+              49.30814501953125
+            ],
+            "sampledCounterRelativeSeconds": [
+              20.019,
+              40.039
+            ],
+            "delta": {
+              "frames": 959632,
+              "uncoveredFrames": 0,
+              "concealedFrames": 368
+            },
+            "uncoveredPercent": 0.0,
+            "latencyMs": {
+              "p05": 51.123583332810085,
+              "median": 51.123583332810085,
+              "p95": 57.498583333654096
+            },
+            "matchedWindows": 71,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          },
+          "stress": {
+            "captureRelativeSeconds": [
+              50.50430712890625,
+              82.50030712890624
+            ],
+            "sampledCounterRelativeSeconds": [
+              60.065,
+              80.113
+            ],
+            "delta": {
+              "frames": 858512,
+              "uncoveredFrames": 59928,
+              "concealedFrames": 41560
+            },
+            "uncoveredPercent": 6.2425,
+            "latencyMs": {
+              "p05": 38.95691667275969,
+              "median": 50.206916661409196,
+              "p95": 51.2069166652509
+            },
+            "matchedWindows": 96,
+            "eligibleWindows": 122,
+            "clockResidualMs": {
+              "source": 8.673617379884035e-16,
+              "received": 8.673617379884035e-16
+            }
+          }
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.01,
+          "outputLatency": 0.012
+        },
+        "recordingAudio": {
+          "duration": 121.47166666666666,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04226620004225114,
+          "peak": 0.24792610108852386
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 6987008,
+          "encodedPackets": 58196,
+          "missingBlocks": 822,
+          "missingSourceFrames": 52608,
+          "monoPackets": 0,
+          "stereoPackets": 58196
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-output-cpu-3.wav"
+      }
+    ],
+    "groups": {
+      "interactive": {
+        "baseline": {
+          "meanRunMedianMs": 52.4483750014042,
+          "uncoveredPercent": 1.0183333333333333
+        },
+        "stress": {
+          "meanRunMedianMs": 53.61504166648956,
+          "uncoveredPercent": 16.86375
+        }
+      },
+      "minimum": {
+        "baseline": {
+          "meanRunMedianMs": 47.17139583590324,
+          "uncoveredPercent": 3.27
+        },
+        "stress": {
+          "meanRunMedianMs": 48.379729170846986,
+          "uncoveredPercent": 3.9808333333333334
+        }
+      }
+    },
+    "decision": "Minimum requested browser output is the preferred next private Blitz candidate after this scoped stress series; no production default changed. Validate RTP fallback and actual hardware before any general output change. Next latency question: remove relay detour in a separately verified direct-route trial; source scheduling losses remain open.",
+    "scope": "Four same-Mac A/B/B/A calls with own virtual I/O and public TURN/UDP; each has baseline and24-worker CPU stress. Same configured workload, different actual CPU time and uncontrolled workstation background load, so not equal executed CPU work or population statistics. Delay only for confidently matched original windows. Counter rates from fully contained10s sampled windows with2s edge guard; not audible-dropout counts. Source deficits span whole source lifecycle; do not add to receiver deficits. All prerecorded piano; no microphone hardware, physical speaker or geographic acceptance.",
+    "listeningScope": "About32s full stress received mono measurement channel per trial, 16-bit WAV without normalization or extra concealment. No intentional mute during these excerpts; speaker playback not claimed.",
+    "listeningValidation": {
+      "publicByteExact": true,
+      "browserDecode": {
+        "passed": true,
+        "clips": [
+          {
+            "phase": 0,
+            "bytes": 3070892,
+            "duration": 31.988,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.0377230509582644,
+            "peak": 0.2412109375
+          },
+          {
+            "phase": 1,
+            "bytes": 3072044,
+            "duration": 32,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04153186632781581,
+            "peak": 0.241241455078125
+          },
+          {
+            "phase": 2,
+            "bytes": 3070508,
+            "duration": 31.984,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04247208238937136,
+            "peak": 0.241241455078125
+          },
+          {
+            "phase": 3,
+            "bytes": 3072044,
+            "duration": 32,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04174385706578545,
+            "peak": 0.248504638671875
+          }
+        ],
+        "scope": "Actual Chromium same-origin HTTP retrieval and offline audio decode. No speaker playback or browser download-button acceptance."
+      },
+      "nativePlayers": {
+        "passed": true,
+        "players": [
+          {
+            "duration": 31.988,
+            "advancedTo": 0.168784,
+            "muted": true
+          },
+          {
+            "duration": 32,
+            "advancedTo": 0.165009,
+            "muted": true
+          },
+          {
+            "duration": 31.984,
+            "advancedTo": 0.167534,
+            "muted": true
+          },
+          {
+            "duration": 32,
+            "advancedTo": 0.164259,
+            "muted": true
+          }
+        ],
+        "scope": "Actual Chromium native audio elements advanced then paused/reset, webContents and elements muted. Not physical speaker or native button-click acceptance."
+      }
+    },
+    "updatedAt": "2026-11-05T23:45:59.143556+00:00"
+  },
+  "routeComparison": {
+    "privateCandidate": true,
+    "productionAudioChanged": false,
+    "updatedAt": "2026-11-06T00:04:18.734125+00:00",
+    "frozenHashesVerified": true,
+    "trials": [
+      {
+        "id": "6b7a16f5-ac66-431c-b7bd-d4b8d2756894",
+        "direct": true,
+        "passed": true,
+        "policy": "all",
+        "route": {
+          "selected": true,
+          "localKind": "host",
+          "remoteKind": "prflx",
+          "protocol": "udp"
+        },
+        "latencyMs": {
+          "p05": 29.456000003847294,
+          "median": 30.706000005011447,
+          "p95": 38.50600000150734
+        },
+        "matchedWindows": 85,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1769600,
+        "uncoveredFrames": 83320,
+        "uncoveredPercent": 4.708408679927667,
+        "recordingAudio": {
+          "duration": 7.658333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.041633764342385644,
+          "peak": 0.24279747903347015
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 2924480,
+          "encodedPackets": 24335,
+          "missingBlocks": 946,
+          "missingSourceFrames": 60544,
+          "monoPackets": 0,
+          "stereoPackets": 24335
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-route-0.wav",
+        "listeningSeconds": 33.528
+      },
+      {
+        "id": "346c5dde-02ca-4859-867d-9730501dbc34",
+        "direct": false,
+        "passed": true,
+        "policy": "relay",
+        "route": {
+          "selected": true,
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp"
+        },
+        "latencyMs": {
+          "p05": 38.89295833869255,
+          "median": 49.51795833767392,
+          "p95": 74.4554583397985
+        },
+        "matchedWindows": 46,
+        "eligibleWindows": 129,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1852544,
+        "uncoveredFrames": 147528,
+        "uncoveredPercent": 7.963535548953224,
+        "recordingAudio": {
+          "duration": 7.914333333333333,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04196773559447743,
+          "peak": 0.2355789840221405
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 2861760,
+          "encodedPackets": 23810,
+          "missingBlocks": 1109,
+          "missingSourceFrames": 70976,
+          "monoPackets": 0,
+          "stereoPackets": 23810
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-route-1.wav",
+        "listeningSeconds": 33.504
+      },
+      {
+        "id": "dbd4c3c9-0585-4d59-a754-0d48f25e7207",
+        "direct": false,
+        "passed": true,
+        "policy": "relay",
+        "route": {
+          "selected": true,
+          "localKind": "relay",
+          "remoteKind": "relay",
+          "protocol": "udp"
+        },
+        "latencyMs": {
+          "p05": 26.975708333702645,
+          "median": 45.31320833484642,
+          "p95": 56.81320833537029
+        },
+        "matchedWindows": 64,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1726080,
+        "uncoveredFrames": 9152,
+        "uncoveredPercent": 0.5302187615869485,
+        "recordingAudio": {
+          "duration": 7.893,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.042214291972984846,
+          "peak": 0.23968513309955597
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 2147712,
+          "encodedPackets": 17894,
+          "missingBlocks": 41,
+          "missingSourceFrames": 2624,
+          "monoPackets": 0,
+          "stereoPackets": 17894
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-route-2.wav",
+        "listeningSeconds": 33.0
+      },
+      {
+        "id": "ce3a977b-c6f5-4014-acea-375d30f13e02",
+        "direct": true,
+        "passed": true,
+        "policy": "all",
+        "route": {
+          "selected": true,
+          "localKind": "host",
+          "remoteKind": "host",
+          "protocol": "udp"
+        },
+        "latencyMs": {
+          "p05": 19.120291668514255,
+          "median": 25.120291669736616,
+          "p95": 36.620291670260485
+        },
+        "matchedWindows": 51,
+        "eligibleWindows": 127,
+        "clockResidualMs": {
+          "source": 8.673617379884035e-16,
+          "received": 8.673617379884035e-16
+        },
+        "scoredFrames": 1736704,
+        "uncoveredFrames": 1136,
+        "uncoveredPercent": 0.06541126179245282,
+        "recordingAudio": {
+          "duration": 7.871666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04218996211256476,
+          "peak": 0.2543599009513855
+        },
+        "sourceTerminal": {
+          "acceptedSourceFrames": 2430080,
+          "encodedPackets": 20249,
+          "missingBlocks": 6,
+          "missingSourceFrames": 384,
+          "monoPackets": 0,
+          "stereoPackets": 20249
+        },
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "browserOutput": {
+          "route": "context",
+          "baseLatency": 0.0026666666666666666,
+          "outputLatency": 0.005
+        },
+        "listeningUrl": "https://connect.8020musicschool.com/qa-native-r1830-route-3.wav",
+        "listeningSeconds": 33.088
+      }
+    ],
+    "groups": {
+      "direct": {
+        "meanRunMedianMs": 27.91314583737403,
+        "uncoveredPercent": 2.408690176322418
+      },
+      "relay": {
+        "meanRunMedianMs": 47.41558333626017,
+        "uncoveredPercent": 4.378219114385865
+      }
+    },
+    "differenceMeanRunMedianMs": 19.502437498886138,
+    "publicConfiguration": {
+      "at": "2026-11-05T23:57:25.179Z",
+      "publicConfiguredPolicies": [
+        "all"
+      ],
+      "ownQaRoomEnded": true,
+      "scope": "Fresh authenticated configuration of an isolated owned QA room; no credentials or room tokens retained."
+    },
+    "decision": "Prefer direct ICE routes and retain TURN fallback. Public service already allows all routes, so no new production routing switch was needed. Direct same-Mac baseline identifies about28ms software/virtual-I/O floor; investigate existing native receive before inventing another transport. Original-source scheduling loss and browser/device/quality acceptance remain open.",
+    "scope": "Same-Mac four fresh calls, D/R/R/D, same native64-frame source/120-frame Opus/direct decoder/minimum browser output, no added CPU/network impairment. Selected UDP candidates verified before/after, no-relay kinds required for direct; no endpoint IPs retained. Latency only of qualified original windows, not acoustic or distant-device mouth-to-ear delay. Background load and fresh-connection queue state vary. Uncovered-frame ratio spans call startup/mute and is not an audible-dropout count.",
+    "listeningScope": "Full received mono measurement-channel excerpts, about33s, converted to16-bit WAV without normalization or extra concealment. Includes intentional initial mute/unmute. No physical speaker playback claim.",
+    "listeningValidation": {
+      "publicByteExact": true,
+      "browserDecode": {
+        "passed": true,
+        "clips": [
+          {
+            "phase": 0,
+            "bytes": 3218732,
+            "duration": 33.528,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.04056212693459491,
+            "peak": 0.244537353515625
+          },
+          {
+            "phase": 1,
+            "bytes": 3216428,
+            "duration": 33.504,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.039257129750123534,
+            "peak": 0.23773193359375
+          },
+          {
+            "phase": 2,
+            "bytes": 3168044,
+            "duration": 33,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.041186905080158674,
+            "peak": 0.241668701171875
+          },
+          {
+            "phase": 3,
+            "bytes": 3176492,
+            "duration": 33.088,
+            "channels": 1,
+            "sampleRate": 48000,
+            "rms": 0.041591913465854564,
+            "peak": 0.254730224609375
+          }
+        ],
+        "scope": "Actual Chromium same-origin HTTP retrieval and offline audio decode. No speaker playback or browser download-button acceptance."
+      },
+      "nativePlayers": {
+        "passed": true,
+        "players": [
+          {
+            "duration": 33.528,
+            "advancedTo": 0.168605,
+            "muted": true
+          },
+          {
+            "duration": 33.504,
+            "advancedTo": 0.163681,
+            "muted": true
+          },
+          {
+            "duration": 33,
+            "advancedTo": 0.164182,
+            "muted": true
+          },
+          {
+            "duration": 33.088,
+            "advancedTo": 0.165655,
+            "muted": true
+          }
+        ],
+        "scope": "Actual Chromium native audio elements advanced then paused/reset, webContents and elements muted. Not physical speaker or native button-click acceptance."
+      }
+    }
+  },
+  "nativeReceiveComparison": {
+    "report": "https://connect.8020musicschool.com/qa-results/native-receive-r1830.html",
+    "data": "https://connect.8020musicschool.com/qa-results/native-receive-r1830.json",
+    "nativeMeanOfRunMediansMs": 19.73533333512023,
+    "browserMeanOfRunMediansMs": 27.518312504980713,
+    "differenceMs": 7.782979169860482,
+    "qualityAccepted": false,
+    "publishedProductAudioChange": false
+  },
+  "nativeReserveComparison": {
+    "report": "https://connect.8020musicschool.com/qa-results/native-reserve-r1830.html",
+    "meanRunMediansMs": {
+      "9": 23.46181250322843,
+      "12": 26.843791667488404
+    },
+    "addedDelayMs": 3.381979164259974,
+    "fixed12msAdopted": false,
+    "publishedProductAudioChange": false
+  },
+  "outputOwnershipComparison": {
+    "report": "https://connect.8020musicschool.com/qa-results/output-ownership-r1830.html",
+    "meanRunMediansMs": {
+      "native-only": 16.604916669166414,
+      "shared": 25.21379166500992
+    },
+    "reductionMs": 8.608874995843507,
+    "actualNativeCallbackFrames": 64,
+    "qualityAccepted": false,
+    "productionAudioChanged": false
+  },
+  "recordingOutputRelease": {
+    "report": "https://connect.8020musicschool.com/qa-results/recording-output-r1830.html",
+    "published": true,
+    "files": 3,
+    "unitTests": 91,
+    "liveBrowserChecks": 2,
+    "realRoomHandoffCalls": 2,
+    "normalAppReopened": true,
+    "nativeAudioExperimentPublished": false
+  },
+  "nativeNotifications": {
+    "report": "https://connect.8020musicschool.com/qa-results/native-notifications-r1830.html",
+    "privateOnly": true,
+    "calls": 4,
+    "patterns": 16,
+    "realChatMessages": 4,
+    "nativeCallbackFrames": 64,
+    "firstReceiverMissing": true
+  }
+}

@@ -1,0 +1,8 @@
+import {setControlIcon} from './control-icons.js';
+import {decorateVolumeFader} from './volume-fader.js';
+export function mountVideoReceiveMix({root,sources,reserveSpace=false,document:doc=document}){
+ const rows=new Map();
+ return{refresh(){const list=sources(),ids=new Set(list.map(source=>source.id));for(const[id,row]of rows)if(!ids.has(id)){row.root.remove();rows.delete(id);}for(const source of list){let row=rows.get(source.id);if(!row){const node=doc.createElement('div'),input=doc.createElement('input');node.className='video-receive-row';input.type='range';input.min=-60;input.max=20;input.step=1;input.setAttribute('aria-label',(source.icon==='microphone'?'Mikrofonlautstärke ':'Empfangslautstärke ')+source.name);if(source.icon){const icon=doc.createElement('span');icon.className='volume-kind';setControlIcon(icon,source.icon,source.name);icon.classList.remove('icon-control');node.append(icon);}node.append(input);const fader=decorateVolumeFader(input,{document:doc});root.append(node);row={root:node,input,fader};rows.set(source.id,row);input.oninput=()=>{const current=sources().find(item=>item.id===source.id);if(current&&current.allowed!==false)current.gain(Number(input.value));};}row.input.disabled=source.allowed===false;if(doc.activeElement!==row.input)row.input.value=source.db;row.fader.refresh();}root.hidden=!reserveSpace&&!list.length;}};
+}
+
+export function combinedVolumeSources(list,{id,name,icon}){if(!list.length)return[];return[{id,name,icon,db:list[0].db??0,allowed:list.every(source=>source.allowed!==false),gain:value=>{if(list.some(source=>source.allowed===false))return;for(const source of list)source.gain(value);}}];}

@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-10-30T20:16:56.038435+00:00",
+  "version": "0.2.2",
+  "stages": {
+    "appleAppAccepted": true,
+    "appleInstallerAccepted": true,
+    "published": true,
+    "installedViaExistingOneClickUpdater": true,
+    "sameStablePathRestarted": true
+  },
+  "checks": {
+    "version": "0.2.2",
+    "oldMainExited": true,
+    "newMainCount": 1,
+    "sameStablePath": true,
+    "settingsFilesUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "permissionsBefore": 4,
+    "permissionsAfter": 4,
+    "screenPreviewActuallyVisible": true,
+    "ownScreenProbeRemoved": true
+  },
+  "identity": {
+    "developerIdTeamUnchanged": true,
+    "bundleAndNativeHelperRequirementsUnchanged": true,
+    "strictSignatureVerification": true
+  },
+  "publicWeb": {
+    "cameraRecoveryPatchPublished": true,
+    "reservedBottomStatusRowPublished": true,
+    "hostEndedRaceFixPublished": true,
+    "verifiedOrigins": 2,
+    "matchingFilesPerOrigin": 10,
+    "combinedProductionTestsPassed": 12,
+    "audioExperimentsPublished": false,
+    "databaseBackupIntegrity": "ok",
+    "roomAndMemberCountsPreserved": true,
+    "actualPublicRoomEndProbe": {
+      "checkedAt": "2026-10-30T20:18:01.789Z",
+      "publicService": true,
+      "ownedEphemeralRoom": true,
+      "terminalWebSocketCode": 4004,
+      "lateConfigStatus": 401,
+      "lateConfigCode": "ROOM_ENDED_BY_HOST",
+      "hostRoomEnded": true,
+      "scope": "Actual public HTTP/WebSocket room lifecycle; browser navigation, recordings and physical media are separate acceptance items."
+    },
+    "appSha256": "33d2ab4c6bb297aebdc34bfe152b7891decdaa18f42c990d66f76202a010a556"
+  },
+  "limits": [
+    "No new student hardware/WAN/long-duration audio acceptance in this release.",
+    "Camera failure recovery and impaired-call status acceptance still need original-device post-release tests.",
+    "This version update retention test covers this existing Apple-silicon Mac; Windows, clean Intel Mac and mobile production installs remain open."
+  ],
+  "links": {
+    "download": "https://connect.8020musicschool.com/connect",
+    "permissionsImage": "https://connect.8020musicschool.com/qa-mac-update-permissions-r283.png"
+  }
+}

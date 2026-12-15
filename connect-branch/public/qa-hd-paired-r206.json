@@ -1,0 +1,219 @@
+{
+  "unit": "r206",
+  "date": "2026-10-29",
+  "status": "HD failure reproduced. No audio fix delivered.",
+  "scope": "Real BlackHole2ch/16ch, two2-channel sources, QA browser sender with served production audio modules, installed Mac receiver, video and saved recording. Same Mac; no physical remote pupil or acoustic latency acceptance.",
+  "mode": "lossless",
+  "lightning": true,
+  "relay": true,
+  "route": {
+    "slot": 0,
+    "state": "connected",
+    "selected": true,
+    "localType": "relay",
+    "remoteType": "srflx",
+    "protocol": "udp",
+    "relayProtocol": "udp",
+    "currentRoundTripTime": 0.052,
+    "bytesSent": 34433958,
+    "bytesReceived": 4051779
+  },
+  "trial": {
+    "trialStartUtc": "2026-10-29T12:19:22.185000+00:00",
+    "trialEndUtc": "2026-10-29T12:22:52.250000+00:00",
+    "thresholdMs": 40,
+    "receiveLongIntervals": 481,
+    "matched": 476,
+    "unknown": 5,
+    "afterSendStretchLowerBoundPositive": 411,
+    "maxReceiveIntervalMs": 4677.10009765625,
+    "maxSenderIntervalLowerBoundMs": 4664.5,
+    "maxAfterSendStretchLowerBoundMs": 217.300048828125,
+    "scope": "Matched packet interval bounds only; no synchronized clocks, one-way network latency or acoustic latency inferred. After-send stretch includes transport and receiver callback scheduling. Missing matches stay unknown. senderLongIntervalProven describes elapsed time between the matched identities, not a sender pause; intermediate accepted packets and sequence spans must be inspected.",
+    "consecutivePacketAcceptanceGapProven": 6,
+    "eventsWithIntermediateAcceptedPackets": 83,
+    "worstReceiveGap": {
+      "source": 2173457020,
+      "revision": 2097153,
+      "sequence": 11634,
+      "frame": 7584000,
+      "previousSequence": 11195,
+      "previousFrame": 7359232,
+      "receiverAt": 1793276447967.4,
+      "receiverIntervalMs": 4677.10009765625,
+      "packetSequenceSpan": 439,
+      "sourceFrameSpanMs": 4682.666666666667,
+      "intermediateAcceptedPacketsObserved": 107,
+      "consecutivePacketAcceptanceGapProven": false,
+      "matched": true,
+      "senderIntervalLowerMs": 4664.5,
+      "senderIntervalUpperMs": 4704.5,
+      "senderLongIntervalProven": true,
+      "intervalStretchAfterSendLowerMs": 0
+    }
+  },
+  "toneMeasurements": [
+    {
+      "file": "receiver.f32",
+      "seconds": 236.28,
+      "peak": 0.16568440198898315,
+      "measurementSeconds": 232.28,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "medianAmplitude": 0.06334148550931139,
+          "weak6dBSeconds": 50.88,
+          "longest6dBSeconds": 15.18,
+          "weak30dBSeconds": 44.04,
+          "longest30dBSeconds": 10.94
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "medianAmplitude": 0.06336666259038781,
+          "weak6dBSeconds": 50.96,
+          "longest6dBSeconds": 16.080000000000002,
+          "weak30dBSeconds": 43.96,
+          "longest30dBSeconds": 10.94
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "medianAmplitude": 0.07995659398414065,
+          "weak6dBSeconds": 50.08,
+          "longest6dBSeconds": 11.040000000000001,
+          "weak30dBSeconds": 44.06,
+          "longest30dBSeconds": 10.94
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "medianAmplitude": 0.07990063310153295,
+          "weak6dBSeconds": 50.08,
+          "longest6dBSeconds": 11.040000000000001,
+          "weak30dBSeconds": 43.76,
+          "longest30dBSeconds": 10.94
+        }
+      ]
+    },
+    {
+      "file": "8020-QA-r182-1793276362185-processed-1.f32",
+      "seconds": 209.88,
+      "peak": 0.07318339496850967,
+      "measurementSeconds": 205.88,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "medianAmplitude": 0.06342964575124,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "medianAmplitude": 0.06351033258240829,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "file": "8020-QA-r182-1793276362185-processed-2.f32",
+      "seconds": 209.88,
+      "peak": 0.0864652693271637,
+      "measurementSeconds": 205.88,
+      "tones": [
+        {
+          "frequency": 660,
+          "channel": 0,
+          "medianAmplitude": 0.0799779847107642,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "medianAmplitude": 0.08006885445444453,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    }
+  ],
+  "sourceClock": {
+    "BlackHole2chMaxCallbackGapMs": 20.495,
+    "BlackHole16chMaxCallbackGapMs": 14.777,
+    "zeroBufferCallbacks": 0,
+    "sampleClockJumps": 0
+  },
+  "reports": {
+    "sender": [
+      {
+        "at": "2026-10-29T12:20:28.023Z",
+        "sha256": "47d35b52ae8d897a4a1528fc40bb1190cbd4da83862250a997cd34517c2be204",
+        "bytes": 4581356,
+        "retainedPacketSamples": 139
+      },
+      {
+        "at": "2026-10-29T12:21:58.717Z",
+        "sha256": "006430be8cce49550ca511a108555d93309ab4d6ba80a71eba2bf54e7c7a2052",
+        "bytes": 8517338,
+        "retainedPacketSamples": 229
+      },
+      {
+        "at": "2026-10-29T12:22:53.973Z",
+        "sha256": "78dc8051984789184d136f569b814b7b77e4bd215a25495ff5dc1b1c999d6c64",
+        "bytes": 11606535,
+        "retainedPacketSamples": 285
+      }
+    ],
+    "receiver": [
+      {
+        "at": "2026-10-29T12:20:29.897Z",
+        "sha256": "12254598ccd8f962c18ec6b75e562f8bb5d1809f759582cadedbe82eb134f90b",
+        "bytes": 5893889,
+        "retainedPacketSamples": 280
+      },
+      {
+        "at": "2026-10-29T12:21:59.991Z",
+        "sha256": "76e948e2bf6d7f13aba7ae2a6bb60ef67b4d2546308d6bd2f882b87d632726b8",
+        "bytes": 8740323,
+        "retainedPacketSamples": 360
+      },
+      {
+        "at": "2026-10-29T12:22:55.262Z",
+        "sha256": "b20974b8e5107d2045ebd5b18a266e101ad3328c065c0b91827ea9c324e67265",
+        "bytes": 10501819,
+        "retainedPacketSamples": 360
+      }
+    ]
+  },
+  "hostLoadAverageSample": [
+    36.83,
+    36.44,
+    24.61
+  ],
+  "limits": [
+    "Graph.voice source recording is not a raw PCM packet-stage recording.",
+    "Five long receive intervals in the210s trial remain unmatched.",
+    "After-send stretch includes transport and receiver scheduling, not only network transit.",
+    "Source recordings use Opus encoding; no bit-perfect lossless claim."
+  ],
+  "next": "Locate API-accepted intermediate packets on the receive side: exact receive-stage semantics, late/expiry/preroll/underrun decisions, plus six actual adjacent acceptance gaps. Compare a falsifiable delivery/capture fix under matched normal/stress/recovery. No unchanged buffer/packet/SAB reruns.",
+  "interpretationCorrection": "A long matched interval does not prove a continuous sender pause when sequences skip. The worst4.677s receive interval spans439 packet steps and includes at least107 other accepted sender packets. Six long intervals between adjacent packet identities do prove a sender acceptance gap; do not attribute all59 long elapsed spans to sender pauses.",
+  "auditTests": {
+    "initialCases": 4,
+    "newCounterexamplesFailedBefore": 2,
+    "totalPassAfter": 6
+  }
+}

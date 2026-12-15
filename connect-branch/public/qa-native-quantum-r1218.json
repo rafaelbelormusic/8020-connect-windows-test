@@ -1,0 +1,162 @@
+{
+  "revision": "r1218",
+  "date": "2026-11-03",
+  "stage": "Private experiment only; no app or server code installed",
+  "result": "External virtual-device 64/128-frame settings did not change actual capture blocks: both delivered 512 frames",
+  "passed": false,
+  "decision": "Reject this external-controller route as a demonstrated latency optimization. No repeated 64/128 comparison until actual producer/capture callback quantum can be controlled and verified.",
+  "trials": [
+    {
+      "requestedFrames": 64,
+      "ready": {
+        "type": "ready",
+        "initiallyIdle": true,
+        "originalFrames": 512,
+        "actualFrames": 64,
+        "sampleRate": 48000
+      },
+      "final": {
+        "type": "final",
+        "restored": true,
+        "actualFrames": 512,
+        "originalFrames": 512,
+        "stillRunningBeforeRestore": false
+      },
+      "actualQuantumVerified": false,
+      "originalRestored": true,
+      "trialId": "455e7ec7-2bf6-4db6-9f0b-37f822250edd",
+      "startedAt": "2026-11-03T17:51:15.762Z",
+      "finishedAt": "2026-11-03T17:51:25.163Z",
+      "producerObservedFrames": 512,
+      "channels": [
+        {
+          "channel": "stereo:0",
+          "continuityPassed": true,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        },
+        {
+          "channel": 63,
+          "continuityPassed": false,
+          "receivedFrames": 12800,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12800,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 5,
+          "missingBlocks": 5,
+          "markerFrameGaps": 2560
+        },
+        {
+          "channel": "stereo:62",
+          "continuityPassed": true,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        }
+      ]
+    },
+    {
+      "requestedFrames": 128,
+      "ready": {
+        "type": "ready",
+        "initiallyIdle": true,
+        "originalFrames": 512,
+        "actualFrames": 128,
+        "sampleRate": 48000
+      },
+      "final": {
+        "type": "final",
+        "restored": true,
+        "actualFrames": 512,
+        "originalFrames": 512,
+        "stillRunningBeforeRestore": false
+      },
+      "actualQuantumVerified": false,
+      "originalRestored": true,
+      "trialId": "549ca9e1-7b3b-4a1d-8899-f77b878f1eaf",
+      "startedAt": "2026-11-03T17:54:26.151Z",
+      "finishedAt": "2026-11-03T17:54:35.554Z",
+      "producerObservedFrames": 512,
+      "channels": [
+        {
+          "channel": "stereo:0",
+          "continuityPassed": true,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        },
+        {
+          "channel": 63,
+          "continuityPassed": true,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        },
+        {
+          "channel": "stereo:62",
+          "continuityPassed": true,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            512
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        }
+      ]
+    }
+  ],
+  "restoration": {
+    "hardwareBufferFrames": 512,
+    "inputBufferFrames": 512,
+    "outputBufferFrames": 512,
+    "sampleRate": 48000,
+    "running": false,
+    "independentlyReadAfterBothTrials": true
+  },
+  "limits": [
+    "No WAN, piano, listening, physical microphone, original Electron reload or acoustic latency acceptance",
+    "Idle readback alone did not prove applied streaming quantum",
+    "Why idle settings differ from running callbacks remains unproven; no attribution to a specific process or driver"
+  ],
+  "next": "Inspect the quantum setting in the actual source/capture clients; require real callback-size proof before measuring audio latency or changing production.",
+  "followupR1222": {
+    "url": "https://connect.8020musicschool.com/qa-native-encoder-r1222.json",
+    "correction": "Local ring losses measured with JS diagnostic PCM consumer do not establish the same bottleneck in native C++ encoding. Actual native encoder had0 missing blocks in both64/128 trials, but large source-clock residuals prevent timing acceptance."
+  }
+}

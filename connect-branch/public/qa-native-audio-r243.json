@@ -1,0 +1,538 @@
+{
+  "revision": "r243",
+  "checkedAtUtc": "2026-10-29T22:55:50.577884+00:00",
+  "stage": "Measured actual Chrome source -> public TURN -> installed macOS app -> independent CoreAudio output reference; experiment only",
+  "productRepair": false,
+  "normalAudioChangesPublished": false,
+  "requestedImpairment": {
+    "delayMs": 30,
+    "jitterMs": 20,
+    "lossPerProxyForwardingLeg": 0.05,
+    "seed": 8020242,
+    "note": "Two serial runs; same settings, different real packet patterns, scheduling and allocation count. No isolated causal estimate or identical end-to-end loss claim."
+  },
+  "interpretation": [
+    "All four expected tones reached the actual native output, with outer RED packet use confirmed in first run and plain Opus in second.",
+    "In 60 valid stress seconds, right-channel 550Hz component weak >=6dB for cumulative5.08s with Opus versus0.32s with RED; longest contiguous weak interval0.10s in both.",
+    "Right-channel770Hz cumulative weak3.92s versus0.30s; longest0.14s versus0.08s.",
+    "All four actual sender tone references had zero >=6dB weak windows in scored stress/recovery phases.",
+    "RED native reference later lost84480 source frames outside all scored phase windows. The entire250-second output is therefore not a clean continuous-capture pass.",
+    "Original Windows Firefox/Android pupil failure, changing music signal fidelity, true end-to-end latency, HD and long-session acceptance remain unresolved."
+  ],
+  "method": {
+    "windowMs": 20,
+    "amplitude": "Hann-windowed direct complex correlation at440/660Hz left and550/770Hz right; amplitude normalized by window sum.",
+    "weak": "Expected frequency amplitude below baseline median by6dB. This is spectral weakening, not necessarily complete audio silence.",
+    "wallAlignment": "2nd percentile arrivalAt minus sourceFrame/rate; source-frame continuity validated at both ends of each window; discontinuous windows excluded and all observer gaps retained.",
+    "phaseGuards": "Baseline17s where available; stress60s with3s edge guards; recovery60s starting5s after reset. Exact windows in runs.",
+    "baselineGuard": "All reference amplitudes required >0.02 and <0.2, finite samples and exact stored-frame count."
+  },
+  "cleanup": {
+    "bothGuestsNormallyLeft": true,
+    "ownProxiesNormallyClosed": true,
+    "toneGeneratorsNormalTimedExit": true,
+    "extraBlackHole64OutputRemoved": true,
+    "nativeRoomChoiceRestored": "rafaelbelor",
+    "nativeRecordingStarted": false,
+    "chromeOwnTestTabClosed": true
+  },
+  "next": "Repeat same native route with changing music, then actual Firefox/Android reception. Do not enable RED globally from this one synthetic pair.",
+  "runs": [
+    {
+      "variant": "Opus with RED",
+      "actualReceiver": "Same stable 8020 Connect macOS app, PID15117; public normal app unchanged",
+      "network": {
+        "fromBrowser": {
+          "received": 42594,
+          "receivedBytes": 13015952,
+          "forwarded": 42068,
+          "forwardedBytes": 12853366,
+          "dropped": 526,
+          "queueDropped": 0,
+          "maxResidenceMs": 553.0854580000159,
+          "totalResidenceMs": 397964.6946639979
+        },
+        "fromTurn": {
+          "received": 27590,
+          "receivedBytes": 3203411,
+          "forwarded": 27253,
+          "forwardedBytes": 3161243,
+          "dropped": 337,
+          "queueDropped": 0,
+          "maxResidenceMs": 749.4891250000219,
+          "totalResidenceMs": 274314.340681002
+        },
+        "errors": 0,
+        "rejected": 0
+      },
+      "measurement": [
+        {
+          "phase": "baseline",
+          "windowStartUtcMs": 1793313703272,
+          "windowEndUtcMs": 1793313720272,
+          "validSeconds": 17.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.0635353007947705,
+              "medianAmplitude": 0.0635353007947705,
+              "weak6dBSeconds": 0.0,
+              "longestWeak6dBSeconds": 0.0
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.07991422592412016,
+              "medianAmplitude": 0.07991422592412016,
+              "weak6dBSeconds": 0.0,
+              "longestWeak6dBSeconds": 0.0
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06327899614362847,
+              "medianAmplitude": 0.06327899614362847,
+              "weak6dBSeconds": 0.18,
+              "longestWeak6dBSeconds": 0.02
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.0804154690381642,
+              "medianAmplitude": 0.0804154690381642,
+              "weak6dBSeconds": 0.0,
+              "longestWeak6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "stress",
+          "windowStartUtcMs": 1793313726272,
+          "windowEndUtcMs": 1793313786272,
+          "validSeconds": 60.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.0635353007947705,
+              "medianAmplitude": 0.06353885237173044,
+              "weak6dBSeconds": 0.02,
+              "longestWeak6dBSeconds": 0.02
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.07991422592412016,
+              "medianAmplitude": 0.07924017974343864,
+              "weak6dBSeconds": 0.02,
+              "longestWeak6dBSeconds": 0.02
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06327899614362847,
+              "medianAmplitude": 0.06349928185950997,
+              "weak6dBSeconds": 0.32,
+              "longestWeak6dBSeconds": 0.1
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.0804154690381642,
+              "medianAmplitude": 0.08001174580525133,
+              "weak6dBSeconds": 0.3,
+              "longestWeak6dBSeconds": 0.08
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "windowStartUtcMs": 1793313795653,
+          "windowEndUtcMs": 1793313855653,
+          "validSeconds": 60.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.0635353007947705,
+              "medianAmplitude": 0.06356121873312513,
+              "weak6dBSeconds": 0.12,
+              "longestWeak6dBSeconds": 0.12
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.07991422592412016,
+              "medianAmplitude": 0.07991551808981374,
+              "weak6dBSeconds": 0.12,
+              "longestWeak6dBSeconds": 0.12
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06327899614362847,
+              "medianAmplitude": 0.06330589523507577,
+              "weak6dBSeconds": 0.32,
+              "longestWeak6dBSeconds": 0.18
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.0804154690381642,
+              "medianAmplitude": 0.08014739884116273,
+              "weak6dBSeconds": 0.18,
+              "longestWeak6dBSeconds": 0.18
+            }
+          ]
+        }
+      ],
+      "sourceReferences": [
+        {
+          "source": 1,
+          "durationSeconds": 209.94,
+          "referenceAmplitude": [
+            0.06349480655801856,
+            0.06368983290631197
+          ],
+          "phases": [
+            {
+              "phase": "baseline",
+              "seconds": 12.280000000000001,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06349480655801856,
+                0.06368983290631197
+              ]
+            },
+            {
+              "phase": "stress",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06348820286535428,
+                0.06369200207926845
+              ]
+            },
+            {
+              "phase": "recovery",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06349418574922037,
+                0.06344431347868504
+              ]
+            }
+          ]
+        },
+        {
+          "source": 2,
+          "durationSeconds": 209.94,
+          "referenceAmplitude": [
+            0.08013739739849224,
+            0.07999686591760996
+          ],
+          "phases": [
+            {
+              "phase": "baseline",
+              "seconds": 12.280000000000001,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.08013739739849224,
+                0.07999686591760996
+              ]
+            },
+            {
+              "phase": "stress",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.0801375541512501,
+                0.07999685205773044
+              ]
+            },
+            {
+              "phase": "recovery",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.08000197755165359,
+                0.08000186925648381
+              ]
+            }
+          ]
+        }
+      ],
+      "qaTrialCompleted": true
+    },
+    {
+      "variant": "Opus without RED",
+      "actualReceiver": "Same stable 8020 Connect macOS app, PID15117; public normal app unchanged",
+      "network": {
+        "fromBrowser": {
+          "received": 42577,
+          "receivedBytes": 9622485,
+          "forwarded": 41938,
+          "forwardedBytes": 9427158,
+          "dropped": 639,
+          "queueDropped": 0,
+          "maxResidenceMs": 202.44766700000037,
+          "totalResidenceMs": 396243.39629300416
+        },
+        "fromTurn": {
+          "received": 26583,
+          "receivedBytes": 3081270,
+          "forwarded": 26228,
+          "forwardedBytes": 3032173,
+          "dropped": 355,
+          "queueDropped": 0,
+          "maxResidenceMs": 196.16458300000522,
+          "totalResidenceMs": 227515.06685200142
+        },
+        "errors": 0,
+        "rejected": 0
+      },
+      "measurement": [
+        {
+          "phase": "baseline",
+          "windowStartUtcMs": 1793314108728,
+          "windowEndUtcMs": 1793314125728,
+          "validSeconds": 17.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.06352908635436862,
+              "medianAmplitude": 0.06352908635436862,
+              "weak6dBSeconds": 0.0,
+              "longestWeak6dBSeconds": 0.0
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.08010278322794383,
+              "medianAmplitude": 0.08010278322794383,
+              "weak6dBSeconds": 0.0,
+              "longestWeak6dBSeconds": 0.0
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06338011764182869,
+              "medianAmplitude": 0.06338011764182869,
+              "weak6dBSeconds": 0.08,
+              "longestWeak6dBSeconds": 0.04
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.08016110506853685,
+              "medianAmplitude": 0.08016110506853685,
+              "weak6dBSeconds": 0.04,
+              "longestWeak6dBSeconds": 0.04
+            }
+          ]
+        },
+        {
+          "phase": "stress",
+          "windowStartUtcMs": 1793314131728,
+          "windowEndUtcMs": 1793314191728,
+          "validSeconds": 60.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.06352908635436862,
+              "medianAmplitude": 0.06320310406364511,
+              "weak6dBSeconds": 0.18,
+              "longestWeak6dBSeconds": 0.1
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.08010278322794383,
+              "medianAmplitude": 0.0801038754707403,
+              "weak6dBSeconds": 0.16,
+              "longestWeak6dBSeconds": 0.12
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06338011764182869,
+              "medianAmplitude": 0.0630370167129369,
+              "weak6dBSeconds": 5.08,
+              "longestWeak6dBSeconds": 0.1
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.08016110506853685,
+              "medianAmplitude": 0.07964110330620991,
+              "weak6dBSeconds": 3.92,
+              "longestWeak6dBSeconds": 0.14
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "windowStartUtcMs": 1793314200353,
+          "windowEndUtcMs": 1793314260353,
+          "validSeconds": 60.0,
+          "excludedDiscontinuousWindowsSeconds": 0.0,
+          "tones": [
+            {
+              "channel": 1,
+              "hz": 440,
+              "referenceAmplitude": 0.06352908635436862,
+              "medianAmplitude": 0.06338474700664878,
+              "weak6dBSeconds": 0.26,
+              "longestWeak6dBSeconds": 0.1
+            },
+            {
+              "channel": 1,
+              "hz": 660,
+              "referenceAmplitude": 0.08010278322794383,
+              "medianAmplitude": 0.08004648385631763,
+              "weak6dBSeconds": 0.22,
+              "longestWeak6dBSeconds": 0.1
+            },
+            {
+              "channel": 2,
+              "hz": 550,
+              "referenceAmplitude": 0.06338011764182869,
+              "medianAmplitude": 0.06346769908743946,
+              "weak6dBSeconds": 0.98,
+              "longestWeak6dBSeconds": 0.16
+            },
+            {
+              "channel": 2,
+              "hz": 770,
+              "referenceAmplitude": 0.08016110506853685,
+              "medianAmplitude": 0.0802287229111956,
+              "weak6dBSeconds": 0.72,
+              "longestWeak6dBSeconds": 0.16
+            }
+          ]
+        }
+      ],
+      "sourceReferences": [
+        {
+          "source": 1,
+          "durationSeconds": 210.0,
+          "referenceAmplitude": [
+            0.06360870997018694,
+            0.06373989398667392
+          ],
+          "phases": [
+            {
+              "phase": "baseline",
+              "seconds": 17.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06360870997018694,
+                0.06373989398667392
+              ]
+            },
+            {
+              "phase": "stress",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06351882251852167,
+                0.06349195959494258
+              ]
+            },
+            {
+              "phase": "recovery",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.06351976904295695,
+                0.06349802616704266
+              ]
+            }
+          ]
+        },
+        {
+          "source": 2,
+          "durationSeconds": 210.0,
+          "referenceAmplitude": [
+            0.08006709494977052,
+            0.08006580751497638
+          ],
+          "phases": [
+            {
+              "phase": "baseline",
+              "seconds": 17.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.08006709494977052,
+                0.08006580751497638
+              ]
+            },
+            {
+              "phase": "stress",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.08006710924400966,
+                0.08006595474800202
+              ]
+            },
+            {
+              "phase": "recovery",
+              "seconds": 60.0,
+              "weak6dBSeconds": [
+                0.0,
+                0.0
+              ],
+              "medianAmplitude": [
+                0.08006867777857792,
+                0.08006473038602346
+              ]
+            }
+          ]
+        }
+      ],
+      "qaTrialCompleted": true
+    }
+  ]
+}

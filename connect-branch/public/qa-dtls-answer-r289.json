@@ -1,0 +1,160 @@
+{
+  "at": "2026-10-30T23:27:34.512808+00:00",
+  "decision": "REJECTED. Candidate rolled back on both public origins and removed from ordinary product source. No audio improvement shipped.",
+  "candidate": "Preserve established generated local answer setup role across unchanged DTLS fingerprint/tls-id; leave remote descriptions untouched.",
+  "software": {
+    "baselineRegressionPassed": 1,
+    "baselineRegressionFailed": 4,
+    "candidateFocusedPassed": 25,
+    "candidateFocusedFailed": 0,
+    "archivedCandidateStandalonePassed": 7,
+    "restoredProductFocusedPassed": 18
+  },
+  "actualTrial": {
+    "routeBefore": {
+      "localType": "relay",
+      "remoteType": "relay",
+      "protocol": "udp",
+      "rtt": 0.045
+    },
+    "renewalRequestAt": 1793402388089,
+    "firefoxGeneratedAndAppliedAnswers": [
+      {
+        "kind": "description-operation",
+        "at": 1793402388261,
+        "peer": "1461f4c3-679e-4769-a597-4cf231489ef6",
+        "action": "createAnswer",
+        "phase": "confirmed",
+        "state": "have-remote-offer",
+        "before": {
+          "local": {
+            "type": "offer",
+            "roles": [
+              "actpass",
+              "actpass",
+              "actpass"
+            ]
+          },
+          "remote": {
+            "type": "answer",
+            "roles": [
+              "active",
+              "active",
+              "active"
+            ]
+          }
+        },
+        "description": {
+          "type": "answer",
+          "roles": [
+            "active",
+            "active",
+            "active"
+          ]
+        },
+        "local": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ]
+        },
+        "remote": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ]
+        }
+      },
+      {
+        "kind": "description-operation",
+        "at": 1793402388283,
+        "peer": "1461f4c3-679e-4769-a597-4cf231489ef6",
+        "action": "setLocalDescription",
+        "phase": "confirmed",
+        "state": "stable",
+        "before": {
+          "local": {
+            "type": "offer",
+            "roles": [
+              "actpass",
+              "actpass",
+              "actpass"
+            ]
+          },
+          "remote": {
+            "type": "answer",
+            "roles": [
+              "active",
+              "active",
+              "active"
+            ]
+          }
+        },
+        "description": {
+          "type": "answer",
+          "roles": [
+            "passive",
+            "passive",
+            "passive"
+          ]
+        },
+        "local": {
+          "type": "answer",
+          "roles": [
+            "passive",
+            "passive",
+            "passive"
+          ]
+        },
+        "remote": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ]
+        }
+      }
+    ],
+    "firefoxPeersBefore": 2,
+    "firefoxPeersAfter": 2,
+    "firefoxFinalPackets": 3018,
+    "firefoxUnchangedCounterObservedMs": 58191,
+    "firefoxFinalRoute": null,
+    "firefoxReportedConnectionState": "connected",
+    "nativePostRefreshPacketsFirst": 3010,
+    "nativePostRefreshPacketsLast": 9610,
+    "descriptionFailures": [],
+    "notes": [
+      "Initial unrelated peer replacement occurred before the renewal baseline; not called a clean whole-call pass.",
+      "A 30s computer-control observation timeout occurred after requesting renewal; the action was not repeated. Actual saved report confirms exactly one request.",
+      "Counter freeze and lost selected-route statistics contradict success despite reported connected state.",
+      "No acoustic dropout duration or quality/latency result is inferred.",
+      "Further role/stress trials stopped because this functional acceptance failed, not because of host load."
+    ]
+  },
+  "privateReceiptSha256": {
+    "firefox-before.json": "fde2faf014d4f5d615e712717f4c85500233fe89fb0fa3c6e81acb943f90f96b",
+    "8020-receiver-r284-1793402521293.json": "8d7fdb0bdbe9e6d9237d7781fccced9300caf1fc19a6839395b3d726da493fb8",
+    "8020-Audio-Pruefung-2026-10-30T23-23-14-199Z.json": "e6399934eada4f3f949b711ef1152b54cc66ce1a848f0c006f942066f69b0315",
+    "firefox-after.json": "b1e63396a64e6817669b446b02d66c244b0a1d562cdc3f3d77ab5b1a671051c2"
+  },
+  "rollback": {
+    "moduleSha256": "1f237e0eb5ed2bb6a6822a8946435fcdcb2053400eac5729cfce127c45c64810",
+    "bothPublicOriginsVerified": true,
+    "candidateArchivedOutsideProduct": true,
+    "newMainPid": 29692,
+    "oldMainPid": 28614,
+    "singleMain": true,
+    "permissionsGranted": 4,
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "ownRoomEnded": true,
+    "ownFirefoxTabClosed": true
+  },
+  "next": "Investigate transport creation and BUNDLE tag ordering with per-media kind/role and actual DTLS/ICE state on both endpoints before another variant. In particular test the falsifiable hypothesis that data-only initial negotiation then late audio/video introduces inconsistent roles. Do not repeat the rejected generated-answer rewrite or disable required TURN renewal."
+}

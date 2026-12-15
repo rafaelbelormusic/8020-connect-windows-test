@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-06T08:14:43.585743+00:00",
+  "status": "native-hot-output-rebind-not-implemented-whole-call-gate-failed",
+  "passed": false,
+  "componentTestsPassed": 82,
+  "observed": {
+    "recordingStillActiveAtFailure": true,
+    "nativeBoundOutput": {
+      "name": "Virtual 1-16 - 8020 Music School",
+      "channels": 16,
+      "selection": "stereo:14"
+    },
+    "nativeOutputEnabled": false,
+    "nativeCallbacks": {
+      "currentFrames": 64,
+      "minimumFrames": 64,
+      "maximumFrames": 64,
+      "budgetOverruns": 0,
+      "renderedFrames": 1559680
+    },
+    "browserOutput": {
+      "route": "context",
+      "baseLatency": 0.01,
+      "outputLatency": 0.028
+    },
+    "volumeRestored": true
+  },
+  "nativePhysicalSignalPreviouslyQualified": "native-mac-output-r1830.html",
+  "scope": "Actual isolated normal-room UI, synthetic own virtual source, signed selected-Mac receive helper. Current native input is bound at startup; UI change returns listening to browser. A running recording indicator is not saved-file/decode proof. No complete device-switch acceptance or native hot rebind yet.",
+  "changesPrepared": "Trusted selected-output service profile, explicit local selected-Mac renderer mode independent of old virtual-only guard, silent prejoin mirror before catalog availability, real output-menu driver with device metadata suffixes and exact two-target broker scope. Private only.",
+  "failedGates": [
+    "Unsupported service profile, corrected.",
+    "Output-menu labels include browser metadata suffixes, corrected in UI test driver.",
+    "Old virtual-only renderer restriction, separated for the selected-Mac test.",
+    "Mirror transition remained virtual-only, corrected and component-tested.",
+    "Prejoin selected ID may precede browser output catalog; silent mirror preparation corrected and tested.",
+    "Final actual call: physical native output not rebound; this is the current implementation gap."
+  ],
+  "next": "Implement owner-scoped output-change control and acknowledged native hardware rebind; preserve RTP peer, source capture and recording/mirror stream; reanchor stale decoder queue while output callback is stopped; rollback old output on failure. Then rerun two full UI switch cycles and decode saved recording.",
+  "normalAppChanged": false,
+  "installed": false,
+  "rawMicrophoneAudioSaved": false
+}

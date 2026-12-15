@@ -1,0 +1,149 @@
+{
+  "date": "2026-11-05",
+  "scope": "Signed private Mac sender to browser receiver through actual public UDP TURN; own 8020 virtual input/output only. One successful trial followed by ordinary browser and app closure.",
+  "audioPassed": true,
+  "successfulAllocations": 5,
+  "releaseRequests": 1,
+  "releaseAcknowledgements": 1,
+  "allocationLifetimeSeconds": 600,
+  "proxyErrors": 0,
+  "lifecycle": [
+    {
+      "direction": "fromBrowser",
+      "flow": 1,
+      "method": "allocate",
+      "class": 0,
+      "lifetime": 600,
+      "count": 2
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 1,
+      "method": "allocate",
+      "class": 3,
+      "error": 401,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 1,
+      "method": "allocate",
+      "class": 2,
+      "lifetime": 600,
+      "count": 1
+    },
+    {
+      "direction": "fromBrowser",
+      "flow": 2,
+      "method": "allocate",
+      "class": 0,
+      "count": 2
+    },
+    {
+      "direction": "fromBrowser",
+      "flow": 3,
+      "method": "allocate",
+      "class": 0,
+      "count": 2
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 2,
+      "method": "allocate",
+      "class": 3,
+      "error": 401,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 3,
+      "method": "allocate",
+      "class": 3,
+      "error": 401,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 2,
+      "method": "allocate",
+      "class": 2,
+      "lifetime": 600,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 3,
+      "method": "allocate",
+      "class": 2,
+      "lifetime": 600,
+      "count": 1
+    },
+    {
+      "direction": "fromBrowser",
+      "flow": 4,
+      "method": "allocate",
+      "class": 0,
+      "lifetime": 600,
+      "count": 2
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 4,
+      "method": "allocate",
+      "class": 3,
+      "error": 401,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 4,
+      "method": "allocate",
+      "class": 2,
+      "lifetime": 600,
+      "count": 1
+    },
+    {
+      "direction": "fromBrowser",
+      "flow": 5,
+      "method": "allocate",
+      "class": 0,
+      "count": 2
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 5,
+      "method": "allocate",
+      "class": 3,
+      "error": 401,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 5,
+      "method": "allocate",
+      "class": 2,
+      "lifetime": 600,
+      "count": 1
+    },
+    {
+      "direction": "fromBrowser",
+      "flow": 2,
+      "method": "refresh",
+      "class": 0,
+      "lifetime": 0,
+      "count": 1
+    },
+    {
+      "direction": "fromTurn",
+      "flow": 2,
+      "method": "refresh",
+      "class": 2,
+      "lifetime": 0,
+      "count": 1
+    }
+  ],
+  "decision": "Explicit release was acknowledged for one of five allocated proxy flows. Four flows had no observed explicit release. This does not by itself prove their remaining server lifetime or identify all flow owners. Investigate native teardown and browser unused allocations before changing production quotas.",
+  "productionLimitsChanged": false,
+  "latencyImprovementClaimed": false,
+  "regularAppRestored": true
+}

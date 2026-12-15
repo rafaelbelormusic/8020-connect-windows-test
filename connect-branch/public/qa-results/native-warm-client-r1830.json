@@ -1,0 +1,3762 @@
+{
+  "scope": "Actual independently captured owned virtual input to received Virtual09 stereo15-16 output on one Mac, direct UDP confirmed by completed receiver receipts.20s post-recovery steady windows trimmed0.5s each end,250ms non-silent source windows, correlation>=.85 and competing-match margin>=.015. Matched windows only; no acoustic ADC/DAC, WAN or remote jam proof. Independent device queries stay192 in all compared calls; candidate changes actual native callback size64 and cadence, not a verified global hardware-size reduction.",
+  "trials": [
+    {
+      "phase": 0,
+      "variant": "existing-192",
+      "id": "0f2da077-ddc7-4dee-9f54-12872d6d11f1",
+      "passed": true,
+      "matchedWarmWindows": 65,
+      "eligibleWarmWindows": 78,
+      "latencyMs": {
+        "p05": 24.633958339109086,
+        "median": 24.633958339109086,
+        "p95": 24.633958339109086
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.001375,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 15.74204248046875,
+          "afterEndSeconds": 23.971843017578124
+        },
+        "received": {
+          "beforeStartSeconds": 15.688908447265625,
+          "afterEndSeconds": 24.024976806640623
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 981888
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8026,
+        "decodedFrames": 963000,
+        "concealedFrames": 0,
+        "latePackets": 0,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 4000.0,
+        "p95": 4024.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 9442
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.25,
+          "to": 0.35000000000000003,
+          "seconds": 0.1
+        }
+      ],
+      "recordingSeconds": 56.87433333333333,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.369
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 28.869
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 16.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9991009776367895,
+          "receiveGainDb": 0.004135128907301023
+        },
+        {
+          "relativeSeconds": 16.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999317447536516,
+          "receiveGainDb": 0.015259218345168109
+        },
+        {
+          "relativeSeconds": 16.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994324723295681,
+          "receiveGainDb": -0.021545054171312812
+        },
+        {
+          "relativeSeconds": 17.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994839489898505,
+          "receiveGainDb": 0.02727065961856406
+        },
+        {
+          "relativeSeconds": 17.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993571451841003,
+          "receiveGainDb": -0.04377250681243349
+        },
+        {
+          "relativeSeconds": 17.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999408390930301,
+          "receiveGainDb": 0.04291982200612922
+        },
+        {
+          "relativeSeconds": 17.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993892804268497,
+          "receiveGainDb": 0.01815795685017302
+        },
+        {
+          "relativeSeconds": 18.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994540885425628,
+          "receiveGainDb": -0.00020041630774947307
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994440511822383,
+          "receiveGainDb": 0.05597183298283255
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995184994205559,
+          "receiveGainDb": -0.00036765153393555764
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993813359546516,
+          "receiveGainDb": -0.00010651762804050552
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995491396333007,
+          "receiveGainDb": 0.0013728927463402935
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995058716611184,
+          "receiveGainDb": -0.0008855907286945167
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993706908671398,
+          "receiveGainDb": -0.020374406408686343
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994071150318534,
+          "receiveGainDb": 0.01467835132436621
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992630187344133,
+          "receiveGainDb": 0.006457950531341146
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.99936546014044,
+          "receiveGainDb": 0.019545620341598194
+        },
+        {
+          "relativeSeconds": 21.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992589874861564,
+          "receiveGainDb": 0.0076677669673120875
+        },
+        {
+          "relativeSeconds": 21.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999436794044986,
+          "receiveGainDb": 0.042098814260179473
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995475869538805,
+          "receiveGainDb": 0.0224220789219583
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994449763612598,
+          "receiveGainDb": 0.013287554699063727
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9996753818015913,
+          "receiveGainDb": 0.02893021737940864
+        },
+        {
+          "relativeSeconds": 23.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994180971421996,
+          "receiveGainDb": 0.029159160972529942
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994354403767144,
+          "receiveGainDb": 0.011344964324400181
+        },
+        {
+          "relativeSeconds": 23.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993486672690886,
+          "receiveGainDb": 0.03100472853089101
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992269874794136,
+          "receiveGainDb": -0.016425207506805706
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999109005199559,
+          "receiveGainDb": -0.00125953292352955
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993451465557125,
+          "receiveGainDb": 0.022587499996579455
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994350325454717,
+          "receiveGainDb": -0.020787992320316532
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994805769073141,
+          "receiveGainDb": 0.03068708302143419
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993568591551357,
+          "receiveGainDb": -0.04384020005533243
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994065407070777,
+          "receiveGainDb": 0.025581750055264002
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993901795463566,
+          "receiveGainDb": 0.01835814986474539
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994321666819413,
+          "receiveGainDb": -0.009238606354114665
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999440464732747,
+          "receiveGainDb": 0.05683477396797208
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995094219916886,
+          "receiveGainDb": 0.009159794338670035
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993878482833874,
+          "receiveGainDb": 0.0011947704597462473
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995489727223749,
+          "receiveGainDb": 0.0005126897930071053
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995168914997938,
+          "receiveGainDb": 0.0020778362575808096
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999385779552349,
+          "receiveGainDb": -0.02467343927384289
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994037560805265,
+          "receiveGainDb": 0.01380522155514104
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992623137098785,
+          "receiveGainDb": 0.005802885642064638
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993657712676863,
+          "receiveGainDb": 0.01951098847305369
+        },
+        {
+          "relativeSeconds": 29.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992491777298854,
+          "receiveGainDb": -0.0023207000891694515
+        },
+        {
+          "relativeSeconds": 29.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994354823046896,
+          "receiveGainDb": 0.0417735744763469
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995479314378192,
+          "receiveGainDb": 0.022537443037756694
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994449643498756,
+          "receiveGainDb": 0.0132885283950316
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9996804904082303,
+          "receiveGainDb": 0.0284451900246376
+        },
+        {
+          "relativeSeconds": 31.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994180971421994,
+          "receiveGainDb": 0.029159160972529942
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994362288459793,
+          "receiveGainDb": 0.011414544873466702
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993434626016577,
+          "receiveGainDb": 0.029348686816664624
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992270358827128,
+          "receiveGainDb": -0.01642403778257434
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9990904087707583,
+          "receiveGainDb": 0.0033623234148155603
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993451465557125,
+          "receiveGainDb": 0.022587499996579455
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994350325454718,
+          "receiveGainDb": -0.020787992320316532
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994818236090679,
+          "receiveGainDb": 0.030116387142186053
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993568591551358,
+          "receiveGainDb": -0.04384020005533243
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993929430257306,
+          "receiveGainDb": 0.03410267334457425
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993901795463566,
+          "receiveGainDb": 0.01835814986474539
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994379204087497,
+          "receiveGainDb": -0.009874465687124828
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999440464732747,
+          "receiveGainDb": 0.05683477396797208
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995098299597355,
+          "receiveGainDb": 0.009297804636891815
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993878488510491,
+          "receiveGainDb": 0.0011944976174498084
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995488422909258,
+          "receiveGainDb": 0.0011744067160926494
+        },
+        {
+          "relativeSeconds": 35.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995168914997938,
+          "receiveGainDb": 0.0020778362575808096
+        }
+      ],
+      "steadyConcealedPercent": 0.0,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-0.wav",
+        "seconds": 20.282,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "58f8960c78248b261c7a0b57f2054a269e9f7c9647ff5f440c979ef4a3bd1835"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-0.mp4",
+        "sha256": "4be56a090670f32f15dc4cd02bab6d765b9a01d88f528a9cbad17b848ae22599"
+      }
+    },
+    {
+      "phase": 1,
+      "variant": "requested-64",
+      "id": "cebf4632-f9c8-48a6-9388-b09ac2c5f67a",
+      "passed": true,
+      "matchedWarmWindows": 56,
+      "eligibleWarmWindows": 77,
+      "latencyMs": {
+        "p05": 6.949416670977371,
+        "median": 16.199416662857402,
+        "p95": 27.69941667065723
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.2731666666666666,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 17.388895263671873,
+          "afterEndSeconds": 22.330990234375
+        },
+        "received": {
+          "beforeStartSeconds": 17.35594580078125,
+          "afterEndSeconds": 22.363939697265625
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 64,
+        "minimumFrames": 64,
+        "maximumFrames": 64,
+        "budgetOverruns": 0,
+        "renderedFrames": 1079296
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8034,
+        "decodedFrames": 964200,
+        "concealedFrames": 1800,
+        "latePackets": 15,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 1334.0,
+        "p95": 1356.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 38240
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.22,
+          "to": 0.31,
+          "seconds": 0.09
+        }
+      ],
+      "recordingSeconds": 58.837,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 4.971
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 30.758
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 18.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940519169658203,
+          "receiveGainDb": 0.4465111827969243
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.967497650704975,
+          "receiveGainDb": -0.377761828831473
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9383559893204346,
+          "receiveGainDb": -0.015475590336929924
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478090497263932,
+          "receiveGainDb": 0.0046094894893065775
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529773850056181,
+          "receiveGainDb": -0.025649521956304926
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973776302291976,
+          "receiveGainDb": 0.22604646168067183
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9470369097817094,
+          "receiveGainDb": -0.24700371130175564
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9131685684423062,
+          "receiveGainDb": 0.009479917281955335
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9527968449710729,
+          "receiveGainDb": 0.2858131700781503
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9277407508734681,
+          "receiveGainDb": 0.029225688370183262
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9436979339127647,
+          "receiveGainDb": -0.006449616953467962
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9497804646662293,
+          "receiveGainDb": 0.03248939404781743
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9893351868347583,
+          "receiveGainDb": -0.2573241502898197
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 10.199416668910999,
+          "correlation": 0.9590485773373104,
+          "receiveGainDb": -0.0038741537486225316
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 11.199416672752704,
+          "correlation": 0.9625091407959674,
+          "receiveGainDb": -0.029701496498747672
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9506127558566798,
+          "receiveGainDb": -0.07002137517145751
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.997389686972867,
+          "receiveGainDb": 0.24456189194990846
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9366592767883365,
+          "receiveGainDb": -0.0010632129399038837
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9439728209478092,
+          "receiveGainDb": 0.024673902950126524
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9629829245837432,
+          "receiveGainDb": 0.03394616025665992
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9892058095070632,
+          "receiveGainDb": -0.30327290252803324
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9566991524152056,
+          "receiveGainDb": 0.02209596517716362
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.961812861896952,
+          "receiveGainDb": -0.09419040734983533
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940375181715868,
+          "receiveGainDb": 0.43911009334445417
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9676570680969171,
+          "receiveGainDb": -0.4026904176463733
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9325465079643014,
+          "receiveGainDb": 0.004896076869363157
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478711410605525,
+          "receiveGainDb": 0.0036762531905325533
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529404947127103,
+          "receiveGainDb": -0.02847934546139659
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973716383062659,
+          "receiveGainDb": 0.2252586381120656
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9471909949774467,
+          "receiveGainDb": -0.23115978446235266
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9131210349891948,
+          "receiveGainDb": 0.014345481262095752
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9528314116575686,
+          "receiveGainDb": 0.2867270715359392
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9255084845787518,
+          "receiveGainDb": 0.028656872175096024
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9437602879612775,
+          "receiveGainDb": -0.005335622905421455
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9497804646662292,
+          "receiveGainDb": 0.03248939404781743
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9893577971725774,
+          "receiveGainDb": -0.25659176154691604
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 10.199416668910999,
+          "correlation": 0.9590370578054604,
+          "receiveGainDb": -0.00727539890453462
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 11.199416672752704,
+          "correlation": 0.9625101599883776,
+          "receiveGainDb": -0.034711743726269034
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.95061757554012,
+          "receiveGainDb": -0.0695469182540002
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973911291384152,
+          "receiveGainDb": 0.24538044677102455
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9366573203024604,
+          "receiveGainDb": -0.0005818324938354684
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9439952294456041,
+          "receiveGainDb": 0.024628184025102196
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9629829245837432,
+          "receiveGainDb": 0.03394616025665992
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.989200279536345,
+          "receiveGainDb": -0.3033972134524568
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9566849206816427,
+          "receiveGainDb": 0.022687767462770028
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9746000446689591,
+          "receiveGainDb": -0.03024925452414966
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940375181715868,
+          "receiveGainDb": 0.43911009334445417
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9675314162108131,
+          "receiveGainDb": -0.38001422574830795
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9384649144420723,
+          "receiveGainDb": -0.01462391618492102
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478624762187374,
+          "receiveGainDb": 0.003529475945970115
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529404947127103,
+          "receiveGainDb": -0.02847934546139659
+        },
+        {
+          "relativeSeconds": 35.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973716462194028,
+          "receiveGainDb": 0.22525873518899672
+        },
+        {
+          "relativeSeconds": 36.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9472430188583469,
+          "receiveGainDb": -0.22794749325769584
+        },
+        {
+          "relativeSeconds": 36.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9130838001950693,
+          "receiveGainDb": 0.020305031932050202
+        },
+        {
+          "relativeSeconds": 36.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9528384537079322,
+          "receiveGainDb": 0.2870940260455277
+        },
+        {
+          "relativeSeconds": 36.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9279148400834913,
+          "receiveGainDb": 0.03051296031565084
+        }
+      ],
+      "steadyConcealedPercent": 0.18668326073428748,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-1.wav",
+        "seconds": 20.276,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "6e89ae7e98017335fb8fa37a5ef28428bee9e956178face08fca2fa5d30e7c02"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-1.mp4",
+        "sha256": "260ab315fb03921c95b47d1461a68e5c8ea46f21f11b903f1aef621e9ec9a975"
+      }
+    },
+    {
+      "phase": 2,
+      "variant": "requested-64",
+      "id": "efeda2fb-f750-42c6-aa9f-dd612db4ad49",
+      "passed": true,
+      "matchedWarmWindows": 47,
+      "eligibleWarmWindows": 77,
+      "latencyMs": {
+        "p05": 4.514250002102926,
+        "median": 16.014250002626795,
+        "p95": 16.014250002626795
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.014499999999999999,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 19.759484619140625,
+          "afterEndSeconds": 19.936400634765626
+        },
+        "received": {
+          "beforeStartSeconds": 19.690470458984375,
+          "afterEndSeconds": 19.9974150390625
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 64,
+        "minimumFrames": 64,
+        "maximumFrames": 64,
+        "budgetOverruns": 0,
+        "renderedFrames": 1181248
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8010,
+        "decodedFrames": 967872,
+        "concealedFrames": 47832,
+        "latePackets": 343,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 1334.0,
+        "p95": 1359.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 39993
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.27,
+          "to": 0.48,
+          "seconds": 0.21
+        },
+        {
+          "from": 5.0,
+          "to": 5.0200000000000005,
+          "seconds": 0.02
+        },
+        {
+          "from": 12.790000000000001,
+          "to": 12.82,
+          "seconds": 0.03
+        },
+        {
+          "from": 12.86,
+          "to": 12.94,
+          "seconds": 0.08
+        }
+      ],
+      "recordingSeconds": 61.73833333333334,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.585
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 33.789
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 21.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9244640273609168,
+          "receiveGainDb": 0.06743710896379476
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9233090309003428,
+          "receiveGainDb": 0.04201936182929195
+        },
+        {
+          "relativeSeconds": 22.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9235882063118269,
+          "receiveGainDb": -0.002092538293898455
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9380255160488817,
+          "receiveGainDb": 0.021845673759330057
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9089952578192517,
+          "receiveGainDb": -0.1627356924698671
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9585568404773119,
+          "receiveGainDb": -0.024935042123318686
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.872601959232027,
+          "receiveGainDb": -0.9938858332106338
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9608081616231474,
+          "receiveGainDb": 0.1262497275451779
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9313143235604715,
+          "receiveGainDb": 0.018398822908237855
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9391759164324328,
+          "receiveGainDb": 0.04157411530165582
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 23.514250002335757,
+          "correlation": 0.9566591291843493,
+          "receiveGainDb": -0.4902473073738303
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9153056278508098,
+          "receiveGainDb": -0.03436462609464086
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9438052026450693,
+          "receiveGainDb": 0.2559447648784977
+        },
+        {
+          "relativeSeconds": 26.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9073527247230844,
+          "receiveGainDb": 0.0014596056009709866
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9217590088783197,
+          "receiveGainDb": 0.037583776688704745
+        },
+        {
+          "relativeSeconds": 27.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9225123903625672,
+          "receiveGainDb": 0.008068414971785889
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9297696194462337,
+          "receiveGainDb": 0.0851687509601202
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9166073708320842,
+          "receiveGainDb": 0.1350771469200871
+        },
+        {
+          "relativeSeconds": 29.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9224444431362522,
+          "receiveGainDb": 0.039968456537441764
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9238626960961093,
+          "receiveGainDb": 0.07083318519572405
+        },
+        {
+          "relativeSeconds": 30.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9155532219175921,
+          "receiveGainDb": -0.01072821357766312
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9285366483166378,
+          "receiveGainDb": 0.01830777352146319
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9099990404257923,
+          "receiveGainDb": -0.1784448602148379
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9465910901543642,
+          "receiveGainDb": 0.0037972354465963445
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9563596720869809,
+          "receiveGainDb": 0.05403452873827656
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9582469408456027,
+          "receiveGainDb": 0.0553112382297703
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 25.014250000822358,
+          "correlation": 0.9885387568222082,
+          "receiveGainDb": -0.2942201157347961
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9370943487974228,
+          "receiveGainDb": -0.001663654485414987
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9698242713423182,
+          "receiveGainDb": 0.3153779853938113
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9316686141869341,
+          "receiveGainDb": 0.06312394438084477
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9401016399132441,
+          "receiveGainDb": 0.014261113250591108
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9344102989227683,
+          "receiveGainDb": 0.17715325617561523
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9192599658145102,
+          "receiveGainDb": 0.13332464301900449
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.943551844600576,
+          "receiveGainDb": 0.28619376380283384
+        },
+        {
+          "relativeSeconds": 34.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9061305118486046,
+          "receiveGainDb": 0.004583476963178167
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9192409695629129,
+          "receiveGainDb": -0.025708866794804313
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9039440460158222,
+          "receiveGainDb": -0.06088062575663962
+        },
+        {
+          "relativeSeconds": 35.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.8611290602238338,
+          "receiveGainDb": -0.741299623630241
+        },
+        {
+          "relativeSeconds": 36.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.8782879385862642,
+          "receiveGainDb": -0.4122718728765707
+        },
+        {
+          "relativeSeconds": 36.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.92565696708143,
+          "receiveGainDb": 0.209054769679705
+        },
+        {
+          "relativeSeconds": 37.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9224645799192046,
+          "receiveGainDb": 0.03978029758470384
+        },
+        {
+          "relativeSeconds": 37.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9237912283015708,
+          "receiveGainDb": 0.07199984526519596
+        },
+        {
+          "relativeSeconds": 38.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9233473942407973,
+          "receiveGainDb": 0.014392834610867888
+        },
+        {
+          "relativeSeconds": 38.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9374802210116582,
+          "receiveGainDb": 0.038829079526680146
+        },
+        {
+          "relativeSeconds": 38.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.927695799539467,
+          "receiveGainDb": -0.04484755324578378
+        },
+        {
+          "relativeSeconds": 39.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9465786950566767,
+          "receiveGainDb": 0.005020170309318136
+        },
+        {
+          "relativeSeconds": 39.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9563596720869808,
+          "receiveGainDb": 0.05403452873827656
+        }
+      ],
+      "steadyConcealedPercent": 4.941975798452688,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-2.wav",
+        "seconds": 20.3,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "51998e83c79383db3e78a929b9644670999c80783161fd7e53570d4d05d822f8"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-2.mp4",
+        "sha256": "356688604f6c96ac7d9dbc635d447ac96c8e2d477aec685729ed5cba4d23b542"
+      }
+    },
+    {
+      "phase": 3,
+      "variant": "existing-192",
+      "id": "7d888313-d91b-489a-ae4c-26f652c9a8cf",
+      "passed": true,
+      "matchedWarmWindows": 76,
+      "eligibleWarmWindows": 78,
+      "latencyMs": {
+        "p05": 25.01308333739871,
+        "median": 25.01308333739871,
+        "p95": 25.01308333739871
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.0012083333333333332,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 15.2193310546875,
+          "afterEndSeconds": 24.474554443359374
+        },
+        "received": {
+          "beforeStartSeconds": 15.18456787109375,
+          "afterEndSeconds": 24.509317626953123
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 981696
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8023,
+        "decodedFrames": 963128,
+        "concealedFrames": 1808,
+        "latePackets": 13,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 4000.0,
+        "p95": 4012.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 9419
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.22,
+          "to": 0.37,
+          "seconds": 0.15
+        }
+      ],
+      "recordingSeconds": 56.44766666666667,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 4.874
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 28.368
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 15.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994964651254371,
+          "receiveGainDb": 0.00882248818369944
+        },
+        {
+          "relativeSeconds": 16.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994382807211444,
+          "receiveGainDb": 0.05004112015566295
+        },
+        {
+          "relativeSeconds": 16.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994903873510791,
+          "receiveGainDb": 0.031497311883173916
+        },
+        {
+          "relativeSeconds": 16.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992743452743864,
+          "receiveGainDb": 0.09652392314239276
+        },
+        {
+          "relativeSeconds": 16.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993511849255491,
+          "receiveGainDb": 0.015296470879334102
+        },
+        {
+          "relativeSeconds": 17.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989784486683844,
+          "receiveGainDb": -0.12345753698834303
+        },
+        {
+          "relativeSeconds": 17.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992656376834832,
+          "receiveGainDb": 0.023814175184476736
+        },
+        {
+          "relativeSeconds": 17.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9990845912271209,
+          "receiveGainDb": -0.006498600026175709
+        },
+        {
+          "relativeSeconds": 17.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993701034590032,
+          "receiveGainDb": 0.020679759042441407
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992372536387158,
+          "receiveGainDb": 0.03875735270724933
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994607998444487,
+          "receiveGainDb": -0.013467595545726435
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995047804071696,
+          "receiveGainDb": 0.0254525926606832
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994631639598376,
+          "receiveGainDb": 0.033645753411519215
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9996356391464217,
+          "receiveGainDb": -0.003407771987352446
+        },
+        {
+          "relativeSeconds": 19.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994909228706153,
+          "receiveGainDb": 0.03237762764686395
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999506545584262,
+          "receiveGainDb": 0.038896241835104574
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994091713321509,
+          "receiveGainDb": 0.06877560805464032
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995448758860521,
+          "receiveGainDb": 0.03254512688742775
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999549853562106,
+          "receiveGainDb": 0.009250474519288057
+        },
+        {
+          "relativeSeconds": 21.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994639823190543,
+          "receiveGainDb": 0.030592997731875703
+        },
+        {
+          "relativeSeconds": 21.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993177731493731,
+          "receiveGainDb": 0.021704687717099425
+        },
+        {
+          "relativeSeconds": 21.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.99919923860461,
+          "receiveGainDb": 0.06639127647604148
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992998540330604,
+          "receiveGainDb": 0.00950092963309898
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999031502460539,
+          "receiveGainDb": -0.059232920918774544
+        },
+        {
+          "relativeSeconds": 22.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994518131573512,
+          "receiveGainDb": 0.022987917079149673
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989884121768852,
+          "receiveGainDb": 0.10534882783618928
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995090397972363,
+          "receiveGainDb": -0.028265081324110663
+        },
+        {
+          "relativeSeconds": 23.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995702682588572,
+          "receiveGainDb": 0.019825110161311808
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994198835488917,
+          "receiveGainDb": 0.036510697307914494
+        },
+        {
+          "relativeSeconds": 23.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995935291205247,
+          "receiveGainDb": 0.026435373017176814
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994001572122361,
+          "receiveGainDb": -0.006838712935930704
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995634720988438,
+          "receiveGainDb": -0.00857391186733786
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995635855382214,
+          "receiveGainDb": 0.04818285683312523
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993943310773084,
+          "receiveGainDb": -0.00038590081389935097
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993710030667441,
+          "receiveGainDb": 0.02534990346179254
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991629864811907,
+          "receiveGainDb": 0.06133624017354692
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991987139562539,
+          "receiveGainDb": 0.028224586271749157
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991764058801039,
+          "receiveGainDb": 0.018100991207656833
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999277273923763,
+          "receiveGainDb": 0.045496172673744624
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994239855384133,
+          "receiveGainDb": 0.002895165646219317
+        },
+        {
+          "relativeSeconds": 26.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994480271813722,
+          "receiveGainDb": 0.012510243090914187
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992373759599664,
+          "receiveGainDb": 0.0387631712808991
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994609631286383,
+          "receiveGainDb": -0.013357616974385509
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995049888216331,
+          "receiveGainDb": 0.025555603258843866
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994955303286843,
+          "receiveGainDb": 0.04216405655395547
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9996340975932072,
+          "receiveGainDb": -0.003952314797544631
+        },
+        {
+          "relativeSeconds": 27.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994903471323859,
+          "receiveGainDb": 0.03302199815451702
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994741837877763,
+          "receiveGainDb": 0.04088038933332803
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994122164764785,
+          "receiveGainDb": 0.06202044370092212
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995488954273963,
+          "receiveGainDb": 0.0355164997056164
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995377443093865,
+          "receiveGainDb": 0.012511897808429845
+        },
+        {
+          "relativeSeconds": 29.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994651768518793,
+          "receiveGainDb": 0.030749052136430925
+        },
+        {
+          "relativeSeconds": 29.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993158081796472,
+          "receiveGainDb": 0.023033486830944423
+        },
+        {
+          "relativeSeconds": 29.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991987507597561,
+          "receiveGainDb": 0.06702097631907383
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999297652175889,
+          "receiveGainDb": 0.008443139519891178
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9924467355674468,
+          "receiveGainDb": -0.051573408072495594
+        },
+        {
+          "relativeSeconds": 30.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994518049082476,
+          "receiveGainDb": 0.02299686787405129
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989861712963034,
+          "receiveGainDb": 0.10556532380187561
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995090397972363,
+          "receiveGainDb": -0.028265081324110663
+        },
+        {
+          "relativeSeconds": 31.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995702682588572,
+          "receiveGainDb": 0.019825110161311808
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994198835488917,
+          "receiveGainDb": 0.036510697307914494
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995935291205247,
+          "receiveGainDb": 0.026435373017176814
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994059302189976,
+          "receiveGainDb": -0.005933158172504693
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995418544023904,
+          "receiveGainDb": -0.020406551788408868
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995634441073131,
+          "receiveGainDb": 0.048199561583531614
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993945749919015,
+          "receiveGainDb": -0.0003656647561267259
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993720028848333,
+          "receiveGainDb": 0.025125600685438624
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991630620629991,
+          "receiveGainDb": 0.061344611305677026
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991918688291378,
+          "receiveGainDb": 0.026687172215027817
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991768383943658,
+          "receiveGainDb": 0.01825492992089935
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992705771423512,
+          "receiveGainDb": 0.04654068217063814
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994251575051278,
+          "receiveGainDb": 0.0027057454938452245
+        },
+        {
+          "relativeSeconds": 34.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994480271813723,
+          "receiveGainDb": 0.012510243090914187
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992373759599664,
+          "receiveGainDb": 0.0387631712808991
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994609631286383,
+          "receiveGainDb": -0.013357616974385509
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995043996973717,
+          "receiveGainDb": 0.02550384801595734
+        }
+      ],
+      "steadyConcealedPercent": 0.18772167354702593,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-3.wav",
+        "seconds": 20.302,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "52bf47baebf378e0d0774fe79a360b1be6e87987c7f23dcabfb088c6b92b0479"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-3.mp4",
+        "sha256": "5aed767385ce35e970d5f287d8af146b300ea3410922f969e85aae7abf691479"
+      }
+    }
+  ],
+  "meanOfRunMediansMs": {
+    "existing": 24.8235208382539,
+    "candidate": 16.1068333327421
+  },
+  "differenceMs": 8.7166875055118,
+  "bothCandidateRunsFasterThanBothBaselineRuns": true,
+  "decision": "candidate-faster-in-all-runs",
+  "status": "private-native-candidate-not-shipped",
+  "at": "2026-11-06T05:23:09.393092+00:00",
+  "baselineBinarySha256": "04363870a1cf0f85dd8167b0c66c108a45c6901482e117a525535c2ec7ea0d4d",
+  "candidateBinarySha256": "a01fdccadc1179f77a9183ce4535674ab8501c6051e5e9a1d453a087e8d8aab6",
+  "excludedTrials": [
+    {
+      "id": "463b60e2-fca2-45b0-91b3-724fbb25c246",
+      "reason": "Aborted on global device-size gate; real native callbacks64 but no completed recording or paired independent latency tap."
+    },
+    {
+      "id": "f7d35e76-3fad-419c-804d-75229eccd8ea",
+      "reason": "Aborted on input/output device-size gate; all three device queries192 despite64-frame callbacks. Not scored as completed call."
+    }
+  ],
+  "successfulCalls": [
+    {
+      "phase": 0,
+      "variant": "existing-192",
+      "id": "0f2da077-ddc7-4dee-9f54-12872d6d11f1",
+      "passed": true,
+      "matchedWarmWindows": 65,
+      "eligibleWarmWindows": 78,
+      "latencyMs": {
+        "p05": 24.633958339109086,
+        "median": 24.633958339109086,
+        "p95": 24.633958339109086
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.001375,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 15.74204248046875,
+          "afterEndSeconds": 23.971843017578124
+        },
+        "received": {
+          "beforeStartSeconds": 15.688908447265625,
+          "afterEndSeconds": 24.024976806640623
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 981888
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8026,
+        "decodedFrames": 963000,
+        "concealedFrames": 0,
+        "latePackets": 0,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 4000.0,
+        "p95": 4024.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 9442
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.25,
+          "to": 0.35000000000000003,
+          "seconds": 0.1
+        }
+      ],
+      "recordingSeconds": 56.87433333333333,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.369
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 28.869
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 16.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9991009776367895,
+          "receiveGainDb": 0.004135128907301023
+        },
+        {
+          "relativeSeconds": 16.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999317447536516,
+          "receiveGainDb": 0.015259218345168109
+        },
+        {
+          "relativeSeconds": 16.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994324723295681,
+          "receiveGainDb": -0.021545054171312812
+        },
+        {
+          "relativeSeconds": 17.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994839489898505,
+          "receiveGainDb": 0.02727065961856406
+        },
+        {
+          "relativeSeconds": 17.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993571451841003,
+          "receiveGainDb": -0.04377250681243349
+        },
+        {
+          "relativeSeconds": 17.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999408390930301,
+          "receiveGainDb": 0.04291982200612922
+        },
+        {
+          "relativeSeconds": 17.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993892804268497,
+          "receiveGainDb": 0.01815795685017302
+        },
+        {
+          "relativeSeconds": 18.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994540885425628,
+          "receiveGainDb": -0.00020041630774947307
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994440511822383,
+          "receiveGainDb": 0.05597183298283255
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995184994205559,
+          "receiveGainDb": -0.00036765153393555764
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993813359546516,
+          "receiveGainDb": -0.00010651762804050552
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995491396333007,
+          "receiveGainDb": 0.0013728927463402935
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995058716611184,
+          "receiveGainDb": -0.0008855907286945167
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993706908671398,
+          "receiveGainDb": -0.020374406408686343
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994071150318534,
+          "receiveGainDb": 0.01467835132436621
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992630187344133,
+          "receiveGainDb": 0.006457950531341146
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.99936546014044,
+          "receiveGainDb": 0.019545620341598194
+        },
+        {
+          "relativeSeconds": 21.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992589874861564,
+          "receiveGainDb": 0.0076677669673120875
+        },
+        {
+          "relativeSeconds": 21.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999436794044986,
+          "receiveGainDb": 0.042098814260179473
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995475869538805,
+          "receiveGainDb": 0.0224220789219583
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994449763612598,
+          "receiveGainDb": 0.013287554699063727
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9996753818015913,
+          "receiveGainDb": 0.02893021737940864
+        },
+        {
+          "relativeSeconds": 23.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994180971421996,
+          "receiveGainDb": 0.029159160972529942
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994354403767144,
+          "receiveGainDb": 0.011344964324400181
+        },
+        {
+          "relativeSeconds": 23.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993486672690886,
+          "receiveGainDb": 0.03100472853089101
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992269874794136,
+          "receiveGainDb": -0.016425207506805706
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999109005199559,
+          "receiveGainDb": -0.00125953292352955
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993451465557125,
+          "receiveGainDb": 0.022587499996579455
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994350325454717,
+          "receiveGainDb": -0.020787992320316532
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994805769073141,
+          "receiveGainDb": 0.03068708302143419
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993568591551357,
+          "receiveGainDb": -0.04384020005533243
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994065407070777,
+          "receiveGainDb": 0.025581750055264002
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993901795463566,
+          "receiveGainDb": 0.01835814986474539
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994321666819413,
+          "receiveGainDb": -0.009238606354114665
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999440464732747,
+          "receiveGainDb": 0.05683477396797208
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995094219916886,
+          "receiveGainDb": 0.009159794338670035
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993878482833874,
+          "receiveGainDb": 0.0011947704597462473
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995489727223749,
+          "receiveGainDb": 0.0005126897930071053
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995168914997938,
+          "receiveGainDb": 0.0020778362575808096
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999385779552349,
+          "receiveGainDb": -0.02467343927384289
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994037560805265,
+          "receiveGainDb": 0.01380522155514104
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992623137098785,
+          "receiveGainDb": 0.005802885642064638
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993657712676863,
+          "receiveGainDb": 0.01951098847305369
+        },
+        {
+          "relativeSeconds": 29.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992491777298854,
+          "receiveGainDb": -0.0023207000891694515
+        },
+        {
+          "relativeSeconds": 29.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994354823046896,
+          "receiveGainDb": 0.0417735744763469
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995479314378192,
+          "receiveGainDb": 0.022537443037756694
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994449643498756,
+          "receiveGainDb": 0.0132885283950316
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9996804904082303,
+          "receiveGainDb": 0.0284451900246376
+        },
+        {
+          "relativeSeconds": 31.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994180971421994,
+          "receiveGainDb": 0.029159160972529942
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994362288459793,
+          "receiveGainDb": 0.011414544873466702
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993434626016577,
+          "receiveGainDb": 0.029348686816664624
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9992270358827128,
+          "receiveGainDb": -0.01642403778257434
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9990904087707583,
+          "receiveGainDb": 0.0033623234148155603
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993451465557125,
+          "receiveGainDb": 0.022587499996579455
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994350325454718,
+          "receiveGainDb": -0.020787992320316532
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994818236090679,
+          "receiveGainDb": 0.030116387142186053
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993568591551358,
+          "receiveGainDb": -0.04384020005533243
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993929430257306,
+          "receiveGainDb": 0.03410267334457425
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993901795463566,
+          "receiveGainDb": 0.01835814986474539
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9994379204087497,
+          "receiveGainDb": -0.009874465687124828
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.999440464732747,
+          "receiveGainDb": 0.05683477396797208
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995098299597355,
+          "receiveGainDb": 0.009297804636891815
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9993878488510491,
+          "receiveGainDb": 0.0011944976174498084
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995488422909258,
+          "receiveGainDb": 0.0011744067160926494
+        },
+        {
+          "relativeSeconds": 35.5,
+          "delayMs": 24.633958339109086,
+          "correlation": 0.9995168914997938,
+          "receiveGainDb": 0.0020778362575808096
+        }
+      ],
+      "steadyConcealedPercent": 0.0,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-0.wav",
+        "seconds": 20.282,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "58f8960c78248b261c7a0b57f2054a269e9f7c9647ff5f440c979ef4a3bd1835"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-0.mp4",
+        "sha256": "4be56a090670f32f15dc4cd02bab6d765b9a01d88f528a9cbad17b848ae22599"
+      }
+    },
+    {
+      "phase": 1,
+      "variant": "requested-64",
+      "id": "cebf4632-f9c8-48a6-9388-b09ac2c5f67a",
+      "passed": true,
+      "matchedWarmWindows": 56,
+      "eligibleWarmWindows": 77,
+      "latencyMs": {
+        "p05": 6.949416670977371,
+        "median": 16.199416662857402,
+        "p95": 27.69941667065723
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.2731666666666666,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 17.388895263671873,
+          "afterEndSeconds": 22.330990234375
+        },
+        "received": {
+          "beforeStartSeconds": 17.35594580078125,
+          "afterEndSeconds": 22.363939697265625
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 64,
+        "minimumFrames": 64,
+        "maximumFrames": 64,
+        "budgetOverruns": 0,
+        "renderedFrames": 1079296
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8034,
+        "decodedFrames": 964200,
+        "concealedFrames": 1800,
+        "latePackets": 15,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 1334.0,
+        "p95": 1356.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 38240
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.22,
+          "to": 0.31,
+          "seconds": 0.09
+        }
+      ],
+      "recordingSeconds": 58.837,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 4.971
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 30.758
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 18.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940519169658203,
+          "receiveGainDb": 0.4465111827969243
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.967497650704975,
+          "receiveGainDb": -0.377761828831473
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9383559893204346,
+          "receiveGainDb": -0.015475590336929924
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478090497263932,
+          "receiveGainDb": 0.0046094894893065775
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529773850056181,
+          "receiveGainDb": -0.025649521956304926
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973776302291976,
+          "receiveGainDb": 0.22604646168067183
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9470369097817094,
+          "receiveGainDb": -0.24700371130175564
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9131685684423062,
+          "receiveGainDb": 0.009479917281955335
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9527968449710729,
+          "receiveGainDb": 0.2858131700781503
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9277407508734681,
+          "receiveGainDb": 0.029225688370183262
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9436979339127647,
+          "receiveGainDb": -0.006449616953467962
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9497804646662293,
+          "receiveGainDb": 0.03248939404781743
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9893351868347583,
+          "receiveGainDb": -0.2573241502898197
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 10.199416668910999,
+          "correlation": 0.9590485773373104,
+          "receiveGainDb": -0.0038741537486225316
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 11.199416672752704,
+          "correlation": 0.9625091407959674,
+          "receiveGainDb": -0.029701496498747672
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9506127558566798,
+          "receiveGainDb": -0.07002137517145751
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.997389686972867,
+          "receiveGainDb": 0.24456189194990846
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9366592767883365,
+          "receiveGainDb": -0.0010632129399038837
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9439728209478092,
+          "receiveGainDb": 0.024673902950126524
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9629829245837432,
+          "receiveGainDb": 0.03394616025665992
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9892058095070632,
+          "receiveGainDb": -0.30327290252803324
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9566991524152056,
+          "receiveGainDb": 0.02209596517716362
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.961812861896952,
+          "receiveGainDb": -0.09419040734983533
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940375181715868,
+          "receiveGainDb": 0.43911009334445417
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9676570680969171,
+          "receiveGainDb": -0.4026904176463733
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9325465079643014,
+          "receiveGainDb": 0.004896076869363157
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478711410605525,
+          "receiveGainDb": 0.0036762531905325533
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529404947127103,
+          "receiveGainDb": -0.02847934546139659
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973716383062659,
+          "receiveGainDb": 0.2252586381120656
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9471909949774467,
+          "receiveGainDb": -0.23115978446235266
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9131210349891948,
+          "receiveGainDb": 0.014345481262095752
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9528314116575686,
+          "receiveGainDb": 0.2867270715359392
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9255084845787518,
+          "receiveGainDb": 0.028656872175096024
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9437602879612775,
+          "receiveGainDb": -0.005335622905421455
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9497804646662292,
+          "receiveGainDb": 0.03248939404781743
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9893577971725774,
+          "receiveGainDb": -0.25659176154691604
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 10.199416668910999,
+          "correlation": 0.9590370578054604,
+          "receiveGainDb": -0.00727539890453462
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 11.199416672752704,
+          "correlation": 0.9625101599883776,
+          "receiveGainDb": -0.034711743726269034
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.95061757554012,
+          "receiveGainDb": -0.0695469182540002
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973911291384152,
+          "receiveGainDb": 0.24538044677102455
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9366573203024604,
+          "receiveGainDb": -0.0005818324938354684
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9439952294456041,
+          "receiveGainDb": 0.024628184025102196
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.9629829245837432,
+          "receiveGainDb": 0.03394616025665992
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 23.94941666716477,
+          "correlation": 0.989200279536345,
+          "receiveGainDb": -0.3033972134524568
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9566849206816427,
+          "receiveGainDb": 0.022687767462770028
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9746000446689591,
+          "receiveGainDb": -0.03024925452414966
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 7.199416671937797,
+          "correlation": 0.9940375181715868,
+          "receiveGainDb": 0.43911009334445417
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9675314162108131,
+          "receiveGainDb": -0.38001422574830795
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9384649144420723,
+          "receiveGainDb": -0.01462391618492102
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 16.199416662857402,
+          "correlation": 0.9478624762187374,
+          "receiveGainDb": 0.003529475945970115
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9529404947127103,
+          "receiveGainDb": -0.02847934546139659
+        },
+        {
+          "relativeSeconds": 35.5,
+          "delayMs": 8.699416670424398,
+          "correlation": 0.9973716462194028,
+          "receiveGainDb": 0.22525873518899672
+        },
+        {
+          "relativeSeconds": 36.0,
+          "delayMs": 27.69941667065723,
+          "correlation": 0.9472430188583469,
+          "receiveGainDb": -0.22794749325769584
+        },
+        {
+          "relativeSeconds": 36.25,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9130838001950693,
+          "receiveGainDb": 0.020305031932050202
+        },
+        {
+          "relativeSeconds": 36.5,
+          "delayMs": 6.199416668096092,
+          "correlation": 0.9528384537079322,
+          "receiveGainDb": 0.2870940260455277
+        },
+        {
+          "relativeSeconds": 36.75,
+          "delayMs": 16.19941667013336,
+          "correlation": 0.9279148400834913,
+          "receiveGainDb": 0.03051296031565084
+        }
+      ],
+      "steadyConcealedPercent": 0.18668326073428748,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-1.wav",
+        "seconds": 20.276,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "6e89ae7e98017335fb8fa37a5ef28428bee9e956178face08fca2fa5d30e7c02"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-1.mp4",
+        "sha256": "260ab315fb03921c95b47d1461a68e5c8ea46f21f11b903f1aef621e9ec9a975"
+      }
+    },
+    {
+      "phase": 2,
+      "variant": "requested-64",
+      "id": "efeda2fb-f750-42c6-aa9f-dd612db4ad49",
+      "passed": true,
+      "matchedWarmWindows": 47,
+      "eligibleWarmWindows": 77,
+      "latencyMs": {
+        "p05": 4.514250002102926,
+        "median": 16.014250002626795,
+        "p95": 16.014250002626795
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.014499999999999999,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 19.759484619140625,
+          "afterEndSeconds": 19.936400634765626
+        },
+        "received": {
+          "beforeStartSeconds": 19.690470458984375,
+          "afterEndSeconds": 19.9974150390625
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 64,
+        "minimumFrames": 64,
+        "maximumFrames": 64,
+        "budgetOverruns": 0,
+        "renderedFrames": 1181248
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8010,
+        "decodedFrames": 967872,
+        "concealedFrames": 47832,
+        "latePackets": 343,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 1334.0,
+        "p95": 1359.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 39993
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.27,
+          "to": 0.48,
+          "seconds": 0.21
+        },
+        {
+          "from": 5.0,
+          "to": 5.0200000000000005,
+          "seconds": 0.02
+        },
+        {
+          "from": 12.790000000000001,
+          "to": 12.82,
+          "seconds": 0.03
+        },
+        {
+          "from": 12.86,
+          "to": 12.94,
+          "seconds": 0.08
+        }
+      ],
+      "recordingSeconds": 61.73833333333334,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.585
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 33.789
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 21.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9244640273609168,
+          "receiveGainDb": 0.06743710896379476
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9233090309003428,
+          "receiveGainDb": 0.04201936182929195
+        },
+        {
+          "relativeSeconds": 22.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9235882063118269,
+          "receiveGainDb": -0.002092538293898455
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9380255160488817,
+          "receiveGainDb": 0.021845673759330057
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9089952578192517,
+          "receiveGainDb": -0.1627356924698671
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9585568404773119,
+          "receiveGainDb": -0.024935042123318686
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.872601959232027,
+          "receiveGainDb": -0.9938858332106338
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9608081616231474,
+          "receiveGainDb": 0.1262497275451779
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9313143235604715,
+          "receiveGainDb": 0.018398822908237855
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9391759164324328,
+          "receiveGainDb": 0.04157411530165582
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 23.514250002335757,
+          "correlation": 0.9566591291843493,
+          "receiveGainDb": -0.4902473073738303
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9153056278508098,
+          "receiveGainDb": -0.03436462609464086
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9438052026450693,
+          "receiveGainDb": 0.2559447648784977
+        },
+        {
+          "relativeSeconds": 26.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9073527247230844,
+          "receiveGainDb": 0.0014596056009709866
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9217590088783197,
+          "receiveGainDb": 0.037583776688704745
+        },
+        {
+          "relativeSeconds": 27.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9225123903625672,
+          "receiveGainDb": 0.008068414971785889
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9297696194462337,
+          "receiveGainDb": 0.0851687509601202
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9166073708320842,
+          "receiveGainDb": 0.1350771469200871
+        },
+        {
+          "relativeSeconds": 29.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9224444431362522,
+          "receiveGainDb": 0.039968456537441764
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9238626960961093,
+          "receiveGainDb": 0.07083318519572405
+        },
+        {
+          "relativeSeconds": 30.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9155532219175921,
+          "receiveGainDb": -0.01072821357766312
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9285366483166378,
+          "receiveGainDb": 0.01830777352146319
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9099990404257923,
+          "receiveGainDb": -0.1784448602148379
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9465910901543642,
+          "receiveGainDb": 0.0037972354465963445
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9563596720869809,
+          "receiveGainDb": 0.05403452873827656
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9582469408456027,
+          "receiveGainDb": 0.0553112382297703
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 25.014250000822358,
+          "correlation": 0.9885387568222082,
+          "receiveGainDb": -0.2942201157347961
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9370943487974228,
+          "receiveGainDb": -0.001663654485414987
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.9698242713423182,
+          "receiveGainDb": 0.3153779853938113
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9316686141869341,
+          "receiveGainDb": 0.06312394438084477
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9401016399132441,
+          "receiveGainDb": 0.014261113250591108
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9344102989227683,
+          "receiveGainDb": 0.17715325617561523
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9192599658145102,
+          "receiveGainDb": 0.13332464301900449
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 4.514250002102926,
+          "correlation": 0.943551844600576,
+          "receiveGainDb": 0.28619376380283384
+        },
+        {
+          "relativeSeconds": 34.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9061305118486046,
+          "receiveGainDb": 0.004583476963178167
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9192409695629129,
+          "receiveGainDb": -0.025708866794804313
+        },
+        {
+          "relativeSeconds": 35.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9039440460158222,
+          "receiveGainDb": -0.06088062575663962
+        },
+        {
+          "relativeSeconds": 35.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.8611290602238338,
+          "receiveGainDb": -0.741299623630241
+        },
+        {
+          "relativeSeconds": 36.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.8782879385862642,
+          "receiveGainDb": -0.4122718728765707
+        },
+        {
+          "relativeSeconds": 36.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.92565696708143,
+          "receiveGainDb": 0.209054769679705
+        },
+        {
+          "relativeSeconds": 37.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9224645799192046,
+          "receiveGainDb": 0.03978029758470384
+        },
+        {
+          "relativeSeconds": 37.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9237912283015708,
+          "receiveGainDb": 0.07199984526519596
+        },
+        {
+          "relativeSeconds": 38.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9233473942407973,
+          "receiveGainDb": 0.014392834610867888
+        },
+        {
+          "relativeSeconds": 38.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9374802210116582,
+          "receiveGainDb": 0.038829079526680146
+        },
+        {
+          "relativeSeconds": 38.75,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.927695799539467,
+          "receiveGainDb": -0.04484755324578378
+        },
+        {
+          "relativeSeconds": 39.25,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9465786950566767,
+          "receiveGainDb": 0.005020170309318136
+        },
+        {
+          "relativeSeconds": 39.5,
+          "delayMs": 16.014250002626795,
+          "correlation": 0.9563596720869808,
+          "receiveGainDb": 0.05403452873827656
+        }
+      ],
+      "steadyConcealedPercent": 4.941975798452688,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-2.wav",
+        "seconds": 20.3,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "51998e83c79383db3e78a929b9644670999c80783161fd7e53570d4d05d822f8"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-2.mp4",
+        "sha256": "356688604f6c96ac7d9dbc635d447ac96c8e2d477aec685729ed5cba4d23b542"
+      }
+    },
+    {
+      "phase": 3,
+      "variant": "existing-192",
+      "id": "7d888313-d91b-489a-ae4c-26f652c9a8cf",
+      "passed": true,
+      "matchedWarmWindows": 76,
+      "eligibleWarmWindows": 78,
+      "latencyMs": {
+        "p05": 25.01308333739871,
+        "median": 25.01308333739871,
+        "p95": 25.01308333739871
+      },
+      "clockResidualMs": {
+        "source": 8.673617379884035e-16,
+        "received": 8.673617379884035e-16
+      },
+      "bridgeUncertaintyMs": 0.0012083333333333332,
+      "warmWindowCaptureCoverage": {
+        "source": {
+          "beforeStartSeconds": 15.2193310546875,
+          "afterEndSeconds": 24.474554443359374
+        },
+        "received": {
+          "beforeStartSeconds": 15.18456787109375,
+          "afterEndSeconds": 24.509317626953123
+        }
+      },
+      "nativeCallbacks": {
+        "currentFrames": 192,
+        "minimumFrames": 192,
+        "maximumFrames": 192,
+        "budgetOverruns": 0,
+        "renderedFrames": 981696
+      },
+      "steadyPlayoutDelta": {
+        "packets": 8023,
+        "decodedFrames": 963128,
+        "concealedFrames": 1808,
+        "latePackets": 13,
+        "decodeErrors": 0,
+        "queueDrops": 0,
+        "staleSilentFrames": 0
+      },
+      "hardware": {
+        "deviceUid": "RafaVirtualAudioDevice09",
+        "hardwareBufferFrames": 192,
+        "inputBufferFrames": 192,
+        "outputBufferFrames": 192,
+        "readOnly": true,
+        "running": true,
+        "sampleRate": 48000
+      },
+      "cadenceUs": {
+        "median": 4000.0,
+        "p95": 4012.0,
+        "sampledIntervals": 4085,
+        "traceOverflow": 9419
+      },
+      "quietRunsFromFault": [
+        {
+          "from": 0.22,
+          "to": 0.37,
+          "seconds": 0.15
+        }
+      ],
+      "recordingSeconds": 56.44766666666667,
+      "sourceCaptureUnchanged": true,
+      "hardwareRestored": true,
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 4.874
+        },
+        {
+          "label": "stable-output",
+          "atSeconds": 28.368
+        }
+      ],
+      "warmMatches": [
+        {
+          "relativeSeconds": 15.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994964651254371,
+          "receiveGainDb": 0.00882248818369944
+        },
+        {
+          "relativeSeconds": 16.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994382807211444,
+          "receiveGainDb": 0.05004112015566295
+        },
+        {
+          "relativeSeconds": 16.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994903873510791,
+          "receiveGainDb": 0.031497311883173916
+        },
+        {
+          "relativeSeconds": 16.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992743452743864,
+          "receiveGainDb": 0.09652392314239276
+        },
+        {
+          "relativeSeconds": 16.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993511849255491,
+          "receiveGainDb": 0.015296470879334102
+        },
+        {
+          "relativeSeconds": 17.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989784486683844,
+          "receiveGainDb": -0.12345753698834303
+        },
+        {
+          "relativeSeconds": 17.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992656376834832,
+          "receiveGainDb": 0.023814175184476736
+        },
+        {
+          "relativeSeconds": 17.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9990845912271209,
+          "receiveGainDb": -0.006498600026175709
+        },
+        {
+          "relativeSeconds": 17.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993701034590032,
+          "receiveGainDb": 0.020679759042441407
+        },
+        {
+          "relativeSeconds": 18.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992372536387158,
+          "receiveGainDb": 0.03875735270724933
+        },
+        {
+          "relativeSeconds": 18.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994607998444487,
+          "receiveGainDb": -0.013467595545726435
+        },
+        {
+          "relativeSeconds": 19.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995047804071696,
+          "receiveGainDb": 0.0254525926606832
+        },
+        {
+          "relativeSeconds": 19.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994631639598376,
+          "receiveGainDb": 0.033645753411519215
+        },
+        {
+          "relativeSeconds": 19.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9996356391464217,
+          "receiveGainDb": -0.003407771987352446
+        },
+        {
+          "relativeSeconds": 19.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994909228706153,
+          "receiveGainDb": 0.03237762764686395
+        },
+        {
+          "relativeSeconds": 20.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999506545584262,
+          "receiveGainDb": 0.038896241835104574
+        },
+        {
+          "relativeSeconds": 20.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994091713321509,
+          "receiveGainDb": 0.06877560805464032
+        },
+        {
+          "relativeSeconds": 20.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995448758860521,
+          "receiveGainDb": 0.03254512688742775
+        },
+        {
+          "relativeSeconds": 20.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999549853562106,
+          "receiveGainDb": 0.009250474519288057
+        },
+        {
+          "relativeSeconds": 21.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994639823190543,
+          "receiveGainDb": 0.030592997731875703
+        },
+        {
+          "relativeSeconds": 21.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993177731493731,
+          "receiveGainDb": 0.021704687717099425
+        },
+        {
+          "relativeSeconds": 21.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.99919923860461,
+          "receiveGainDb": 0.06639127647604148
+        },
+        {
+          "relativeSeconds": 21.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992998540330604,
+          "receiveGainDb": 0.00950092963309898
+        },
+        {
+          "relativeSeconds": 22.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999031502460539,
+          "receiveGainDb": -0.059232920918774544
+        },
+        {
+          "relativeSeconds": 22.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994518131573512,
+          "receiveGainDb": 0.022987917079149673
+        },
+        {
+          "relativeSeconds": 22.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989884121768852,
+          "receiveGainDb": 0.10534882783618928
+        },
+        {
+          "relativeSeconds": 22.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995090397972363,
+          "receiveGainDb": -0.028265081324110663
+        },
+        {
+          "relativeSeconds": 23.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995702682588572,
+          "receiveGainDb": 0.019825110161311808
+        },
+        {
+          "relativeSeconds": 23.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994198835488917,
+          "receiveGainDb": 0.036510697307914494
+        },
+        {
+          "relativeSeconds": 23.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995935291205247,
+          "receiveGainDb": 0.026435373017176814
+        },
+        {
+          "relativeSeconds": 23.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994001572122361,
+          "receiveGainDb": -0.006838712935930704
+        },
+        {
+          "relativeSeconds": 24.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995634720988438,
+          "receiveGainDb": -0.00857391186733786
+        },
+        {
+          "relativeSeconds": 24.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995635855382214,
+          "receiveGainDb": 0.04818285683312523
+        },
+        {
+          "relativeSeconds": 24.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993943310773084,
+          "receiveGainDb": -0.00038590081389935097
+        },
+        {
+          "relativeSeconds": 24.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993710030667441,
+          "receiveGainDb": 0.02534990346179254
+        },
+        {
+          "relativeSeconds": 25.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991629864811907,
+          "receiveGainDb": 0.06133624017354692
+        },
+        {
+          "relativeSeconds": 25.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991987139562539,
+          "receiveGainDb": 0.028224586271749157
+        },
+        {
+          "relativeSeconds": 25.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991764058801039,
+          "receiveGainDb": 0.018100991207656833
+        },
+        {
+          "relativeSeconds": 25.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999277273923763,
+          "receiveGainDb": 0.045496172673744624
+        },
+        {
+          "relativeSeconds": 26.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994239855384133,
+          "receiveGainDb": 0.002895165646219317
+        },
+        {
+          "relativeSeconds": 26.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994480271813722,
+          "receiveGainDb": 0.012510243090914187
+        },
+        {
+          "relativeSeconds": 26.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992373759599664,
+          "receiveGainDb": 0.0387631712808991
+        },
+        {
+          "relativeSeconds": 26.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994609631286383,
+          "receiveGainDb": -0.013357616974385509
+        },
+        {
+          "relativeSeconds": 27.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995049888216331,
+          "receiveGainDb": 0.025555603258843866
+        },
+        {
+          "relativeSeconds": 27.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994955303286843,
+          "receiveGainDb": 0.04216405655395547
+        },
+        {
+          "relativeSeconds": 27.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9996340975932072,
+          "receiveGainDb": -0.003952314797544631
+        },
+        {
+          "relativeSeconds": 27.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994903471323859,
+          "receiveGainDb": 0.03302199815451702
+        },
+        {
+          "relativeSeconds": 28.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994741837877763,
+          "receiveGainDb": 0.04088038933332803
+        },
+        {
+          "relativeSeconds": 28.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994122164764785,
+          "receiveGainDb": 0.06202044370092212
+        },
+        {
+          "relativeSeconds": 28.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995488954273963,
+          "receiveGainDb": 0.0355164997056164
+        },
+        {
+          "relativeSeconds": 28.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995377443093865,
+          "receiveGainDb": 0.012511897808429845
+        },
+        {
+          "relativeSeconds": 29.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994651768518793,
+          "receiveGainDb": 0.030749052136430925
+        },
+        {
+          "relativeSeconds": 29.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993158081796472,
+          "receiveGainDb": 0.023033486830944423
+        },
+        {
+          "relativeSeconds": 29.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991987507597561,
+          "receiveGainDb": 0.06702097631907383
+        },
+        {
+          "relativeSeconds": 29.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.999297652175889,
+          "receiveGainDb": 0.008443139519891178
+        },
+        {
+          "relativeSeconds": 30.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9924467355674468,
+          "receiveGainDb": -0.051573408072495594
+        },
+        {
+          "relativeSeconds": 30.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994518049082476,
+          "receiveGainDb": 0.02299686787405129
+        },
+        {
+          "relativeSeconds": 30.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9989861712963034,
+          "receiveGainDb": 0.10556532380187561
+        },
+        {
+          "relativeSeconds": 30.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995090397972363,
+          "receiveGainDb": -0.028265081324110663
+        },
+        {
+          "relativeSeconds": 31.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995702682588572,
+          "receiveGainDb": 0.019825110161311808
+        },
+        {
+          "relativeSeconds": 31.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994198835488917,
+          "receiveGainDb": 0.036510697307914494
+        },
+        {
+          "relativeSeconds": 31.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995935291205247,
+          "receiveGainDb": 0.026435373017176814
+        },
+        {
+          "relativeSeconds": 31.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994059302189976,
+          "receiveGainDb": -0.005933158172504693
+        },
+        {
+          "relativeSeconds": 32.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995418544023904,
+          "receiveGainDb": -0.020406551788408868
+        },
+        {
+          "relativeSeconds": 32.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995634441073131,
+          "receiveGainDb": 0.048199561583531614
+        },
+        {
+          "relativeSeconds": 32.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993945749919015,
+          "receiveGainDb": -0.0003656647561267259
+        },
+        {
+          "relativeSeconds": 32.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9993720028848333,
+          "receiveGainDb": 0.025125600685438624
+        },
+        {
+          "relativeSeconds": 33.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991630620629991,
+          "receiveGainDb": 0.061344611305677026
+        },
+        {
+          "relativeSeconds": 33.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991918688291378,
+          "receiveGainDb": 0.026687172215027817
+        },
+        {
+          "relativeSeconds": 33.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9991768383943658,
+          "receiveGainDb": 0.01825492992089935
+        },
+        {
+          "relativeSeconds": 33.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992705771423512,
+          "receiveGainDb": 0.04654068217063814
+        },
+        {
+          "relativeSeconds": 34.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994251575051278,
+          "receiveGainDb": 0.0027057454938452245
+        },
+        {
+          "relativeSeconds": 34.25,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994480271813723,
+          "receiveGainDb": 0.012510243090914187
+        },
+        {
+          "relativeSeconds": 34.5,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9992373759599664,
+          "receiveGainDb": 0.0387631712808991
+        },
+        {
+          "relativeSeconds": 34.75,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9994609631286383,
+          "receiveGainDb": -0.013357616974385509
+        },
+        {
+          "relativeSeconds": 35.0,
+          "delayMs": 25.01308333739871,
+          "correlation": 0.9995043996973717,
+          "receiveGainDb": 0.02550384801595734
+        }
+      ],
+      "steadyConcealedPercent": 0.18772167354702593,
+      "audio": {
+        "url": "/qa-native-warm-client-r1830-3.wav",
+        "seconds": 20.302,
+        "channels": 1,
+        "format": "48kHz16-bitPCM",
+        "sha256": "52bf47baebf378e0d0774fe79a360b1be6e87987c7f23dcabfb088c6b92b0479"
+      },
+      "video": {
+        "url": "/qa-native-warm-client-r1830-3.mp4",
+        "sha256": "5aed767385ce35e970d5f287d8af146b300ea3410922f969e85aae7abf691479"
+      }
+    }
+  ]
+}

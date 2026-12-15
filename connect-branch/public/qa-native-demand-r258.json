@@ -1,0 +1,969 @@
+{
+  "revision": "r258",
+  "at": "2026-10-30T04:01:23.541851+00:00",
+  "result": "Candidate rejected for product use: output-demand decoding did not preserve changing music as reliably as the existing worker path.",
+  "scope": "Isolated native Opus receive/output alternative; normal app unchanged. Same Mac browser sources, actual public TURN relay, native CoreAudio output; not independent pupil networks or acoustic latency acceptance.",
+  "softwareRegression": {
+    "oldRaceReproduced": true,
+    "justInTimePacketHandledAtActualDemand": true,
+    "partialCallbackFrames": true,
+    "startupGapRecovery": true,
+    "nativeSelfTestExit": 0
+  },
+  "steadyToneComparison": {
+    "secondsPerTrial": 60,
+    "baselineStrongDeficit30dBSecondsPerTone": [
+      0.96,
+      0.24,
+      0.76,
+      0.32
+    ],
+    "callbackStrongDeficit30dBSecondsPerTone": [
+      0,
+      0,
+      0,
+      0.02
+    ],
+    "frequencyChannelPairs": [
+      [
+        440,
+        1
+      ],
+      [
+        550,
+        2
+      ],
+      [
+        660,
+        1
+      ],
+      [
+        770,
+        2
+      ]
+    ],
+    "warning": "These are separate tone-window occupancies, not summed whole-call dropout duration. Sustained-tone PLC can conceal changing-music damage.",
+    "callbackMaximumExecutionUs": 487,
+    "callbackBudgetOverruns": 0
+  },
+  "musicBaseline": {
+    "scope": "Two changing synthetic musical sources; actual browser send-track references -> public TURN -> actual native CoreAudio output. No physical instrument or acoustic latency acceptance.",
+    "intentionalNetworkImpairment": false,
+    "nativeCaptureComplete": true,
+    "seconds": 60,
+    "statsSeconds": 59.104,
+    "maximumCallbackExecutionUs": 22,
+    "callbackBudgetOverrunsInWindow": 0,
+    "sourceCounterDeltas": [
+      {
+        "packets": 2956,
+        "latePackets": 0,
+        "concealedFrames": 0,
+        "decodeErrors": 0,
+        "queueDrops": 0
+      },
+      {
+        "packets": 2956,
+        "latePackets": 0,
+        "concealedFrames": 0,
+        "decodeErrors": 0,
+        "queueDrops": 0
+      }
+    ],
+    "rows": [
+      {
+        "source": 1,
+        "channel": 1,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5516676934114207,
+        "initialFiveSecondCorrelation": 0.9994759729212075,
+        "globalEnvelopeCorrelation": 0.9994971419724286,
+        "globalRelativeAlignmentMs": 177.0,
+        "gain": 1.0014645111415077,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 0.0,
+        "locallyAlignedEnergyDeficit6dBSeconds": 0.0,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994759729212075,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994230570861882,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995184892709608,
+            "activeSeconds": 2.48,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995766604286566,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994463502425913,
+            "activeSeconds": 2.48,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995573014121137,
+            "activeSeconds": 2.54,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9993839453275637,
+            "activeSeconds": 2.48,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995243543417767,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.999511248996989,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995646885159877,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9995720353975028,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994564648388636,
+            "activeSeconds": 2.46,
+            "energyDeficit6dBSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "source": 1,
+        "channel": 2,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5525154959402004,
+        "initialFiveSecondCorrelation": 0.9992985676728702,
+        "globalEnvelopeCorrelation": 0.9993628907058418,
+        "globalRelativeAlignmentMs": 177.0,
+        "gain": 0.996146939941406,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 0.0,
+        "locallyAlignedEnergyDeficit6dBSeconds": 0.0,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9992985676728702,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994292003065686,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9993669162561658,
+            "activeSeconds": 2.48,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994160823643707,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9992934912061333,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994295181292423,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9992789242920426,
+            "activeSeconds": 2.46,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994497188904484,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9993167795712303,
+            "activeSeconds": 2.46,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9994152787342835,
+            "activeSeconds": 2.54,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9993601981883311,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 177.0,
+            "correlation": 0.9993631484052459,
+            "activeSeconds": 2.52,
+            "energyDeficit6dBSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "source": 2,
+        "channel": 1,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5549383875346426,
+        "initialFiveSecondCorrelation": 0.9987762415353246,
+        "globalEnvelopeCorrelation": 0.9987560828960292,
+        "globalRelativeAlignmentMs": 197.0,
+        "gain": 0.9940863967005602,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 0.0,
+        "locallyAlignedEnergyDeficit6dBSeconds": 0.0,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987762415353246,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987986510367086,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9988122573443495,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987983946696724,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987711866566128,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987991617957309,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987167664236658,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987911433320138,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9988159796919892,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9987322130451615,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9986118958221861,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9986799423901547,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          }
+        ]
+      },
+      {
+        "source": 2,
+        "channel": 2,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5491261304211098,
+        "initialFiveSecondCorrelation": 0.9980908922270222,
+        "globalEnvelopeCorrelation": 0.9979418909277633,
+        "globalRelativeAlignmentMs": 197.0,
+        "gain": 1.0066861346972198,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 0.0,
+        "locallyAlignedEnergyDeficit6dBSeconds": 0.0,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9980908922270222,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978579835272101,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9980664726223553,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978464927178275,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978911861382942,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978803120493378,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9980994978132088,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978676347546015,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.998158158663764,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978404427675218,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978715443945396,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 197.0,
+            "correlation": 0.9978449878289595,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.0
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "100ms overlapping energy windows advanced20ms; deficit duration is window occupancy, not exact silent time.",
+      "Send references use MediaRecorder Opus; approximate wall alignment has uncertainty.",
+      "Global alignment and every local alignment are retained. Local search +/-400ms can hide timing variation; it does not prove latency.",
+      "Sequential trials share configuration, not identical packet arrival history. One pair does not establish population success rates."
+    ]
+  },
+  "musicCandidate": {
+    "scope": "Two changing synthetic musical sources; actual browser send-track references -> public TURN -> actual native CoreAudio output. No physical instrument or acoustic latency acceptance.",
+    "intentionalNetworkImpairment": false,
+    "nativeCaptureComplete": true,
+    "seconds": 60,
+    "statsSeconds": 59.78,
+    "maximumCallbackExecutionUs": 592,
+    "callbackBudgetOverrunsInWindow": 0,
+    "sourceCounterDeltas": [
+      {
+        "packets": 2955,
+        "latePackets": 729,
+        "concealedFrames": 700800,
+        "decodeErrors": 0,
+        "queueDrops": 0
+      },
+      {
+        "packets": 2954,
+        "latePackets": 763,
+        "concealedFrames": 733440,
+        "decodeErrors": 0,
+        "queueDrops": 0
+      }
+    ],
+    "rows": [
+      {
+        "source": 1,
+        "channel": 1,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5431707909653631,
+        "initialFiveSecondCorrelation": 0.819040044904152,
+        "globalEnvelopeCorrelation": 0.7330070952777252,
+        "globalRelativeAlignmentMs": 91.0,
+        "gain": 0.9895780235672487,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 5.76,
+        "locallyAlignedEnergyDeficit6dBSeconds": 5.7,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.819040044904152,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.26
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 90.0,
+            "correlation": 0.9006887060216738,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.26
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 342.0,
+            "correlation": 0.7016649411926551,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.36
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.85001870809548,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.38
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 94.0,
+            "correlation": 0.6097909962813672,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.72
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 93.0,
+            "correlation": 0.6576007411494731,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.68
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 93.0,
+            "correlation": 0.6775230276670462,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.58
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 93.0,
+            "correlation": 0.6602945303069455,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.6
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 92.0,
+            "correlation": 0.6572635775438032,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.54
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.7655729175732202,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.44
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 92.0,
+            "correlation": 0.685015531229606,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.52
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.878911553138131,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.36
+          }
+        ]
+      },
+      {
+        "source": 1,
+        "channel": 2,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5438832500268509,
+        "initialFiveSecondCorrelation": 0.8019666846750557,
+        "globalEnvelopeCorrelation": 0.7128123593932815,
+        "globalRelativeAlignmentMs": 91.0,
+        "gain": 0.9808325407017437,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 6.58,
+        "locallyAlignedEnergyDeficit6dBSeconds": 6.5,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.8019666846750557,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.3
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 90.0,
+            "correlation": 0.8912902333995806,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.3
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 342.0,
+            "correlation": 0.6779726365339884,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.46
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.8396959652117877,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.4
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 93.0,
+            "correlation": 0.5924068637217587,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.8
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 93.0,
+            "correlation": 0.6308054827419357,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.76
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 92.0,
+            "correlation": 0.6482038356134003,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.68
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 92.0,
+            "correlation": 0.6308768627596728,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.7000000000000001
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 92.0,
+            "correlation": 0.6431203159333586,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.62
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.7514005953535723,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.48
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.6709270401136384,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.58
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 91.0,
+            "correlation": 0.8592271078104874,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.42
+          }
+        ]
+      },
+      {
+        "source": 2,
+        "channel": 1,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5407010593047957,
+        "initialFiveSecondCorrelation": 0.7677718470174353,
+        "globalEnvelopeCorrelation": 0.6698487933828733,
+        "globalRelativeAlignmentMs": 89.0,
+        "gain": 0.9710184593831721,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 8.36,
+        "locallyAlignedEnergyDeficit6dBSeconds": 8.14,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.7677718470174353,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.4
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.8918668536777853,
+            "activeSeconds": 2.44,
+            "energyDeficit6dBSeconds": 0.26
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 339.0,
+            "correlation": 0.6444605549695213,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.6
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.8698826017105791,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.32
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.5497475388788543,
+            "activeSeconds": 2.46,
+            "energyDeficit6dBSeconds": 1.12
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.5657622458754343,
+            "activeSeconds": 2.44,
+            "energyDeficit6dBSeconds": 0.92
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.5576947874552269,
+            "activeSeconds": 2.46,
+            "energyDeficit6dBSeconds": 1.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 90.0,
+            "correlation": 0.5930599433835859,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.86
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.6162391476875045,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.76
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.7240871361813241,
+            "activeSeconds": 2.44,
+            "energyDeficit6dBSeconds": 0.68
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.6302045000092132,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.56
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 87.0,
+            "correlation": 0.7753042309034243,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.66
+          }
+        ]
+      },
+      {
+        "source": 2,
+        "channel": 2,
+        "seconds": 60.0,
+        "sourceRelativeVariation": 0.5414276979510647,
+        "initialFiveSecondCorrelation": 0.7592778206817198,
+        "globalEnvelopeCorrelation": 0.6685877864549772,
+        "globalRelativeAlignmentMs": 89.0,
+        "gain": 0.9693853687239193,
+        "globalActiveSeconds": 30.0,
+        "globalEnergyDeficit6dBSeconds": 8.3,
+        "locallyAlignedEnergyDeficit6dBSeconds": 7.94,
+        "segments": [
+          {
+            "relativeStartSeconds": 5.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.7592778206817198,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.46
+          },
+          {
+            "relativeStartSeconds": 10.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.8906433790963447,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.28
+          },
+          {
+            "relativeStartSeconds": 15.0,
+            "alignmentLagMs": 340.0,
+            "correlation": 0.6502805992905746,
+            "activeSeconds": 2.6,
+            "energyDeficit6dBSeconds": 0.56
+          },
+          {
+            "relativeStartSeconds": 20.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.8511221155963014,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.34
+          },
+          {
+            "relativeStartSeconds": 25.0,
+            "alignmentLagMs": 85.0,
+            "correlation": 0.5027748477023496,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 1.16
+          },
+          {
+            "relativeStartSeconds": 30.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.5871034008049756,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.84
+          },
+          {
+            "relativeStartSeconds": 35.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.5675431291608672,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 1.0
+          },
+          {
+            "relativeStartSeconds": 40.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.5996891542264999,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.84
+          },
+          {
+            "relativeStartSeconds": 45.0,
+            "alignmentLagMs": 89.0,
+            "correlation": 0.6192156662425496,
+            "activeSeconds": 2.5,
+            "energyDeficit6dBSeconds": 0.7000000000000001
+          },
+          {
+            "relativeStartSeconds": 50.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.7418151076152031,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.58
+          },
+          {
+            "relativeStartSeconds": 55.0,
+            "alignmentLagMs": 90.0,
+            "correlation": 0.6349126803116131,
+            "activeSeconds": 2.54,
+            "energyDeficit6dBSeconds": 0.52
+          },
+          {
+            "relativeStartSeconds": 60.0,
+            "alignmentLagMs": 88.0,
+            "correlation": 0.7772361136247741,
+            "activeSeconds": 2.4,
+            "energyDeficit6dBSeconds": 0.66
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "100ms overlapping energy windows advanced20ms; deficit duration is window occupancy, not exact silent time.",
+      "Send references use MediaRecorder Opus; approximate wall alignment has uncertainty.",
+      "Global alignment and every local alignment are retained. Local search +/-400ms can hide timing variation; it does not prove latency.",
+      "Sequential trials share configuration, not identical packet arrival history. One pair does not establish population success rates."
+    ]
+  },
+  "invalidMusicTrials": {
+    "trials": [
+      "trial14-music-worker",
+      "trial15-music-callback"
+    ],
+    "reason": "Operator omitted the music argument; actual generators emitted steady tones. Analysis rejected these as musical evidence.",
+    "correction": "Generator now prints SIGNAL_MODE:music; analyzer requires that receipt and time-varying captured source envelopes."
+  },
+  "failedStartup": {
+    "trial": "trial17-actual-music-callback",
+    "reason": "NATIVE_COMMAND_FAILED",
+    "nativeExit": {
+      "code": 0,
+      "signal": null
+    },
+    "normalOwnRoomCleanupConfirmed": true,
+    "status": "Open negotiation failure, not erased by a later successful startup. Added bounded operation/category diagnostics without logging SDP or credentials."
+  },
+  "interpretation": [
+    "The callback implementation resolved the deterministic worker-service race, but this alone did not yield reliable musical reception.",
+    "In the valid musical pair, late discarded packets and generated concealment increased substantially. No callback budget overruns were observed.",
+    "This pair does not prove that worker scheduling, network conditions or clock drift alone caused the original pupil incident.",
+    "No new fixed buffer/margin tuning follows from this result. Next examine established playout/clock adaptation and actual encoded-buffer depth."
+  ],
+  "cleanup": {
+    "trial12-worker-demand-baseline": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial13-callback-demand": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial14-music-worker": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial15-music-callback": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial16-actual-music-worker": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial17-actual-music-callback": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    },
+    "trial18-actual-music-callback": {
+      "nativeNormallyExited": true,
+      "ownRoomEnded": true
+    }
+  },
+  "codeHashes": {
+    "desktop/native/rtp-pilot/main.cpp": "9a5a26f2be0acb5744b8ffc6135aad9a80500d48fd0263c08496924b4c99799a",
+    "desktop/native/rtp-pilot/demand_decoder.hpp": "660bb33264512c961fb3992a5dc45807bb09c63730c228f5a3b6762d7ab7a125",
+    "script/native-rtp-pilot.mjs": "67373c08ba9c62f18101d4a3a0b36e1cfd5678e1f1fe382e56ee5aa15563416a",
+    "script/analyze-native-demand.py": "8d88bbf14a9f00b074c4033a203ce8072890409dec295cc8efa7a233608e3b57",
+    "test/fixtures/native-channel-tone.m": "cfa97815a8639d450fcc25c74dd54b3b24721296848b41b41571fe7138998d99"
+  },
+  "followupConstraintR259": "The older isolated libdatachannel pilot created a120ms timed data channel while the QA page default expected60ms. It has been corrected in QA; r258 media observations are retained but do not prove an isolated DSP-only cause. The new receiver uses the production createMusicChannels() and opusStereoSdp()."
+}

@@ -1,0 +1,138 @@
+{
+  "revision": "r1222",
+  "date": "2026-11-03",
+  "stage": "Actual native production classes/binary exercised privately; no product installation",
+  "result": "Native128-frame capture-to-Opus path processes8.061audio seconds without missing blocks;64 processes7.545audio seconds in8seconds and fails duration gate. Both have large source-clock residuals.",
+  "decision": "Do not rewrite native writer based on JavaScript diagnostic-consumer losses. Keep128 as the private next-stage baseline; no production or jam-latency acceptance. Next isolate capture/source clock discontinuities, then test the original receiver/music path.",
+  "productAccepted": false,
+  "trials": [
+    {
+      "runId": "f87b888d-9a56-400e-a04e-fedc51ba5269",
+      "quantum": 128,
+      "throughputGatePassed": true,
+      "failure": null,
+      "minimumBlockFrames": 128,
+      "maximumBlockFrames": 128,
+      "acceptedFrames": 386944,
+      "acceptedAudioSeconds": 8.061333333333334,
+      "missingBlocks": 0,
+      "missingSourceFrames": 0,
+      "encodedPackets": 3224,
+      "encoderLookaheadFrames": 120,
+      "maximumCaptureClockResidualMs": 294.2500000000009,
+      "nativeTiming": {
+        "maxNativeCallbackMs": 182.125,
+        "maxNativeOutputWaitMs": 6.292,
+        "maxNativePipeWriteMs": 3.244,
+        "maxNativeRingResidenceMs": 13.039,
+        "maxNativeWriterLoopMs": 15.653,
+        "maxNativeWriterQueueMs": 13.176,
+        "nativeMeasuredPackets": 2952
+      },
+      "profile": {
+        "inputFrames": 128,
+        "ownedThread": true,
+        "realtime": false,
+        "injectedMusic": false
+      },
+      "normalStop": true,
+      "captureChildClosed": true,
+      "sourceRestored": true,
+      "hashes": {
+        "helper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+        "stimulus": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "harness": "13078a606810ce901ab4869e5dfa32dc97cb34b4c3612b74915c43d474f69ab9"
+      },
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:22:32.916Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 4,
+        "load1": 104.98,
+        "loadPerCPU": 10.498000000000001,
+        "swapBytes": 27265398210.56,
+        "cameraResidentBytes": 6078464
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:22:48.042Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 95.95,
+        "loadPerCPU": 9.595,
+        "swapBytes": 27215590850.56,
+        "cameraResidentBytes": 6078464
+      }
+    },
+    {
+      "runId": "21aaeee5-4c2c-4930-9535-2e13ed431152",
+      "quantum": 64,
+      "throughputGatePassed": false,
+      "failure": null,
+      "minimumBlockFrames": 64,
+      "maximumBlockFrames": 64,
+      "acceptedFrames": 362176,
+      "acceptedAudioSeconds": 7.545333333333334,
+      "missingBlocks": 0,
+      "missingSourceFrames": 0,
+      "encodedPackets": 3018,
+      "encoderLookaheadFrames": 120,
+      "maximumCaptureClockResidualMs": 678.9166666666679,
+      "nativeTiming": {
+        "maxNativeCallbackMs": 339.085,
+        "maxNativeOutputWaitMs": 4.591,
+        "maxNativePipeWriteMs": 2.102,
+        "maxNativeRingResidenceMs": 9.039,
+        "maxNativeWriterLoopMs": 11.667,
+        "maxNativeWriterQueueMs": 9.406,
+        "nativeMeasuredPackets": 5535
+      },
+      "profile": {
+        "inputFrames": 64,
+        "ownedThread": true,
+        "realtime": false,
+        "injectedMusic": false
+      },
+      "normalStop": true,
+      "captureChildClosed": true,
+      "sourceRestored": true,
+      "hashes": {
+        "helper": "e04610c1c686562a70b7b16dcd856842000bf3711326cb158c82f6aa3d8e74e0",
+        "binary": "e4952d4ce86e10aa0789a663475dd4fe58c67780a0ec58d408d9f2ca0aaf2489",
+        "stimulus": "79bb8e1c35e72d620833ee09cbdab86547c465506075cf579ec1866ea0aa83d5",
+        "harness": "13078a606810ce901ab4869e5dfa32dc97cb34b4c3612b74915c43d474f69ab9"
+      },
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:23:57.358Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 85.63,
+        "loadPerCPU": 8.562999999999999,
+        "swapBytes": 27329959034.88,
+        "cameraResidentBytes": 6553600
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:24:12.371Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 74.92,
+        "loadPerCPU": 7.492,
+        "swapBytes": 26831686205.44,
+        "cameraResidentBytes": 6569984
+      }
+    }
+  ],
+  "interpretation": [
+    "Earlier r1219/r1220 ring losses belong to a JavaScript PCM diagnostic consumer. The native encoder used here reads the helper pipe directly, with no PCM through JavaScript; missing native blocks are0 in both trials.",
+    "128 passes only the narrow throughput gate, not quality or timing. Clock residual is not network latency: it measures source-frame timeline deviation from CoreAudio host timestamps.",
+    "No actual peer or receiver participated; encoded packets alone do not prove delivery, sound, quality, low latency or losslessness.",
+    "Native Opus codec uses120-frame/2.5ms packets here; encoder lookahead is separately reported. Input callback size64/128 is a different setting."
+  ]
+}

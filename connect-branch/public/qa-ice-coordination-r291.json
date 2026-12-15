@@ -1,0 +1,675 @@
+{
+  "at": "2026-10-31T00:12:45.963207+00:00",
+  "decision": "Positive QA mechanism proven in the previously failing passive-Firefox role: configure locally, let Firefox originate ICE. Automatic product protocol not implemented or shipped.",
+  "scope": "Actual signed Mac0.2.3 and Firefox159 in one own TURN call, ordinary construction order, unfiltered Opus; three coordinated renewals then one ordinary negative control. Not acoustic music, HD, original Windows/Android pupil or latency acceptance.",
+  "positive": {
+    "native": {
+      "peerInstances": 1,
+      "inboundRtpIdentities": [
+        "IT01A2122200031"
+      ],
+      "sampleCount": 330,
+      "lastSamples": [
+        {
+          "at": 1793405176188,
+          "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.038
+          },
+          "audio": [
+            [
+              "IT01A2122200031",
+              16354
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A2374332499",
+              "packetsSent": 16363,
+              "bytesSent": 49089
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 59949,
+              "packetsReceived": 62354,
+              "bytesSent": 39003285,
+              "bytesReceived": 34181707
+            }
+          ]
+        },
+        {
+          "at": 1793405177185,
+          "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.047
+          },
+          "audio": [
+            [
+              "IT01A2122200031",
+              16405
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A2374332499",
+              "packetsSent": 16414,
+              "bytesSent": 49242
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 60179,
+              "packetsReceived": 62483,
+              "bytesSent": 39172523,
+              "bytesReceived": 34233068
+            }
+          ]
+        }
+      ]
+    },
+    "firefox": {
+      "peerInstances": 1,
+      "inboundRtpIdentities": [
+        "69b5e4e6"
+      ],
+      "sampleCount": 326,
+      "lastSamples": [
+        {
+          "at": 1793405174154,
+          "peer": "2d327da5-98cf-4358-99f5-aac6faa909c5",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.034
+          },
+          "audio": [
+            [
+              "69b5e4e6",
+              16127
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "979db4b6",
+              "packetsSent": 16258,
+              "bytesSent": 48774
+            }
+          ],
+          "transports": [
+            {
+              "id": "eee5d0d0",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 62033,
+              "packetsReceived": 59294,
+              "bytesSent": 32983742,
+              "bytesReceived": 37698446
+            }
+          ]
+        },
+        {
+          "at": 1793405175180,
+          "peer": "2d327da5-98cf-4358-99f5-aac6faa909c5",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.034
+          },
+          "audio": [
+            [
+              "69b5e4e6",
+              16178
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "979db4b6",
+              "packetsSent": 16309,
+              "bytesSent": 48927
+            }
+          ],
+          "transports": [
+            {
+              "id": "eee5d0d0",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 62215,
+              "packetsReceived": 59492,
+              "bytesSent": 33078295,
+              "bytesReceived": 37829564
+            }
+          ]
+        }
+      ]
+    },
+    "coordinationEvents": [
+      {
+        "kind": "restart-coordination",
+        "at": 1793404896485,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "armed"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793404896556,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "deferred"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793404907951,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "remote-offer"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793404998707,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "armed"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793404998802,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "deferred"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793405006408,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "remote-offer"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793405021805,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "armed"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793405021848,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "deferred"
+      },
+      {
+        "kind": "restart-coordination",
+        "at": 1793405027806,
+        "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+        "phase": "remote-offer"
+      }
+    ],
+    "ordinaryFallbackCount": 0,
+    "roleBefore": [
+      {
+        "id": "eee5d0d0",
+        "dtlsState": "connected",
+        "dtlsRole": "server",
+        "iceRole": "controlling",
+        "selectedPair": true,
+        "packetsSent": 5603,
+        "packetsReceived": 5937,
+        "bytesSent": 2700574,
+        "bytesReceived": 3712020
+      }
+    ],
+    "roleAfter": [
+      {
+        "id": "eee5d0d0",
+        "dtlsState": "connected",
+        "dtlsRole": "server",
+        "iceRole": "controlling",
+        "selectedPair": true,
+        "packetsSent": 62215,
+        "packetsReceived": 59492,
+        "bytesSent": 33078295,
+        "bytesReceived": 37829564
+      }
+    ],
+    "manualCounterpartStarts": [
+      {
+        "kind": "ice-restart-test",
+        "at": 1793404907264,
+        "phase": "requested"
+      }
+    ],
+    "fullCounterpartRefreshes": [
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793405006186,
+        "phase": "requested"
+      },
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793405006311,
+        "phase": "returned",
+        "state": "ready"
+      },
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793405027658,
+        "phase": "requested"
+      },
+      {
+        "kind": "ice-config-refresh-test",
+        "at": 1793405027726,
+        "phase": "returned",
+        "state": "ready"
+      }
+    ],
+    "load": {
+      "started": 1793404992.7876348,
+      "ended": 1793405038.0826151,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "limitations": [
+      "Two roughly1s adjacent unchanged Firefox receiver-counter intervals; not converted into audible dropout duration.",
+      "First counterpart start was a manual ICE call; second and third included full Firefox credential fetch.",
+      "Candidate route labels briefly included remote prflx; final local candidates at both endpoints are relay. No claim that every sample retained relay/relay labels.",
+      "No formal success-rate estimate from these three trials."
+    ]
+  },
+  "sameCallNegativeControl": {
+    "native": {
+      "peerInstances": 2,
+      "inboundRtpIdentities": [
+        "IT01A2122200031",
+        "IT01A56487505"
+      ],
+      "sampleCount": 447,
+      "lastSamples": [
+        {
+          "at": 1793405293189,
+          "peer": "d16458ec-726e-4abc-84bc-3b57cfd1b353",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.037
+          },
+          "audio": [
+            [
+              "IT01A56487505",
+              1674
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A3421010022",
+              "packetsSent": 1676,
+              "bytesSent": 5028
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 9915,
+              "packetsReceived": 4309,
+              "bytesSent": 8311817,
+              "bytesReceived": 1105100
+            }
+          ]
+        },
+        {
+          "at": 1793405294186,
+          "peer": "d16458ec-726e-4abc-84bc-3b57cfd1b353",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.037
+          },
+          "audio": [
+            [
+              "IT01A56487505",
+              1724
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "OT01A3421010022",
+              "packetsSent": 1726,
+              "bytesSent": 5178
+            }
+          ],
+          "transports": [
+            {
+              "id": "T01",
+              "dtlsState": "connected",
+              "dtlsRole": "client",
+              "iceRole": "controlled",
+              "selectedPair": true,
+              "packetsSent": 10032,
+              "packetsReceived": 4435,
+              "bytesSent": 8366615,
+              "bytesReceived": 1128127
+            }
+          ]
+        }
+      ]
+    },
+    "firefox": {
+      "peerInstances": 2,
+      "inboundRtpIdentities": [
+        "69b5e4e6",
+        "ec6807ed"
+      ],
+      "sampleCount": 442,
+      "lastSamples": [
+        {
+          "at": 1793405291128,
+          "peer": "ce545e41-fba1-4366-97d5-c789051e3d88",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.143
+          },
+          "audio": [
+            [
+              "ec6807ed",
+              1569
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "45884721",
+              "packetsSent": 1572,
+              "bytesSent": 4716
+            }
+          ],
+          "transports": [
+            {
+              "id": "a7cc4e4b",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 4061,
+              "packetsReceived": 9458,
+              "bytesSent": 998325,
+              "bytesReceived": 7816861
+            }
+          ]
+        },
+        {
+          "at": 1793405292144,
+          "peer": "ce545e41-fba1-4366-97d5-c789051e3d88",
+          "route": {
+            "localType": "relay",
+            "remoteType": "relay",
+            "protocol": "udp",
+            "rtt": 0.143
+          },
+          "audio": [
+            [
+              "ec6807ed",
+              1622
+            ]
+          ],
+          "outbound": [
+            {
+              "id": "45884721",
+              "packetsSent": 1623,
+              "bytesSent": 4869
+            }
+          ],
+          "transports": [
+            {
+              "id": "a7cc4e4b",
+              "dtlsState": "connected",
+              "dtlsRole": "server",
+              "iceRole": "controlling",
+              "selectedPair": true,
+              "packetsSent": 4199,
+              "packetsReceived": 9821,
+              "bytesSent": 1018571,
+              "bytesReceived": 8130563
+            }
+          ]
+        }
+      ]
+    },
+    "rejectedDescription": {
+      "kind": "description-operation",
+      "at": 1793405258641,
+      "peer": "4e7aa2ea-f285-427d-891d-017a0f10a9a0",
+      "action": "setRemoteDescription",
+      "phase": "failed",
+      "state": "have-local-offer",
+      "before": {
+        "local": {
+          "type": "answer",
+          "roles": [
+            "active",
+            "active",
+            "active"
+          ],
+          "sections": [
+            {
+              "kind": "application",
+              "role": "active"
+            },
+            {
+              "kind": "video",
+              "role": "active"
+            },
+            {
+              "kind": "audio",
+              "role": "active"
+            }
+          ],
+          "bundles": [
+            [
+              "application",
+              "video",
+              "audio"
+            ]
+          ]
+        },
+        "remote": {
+          "type": "offer",
+          "roles": [
+            "actpass",
+            "actpass",
+            "actpass"
+          ],
+          "sections": [
+            {
+              "kind": "application",
+              "role": "actpass"
+            },
+            {
+              "kind": "video",
+              "role": "actpass"
+            },
+            {
+              "kind": "audio",
+              "role": "actpass"
+            }
+          ],
+          "bundles": [
+            [
+              "application",
+              "video",
+              "audio"
+            ]
+          ]
+        }
+      },
+      "description": {
+        "type": "answer",
+        "roles": [
+          "active",
+          "active",
+          "active"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "active"
+          },
+          {
+            "kind": "video",
+            "role": "active"
+          },
+          {
+            "kind": "audio",
+            "role": "active"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "local": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "actpass"
+          },
+          {
+            "kind": "video",
+            "role": "actpass"
+          },
+          {
+            "kind": "audio",
+            "role": "actpass"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "remote": {
+        "type": "offer",
+        "roles": [
+          "actpass",
+          "actpass",
+          "actpass"
+        ],
+        "sections": [
+          {
+            "kind": "application",
+            "role": "actpass"
+          },
+          {
+            "kind": "video",
+            "role": "actpass"
+          },
+          {
+            "kind": "audio",
+            "role": "actpass"
+          }
+        ],
+        "bundles": [
+          [
+            "application",
+            "video",
+            "audio"
+          ]
+        ]
+      },
+      "error": "ssl-role"
+    },
+    "statsResumedAfterPeerReplacement": true,
+    "sampleRecoveryScope": "Fresh samples with new peer and RTP identity plus increasing counters on both endpoints. The exact old47s stall timing was not reproduced; bounded timeout cases tested separately."
+  },
+  "firefoxInstalledBuildSource": {
+    "Version": "159.0",
+    "BuildID": "20261022150525",
+    "SourceRepository": "https://hg.mozilla.org/releases/mozilla-release",
+    "SourceStamp": "5add844c26613d7e4d84c799d6e23cf987b1240d",
+    "url": "https://hg.mozilla.org/releases/mozilla-release/raw-file/5add844c26613d7e4d84c799d6e23cf987b1240d/dom/media/webrtc/jsep/JsepSessionImpl.cpp",
+    "sha256": "f109e94f8ea69466e2f5387a4cb0e6ca7dee6cccf2961ad03098dcb6d676a6b8",
+    "preservationGuardFound": true
+  },
+  "software": {
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "guards": [
+      "Exactly one intercepted local restart, restores original method immediately.",
+      "Changed counterpart ICE offer required; an unchanged offer cannot complete coordination.",
+      "20s fallback restores normal behavior when no changed counterpart offer arrives.",
+      "Retired/disposed peers cannot receive delayed fallback.",
+      "Only QA page imports this guard; ordinary app unchanged."
+    ]
+  },
+  "preservation": {
+    "oldMainPid": 31439,
+    "newMainPid": 32677,
+    "singleMain": true,
+    "version": "0.2.3",
+    "permissionsGranted": 4,
+    "settingsUnchanged": 3,
+    "recordingsUnchanged": 65,
+    "originalSourcesAndRoomRestored": true,
+    "ownRoomEnded": true,
+    "ownFirefoxTabClosed": true,
+    "loadWorkersExitCodes": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "privateReceiptSha256": {
+    "firefox-build-source.json": "648bc0b9d5fc95d48b8e0da0a64ed27343b9e615403fd98af170cd5cd3469d6e",
+    "8020-Audio-Pruefung-2026-10-31T00-09-18-314Z.json": "caeab34fef4aadd60ddb7d9028408929eea196351bcf4151441878e8b315218f",
+    "firefox-after-three.json": "d0433cf28b7a7ad82026500246039f884bf61796836a11213783bdb553a6dca5",
+    "8020-receiver-r284-1793405177438.json": "2957495f72d05f6a9f0d419f6f75c8cd43967a74276d165eb76214efcc5c4509",
+    "8020-receiver-r284-1793405294199.json": "a2b0c283472533b6a4639f815bcff4311c0d3cd214e6f82c170c8f6488d4d897",
+    "firefox-after-first.json": "e5e0f26c1b5e3ae6be78fc7a4a8356beb069e7bf6b79077186ef8367e0686e76",
+    "firefox-before.json": "2b4d97da7037e00ad4d01624af88dc3c2707d749fcf37be2621cf3d97d81a2c4",
+    "load-finish.json": "1fad871b306d0de0e12e688a79657b113e7a3f2ce340a68dd27270750cde49b9",
+    "firefox-negative-control.json": "704d0899a4f3b0e777ecbb771d72fe845dfdd68763b725213b85dce725f6406b",
+    "load-start.json": "63ac21a7d216b1916fb5fb1ce3f4335523a94b61d578bfd9eabc3cca5e85374c"
+  },
+  "next": "Implement automatic authenticated per-peer/epoch coordination with idempotent nonce, role-aware offer originator, bounded acknowledgement/offer watchdog, legacy fallback and cleanup. Existing server forwards restart payload; do not use legacy boolean request for a new ICE-only message, because old PeerRecovery would rebuild instead of ignoring it. Coalesce simultaneous credential-ready callbacks and counterpart refresh without recursion; preserve direct-route retention and all existing media. Then verify actual automatic passive/active Firefox calls and load before product release."
+}

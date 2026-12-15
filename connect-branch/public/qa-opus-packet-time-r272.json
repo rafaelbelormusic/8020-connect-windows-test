@@ -1,0 +1,175 @@
+{
+  "revision": "r272",
+  "date": "2026-10-30",
+  "stage": "isolated-qa-completed-no-production-audio-change",
+  "originalStudentToMacDropouts": "unresolved",
+  "host": {
+    "model": "MacBookPro18,1",
+    "macOS": "14.5"
+  },
+  "browser": "Chrome156",
+  "scope": "Synthetic continuous stereo, both peers on same Mac/browser, actual relay via own school TURN. Three sequential 30-second trials; no configured packet impairment. No physical microphone, musical fidelity, acoustic latency, A/V synchronization or jam-readiness claim. Host/timer/network jitter remains.",
+  "trials": [
+    {
+      "trial": "anchored-default-1",
+      "requestedPacketMs": "default",
+      "observedDominantTimestampStepMs": 20.0,
+      "rtpHeaderCandidates": {
+        "packets": 1548,
+        "packetBytes": 307000,
+        "consecutivePairs": 1547,
+        "sequenceGaps": 0,
+        "missingSequences": 0,
+        "duplicates": 0,
+        "reordered": 0,
+        "payloadTransitions": 0,
+        "timestampResets": 0,
+        "zeroTimestampSteps": 38,
+        "timestampDeltaTicks": {
+          "960": 1509
+        },
+        "deltaBinOverflow": 0
+      },
+      "estimatedRtpKbitPerSecond": 81.37839628893308,
+      "warmWindow": {
+        "firstSampleIndex": 5,
+        "lastSampleIndex": 30,
+        "jitterBufferMeanMs": 74.8124501197127,
+        "concealedSamplesIncrement": 4074
+      },
+      "decoded": {
+        "id": 31,
+        "frames": 1486080,
+        "stereoFrames": 1486080,
+        "leftEnergy": 16336.814881886412,
+        "rightEnergy": 16368.898095769086
+      },
+      "ownRoomEnded": true,
+      "proxyClosed": true,
+      "proxyErrors": 0,
+      "rawEvidenceSha256": {
+        "browser.json": "7e59103ef5fd464655238bed78215559765a31b6e88ab217411d95d0b5228ab6",
+        "network.json": "266e98522b5b57340a915a3e309fb36bb1c8a5bf0c4b91ab6526c2a6b0b4b6d3"
+      }
+    },
+    {
+      "trial": "anchored-10-1",
+      "requestedPacketMs": "10",
+      "observedDominantTimestampStepMs": 10.0,
+      "rtpHeaderCandidates": {
+        "packets": 3035,
+        "packetBytes": 360818,
+        "consecutivePairs": 3034,
+        "sequenceGaps": 0,
+        "missingSequences": 0,
+        "duplicates": 0,
+        "reordered": 0,
+        "payloadTransitions": 0,
+        "timestampResets": 0,
+        "zeroTimestampSteps": 13,
+        "timestampDeltaTicks": {
+          "480": 3021
+        },
+        "deltaBinOverflow": 0
+      },
+      "estimatedRtpKbitPerSecond": 95.54928831512744,
+      "warmWindow": {
+        "firstSampleIndex": 5,
+        "lastSampleIndex": 30,
+        "jitterBufferMeanMs": 69.24423229912489,
+        "concealedSamplesIncrement": 0
+      },
+      "decoded": {
+        "id": 31,
+        "frames": 1465344,
+        "stereoFrames": 1465344,
+        "leftEnergy": 16147.116695004934,
+        "rightEnergy": 16425.576377211793
+      },
+      "ownRoomEnded": true,
+      "proxyClosed": true,
+      "proxyErrors": 0,
+      "rawEvidenceSha256": {
+        "browser.json": "ee37348a12e5f24884cff334452c96b6f40e5216b1b59e7c517754752efdf636",
+        "network.json": "7beba0ad041719ee28142708b14946f24414c68106b67a72d3bea4acdb64c7f4"
+      }
+    },
+    {
+      "trial": "anchored-5-1",
+      "requestedPacketMs": "5",
+      "observedDominantTimestampStepMs": 10.0,
+      "rtpHeaderCandidates": {
+        "packets": 3023,
+        "packetBytes": 359394,
+        "consecutivePairs": 3022,
+        "sequenceGaps": 0,
+        "missingSequences": 0,
+        "duplicates": 0,
+        "reordered": 0,
+        "payloadTransitions": 0,
+        "timestampResets": 0,
+        "zeroTimestampSteps": 13,
+        "timestampDeltaTicks": {
+          "480": 3009
+        },
+        "deltaBinOverflow": 0
+      },
+      "estimatedRtpKbitPerSecond": 95.55174476570289,
+      "warmWindow": {
+        "firstSampleIndex": 5,
+        "lastSampleIndex": 30,
+        "jitterBufferMeanMs": 38.603909054646984,
+        "concealedSamplesIncrement": 0
+      },
+      "decoded": {
+        "id": 31,
+        "frames": 1459968,
+        "stereoFrames": 1459968,
+        "leftEnergy": 16073.377495808578,
+        "rightEnergy": 16365.225189612214
+      },
+      "ownRoomEnded": true,
+      "proxyClosed": true,
+      "proxyErrors": 0,
+      "rawEvidenceSha256": {
+        "browser.json": "822195b37beba5a865a9b4a1150a371cf91a7ce50f50b7d3c5c240edcab91490",
+        "network.json": "6ca469760f053e9712a8a59c00d342b082a566e1fba0bfae258f189a2bba9737"
+      }
+    }
+  ],
+  "limitations": [
+    "RTP sender timestamp steps do not authenticate or decode payload; actual negotiated Opus clock is48000Hz.",
+    "Zero timestamp steps reported separately; their cause is not established.",
+    "Estimated RTP traffic includes header-candidate bytes, excludes outer TURN/UDP/IP overhead.",
+    "Concealed sample counters are not exact silence duration or audible dropout counts.",
+    "Sequential single trials under variable load cannot establish packet-time latency or dropout superiority.",
+    "5ms request produced actual10ms steps; lower observed receiver buffering in that run does not establish a5ms effect."
+  ],
+  "excludedTrials": [
+    {
+      "trial": "default-1",
+      "reason": "v1 had no decoded-signal confirmation; not audio acceptance"
+    },
+    {
+      "trial": "default-2",
+      "reason": "v2 missing playing media anchor; decoded signal absent"
+    },
+    {
+      "trial": "chrome-default-1",
+      "reason": "v2 missing playing media anchor; decoded signal absent"
+    }
+  ],
+  "harnessCorrection": "v3 adds playing muted HTMLaudio anchor and independent stereo energy counter. Normal app already contains a playing hidden audio anchor; no production regression inferred.",
+  "decision": "Next compare default20ms vs requested/observed10ms with actual two BlackHole music sources, native M157 output and full255s network-stress sequence; keep fast-accelerate off. No audio experiment installed or published into normal app.",
+  "sourceSha256": {
+    "public/qa-packet-time-r272.html": "5cef04d2622d73e4a2395486cffd0bc1d1e9f3b8075c7fb173d7182fdbc0fd1b",
+    "public/qa-packet-time-r272.js": "b4c9b8ffc8988ffe4e901ecaee5c9972c5d50f1780bba25436f7f02388d01301",
+    "public/qa-packet-meter-r272.js": "2a5a49e9d7fd7ae42f0804ea3c61dfdde0c94a71c1e656ec5594041331552bed",
+    "script/lib/turn-rtp-headers.mjs": "5335c41b5489873c2d72ca2e33779935047c21150c71ab4ac82f821495bda823"
+  },
+  "references": [
+    "https://www.rfc-editor.org/rfc/rfc7587.html",
+    "https://www.rfc-editor.org/rfc/rfc3550.html",
+    "https://issues.chromium.org/issues/40504498"
+  ]
+}

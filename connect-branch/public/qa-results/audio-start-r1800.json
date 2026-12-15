@@ -1,0 +1,36 @@
+{
+  "stand": "2026-11-05",
+  "ergebnis": "Wiederholter Audio-Test scheitert am TURN-Verbindungslimit, nicht am Audiopuffer.",
+  "pruefungen": [
+    {
+      "fall": "Frischer TURN-Zugang, Gastgeber beginnt",
+      "bestanden": true
+    },
+    {
+      "fall": "Frischer TURN-Zugang, Gast beginnt",
+      "bestanden": true
+    },
+    {
+      "fall": "Derselbe Zugang, zweiter Lauf",
+      "bestanden": true
+    },
+    {
+      "fall": "Derselbe Zugang, dritter Lauf",
+      "bestanden": false,
+      "fehlercode": 486,
+      "bedeutung": "Allocation Quota Reached",
+      "steuerkanal": "verbunden",
+      "nativer_audioempfang": "keine neue Relay-Zuweisung"
+    }
+  ],
+  "absicherung": "Der Prüflauf verlangt jetzt vor jedem Medienstart einen frischen Testzugang. Wiederverwendung wird vor Kamera/Mikrofon/Testsignal abgewiesen.",
+  "serverlimits_geaendert": false,
+  "geltungsbereich": "Kurze Tests auf einem Mac mit eigener virtueller Stereoquelle, eigener virtueller Ausgabe und tatsächlichem öffentlichen TURN/UDP-Weg. Keine zweite physische Gegenstelle.",
+  "nicht_belegt": [
+    "Ob jede frühere Startstörung dieselbe Ursache hatte",
+    "Niedrigere Ende-zu-Ende-Audiolatenz",
+    "Störungsfreier Langzeitunterricht"
+  ],
+  "naechster_schritt": "Prüfen, ob native Verbindungen ihre TURN-Zuweisungen beim Beenden rechtzeitig freigeben; Teilnehmerzugänge für größere Vergleichstests sauber trennen.",
+  "standard": "https://www.rfc-editor.org/rfc/rfc8656.html#section-19"
+}

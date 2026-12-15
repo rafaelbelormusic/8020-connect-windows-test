@@ -1,0 +1,12 @@
+Mediabunny 1.62.1 — unmodified browser ES module bundle
+Copyright (c) 2026-present, Vanilagy and contributors
+License: Mozilla Public License 2.0 (included in Mediabunny-LICENSE.txt).
+
+Complete corresponding source, including src/ and the original license:
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.62.1.tgz
+Upstream source: https://github.com/Vanilagy/mediabunny
+
+The library is used only to rebuild recording containers without transcoding.
+The packaged upstream bundle is unmodified; application integration is separate.
+
+Browser bundle file extension changed from .mjs to .js for the existing static server MIME mapping; bundle contents are byte-identical to upstream mediabunny.min.mjs.

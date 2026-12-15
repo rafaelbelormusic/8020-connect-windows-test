@@ -1,0 +1,113 @@
+{
+  "at": "2026-11-06T09:03:18.577089+00:00",
+  "status": "native-rebind-and-recording-clock-built-physical-acceptance-open",
+  "fullAcceptancePassed": false,
+  "installed": false,
+  "normalAppChanged": false,
+  "componentTestsPassed": 125,
+  "nativeSelfTestPassed": true,
+  "decoderReanchorTestPassed": true,
+  "receiver": {
+    "sameSourceCapture": true,
+    "normalReceiveClosures": 1,
+    "outputSwitches": 4,
+    "stalePacketsDiscarded": 160,
+    "callbackFrames": 64,
+    "minimumCallbackFrames": 64,
+    "maximumCallbackFrames": 64,
+    "hardwareSettingsRestored": true,
+    "volumeRestored": true,
+    "nativePlayout": {
+      "packets": 18817,
+      "decodedFrames": 2235240,
+      "concealedFrames": 3360,
+      "latePackets": 28,
+      "decodeErrors": 0,
+      "queueDrops": 0
+    }
+  },
+  "recording": {
+    "before": {
+      "wallDurationMs": 32322,
+      "decodedAudioDurationMs": 28607.666666666668,
+      "differenceMs": 3714.333333333332
+    },
+    "after": {
+      "wallDurationMs": 33262,
+      "decodedAudioDurationMs": 33237.0,
+      "differenceMs": 25,
+      "bytes": 500406,
+      "channels": 2,
+      "sampleRate": 48000,
+      "previewPlaySeconds": [
+        0.659235,
+        0.660066
+      ],
+      "fourSwitchPhaseAudio": [
+        {
+          "kind": "speaker",
+          "value": 0,
+          "wallAt": 1793955458136,
+          "at": 12.546,
+          "from": 12.146,
+          "to": 12.546,
+          "rms": 0.10763587740187167,
+          "samples": 38400
+        },
+        {
+          "kind": "virtual",
+          "value": 0,
+          "wallAt": 1793955460258,
+          "at": 14.668,
+          "from": 14.268,
+          "to": 14.668,
+          "rms": 0.10821612274401263,
+          "samples": 38400
+        },
+        {
+          "kind": "speaker",
+          "value": 1,
+          "wallAt": 1793955468853,
+          "at": 23.263,
+          "from": 22.863,
+          "to": 23.263,
+          "rms": 0.1071215681365469,
+          "samples": 38400
+        },
+        {
+          "kind": "virtual",
+          "value": 1,
+          "wallAt": 1793955471150,
+          "at": 25.56,
+          "from": 25.16,
+          "to": 25.56,
+          "rms": 0.10759630984744521,
+          "samples": 38400
+        }
+      ]
+    },
+    "secondAfterFile": {
+      "decodedAudioDurationMs": 34367.666666666664,
+      "fourSwitchPhaseAudioPassed": true
+    }
+  },
+  "physicalArrival": {
+    "criterion": "997Hz on/off power ratio >=10 independently at actual built-in microphone; no raw mic audio saved",
+    "cycles": [
+      {
+        "cycle": 0,
+        "ratio": 6.0338749029884005,
+        "passed": false
+      },
+      {
+        "cycle": 1,
+        "ratio": 12.897500463245386,
+        "passed": true
+      }
+    ],
+    "calibratedSystemPlayerControlRatio": 45.50612719567466,
+    "conclusion": "One of two final native cycles did not pass; do not declare whole output path accepted."
+  },
+  "scope": "Local isolated app call using own virtual source and explicitly selected Mac speaker/virtual output. No WAN latency, subjective sound quality, physical camera/video quality or universal installer acceptance. Intended microphone-muted windows remain silent in recordings. Encoded MP4 audio timestamps were also inspected before correction: no gaps in timestamps, actual timeline was shortened. Recording fix keeps the main render clock silent and routes browser fallback through separate sink contexts. No current audio latency improvement measured.",
+  "next": "Measure received post-fader samples separately from independent microphone tone power; isolate uncertain physical arrival before universal packaging and normal activation. No unchanged tone/QoS/ICE reruns."
+}

@@ -1,0 +1,203 @@
+{
+  "revision": "r202",
+  "status": "Persistent producer-overflow recovery fixed and verified in the isolated AOO candidate; original Connect classroom failure still open.",
+  "cause": "A full resampler causes an early return before draining buffered samples to the available network queue. Once full it can never reach read() again, even after downstream recovers.",
+  "smallRegression": {
+    "before": [
+      {
+        "codec": "pcm",
+        "overflowsBeforeDrain": 79,
+        "packetsDrained": 48,
+        "successfulBlocksAfterDrain": 0,
+        "failedBlocksAfterDrain": 20
+      },
+      {
+        "codec": "opus",
+        "overflowsBeforeDrain": 86,
+        "packetsDrained": 52,
+        "successfulBlocksAfterDrain": 0,
+        "failedBlocksAfterDrain": 20
+      }
+    ],
+    "after": [
+      {
+        "codec": "pcm",
+        "overflowsBeforeDrain": 79,
+        "packetsDrained": 48,
+        "successfulBlocksAfterDrain": 20,
+        "failedBlocksAfterDrain": 0
+      },
+      {
+        "codec": "opus",
+        "overflowsBeforeDrain": 86,
+        "packetsDrained": 52,
+        "successfulBlocksAfterDrain": 20,
+        "failedBlocksAfterDrain": 0
+      }
+    ]
+  },
+  "conditions": {
+    "device": "BlackHole 2ch duplex CoreAudio",
+    "sampleRate": 48000,
+    "callbackFrames": 128,
+    "sameQualityPerPair": true,
+    "sameCaptureAndProbeCodePerPair": true,
+    "unchangedSinkTargetMs": 20,
+    "unchangedUpstreamSourceBufferSettingMs": 25,
+    "onlyCandidateLibraryPatchChanged": true,
+    "compileDefinitionsAndFlagsComparedEqual": true,
+    "profile": "7\u201313ms forward packet delay during epoch10\u201320s, plus one60ms pause of the network service thread at epoch20s; no pause of the audio callback",
+    "limits": "No bandwidth cap or injected packet loss. Actual worker gaps were measured; phase origin precedes device open and CSV records first audio bin."
+  },
+  "comparison": [
+    {
+      "codec": "opus",
+      "variant": "before",
+      "sourceErrors": 4074,
+      "receiverWeak30SecondsPerTone": [
+        8.74,
+        8.74,
+        8.78,
+        8.76
+      ],
+      "recoveryWeak30SecondsPerTone": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "sourceWeak6SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "timing": {
+        "bins": 304,
+        "callbackBlocksCovered": 11250.0,
+        "firstSourceFailureBinSeconds": 20.0,
+        "lastSourceFailureBinSeconds": 30.8,
+        "callbackGapMaxMs": 2.828458,
+        "networkGapMaxMs": 66.754,
+        "sendMaxMs": 10.029917,
+        "receiveMaxMs": 7.787166,
+        "ntpStepMaxMs": 2.828
+      }
+    },
+    {
+      "codec": "opus",
+      "variant": "after",
+      "sourceErrors": 13,
+      "receiverWeak30SecondsPerTone": [
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "recoveryWeak30SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceWeak6SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "timing": {
+        "bins": 303,
+        "callbackBlocksCovered": 11250.0,
+        "firstSourceFailureBinSeconds": 20.0,
+        "lastSourceFailureBinSeconds": 20.0,
+        "callbackGapMaxMs": 2.824708,
+        "networkGapMaxMs": 65.870708,
+        "sendMaxMs": 21.94325,
+        "receiveMaxMs": 6.35275,
+        "ntpStepMaxMs": 2.825
+      }
+    },
+    {
+      "codec": "pcm",
+      "variant": "before",
+      "sourceErrors": 4085,
+      "receiverWeak30SecondsPerTone": [
+        8.92,
+        8.92,
+        8.92,
+        8.92
+      ],
+      "recoveryWeak30SecondsPerTone": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "sourceWeak6SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "timing": {
+        "bins": 304,
+        "callbackBlocksCovered": 11250.0,
+        "firstAudioBinSeconds": 0.9,
+        "lastAudioBinSeconds": 30.9,
+        "firstSourceFailureBinSeconds": 20.0,
+        "lastSourceFailureBinSeconds": 30.9,
+        "callbackGapMaxMs": 2.877792,
+        "networkGapMaxMs": 65.72275,
+        "sendMaxMs": 7.487875,
+        "receiveMaxMs": 9.002834,
+        "ntpStepMaxMs": 2.878
+      }
+    },
+    {
+      "codec": "pcm",
+      "variant": "after",
+      "sourceErrors": 6,
+      "receiverWeak30SecondsPerTone": [
+        0.06,
+        0.06,
+        0.06,
+        0.06
+      ],
+      "recoveryWeak30SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceWeak6SecondsPerTone": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "timing": {
+        "bins": 304,
+        "callbackBlocksCovered": 11250.0,
+        "firstAudioBinSeconds": 0.6,
+        "lastAudioBinSeconds": 30.6,
+        "firstSourceFailureBinSeconds": 20.0,
+        "lastSourceFailureBinSeconds": 20.0,
+        "callbackGapMaxMs": 2.808792,
+        "networkGapMaxMs": 66.333042,
+        "sendMaxMs": 23.680084,
+        "receiveMaxMs": 29.565458,
+        "ntpStepMaxMs": 2.809
+      }
+    }
+  ],
+  "limits": [
+    "One actual virtual stereo device, local loopback only; no Windows/Android/iPhone/WAN/native Connect acceptance.",
+    "Short synthetic-tone runs, not a long music lesson or acoustic latency test.",
+    "No bit-perfect lossless or global codec ranking claimed.",
+    "Different device-run start offsets and actual host load not held constant; deterministic unit regression isolates the code defect.",
+    "Candidate AOO library remains outside the normal app and its server."
+  ],
+  "strictFailuresRetained": "All six device processes retain one startup source-not-found ping and returned1; corrected pause trials additionally retain13 Opus/6 PCM transient source errors. No all-green end-to-end claim.",
+  "productAudioChanged": false
+}

@@ -1,0 +1,64 @@
+{
+  "revision": "r263",
+  "at": "2026-10-30T06:35:15.409537+00:00",
+  "status": "Failed/incomplete native fast-acceleration comparison; no quality or latency acceptance. Not installed in product.",
+  "binary": {
+    "sha256": "8351d7ab88e27caeb0ae3fa818d932f10cfaa518c5a24590f22dcfc7cf22822e",
+    "receiveFastAccelerate": true,
+    "minimumJitterBufferDelayMs": 0
+  },
+  "validity": {
+    "mediaComparisonValid": false,
+    "completeStressTrial": false,
+    "nativeExit": {
+      "code": 1,
+      "signal": null
+    },
+    "failure": "Native adapter failed set-remote after disconnection in recovery phase, before the planned end. Source QA document navigated on own-room end; source reference blobs were not exported.",
+    "originalFinding": "Broker ignored restart messages and always tagged outgoing signaling initial, despite production PeerRecovery using link epochs. This is a concrete missing protocol capability; an exact RTCError category was not retained in this run.",
+    "causalLimit": "Cannot attribute this failure to native fast acceleration or compare audio quality/latency from this incomplete run.",
+    "next": "Reuse production PeerRecovery epoch protocol, fence retired native callbacks and reproduce a forced reconnect before repeating the long stress comparison.",
+    "navigationVerified": "Actual browser URL /room, original QA controls absent; no native JavaScript dialog pending."
+  },
+  "failureEvents": [
+    {
+      "type": "native-ready",
+      "at": 1793341195144,
+      "sdk": "M157.8103.4",
+      "fastAccelerate": true
+    },
+    {
+      "type": "native-operation-failed",
+      "at": 1793341518768,
+      "operation": "set-remote",
+      "detail": "unknown"
+    },
+    {
+      "type": "error",
+      "at": 1793341518768,
+      "code": "NATIVE_ERROR"
+    },
+    {
+      "type": "own-room-ended",
+      "at": 1793341519526,
+      "confirmed": true
+    },
+    {
+      "type": "finished",
+      "at": 1793341519532,
+      "reason": "NATIVE_ERROR",
+      "child": {
+        "code": 1,
+        "signal": null
+      }
+    }
+  ],
+  "captureScope": "Independent output capture completed300s, but receive call aborted before stress plan ended; source references were not exported. Complete output capture is not complete call acceptance.",
+  "protocolGap": {
+    "source": "public/peer-recovery.js production PeerRecovery",
+    "actualNativeBroker": "Ignored kind=restart and tagged outgoing SDP/candidates link=initial for every generation.",
+    "required": "Reuse production epoch election, retire old native peer, echo current link and fence delayed callbacks. Exact native RTCError category was not retained in this run."
+  },
+  "next": "Build a minimized forced-reconnect regression before rerunning long audio trials. Preserve QA reference chunks across unexpected navigation.",
+  "causalLimit": "This failure does not establish that native fast acceleration caused the disconnect or worsened audio."
+}

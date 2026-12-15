@@ -1,0 +1,83 @@
+{
+  "unit": "r197",
+  "checkedAt": "2026-10-29T09:33:34.807328+00:00",
+  "tool": "REA CLI 6.8.0",
+  "skill": {
+    "source": "https://github.com/morluto/rea",
+    "gitCommit": "d3ecf6800015f2183a298d78ffb30a266a9efd2a",
+    "installed": true,
+    "frontmatterValid": true,
+    "localReferencesExist": true,
+    "entrySha256": "729b8935a8e7304c4ae944809ba865f013e3e721d0d6b1a727d1acfe547b9d0c"
+  },
+  "cli": {
+    "versionCommandPassed": true,
+    "packageIntegrityVerified": true,
+    "isolatedInstallation": true,
+    "mcpConnected": false,
+    "targetExecuted": false
+  },
+  "analysis": {
+    "evidenceId": "ev_461bfb8365acca4998dd00a42fc5edbac8c84de7c51c24c19e2ff160f1e6a8f6",
+    "target": "stable desktop Connect app.asar",
+    "sha256": "e31826741fb304c0f56a9d0c9cf7b96cd0d5b9e124040fdf2e39e1c2e8ce1e54",
+    "targetUnchangedAfterAnalysis": true,
+    "selectedFiles": [
+      "desktop/main.cjs",
+      "desktop/native-audio-capture.cjs",
+      "desktop/native-audio-process.cjs",
+      "desktop/native-audio-service.cjs",
+      "desktop/native-audio-adapter.cjs",
+      "desktop/native-audio-streams.cjs",
+      "package.json"
+    ],
+    "unselectedFiles": 31,
+    "statistics": {
+      "findings": 157,
+      "invalid_utf8_files": 0,
+      "modules": 0,
+      "nested_asar_containers": 0,
+      "parse_failures": 0,
+      "parsed_javascript_files": 6,
+      "relevant_files": 38,
+      "skipped_javascript_files": 0,
+      "text_bytes_read": 43099,
+      "visited_ast_nodes": 7535
+    },
+    "observedUtilityEntrypoint": "desktop/native-audio-service.cjs",
+    "utilityNode": "jag_node_2eef919cecdda67c88c90a9ef3213418458080dd05900eecfae2a7cf9a91397a",
+    "limits": [
+      "Static artifact inspection only; no runtime execution, audio latency or glitch cause established.",
+      "Native machine-code helper and remote served frontend not covered.",
+      "31 inventoried files outside source selection; unknown relationships retained."
+    ]
+  },
+  "next": "Resume UX66 preallocated capture handoff comparison; use REA for shipped/opaque artifacts, not as substitute for real receiver tests.",
+  "museAnalysis": {
+    "target": "Muse 3.1.5 app.asar",
+    "sha256": "edf409092994fe1d9b3ab2ede881af76ce38b93ddb05e207864c2fb200df9286",
+    "targetUnchangedAfterAnalysis": true,
+    "evidenceId": "ev_10e9f40f371673fe88f27e083a2585cf0e017227e3215a7e430846c6d9b0c438",
+    "selectedFiles": [
+      "package.json",
+      "dist/preload.js",
+      "build/audio-processor.js"
+    ],
+    "unselectedFiles": 66881,
+    "statistics": {
+      "relevant_files": 66884,
+      "nested_asar_containers": 0,
+      "text_bytes_read": 12015,
+      "invalid_utf8_files": 0,
+      "parsed_javascript_files": 2,
+      "skipped_javascript_files": 0,
+      "visited_ast_nodes": 2422,
+      "findings": 8,
+      "modules": 0,
+      "parse_failures": 0
+    },
+    "exitCode": 0,
+    "coverage": "partial; static selected sources only; no runtime or performance conclusion",
+    "fullEvidenceKeptPrivately": true
+  }
+}

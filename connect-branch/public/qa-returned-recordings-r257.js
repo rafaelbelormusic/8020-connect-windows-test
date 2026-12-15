@@ -1,0 +1,3 @@
+import {BrowserRecordingSink} from './browser-recording-sink.js';import {mountReturnedRecordings} from './returned-recordings.js';
+const ui=mountReturnedRecordings({document,storage:localStorage,sessionStorage});
+document.getElementById('read').onclick=async()=>{const list=await BrowserRecordingSink.inspect('list'),root=document.getElementById('files');root.replaceChildren();for(const entry of list.slice(0,10)){const button=document.createElement('button');button.textContent=entry.name+' · '+entry.bytes+' Bytes · '+entry.state;button.onclick=async()=>{ui.store.remember([entry]);await ui.open();};root.append(button);}};

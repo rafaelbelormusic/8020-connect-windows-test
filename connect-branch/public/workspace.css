@@ -1,0 +1,391 @@
+/* Settings float over the gallery and never change its measured dimensions. */
+body.in-call{height:100dvh;min-width:240px;display:flex;flex-direction:column;overflow:hidden}
+.in-call header{flex:none;padding:8px 16px;min-height:58px}.in-call .brand img{width:34px;height:34px}.in-call .brand-name{font-size:14px}.in-call .pill{font-size:10px;padding:3px 8px}
+.in-call main{width:100%;max-width:none;min-height:0;flex:1;display:flex;flex-direction:column;padding:8px 12px;overflow:hidden}.in-call .intro,.in-call footer{display:none}
+.in-call #session{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}.in-call .session-head{flex:none;gap:8px}.in-call .session-head .eyebrow{display:none}.in-call #room-title{margin:0;font-size:clamp(16px,2vw,24px);overflow-wrap:anywhere}.in-call #room-name-status:empty{display:none}.in-call #room-name-status{margin:0;font-size:12px;max-height:3em;overflow:auto}
+.in-call #connection,.in-call #waiting-message,.in-call #recording-state,.in-call #guest-lock-message{flex:none;font-size:12px;margin:0;max-height:3em;overflow:auto}
+#session-tools{display:flex;gap:6px;flex-wrap:wrap;flex:none}#session-tools button{padding:7px 12px;min-height:40px;font-size:13px}#session-tools button[aria-expanded=true]{background:var(--accent);color:var(--bg)}
+#session-workspace{display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0;gap:10px}#session-workspace.settings-open{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}
+#gallery-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}#gallery-empty{margin:auto;padding:20px;text-align:center;color:var(--muted)}#gallery-stage #hidden-videos{flex:none;max-height:90px;overflow:auto}#gallery-stage #videos{flex:1;min-height:0;min-width:0;gap:8px;overflow:hidden}
+#gallery-stage .video-card{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}#gallery-stage .video-card video{min-height:0;flex:1;width:100%;height:100%;max-height:none;object-fit:contain}#gallery-stage .video-card p{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:3px 8px;font-size:11px}#gallery-stage .video-actions{flex:none;padding:3px 8px;font-size:11px;overflow:auto;max-height:100%}#gallery-stage .video-actions summary{min-height:24px}#gallery-stage .video-actions button{padding:5px 8px;margin:2px;font-size:11px}
+#settings-dock{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:14px;background:var(--panel);scrollbar-gutter:stable}#settings-dock .panel{border:0;border-radius:0;padding:14px}#settings-dock .dock-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--line)}#settings-title{font-size:17px;margin:0}.dock-head button{font-size:12px;padding:7px 10px}#settings-dock input,#settings-dock select{min-width:0;max-width:100%}#settings-dock .device-list{grid-template-columns:minmax(0,1fr)}#settings-dock h2{font-size:18px}#settings-dock p{overflow-wrap:anywhere}#settings-dock #waiting-dialog{position:static;inset:auto;width:100%;margin:0;box-shadow:none;border:1px solid var(--accent);color:var(--ink)}
+.in-call #notice{flex:none;font-size:12px;max-height:3em;overflow:auto;margin:4px 0}.in-call #notice:empty,.in-call #room-action-status:empty{display:none}
+.guest-locked #session-tools{display:none}
+@media(max-width:760px){#session-workspace.settings-open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(80px,1fr) minmax(0,45%)}.in-call header{padding:5px 8px;min-height:48px}.in-call main{padding:6px}.in-call .brand img{width:26px;height:26px}.in-call .brand-name{font-size:12px}.in-call .pill{max-width:none}.in-call .session-head button{padding:6px 10px;font-size:12px;min-height:36px}#session-tools{gap:4px}#session-tools button{flex:1 0 auto;font-size:11px;padding:6px 8px;min-height:36px}#gallery-stage #videos{gap:5px}}
+@media(max-height:440px) and (min-width:761px){.in-call header{display:none}.in-call .session-head{min-height:28px}.in-call #connection{font-size:10px}#session-tools button{min-height:30px;padding:4px 8px}}
+@media(max-height:450px){.in-call header{display:none}.in-call .session-head{min-height:30px}.in-call #room-title{font-size:15px;max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.in-call #connection{font-size:10px;max-height:2em}.in-call #notice{font-size:10px;max-height:2em}#session-tools button{min-height:30px;padding:4px 7px}#session-workspace.settings-open{grid-template-rows:minmax(40px,1fr) minmax(90px,50%)}}
+@media(max-height:450px) and (min-width:761px){#session-workspace.settings-open{grid-template-rows:minmax(0,1fr)}}
+@media(max-width:360px){#session-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#session-tools button{min-width:0;font-size:10px;padding:4px}.in-call .session-head{gap:4px}.in-call #room-title{max-width:50vw}}
+.in-call #recording-state:empty{display:none}.in-call .session-head>div{min-width:0;flex:1}.in-call .session-head #leave{white-space:nowrap;flex:none}
+@media(max-height:450px){.in-call .session-head{min-height:28px}.in-call .session-head #leave{min-height:28px;padding:4px 7px;font-size:10px}.in-call #connection{max-height:1.5em;white-space:nowrap;text-overflow:ellipsis}.in-call #notice{max-height:1.5em}#session-workspace.settings-open{grid-template-rows:minmax(65px,1fr) minmax(80px,45%)}}
+@media(max-height:450px) and (min-width:761px){#session-workspace.settings-open{grid-template-rows:minmax(0,1fr)}}
+.guest-locked #settings-dock{display:none!important}.guest-locked #session-workspace.settings-open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#gallery-stage .video-heading{display:flex;align-items:center;gap:4px;min-height:26px;flex:none;padding:0 5px}#gallery-stage .video-heading p{min-width:0;flex:1;margin:0;font-size:10px}#gallery-stage .video-heading>button{flex:none;padding:0 6px;min-height:24px;line-height:20px;font-size:17px}#settings-dock .video-actions{display:flex;gap:8px;flex-wrap:wrap}
+.guest-locked .video-heading>button{display:none}
+
+#settings-dock .dock-head{position:sticky;top:0;z-index:2;background:var(--panel)}
+/* Compact controls: state is carried by the control, details stay optional. */
+.icon-control{display:inline-flex;align-items:center;justify-content:center;width:42px;height:40px;padding:8px;flex:none}
+.icon-control[aria-pressed="true"]{background:#344253;border-color:#E3C062;color:#FFF9ED}
+.icon-control[aria-pressed="false"]{color:#c1c4ca}
+.in-call #start-camera,.in-call #stop-camera,.in-call .source-level,.in-call .mixer-help{display:none!important}
+.in-call #device-check>summary{display:none}.in-call #device-check{padding:0;border:0;background:transparent}
+.in-call .source-add label,.in-call .source-add #add-audio{display:none}
+.connection-diagnostics{margin-top:12px}.connection-diagnostics>summary{cursor:pointer;font-size:.85rem}
+#session-tools{gap:6px;flex-wrap:wrap}
+#chat-settings{display:flex;flex-direction:column;min-height:0;gap:8px}#chat-settings[hidden]{display:none}
+.chat-history{max-height:55vh;min-height:100px;overflow:auto;overscroll-behavior:contain}.chat-history article{position:relative;padding:8px 30px 8px 0;border-bottom:1px solid #344253}.chat-history article>div{display:flex;justify-content:space-between;gap:8px}.chat-history time{font-size:.75rem;color:#c1c4ca}.chat-history p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-delete{position:absolute;right:0;top:7px;padding:2px 7px;background:transparent;color:inherit}.chat-history+form{display:flex;gap:6px;align-items:stretch}.chat-history+form textarea{width:100%;min-width:0;resize:vertical}.chat-history+form button{flex:none}
+.video-focused{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;z-index:10000;background:#000!important;display:block!important}
+.video-focused>video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}.video-focused>.video-heading,.video-focused>.video-actions,.video-focused>p{display:none!important}
+.fullscreen-controls{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:10002}.fullscreen-controls button{background:#121921e8}
+.video-focused>#settings-dock{position:absolute;right:12px;bottom:70px;top:auto;max-height:75dvh;width:min(360px,calc(100vw - 24px));z-index:10001;background:#121921f5;overflow:auto}.video-focus{overflow:hidden}
+.in-call .prejoin-camera-toggle{display:none!important}
+#media-settings>h2,.in-call label:has(>#camera){display:none}
+
+/* Keep this after the responsive gallery rules: opening a menu must not resize videos. */
+#session-workspace,#session-workspace.settings-open{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#settings-dock{position:absolute;top:0;right:0;z-index:110;width:min(390px,100%);max-height:100%;box-shadow:0 10px 36px #0009}
+#settings-dock[hidden]{display:none}
+#gallery-stage .video-card{position:relative}
+#gallery-stage .video-source-menu{position:absolute;bottom:30px;right:6px;z-index:30;max-width:calc(100% - 12px);max-height:calc(100% - 36px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0009;padding:6px;display:flex;flex-direction:column;gap:3px}
+#gallery-stage .video-source-menu[hidden]{display:none}
+.fullscreen-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:10003;background:#121921e8;font-size:26px}
+
+#source-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 12px;max-height:22vh;flex:none;overflow:auto;padding:5px 2px}
+.source-overview-row{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px}.source-overview-row>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-overview-row meter{width:44px;flex:none}.source-overview-row input{width:65px;flex:none;padding:0}.source-overview-row .icon-control{width:26px;height:25px;padding:2px}.source-overview-row [aria-pressed=true]{color:#e3c062;background:#344253}
+@media(max-height:500px){#source-overview{max-height:14vh}}
+#quick-invite-menu{left:auto;right:0;min-width:min(400px,85vw)}
+
+/* Small screens reserve space for the lesson image, with compact icon controls. */
+@media(max-width:760px){
+ .in-call header{padding:3px 6px;min-height:30px}.in-call .brand img{width:23px;height:23px}.in-call .brand-name{font-size:10px}.in-call .pill{font-size:8px;padding:2px 5px}.in-call main{padding:4px}.in-call #session{gap:3px}.in-call #room-title{font-size:15px;margin:0}.in-call .session-head{gap:4px;min-height:28px}.in-call #save-room,.in-call #leave{font-size:0;min-width:27px;min-height:27px;width:27px;height:27px;padding:3px}.in-call #save-room::before{content:'☆';font-size:18px}.in-call #save-room:disabled::before{content:'★'}.in-call #leave::before{content:'↪';font-size:18px}
+ #session-tools{display:flex;flex-wrap:wrap;gap:3px}#session-tools button{flex:none;min-height:26px;height:26px;min-width:24px;width:24px;padding:3px;font-size:10px}#session-tools button svg{width:17px;height:17px}#session-tools .call-menu-arrow,#session-tools .record-settings-toggle{width:15px;min-width:15px;padding:2px}#session-tools .call-audio-mode{width:25px;min-width:25px}#session-tools #record-start{font-size:0;width:26px;min-width:26px}#session-tools #record-start::before{content:'●';font-size:16px}.in-call #connection{font-size:9px;max-height:1.5em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.in-call #notice{font-size:10px;margin:0}.in-call #notice:empty{display:none}
+ #gallery-stage .video-heading{min-height:20px;padding:0 3px}#gallery-stage .video-heading p{font-size:9px}#gallery-stage .video-heading>button{min-height:20px;height:20px;padding:0 5px;line-height:18px}#source-overview{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));max-height:15vh;padding:2px;gap:2px 7px}.source-overview-row{font-size:9px;gap:3px}.source-overview-row input{width:47px}.source-overview-row meter{width:30px}.source-overview-row .icon-control{height:22px;width:22px}.source-overview-row svg{width:16px;height:16px}#settings-dock{max-height:85%;width:min(350px,100%)}
+}
+/* Toolbar icon sizing must never leak into dropdown rows on phones. */
+#session-tools .call-source-menu .call-menu-item{width:auto;min-width:0;min-height:44px;height:auto;flex:1 1 0;padding:9px 10px;font-size:14px;line-height:1.35;text-align:left;border-radius:7px}
+#session-tools .call-source-menu .call-menu-row>.icon-control{width:36px;min-width:36px;height:40px;min-height:40px;padding:6px;flex:none}
+#session-tools .call-source-menu .call-menu-row{min-height:44px;align-items:center}
+#session-tools .call-source-menu .call-channel-select{width:auto;min-width:90px;max-width:45%;font-size:13px;padding:6px;margin:0;flex:0 1 auto}
+
+#quick-chat{position:relative;overflow:visible}.chat-unread{position:absolute;right:-6px;top:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#d62f42;color:white;font-size:11px;line-height:17px;font-weight:800}.chat-unread[hidden]{display:none}
+
+/* One compact call header, including the explicit exit control. */
+.in-call header{display:flex;flex-wrap:wrap;gap:8px;min-height:40px;padding:5px 10px;overflow:visible}.in-call header>.pill{display:none}.in-call header .session-head{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.in-call header .session-head>div{flex:0 1 180px;min-width:60px}.in-call header #room-title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.in-call header #session-tools{flex:1;align-items:center;gap:4px}.in-call #save-room{display:none!important}.in-call header .brand{flex:none}.in-call header .brand-name{font-size:10px}.in-call header .brand img{width:25px;height:25px}.in-call header #permissions{flex:none;font-size:11px;padding:5px 8px;min-height:30px}
+.in-call header #session-tools>button,.in-call header #session-tools>.call-control-group>button,.in-call header #session-tools>.record-controls>button{min-height:32px;height:32px;padding:5px 7px}.in-call header #leave.leave-room{background:#bd263b;color:white;border:0;width:32px;min-width:32px;height:32px;min-height:32px;padding:5px;font-size:0}.in-call header #leave::before{content:none}
+@media(max-width:760px){.in-call header{gap:4px;padding:3px 5px}.in-call header>.brand{display:none}.in-call header .session-head{flex-wrap:wrap}.in-call header .session-head>div{flex:1 1 70px}.in-call header #session-tools{order:3;flex-basis:100%;gap:3px}.in-call header #session-tools>button,.in-call header #session-tools>.call-control-group>button,.in-call header #session-tools>.record-controls>button{min-height:28px;height:28px;padding:3px}.in-call header #permissions{min-height:27px}.in-call header #leave.leave-room{height:28px;min-height:28px;width:28px;min-width:28px}}
+
+.mobile-client #settings-dock.record-dropdown{width:calc(100vw - 16px)!important;left:8px!important;max-height:calc(100dvh - 70px)!important}.mobile-client #record-settings #recording-panel{padding:8px}.mobile-client #record-settings #recording-panel>h2,.mobile-client #record-settings #record-file,.mobile-client #record-settings label:has(>#record-file),.mobile-client #record-settings #record-preview-status{display:none}.mobile-client #record-settings #record-download{display:block;width:100%;min-height:42px;text-align:center;font-size:16px;padding:8px}.mobile-client #record-settings #record-download[hidden]{display:none}.mobile-client #record-preview{width:100%;max-height:65dvh;object-fit:contain}
+
+.in-call #connection:empty{display:none}
+
+#gallery-stage .video-heading{position:absolute;top:5px;right:5px;z-index:35;padding:0;min-height:26px}#gallery-stage .video-heading p{display:none}#gallery-stage .video-heading>button{background:#121921d9;border-radius:7px;min-width:30px;min-height:28px}#gallery-stage .video-source-menu{top:37px;bottom:auto;right:5px;max-height:calc(100% - 43px)}#gallery-stage .video-source-menu button{display:flex;align-items:center;gap:8px;min-height:36px;text-align:left;flex:none}#gallery-stage .video-source-menu button[hidden]{display:none}#gallery-stage .video-source-menu svg{width:19px;height:19px;flex:none}
+
+/* Guest controls stay on the chosen host video without duplicating the toolbar. */
+.guest-own-controls{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:50;max-width:calc(100% - 16px);display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#121921ed}.guest-own-controls[hidden]{display:none}.guest-own-controls #session-tools{display:flex;flex-wrap:wrap;gap:3px}.guest-own-controls #session-tools button{min-height:30px;height:30px;padding:4px;min-width:28px}.guest-own-controls #leave{background:#bd263b;color:white}.guest-own-controls #leave svg{width:20px;height:20px}.host-stage-focused{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;z-index:9000;background:#000!important;display:block!important}.host-stage-focused>video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}.host-stage-focus{overflow:hidden}.guest-stage-close{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(44px,env(safe-area-inset-right));z-index:55;background:#121921ed}.video-focused>.guest-own-controls,.video-focused>.guest-stage-close{display:none!important}.video-heading .video-crown[aria-pressed=true]{background:var(--accent)!important;color:var(--bg)}
+
+.video-card>#settings-dock{z-index:80}.guest-own-controls #permissions[hidden]{display:none}.guest-own-controls #leave{min-width:30px;min-height:30px;padding:4px}.host-stage-focused>#settings-dock{z-index:80!important}
+
+.guest-own-controls{align-items:flex-end}.guest-own-controls #session-tools{flex:1 1 300px;min-width:0;max-width:100%}.guest-own-controls #leave::before{content:none!important}.guest-own-controls #session-tools .call-menu-arrow,.guest-own-controls #session-tools .record-settings-toggle{min-width:16px;width:16px;padding:2px}
+
+.in-call #session-workspace.settings-open{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#settings-dock{z-index:200}
+
+/* Finished recordings: one save action and a full-width preview. */
+#recording-panel>h2{display:none}#recording-panel:has(>#record-download:not([hidden]))>label,#recording-panel:has(>#record-download:not([hidden]))>#record-status,#recording-panel:has(>#record-download:not([hidden]))>#record-save-as,#recording-panel:has(>#record-download:not([hidden]))>#record-preview-status{display:none}
+#recording-panel #record-download:not([hidden]){display:block;box-sizing:border-box;width:100%;text-align:center;padding:10px;border-radius:9px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none}#record-download[data-save-state=saved]{background:#26834d!important;color:white!important}#record-download[aria-busy=true]{opacity:.7}#recording-panel #record-download[data-save-state=error]~#record-save-as:not([hidden]){display:block}
+#record-preview{width:100%;max-height:65dvh;object-fit:contain;margin-top:8px}#recording-panel:has(>#record-download:not([hidden])){padding:8px}#settings-dock.record-dropdown:has(#record-download:not([hidden]))>.dock-head,#after-call:has(#record-download:not([hidden]))>#after-call-title,#after-call:has(#record-download:not([hidden]))>#after-call-note{display:none}
+@media(max-width:700px){#settings-dock.record-dropdown:has(#record-download:not([hidden])){width:calc(100vw - 16px)!important;left:8px!important;max-height:calc(100dvh - 40px)!important}#after-call:has(#record-download:not([hidden])){width:100%;padding:8px}}
+
+/* Keep source tools on the actual contained image, rather than its empty cell. */
+#gallery-stage .video-heading{top:var(--video-tools-top,5px);right:var(--video-tools-right,5px)}#gallery-stage .video-source-menu{top:var(--video-tools-menuTop,37px);right:var(--video-tools-right,5px);max-height:min(var(--video-tools-menuHeight,100%),calc(100% - 43px))}
+#session-tools .record-controls{--record-size:26px;gap:0;align-items:center;height:32px;box-sizing:border-box;padding:2px;border:1px solid #9da6b1;border-radius:999px}#session-tools #record-start.record-button{width:var(--record-size);height:var(--record-size);min-width:var(--record-size);min-height:var(--record-size);flex:0 0 var(--record-size);padding:0;border-radius:50%;font-size:0}#session-tools #record-start::before{content:none}#session-tools .record-controls .record-settings-toggle{height:100%;min-height:0;width:20px;min-width:20px;padding:0;margin:0 0 0 3px;background:transparent;border:0;border-left:1px solid #9da6b1;border-radius:0 999px 999px 0}.mobile-client #session-tools .record-controls{--record-size:22px;height:28px}
+
+/* Alpha backgrounds keep moving images visible without fading text or icons. */
+#gallery-stage .video-source-menu,.call-source-menu,#settings-dock,.video-card .participant-video-controls,.guest-own-controls,.video-focused>#settings-dock{background:#202b38db}
+#settings-dock>.panel,#settings-dock .dock-head{background:transparent}
+#gallery-stage .video-heading>button,.fullscreen-controls>button,.fullscreen-close,.guest-stage-close{background:#121921d6}
+.call-source-menu button:not(.secondary),.participant-video-controls button:not(.secondary),.guest-own-controls button:not(.secondary):not(#record-start){background:#e3c062db}
+.guest-own-controls #leave,.participant-video-controls .remove-participant{background:#bd263bdb!important}
+
+.call-source-menu[popover],#settings-dock[popover],.video-source-menu[popover]{margin:0;color:var(--ink);inset:auto}.call-source-menu[popover]::backdrop,#settings-dock[popover]::backdrop,.video-source-menu[popover]::backdrop{background:transparent;pointer-events:none}#gallery-stage .video-card.controls-visible{z-index:300;overflow:visible}.host-stage-focused{z-index:9000!important}.guest-own-controls{max-height:calc(100dvh - 16px);overflow:auto}
+
+/* File downloads are text actions; keep their label wide inside the chat. */
+#chat-settings .chat-file{display:flex;width:100%;height:auto;min-height:40px;justify-content:flex-start;white-space:normal;line-height:1.3;margin-top:5px}#chat-settings .chat-file svg{width:22px;height:22px;flex:0 0 22px}#chat-settings .chat-file>span{flex:1;min-width:0;text-align:left}#chat-settings .chat-history+form.chat-compose{display:grid;grid-template-columns:minmax(0,1fr) 36px 36px}
+
+.settings-separator{height:0;flex:none;width:100%;margin:7px 0;border:0;border-top:1px solid var(--line)}#settings-dock .dock-head h2{flex:1;min-width:0}#settings-dock .dock-head #lock{margin:0;width:42px;height:40px;padding:8px;border-radius:999px}#settings-dock .dock-head #lock[hidden]{display:none}#host-policy .source{padding:6px 0;margin:4px 0}#host-policy .source h3{margin:0 0 4px;font-size:14px}
+
+.room-settings-options>.setting-switch,.saved-settings-options>.setting-switch{margin:0;min-height:24px}.participant-permissions>label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0;min-height:28px}.participant-permissions>label>.setting-label{flex:1;min-width:0}.participant-permissions select{flex:none;width:120px;padding:5px;font-size:12px}.participant-permissions .settings-separator{margin:6px 0}
+
+/* Readable audio controls while keeping the video gallery dominant. */
+#source-overview{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#source-overview .source-overview-row{font-size:13px;gap:6px;min-height:36px}
+#source-overview .source-overview-row .icon-control{width:36px;height:36px;min-width:36px;padding:4px;display:inline-flex;align-items:center;justify-content:center}
+#source-overview .source-overview-row .icon-control svg{width:26px;height:26px}
+#source-overview .source-overview-row meter{width:58px}
+#source-overview .source-overview-row>.volume-fader{width:96px}
+#source-overview .volume-fader>input[type=range]{height:32px}
+#source-overview .volume-value{font-size:12px}
+@media(max-width:760px){#source-overview{grid-template-columns:1fr}#source-overview .source-overview-row{font-size:12px}#source-overview .source-overview-row>.volume-fader{width:84px}#source-overview .source-overview-row meter{width:44px}}
+
+/* Presentation stays attached to the visible image, apart from control popups. */
+.video-presentation-actions{position:absolute;right:var(--video-tools-right,5px);bottom:var(--video-tools-bottom,5px);display:flex;gap:4px;z-index:38}.video-presentation-actions[hidden]{display:none}.video-presentation-actions>button{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:4px;border-radius:999px;background:#121921a8;backdrop-filter:blur(4px);border:1px solid #ffffff50}.video-presentation-actions svg{width:26px;height:26px}.video-participant-name{position:absolute;top:var(--video-tools-top,5px);left:var(--video-tools-left,5px);z-index:34;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;border-radius:6px;background:#12192188;color:#fff9ed;font-size:13px;pointer-events:none}.guest-own-controls{bottom:calc(var(--video-tools-bottom,5px) + 42px);background:#121921b8}.guest-presentation-controls:empty{display:none}.guest-presentation-controls button{background:#121921a8}.video-focused>.video-presentation-actions{z-index:45}
+
+.video-card .participant-video-controls{bottom:calc(var(--video-tools-bottom,5px) + 42px)}.participant-control-buttons .icon-control{width:36px;height:36px;padding:4px}.participant-control-buttons .icon-control svg{width:26px;height:26px}.video-focused>.video-presentation-actions{bottom:max(70px,var(--video-tools-bottom,5px))}
+
+.video-presentation-actions>button{min-width:36px;min-height:36px;box-sizing:border-box}
+.fullscreen-controls button{color:var(--ink);border-color:#ffffff50}.fullscreen-controls button svg{width:26px;height:26px}
+
+:root{--round-button-symbol-ratio:60%}
+/* All round icon buttons share the same breathing room, including saved rooms. */
+button.icon-control:not(.room-entry-action):not(.chat-file){padding:0!important}button.icon-control:not(.room-entry-action):not(.chat-file)>svg{width:var(--round-button-symbol-ratio)!important;height:var(--round-button-symbol-ratio)!important;max-width:100%;max-height:100%;flex:none;transform:none!important}
+
+#connect-window-actions button{padding:0!important}#connect-window-actions button>svg{width:var(--round-button-symbol-ratio)!important;height:var(--round-button-symbol-ratio)!important}
+
+.video-card>.video-unified-actions{position:absolute;left:var(--video-tools-left,8px);right:auto;top:auto;bottom:var(--video-tools-bottom,8px);width:max-content;max-width:calc(100% - 16px);display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#121921dd;z-index:36}.video-card>.video-unified-actions[hidden]{display:none}.video-unified-actions>.video-presentation-actions{position:static;display:contents}.video-unified-actions button,.guest-presentation-controls button{width:36px;height:36px;min-height:36px;min-width:36px}.video-card .participant-video-controls{bottom:var(--video-tools-bottom,8px)!important;left:var(--video-tools-left,8px)!important}.guest-presentation-controls{display:flex;gap:4px}
+
+.video-heading>button.icon-control{border-radius:999px!important;width:36px;height:36px;min-width:36px;min-height:36px}
+.video-card>.guest-own-controls{left:var(--video-tools-left,8px);right:auto;bottom:var(--video-tools-bottom,8px)}
+.guest-own-controls #session-tools>.call-control-group{border:0;background:transparent;gap:4px}
+.guest-own-controls #session-tools>.call-control-group>button,.guest-own-controls #session-tools>button,.guest-own-controls>.guest-presentation-controls>button,.guest-own-controls>#leave{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:999px!important;padding:0!important}
+.guest-own-controls #session-tools>.call-control-group>button>svg{width:var(--round-button-symbol-ratio)!important;height:var(--round-button-symbol-ratio)!important}
+/* One shared shape for paired actions, including video overlays. */
+.guest-own-controls #session-tools>.call-control-group{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:0;border:1px solid var(--line);border-radius:999px;background:#202b38b8;overflow:visible}
+.guest-own-controls #session-tools>.call-control-group>button{border:0!important;border-radius:0!important;background:transparent!important}
+.guest-own-controls #session-tools>.call-control-group>button:first-child{border-radius:999px 0 0 999px!important}
+.guest-own-controls #session-tools>.call-control-group>.call-menu-arrow{width:22px!important;min-width:22px!important;border-left:1px solid var(--line)!important;border-radius:0 999px 999px 0!important}
+.guest-own-controls #session-tools>.call-control-group>.call-audio-mode{width:32px!important;min-width:32px!important;border-left:1px solid var(--line)!important}
+#waiting-dialog{padding:10px!important;width:min(360px,calc(100vw - 24px));border-radius:12px}#waiting-dialog h2{font-size:16px;margin:0 0 6px}#waiting-dialog .participant{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 0}#waiting-dialog button{min-height:32px;padding:5px 9px;font-size:13px}#waiting-dialog p:empty{display:none}#waiting-dialog p{font-size:12px;margin:4px 0}#waiting-dialog .participant span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audio-source-card{display:none!important}
+@keyframes hidden-video-pulse{50%{box-shadow:0 0 0 4px #e3c06255}}.global-hidden-toggle.hidden-pulse{animation:hidden-video-pulse 1.6s ease-in-out infinite}#hidden-videos:empty{display:none}
+.participant-video-controls,.guest-own-controls,.video-unified-actions{transition:opacity .22s ease,transform .22s ease;opacity:1;@starting-style{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.participant-video-controls,.guest-own-controls,.video-unified-actions{transition:none}.hidden-pulse{animation:none!important}}
+@media(max-width:700px){.guest-own-controls{left:50%!important;right:auto!important;transform:translateX(-50%);max-width:calc(100% - 12px);width:max-content;justify-content:center}.guest-own-controls #session-tools{flex:0 1 auto!important;justify-content:center;gap:4px!important}.guest-own-controls #session-tools>.call-control-group{flex-shrink:0}.guest-own-controls .guest-presentation-controls{display:flex;justify-content:center;gap:4px}.video-card[id^="local-"]{order:100}.volume-number{font-size:16px;min-height:36px}}
+.volume-fader{position:relative}.volume-number{position:absolute;inset:0;width:100%;box-sizing:border-box;z-index:5;border-radius:999px;text-align:center;background:var(--panel);color:var(--ink)}.volume-number[hidden]{display:none}
+.mobile-call-bar{display:none}.video-receive-mix{width:min(220px,calc(100vw - 40px))}.video-receive-row{display:flex;align-items:center;min-height:36px}.video-receive-row>.volume-fader{width:100%}
+@media(max-width:700px){.mobile-client.in-call .mobile-call-bar{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;align-items:center;gap:4px;z-index:9500;max-width:calc(100vw - 12px)}.mobile-call-bar #hidden-videos{display:flex;margin:0}.mobile-call-bar #hidden-videos:empty{display:none}.mobile-call-bar .call-control-group{display:inline-flex;border:1px solid var(--line);border-radius:999px;align-items:center;background:#202b38b8}.mobile-call-bar .call-control-group>button{border:0;background:transparent}.mobile-call-bar .call-menu-arrow{border-left:1px solid var(--line)!important}.mobile-call-bar>button,.mobile-call-bar .call-control-group>button{height:36px;min-height:36px}.guest-own-controls{max-width:calc(100% - 12px)}.guest-own-controls #session-tools{display:flex;flex-wrap:wrap;width:max-content;max-width:min(312px,calc(100vw - 40px))}.guest-own-controls .guest-presentation-controls{flex-basis:100%}}
+@media(max-width:700px){.guest-own-controls{align-items:center}.guest-own-controls #session-tools,.guest-own-controls .guest-presentation-controls{display:contents!important}.guest-own-controls>.video-receive-mix{flex-basis:100%}.video-menu-break{flex-basis:100%;height:0}.guest-own-controls #session-tools>.call-control-group{flex:none}}
+.video-focused>.guest-own-controls{display:flex!important}.video-focused>.guest-own-controls[hidden]{display:none!important}.fullscreen-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;max-width:calc(100vw - 16px);gap:4px}.fullscreen-controls .mobile-call-bar{position:static!important;display:flex!important}.fullscreen-controls #session-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+/* Match the neighbouring paired controls, including their outer border. */
+#session-tools{--paired-control-height:32px}
+@media(max-width:760px){.in-call header #session-tools{--paired-control-height:28px}}
+.guest-own-controls #session-tools,.mobile-call-bar{--paired-control-height:38px}
+.record-controls,#session-tools .record-controls{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:0;padding:2px;border:1px solid #9da6b1;border-radius:999px;background:#202b38b8;box-sizing:border-box;min-height:var(--paired-control-height,32px)!important;height:var(--paired-control-height,32px)!important}
+.record-controls #record-start.record-button,#session-tools .record-controls #record-start.record-button{width:calc(var(--paired-control-height,32px) - 6px)!important;min-width:calc(var(--paired-control-height,32px) - 6px)!important;height:calc(var(--paired-control-height,32px) - 6px)!important;min-height:calc(var(--paired-control-height,32px) - 6px)!important;flex:0 0 calc(var(--paired-control-height,32px) - 6px);padding:0;border-radius:50%;font-size:0;background:#AD2534;color:#FFF9ED;border:1px solid #F29BA4;margin:0}
+.record-controls #record-settings-toggle{height:calc(var(--paired-control-height,32px) - 6px)!important;min-height:calc(var(--paired-control-height,32px) - 6px)!important;width:22px;min-width:22px;padding:0;margin:0 0 0 3px;border:0;border-left:1px solid #9da6b1;border-radius:0 999px 999px 0;background:transparent}.record-controls .recording-active{animation:record-pulse 1.4s ease-in-out infinite}
+/* Phone landscape still uses the mobile control layout. */
+.mobile-client.in-call .mobile-call-bar{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));display:flex;flex-wrap:nowrap;align-items:center;gap:4px;z-index:9500;max-width:calc(100vw - 12px)}
+.mobile-client .mobile-call-bar #hidden-videos{display:flex;margin:0}.mobile-client .mobile-call-bar #hidden-videos:empty{display:none}.mobile-client .mobile-call-bar .call-control-group{display:inline-flex;border:1px solid var(--line);border-radius:999px;align-items:center;background:#202b38b8}.mobile-client .mobile-call-bar .call-control-group>button{border:0;background:transparent}.mobile-client .mobile-call-bar .call-menu-arrow{border-left:1px solid var(--line)!important}.mobile-client .mobile-call-bar>button,.mobile-client .mobile-call-bar .call-control-group>button{height:36px;min-height:36px}
+.mobile-client .guest-own-controls{left:50%!important;right:auto!important;transform:translateX(-50%);max-width:calc(100% - 12px);justify-content:center;align-items:center}.mobile-client .guest-own-controls #session-tools,.mobile-client .guest-own-controls .guest-presentation-controls{display:contents!important}.mobile-client .guest-own-controls>.video-receive-mix{flex-basis:100%}
+
+#waiting-dialog .waiting-room-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}#waiting-dialog .waiting-room-head h2{flex:1;min-width:0;margin:0}#waiting-dialog .waiting-room-head button,#waiting-dialog .participant button{height:32px;min-height:32px;white-space:nowrap}#waiting-dialog .waiting-room-head>.icon-control{width:32px;min-width:32px;padding:5px}#waiting-dialog .participant>span{min-width:0;flex:1}
+/* Mobile guests use one shared dock, even when their own picture is hidden. */
+.mobile-guest.in-call #source-overview{display:none!important}
+.mobile-guest.in-call header #session-tools,.mobile-guest.in-call header #leave,.mobile-guest.in-call header #permissions{visibility:hidden}
+.mobile-guest .mobile-call-bar{left:8px!important;right:8px!important;bottom:max(6px,env(safe-area-inset-bottom))!important;max-width:none!important;justify-content:center;pointer-events:none;gap:0!important;background:transparent!important}
+.mobile-guest .mobile-call-bar>.guest-own-controls.mobile-unified-controls{position:relative!important;transform:none!important;left:var(--video-menu-x,0px)!important;right:auto!important;bottom:auto!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px!important;padding:5px;max-width:100%!important;max-height:calc(100dvh - 12px);overflow:visible;box-sizing:border-box;pointer-events:auto;--mobile-control-size:28px;--paired-control-height:var(--mobile-control-size)}
+.mobile-guest .mobile-call-bar>.mobile-unified-controls[hidden]{display:none!important}
+.mobile-guest .mobile-call-bar>#hidden-videos:not(:empty){position:absolute;right:0;bottom:0;pointer-events:auto}
+.mobile-guest .mobile-call-bar:has(>#hidden-videos:not(:empty)){padding-right:42px}
+
+.mobile-unified-controls #session-tools,.mobile-unified-controls .guest-presentation-controls{display:contents!important}
+.mobile-unified-controls #session-tools>*[hidden],.mobile-unified-controls .guest-presentation-controls[hidden]{display:none!important}
+.mobile-unified-controls .video-menu-break{flex-basis:100%;height:0}
+.mobile-unified-controls #hidden-videos{margin:0;display:flex}
+.mobile-unified-controls #hidden-videos:empty{display:none}
+.mobile-guest .mobile-unified-controls button:not(.call-menu-item):not(.call-menu-arrow):not(.call-audio-mode):not(#record-start):not(#record-settings-toggle){width:var(--mobile-control-size)!important;min-width:var(--mobile-control-size)!important;height:var(--mobile-control-size)!important;min-height:var(--mobile-control-size)!important;border-radius:999px!important;padding:0!important;box-sizing:border-box;flex:none;font-size:0}
+.mobile-guest .mobile-unified-controls #session-tools>.call-control-group{height:var(--mobile-control-size)!important;min-height:var(--mobile-control-size)!important;box-sizing:border-box;flex:none}
+.mobile-guest .mobile-unified-controls #session-tools>.call-control-group>button{width:calc(var(--mobile-control-size) - 2px)!important;min-width:calc(var(--mobile-control-size) - 2px)!important;height:calc(var(--mobile-control-size) - 2px)!important;min-height:calc(var(--mobile-control-size) - 2px)!important;border-radius:0!important;box-sizing:border-box}
+.mobile-guest .mobile-unified-controls #session-tools>.call-control-group>button:first-child{border-radius:999px 0 0 999px!important}
+.mobile-guest .mobile-unified-controls #session-tools>.call-control-group>.call-menu-arrow{width:18px!important;min-width:18px!important;border-radius:0 999px 999px 0!important;padding:0!important}
+.mobile-guest .mobile-unified-controls #session-tools>.call-control-group>.call-audio-mode{width:calc(var(--mobile-control-size) - 2px)!important;min-width:calc(var(--mobile-control-size) - 2px)!important;font-size:11px;padding:0!important}
+.mobile-guest .mobile-unified-controls .record-controls{--paired-control-height:var(--mobile-control-size)}
+.mobile-unified-controls .mobile-own-volume,.mobile-unified-controls>.video-receive-mix{width:78px!important;flex:0 0 78px!important}
+.mobile-unified-controls .video-receive-row{min-height:var(--mobile-control-size);height:var(--mobile-control-size);gap:2px}
+.mobile-unified-controls .volume-kind{width:14px;min-width:14px;display:flex;align-items:center}.mobile-unified-controls .volume-kind svg{width:14px;height:14px}
+.mobile-unified-controls .volume-fader{width:62px!important;min-width:0!important}.mobile-unified-controls .volume-fader input[type=range]{width:100%!important}.mobile-unified-controls .volume-value{font-size:10px!important}
+.mobile-guest .mobile-unified-controls[data-orientation=landscape]{flex-wrap:nowrap!important}
+@media(orientation:landscape){.mobile-guest .video-heading,.mobile-guest .video-presentation-actions{display:none!important}}
+/* Same HD label in both states; only the acknowledged active state lights up. */
+#session-tools #quick-audio-mode[aria-pressed="true"]{background:var(--accent)!important;color:#18202a!important;box-shadow:inset 0 0 0 1px #f2df9d,0 0 8px #e3c06255}
+#session-tools #quick-audio-mode[aria-pressed="false"]{background:transparent!important;color:var(--muted)!important;box-shadow:none}
+
+.video-card>.video-source-name{display:none}.video-card.controls-visible>.video-source-name{display:block}.video-card.controls-visible>.video-participant-name:not(.video-source-name){display:none}
+
+/* Compact host-to-guest round trip beside permission status. */
+.round-trip-latency{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;max-width:34ch;overflow:auto;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.round-trip-latency[hidden]{display:none}.round-trip-peer{flex:none}.round-trip-peer[data-measured="true"]{color:var(--text,#f2f4f6)}
+@media(max-width:760px){.round-trip-latency{font-size:11px;max-width:24ch}}
+
+.app-update-control{flex:none;min-height:34px;padding:5px 10px;border-radius:999px;white-space:nowrap;font-size:12px}.app-update-control[data-phase=available],.app-update-control[data-phase=ready]{border-color:var(--accent);color:var(--accent)}
+
+.app-update-control.icon-control{width:auto!important;min-width:34px;display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:5px 10px!important}header button.app-update-control.icon-control:not(.room-entry-action):not(.chat-file){height:34px;gap:5px;padding:0 13px 0 9px!important}.app-update-glyph{width:20px;height:20px;display:grid;place-items:center;flex:none}.app-update-control.icon-control .app-update-glyph>svg{width:var(--round-button-symbol-ratio)!important;height:var(--round-button-symbol-ratio)!important}
+
+.bug-report{width:min(420px,calc(100vw - 24px));padding:12px}.bug-report textarea{display:block;width:100%;min-height:120px;resize:vertical}.bug-report-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}.bug-report [role=status]{font-size:13px;margin:6px 0 0}.bug-report .confirmed{color:#7de3a2;border-color:#7de3a2}#report-bug[hidden]{display:none}
+
+.bug-report textarea{font:inherit}.bug-report .confirmed:disabled{opacity:1;background:#1b3d2a;color:#8fffb0;border-color:#7de3a2}
+/* Mobile guest panels are siblings of the interactive toolbar. The transparent
+   bar intentionally passes clicks through, but its open settings must not. */
+.mobile-guest .mobile-call-bar>#settings-dock{pointer-events:auto}
+
+/* A host interaction lock leaves media running and visibly freezes controls. */
+button[inert],input[inert],select[inert],summary[inert],a[inert]{opacity:.4;cursor:not-allowed}
+
+/* Audio quality belongs to the microphone, including source video controls. */
+.participant-control-buttons .participant-mode-choice{display:inline-flex;align-items:center;position:relative;border:1px solid var(--line);border-radius:999px;gap:0;padding:0}
+.participant-control-buttons .participant-mode-choice>button{border:0!important;border-radius:0!important;margin:0}
+.participant-control-buttons .participant-mode-choice>button:first-child{border-radius:999px 0 0 999px!important}
+.participant-control-buttons .participant-mode-choice>.call-audio-mode{border-left:1px solid var(--line)!important;border-radius:0 999px 999px 0!important}
+.guest-lock-exceptions{position:fixed;bottom:calc(var(--app-status-height,0px) + 8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:24px;background:#182330d9;max-width:calc(100vw - 16px)}
+/* The lock keeps video visible and hides only controls frozen by the room. */
+.guest-controls-locked :is(button,input,select,textarea,summary,a)[inert]{display:none!important}
+.guest-controls-locked .mobile-unified-controls:not(:has(button:not([inert]):not([hidden]))){display:none!important}
+.guest-lock-exceptions[hidden]{display:none}.lock-exception-settings>summary{cursor:pointer}.lock-exception-settings>div{padding:4px 0}
+/* Keep one measured row below media and controls, even as live text changes. */
+#app-status-bar{box-sizing:border-box;min-width:0;max-width:100%;padding:2px 8px;color:var(--muted);font-size:12px;line-height:18px;overflow:hidden}
+#app-status-message{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body:not(.in-call) #app-status-bar[data-active="false"]{display:none}
+body.in-call{--app-status-height:22px}
+body.in-call #app-status-bar{order:100;flex:0 0 calc(var(--app-status-height) + env(safe-area-inset-bottom));height:calc(var(--app-status-height) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+body .app-status-source:not(.waiting-state){display:none!important}
+body.in-call.mobile-client .mobile-call-bar,body.in-call.mobile-guest .mobile-call-bar{bottom:calc(var(--app-status-height) + max(6px,env(safe-area-inset-bottom)))!important}
+
+.required-device-choices{display:grid;gap:.4rem;max-width:min(36rem,85vw)}.required-device-choices h3{margin:.25rem 0}.required-device-choices .prejoin-camera-preview{max-height:26vh;width:100%;object-fit:contain}.join-requirement-prompt{max-height:90dvh;overflow:auto}.required-device-choices .device-row{min-width:0}
+
+/* Keep the chat composer inside its bounded dock; only history scrolls. */
+#settings-dock:has(>#chat-settings:not([hidden])):not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+#settings-dock:has(>#chat-settings:not([hidden]))>.dock-head{flex:none}
+#settings-dock:has(>#chat-settings:not([hidden]))>#chat-settings{flex:0 1 auto;min-height:0;overflow:auto}
+#chat-settings>*{flex:none}
+#chat-settings>.chat-history{flex:0 1 auto;max-height:none;min-height:0}
+/* UX34 typing note with animated chat icon. */
+.chat-compose>.chat-typing{grid-column:1/-1;order:-1;display:flex;align-items:center;gap:6px;min-height:18px;font-size:12px;color:#c1c4ca}
+.chat-compose>.chat-typing[hidden]{display:none}
+.chat-typing-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:2px;width:24px;height:16px;border-radius:8px 8px 8px 2px;background:var(--accent)}
+.chat-typing-icon>i{width:3px;height:3px;border-radius:50%;background:#18202a;animation:chat-typing-dot 1.2s ease-in-out infinite}
+.chat-typing-icon>i:nth-child(2){animation-delay:.15s}.chat-typing-icon>i:nth-child(3){animation-delay:.3s}
+#quick-chat.chat-typing-active svg{animation:chat-typing-pulse 1.2s ease-in-out infinite}
+@keyframes chat-typing-dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-3px);opacity:1}}
+@keyframes chat-typing-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.chat-typing-icon>i,#quick-chat.chat-typing-active svg{animation:none;opacity:.85}}
+
+
+#shared-browser-controls>button:only-child{border-radius:999px!important}
+.mobile-guest .mobile-call-bar>#shared-browser-controls:not([hidden]){pointer-events:auto}
+/* Nothing to grab is drawn on a picture; this only keeps moving by keyboard. */
+#gallery-stage .video-reorder-keys{position:absolute;width:1px;height:1px;min-width:0;min-height:0;padding:0;margin:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+#gallery-stage .video-card:has(>.video-reorder-keys:focus-visible){outline:2px solid var(--gold,#e6c45b);outline-offset:-2px}
+#gallery-stage .video-reorder-keys[hidden],.video-focus .video-reorder-keys,.video-focused .video-reorder-keys,.guest-locked .video-reorder-keys{display:none!important}
+.video-reordering{user-select:none}.video-reorder-source{opacity:.72}.video-reorder-target{outline:2px solid var(--gold,#e6c45b);outline-offset:-2px}
+
+body.android-native-pip { background: #000; }
+body.android-native-pip > :not(.android-native-pip-video) { visibility: hidden !important; }
+.android-native-pip-video { position: fixed; inset: 0; z-index: 99999; width: 100%; height: 100%; max-height: none; object-fit: contain; background: #000; }
+
+/* UX34 compact chat: tiny visible height (landscape phone keyboard) keeps only the
+   composer and typing note; header, history and host tools return with more space. */
+#settings-dock.chat-compact:has(>#chat-settings:not([hidden]))>.dock-head,#settings-dock.chat-compact>#chat-settings>:not(.chat-compose){display:none!important}
+#settings-dock.chat-compact>#chat-settings{padding:4px;gap:0}
+#settings-dock.chat-compact .chat-compose{gap:4px}
+#settings-dock.chat-compact .chat-compose>textarea{height:32px;min-height:32px;max-height:32px;resize:none;padding:5px 8px}
+#settings-dock.chat-compact .chat-compose>.icon-control{width:32px;height:32px;min-height:32px;padding:4px}
+#settings-dock.chat-compact:not([hidden]){border-radius:10px}
+#settings-dock.chat-compact .chat-compose>.chat-typing{min-height:14px;font-size:11px}
+
+/* UX174: grab a video anywhere; while dragging the mode is unmistakable. */
+/* The gallery never scrolls: one finger moves a video, two fingers still zoom. */
+#videos.video-reorder-ready>.video-card,#videos.video-reorder-ready>.video-card>video{touch-action:pinch-zoom}
+#videos.video-reorder-ready>.video-card{cursor:grab}
+#videos.video-reordering,#videos.video-reordering *{cursor:grabbing!important;user-select:none}
+#videos.video-reordering>.video-card:not(.video-reorder-source){outline:2px dashed #e6c45b8c;outline-offset:-3px;transition:outline-color .12s}
+#videos.video-reordering>.video-card.video-reorder-target{outline:3px solid var(--gold,#e6c45b)!important;outline-offset:-3px;box-shadow:inset 0 0 0 9999px #e6c45b1f}
+#videos>.video-card.video-reorder-source{opacity:.55;transform:scale(.96);box-shadow:0 12px 34px #000a;transition:transform .12s,opacity .12s;z-index:5}
+#videos>.video-card.video-reorder-source::after{content:'An eine Seite ziehen';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;padding:8px 14px;border-radius:999px;background:#121921e6;color:var(--ink,#fff9ed);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px #0008}
+@media (prefers-reduced-motion:reduce){#videos>.video-card.video-reorder-source{transform:none;transition:none}}
+
+/* UX176: a hidden video shrinks to a small bar that keeps the device visible. */
+#gallery-stage #videos{position:relative}
+#videos>.video-card.video-collapsed{position:absolute!important;bottom:4px;height:40px;min-height:0;grid-column:auto!important;grid-row:auto!important;padding:0;border:1px solid var(--line);border-radius:10px;background:#202b38;overflow:hidden;cursor:pointer}
+#videos>.video-card.video-collapsed>:not(.video-collapsed-bar){display:none!important}
+.video-collapsed-bar{display:none}
+#videos>.video-card.video-collapsed>.video-collapsed-bar{display:flex;align-items:center;gap:8px;height:100%;padding:0 4px 0 10px;min-width:0}
+.video-collapsed-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#5bd17a;box-shadow:0 0 0 3px #5bd17a33}
+.video-collapsed-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650;color:var(--ink)}
+.video-collapsed-bar>.video-collapsed-show{flex:none;width:32px;height:32px;min-height:32px;padding:4px}
+
+/* UX177: one meter per audio source directly under its device's tile; side by side,
+   wrapping into rows when the tile is narrow. */
+#videos>.video-card>.tile-meters{position:static;order:50;flex:none;display:flex;flex-wrap:wrap;gap:2px 10px;padding:3px 6px;background:#121921;max-height:40%;overflow:auto;scrollbar-width:thin;cursor:default}
+#videos>.video-card>.tile-meters[hidden]{display:none}
+.tile-meter{flex:1 1 190px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px}
+.tile-meter-name{flex:0 1 auto;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:16px;color:#fff9edd9}
+.tile-meter-bar{position:relative;flex:1 1 90px;min-width:60px;height:6px;border-radius:7px;background:#ffffff1f;overflow:hidden}
+.tile-meter.has-controls .tile-meter-bar{height:22px}
+.tile-meter-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#3fbf6f99;transition:width .08s linear;pointer-events:none}
+.tile-meter-bar>.volume-fader{position:absolute;inset:0}.tile-meter-bar>.volume-fader>input[type=range]{height:22px;background:transparent;opacity:.85}.tile-meter-bar .volume-value{font-size:11px;text-shadow:0 1px 2px #000}
+.tile-meter-bar[data-zone=hot] .tile-meter-fill{background:#e6c45baa}
+.tile-meter-bar[data-zone=clip] .tile-meter-fill{background:#e35b4fcc}
+.tile-meter-mute{flex:none;width:24px!important;height:22px!important;min-width:24px!important;min-height:22px!important;padding:2px!important;display:inline-flex;align-items:center;justify-content:center}.tile-meter-mute svg{width:18px;height:18px}
+.tile-meter .participant-send-row{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0}.tile-meter .participant-send-row .icon-control{width:24px;height:22px;min-width:24px;min-height:22px;padding:2px}.tile-meter .participant-send-row input[type=range]{height:20px}.tile-meter .fader-direction{font-size:10px;opacity:.75}
+.tile-meter[data-state=muted] .tile-meter-name::after{content:' · stumm';color:#e6c45b}
+.tile-meter[data-state=unavailable] .tile-meter-name::after{content:' · fehlt';color:#e35b4f}
+.tile-meter[data-state=unavailable] .tile-meter-bar{background:#e35b4f55}
+.tile-meter[data-state=overload] .tile-meter-name{max-width:62%;color:#f3b562}
+.tile-meter[data-state=overload] .tile-meter-name::before{content:'⚠ Gain zu hoch · ';color:#e35b4f;font-weight:600}
+.mobile-guest .tile-meter .volume-fader,.mobile-guest .tile-meter-mute{display:none}.mobile-guest .tile-meter.has-controls .tile-meter-bar{height:6px}
+#source-overview:empty{display:none}
+#videos>.video-card.video-collapsed>.tile-meters{display:none!important}
+#settings-dock.chat-dropdown{background:#202b38f7;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-sizing:border-box}
+#gallery-stage .video-card>.screen-control-button,.video-card>.screen-control-button{position:absolute;top:8px;right:8px;z-index:37;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#121921d9}
+.video-card>.screen-control-button[aria-pressed=true]{border-color:var(--gold,#e6c45b);color:var(--gold,#e6c45b)}
+.video-card>.screen-control-button.is-waiting{animation:screen-control-wait 1.2s ease-in-out infinite alternate}@keyframes screen-control-wait{to{opacity:.45}}
+#gallery-stage .video-card.has-screen-control>.video-heading{right:calc(var(--video-tools-right,5px) + 44px)}
+.video-card.video-collapsed>.screen-control-button{display:none!important}
+video.controlled-screen{outline:2px solid var(--gold,#e6c45b);outline-offset:-2px;touch-action:none}
+/* While controlling, every click on the picture belongs to the guest's computer. */
+body:has(video.controlled-screen) .video-split-handles{display:none!important}
+.video-card:has(>video.controlled-screen)>:not(video):not(.screen-control-button){visibility:hidden!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.video-card>.screen-control-button.is-waiting{animation:none}}
+/* Phone-width host toolbar: "Opus" and "Filter" must not run into the next button. */
+@media(max-width:600px){body.in-call:not(.mobile-guest) #session-tools #quick-audio-mode{width:auto!important;min-width:32px!important;padding:3px 5px!important;font-size:10px!important}}
+#session-tools>#quick-auto-layout{order:90}
+#gallery-stage:has(>.video-dock-preview:not([hidden])) .video-reorder-source::after{display:none!important}
+
+/* 27.11.2026 (Rafael): sizes change smoothly and the volume strip sits directly under the picture.
+   One line per audio source: the strip's height depends only on how many sources there are, never on
+   the tile width, so dragging a divider can no longer make the picture jump when meters re-wrap.
+   The video element takes the picture's own height (no letterbox band inside the element), so the
+   strip follows the picture directly; picture and strip are centred together in the tile. */
+#videos>.video-card>.tile-meters{flex-direction:column;flex-wrap:nowrap;gap:2px}
+.tile-meter{flex:none;width:100%}
+.tile-meter-bar{flex:1 1 40px;min-width:40px}
+#gallery-stage .video-card{justify-content:center}
+#gallery-stage .video-card>video{flex:0 1 auto;height:auto;max-height:100%;min-height:0}
+#gallery-stage .video-card>p{order:60}
+
+/* Rafael 28.11.2026: Guest Mic row first, then Guest Volume, then My Volume. */
+.tile-meter>.participant-send-row{order:-1}
+
+/* Rafael 05.12.2026: chat button always bottom-right while the room allows chat, without covering
+   other controls. public/chat-fab.js lifts it above bottom-right controls via --chat-fab-lift. */
+.chat-fab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(var(--app-status-height,0px) + max(12px,env(safe-area-inset-bottom)) + var(--chat-fab-lift,0px));z-index:9600;display:flex;align-items:center;width:auto;height:44px;pointer-events:none}
+.chat-fab[hidden],.chat-fab:empty,#quick-chat[hidden]{display:none!important}
+.chat-fab.chat-fab-covered{visibility:hidden}
+#chat-fab>#quick-chat{pointer-events:auto;box-sizing:border-box;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #ffffff55;background:#202b38d9;color:var(--ink,#fff);box-shadow:0 4px 16px #0007;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.78;transition:opacity .15s ease}
+#chat-fab>#quick-chat>svg{width:26px!important;height:26px!important}
+#chat-fab>#quick-chat:hover,#chat-fab>#quick-chat:focus-visible,#chat-fab>#quick-chat[aria-expanded=true],#chat-fab>#quick-chat.chat-typing-active,#chat-fab>#quick-chat:has(>.chat-unread:not([hidden])){opacity:1}
+#chat-fab>#quick-chat[aria-expanded=true]{background:#6b612d;border-color:var(--accent,#e6c45b)}
+#chat-fab .chat-unread{right:-4px;top:-5px}
+/* Rafael 06.12.2026: host-only chat lock, attached right of the chat button as one pill. */
+#chat-lock{pointer-events:auto;box-sizing:border-box;width:40px!important;height:44px!important;min-width:40px!important;min-height:44px!important;margin:0;padding:0 2px 0 0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:0 22px 22px 0;border:1px solid #ffffff55;border-left-color:#ffffff2a;background:#202b38d9;color:var(--ink,#fff);box-shadow:0 4px 16px #0007;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.78;transition:opacity .15s ease}
+#chat-lock[hidden]{display:none!important}
+#chat-lock>svg{width:20px!important;height:20px!important}
+#chat-lock:hover,#chat-lock:focus-visible,#chat-lock[aria-pressed=true]{opacity:1}
+#chat-lock[aria-pressed=true]{background:#6b2d2d;border-color:#e6a05b;color:#ffe2c4}
+#chat-fab.chat-fab-grouped>#quick-chat{border-radius:22px 0 0 22px;border-right:0}
+.fullscreen-controls>#quick-chat:has(+#chat-lock:not([hidden])){border-radius:22px 0 0 22px;border-right:0;margin-right:-4px;align-self:stretch;height:auto!important}
+/* In the fullscreen bar both stretch to one row height; no backdrop blur on the fullscreen top layer. */
+.fullscreen-controls>#chat-lock{align-self:stretch;height:auto!important;min-height:0!important;opacity:1;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#chat-fab.chat-fab-grouped:hover>*{opacity:1}
+#chat-settings .chat-readonly{margin:6px 0 0;font-size:12px;color:#c1c4ca}
+#chat-settings .chat-readonly[hidden]{display:none}

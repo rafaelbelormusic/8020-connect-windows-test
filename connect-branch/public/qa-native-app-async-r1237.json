@@ -1,0 +1,118 @@
+{
+  "revision": "r1237",
+  "checkedAt": "2026-11-03T23:14:18.119944+00:00",
+  "status": "private-native-application-service-integration-tested-not-installed",
+  "implemented": [
+    "Trusted asyncSend application factory option requires no artificial stimulus, audit files or renderer field",
+    "Existing native-rtp-silent-async packaged local-test profile selects rt64-async; ordinary app and other profile defaults unchanged",
+    "Reuse fixed-capacity network worker, direct local PCM worker, existing sender/receiver ownership and SessionRecorder; no extra capture device",
+    "Count owner-cancelled in-flight sends as shutdown losses; preserve active failures separately; exact queue reconciliation",
+    "Native deterministic test now has a named CMake target; Electron QA uses explicit app exit status after normal cleanup"
+  ],
+  "softwareTests": {
+    "serviceAndFactory": 40,
+    "ownershipAndSender": 48,
+    "failedBeforeNewTests": 2,
+    "nativeLegacyNegativeControlRejected": true,
+    "nativeBlockedNetworkEncoderContinued": true,
+    "cancelledInFlightRegressionPassed": true
+  },
+  "actualElectron": {
+    "passed": true,
+    "cycles": [
+      {
+        "cycle": 0,
+        "normalStop": true,
+        "sendQueue": {
+          "accepted": 992,
+          "fullDrops": 0,
+          "staleDrops": 0,
+          "sendCallsAccepted": 989,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 3,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "localPcm": {
+          "deliveredBlocks": 927,
+          "droppedBlocks": 3,
+          "droppedFrames": 384,
+          "enqueuedBlocks": 927,
+          "failed": false,
+          "pendingBlocks": 0
+        },
+        "localDelivery": {
+          "deliveryDroppedBlocks": 0,
+          "deliveryDroppedFrames": 0
+        },
+        "receivedPackets": 982,
+        "receiverErrors": 0,
+        "recording": {
+          "mime": "video/webm;codecs=vp9,opus",
+          "bytes": 54624,
+          "durationMs": 2055,
+          "decodedDuration": 2.04,
+          "channels": 2,
+          "rms": 0.06841547720896528,
+          "differenceRms": 0.09749732380625495,
+          "inputStillLive": true,
+          "savedFileBytes": 54624
+        },
+        "uiStallMs": 350
+      },
+      {
+        "cycle": 1,
+        "normalStop": true,
+        "sendQueue": {
+          "accepted": 840,
+          "fullDrops": 2,
+          "staleDrops": 1,
+          "sendCallsAccepted": 838,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 1,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "localPcm": {
+          "deliveredBlocks": 790,
+          "droppedBlocks": 0,
+          "droppedFrames": 0,
+          "enqueuedBlocks": 790,
+          "failed": false,
+          "pendingBlocks": 0
+        },
+        "localDelivery": {
+          "deliveryDroppedBlocks": 0,
+          "deliveryDroppedFrames": 0
+        },
+        "receivedPackets": 827,
+        "receiverErrors": 0,
+        "recording": {
+          "mime": "video/webm;codecs=vp9,opus",
+          "bytes": 54150,
+          "durationMs": 2052,
+          "decodedDuration": 2.04,
+          "channels": 2,
+          "rms": 0.06862547725204052,
+          "differenceRms": 0.09771375986695112,
+          "inputStillLive": true,
+          "savedFileBytes": 54150
+        },
+        "uiStallMs": 350
+      }
+    ],
+    "foreignFramePackets": 0,
+    "openedCount": 2,
+    "utilityNormalExit": true,
+    "syntheticDistinctStereo": true,
+    "mandatorySilentWebAudioSink": true
+  },
+  "limits": [
+    "No actual hardware clock/microphone content, original student device, full normal room, WAN or measured latency acceptance in this unit",
+    "Observed source queue losses remain: second cycle2full+1stale; normal-stop shutdown losses3/1. These are not automatically audible dropout counts",
+    "First cycle local PCM fork dropped3blocks/384frames; recordings decode but continuous transparent quality is not established",
+    "Two short2.04second test recordings are technical recorder acceptance, not long-session or listening approval",
+    "No native experiments installed or product runtime files published; stable Mac app remains0.2.5"
+  ],
+  "next": "Use same trusted app-service async path with real selected capture clock and existing WAN/receive gates; measure actual source-to-output latency and artifacts before any default/native app release. Keep Opus without added RED; do not repeat finished metadata/queue/codec probes."
+}

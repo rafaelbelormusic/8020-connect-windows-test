@@ -1,0 +1,1116 @@
+{
+  "at": "2026-11-06T06:27:20.818345+00:00",
+  "status": "priority-request-not-adopted-no-measured-latency-gain",
+  "decision": "Do not adopt the QoS setter as an audio-latency fix: both same-peer ABBA runs have0ms mean-of-phase-median gain; no consistent stability improvement in waveform matching/arrival gaps under stress. Codec/reserve unchanged; original requested class21 restored and test processes normally closed.",
+  "observation": {
+    "status": "observation-complete-priority-comparison-pending",
+    "changesThreadPriority": false,
+    "threadCount": 10,
+    "sampleCount": 30,
+    "receivedPackets": 22403,
+    "qos": {
+      "observationOnly": true,
+      "overflowPackets": 0,
+      "sampleEveryPackets": 1024,
+      "threads": [
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2237,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2238,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2244,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2238,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2243,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2234,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2245,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2242,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2239,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        },
+        {
+          "kernelBasePriorityMax": 31,
+          "kernelBasePriorityMin": 31,
+          "kernelCurrentPriorityMax": 31,
+          "kernelCurrentPriorityMin": 31,
+          "kernelErrors": 0,
+          "lastKernelPolicy": 1,
+          "lastRelativePriority": 0,
+          "lastRequestedClass": 21,
+          "packets": 2243,
+          "qosErrors": 0,
+          "requestedClasses": [
+            21
+          ],
+          "samples": 3,
+          "threadName": "RTC worker"
+        }
+      ]
+    },
+    "apiReference": "https://github.com/apple-oss-distributions/libpthread/blob/main/include/pthread/qos.h",
+    "scope": "One actual same-Mac owned-audio call, native receiver after automatic restart. Requested QoS sampled with pthread API; kernel current/base priorities sampled independently. Sampled points, not a continuous scheduler trace or causal dropout proof."
+  },
+  "successfulCalls": [
+    {
+      "id": "70c1ff73-8dff-45ad-86d5-09b1d5c6f751",
+      "passed": true,
+      "sameConnection": true,
+      "changedOnly": "Requested receive RTC-worker QoS21/33/33/21. No codec, reserve, audio device or packet-format change.",
+      "rows": [
+        {
+          "phase": 0,
+          "mode": "default",
+          "fromWallMs": 1793945539582,
+          "toWallMs": 1793945545942.9395,
+          "seconds": 6.360939453125,
+          "latencyMs": {
+            "p05": 16.701541666407138,
+            "median": 16.701541666407138,
+            "p95": 16.701541666407138
+          },
+          "matches": 26,
+          "eligible": 26,
+          "arrivalGapMs": {
+            "p95": 2.9399,
+            "p99": 3.8014799999999993,
+            "max": 14.424,
+            "over9ms": 1,
+            "over9msPerSecond": 0.15720948255665607
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 4001,
+            "phase": 0,
+            "requestedClass": 21,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-0-0.wav",
+            "seconds": 6.3609375,
+            "sha256": "7824dab844dc9741553027a90c024240072ba644d0f0ed0a5e7373a258511fb3"
+          }
+        },
+        {
+          "phase": 1,
+          "mode": "interactive",
+          "fromWallMs": 1793945546942.9395,
+          "toWallMs": 1793945555942.9395,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.701541666407138,
+            "median": 16.701541666407138,
+            "p95": 16.701541666407138
+          },
+          "matches": 36,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 2.8310999999999997,
+            "p99": 3.13604,
+            "max": 7.349,
+            "over9ms": 0,
+            "over9msPerSecond": 0.0
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 3999,
+            "phase": 1,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-0-1.wav",
+            "seconds": 9.0,
+            "sha256": "28caa389f92c6eb6e31c88ae14e5265512c604354a4be1fa35c49cecd430a18e"
+          }
+        },
+        {
+          "phase": 2,
+          "mode": "interactive",
+          "fromWallMs": 1793945556942.9395,
+          "toWallMs": 1793945565942.9395,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.701541666407138,
+            "median": 16.701541666407138,
+            "p95": 16.701541666407138
+          },
+          "matches": 36,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 2.837,
+            "p99": 3.1215399999999955,
+            "max": 4.874,
+            "over9ms": 0,
+            "over9msPerSecond": 0.0
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 4000,
+            "phase": 2,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-0-2.wav",
+            "seconds": 9.0,
+            "sha256": "e27d5328668f7d20d376caf22725a5f5c860807d7837646ad3af4325118ebd21"
+          }
+        },
+        {
+          "phase": 3,
+          "mode": "default",
+          "fromWallMs": 1793945566942.9395,
+          "toWallMs": 1793945575942.9395,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.701541666407138,
+            "median": 16.701541666407138,
+            "p95": 16.701541666407138
+          },
+          "matches": 36,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 2.8780999999999994,
+            "p99": 3.569069999999998,
+            "max": 18.189,
+            "over9ms": 3,
+            "over9msPerSecond": 0.3333333333333333
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 12554,
+            "phase": 3,
+            "requestedClass": 21,
+            "samples": 20,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-0-3.wav",
+            "seconds": 9.0,
+            "sha256": "5f01a721bb0da6aa798a36364aeccf6d553daa4c6d5397eb57ce48b5871b5ade"
+          }
+        }
+      ],
+      "defaultMeanMedianMs": 16.701541666407138,
+      "interactiveMeanMedianMs": 16.701541666407138,
+      "improvementMs": 0.0,
+      "qos": {
+        "cycleEnabled": true,
+        "observationOnly": false,
+        "overflowPackets": 0,
+        "phaseSeconds": 10,
+        "phases": [
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 4001,
+            "phase": 0,
+            "requestedClass": 21,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 3999,
+            "phase": 1,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 4000,
+            "phase": 2,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 12554,
+            "phase": 3,
+            "requestedClass": 21,
+            "samples": 20,
+            "threadCount": 10
+          }
+        ],
+        "policyErrors": 0,
+        "sampleEveryPackets": 1024,
+        "setAttempts": 20,
+        "startSteadyUs": 58007578998,
+        "threads": [
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2450,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2470,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2457,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2461,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2450,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2450,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2457,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2465,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2457,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2437,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          }
+        ]
+      },
+      "recordingSeconds": 63.97833333333333,
+      "hardwareRestored": true,
+      "sourceCaptureUnchanged": true,
+      "perPhaseDecoderConcealmentMeasured": false,
+      "stress": null,
+      "scope": "Actual independently captured source/output on one Mac, directly selected UDP. Only uniquely matched original music windows; not acoustic, remote-jam or global success-rate proof. QoS is a request; sampled kernel priority stayed31. No per-phase decoder-concealment counter; arrival gaps and waveform matching do not equal audible-dropout rates.",
+      "video": {
+        "url": "/qa-network-qos-r1830-0.mp4",
+        "sha256": "32a302f5f094dbbf62ef9fdd949be8a31bd5cbb0f37e55dc73592bf3e8306e71"
+      },
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 4.906
+        },
+        {
+          "label": "steady-output",
+          "atSeconds": 55.861
+        }
+      ]
+    },
+    {
+      "id": "ad5618a9-7123-461b-b1f1-43672d0842b5",
+      "passed": true,
+      "sameConnection": true,
+      "changedOnly": "Requested receive RTC-worker QoS21/33/33/21. No codec, reserve, audio device or packet-format change.",
+      "rows": [
+        {
+          "phase": 0,
+          "mode": "default",
+          "fromWallMs": 1793946040198,
+          "toWallMs": 1793946045905.6116,
+          "seconds": 5.707611572265625,
+          "latencyMs": {
+            "p05": 16.729625000152737,
+            "median": 16.729625007428695,
+            "p95": 19.154625007649834
+          },
+          "matches": 19,
+          "eligible": 23,
+          "arrivalGapMs": {
+            "p95": 6.92999999999999,
+            "p99": 13.769139999999991,
+            "max": 39.45,
+            "over9ms": 68,
+            "over9msPerSecond": 11.91391515330598
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 3997,
+            "phase": 0,
+            "requestedClass": 21,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-1-0.wav",
+            "seconds": 5.707604166666667,
+            "sha256": "d841ddd8906cce7e5012587d9312881a990ce2f0efe7ce59198f3ab84f1242e2"
+          }
+        },
+        {
+          "phase": 1,
+          "mode": "interactive",
+          "fromWallMs": 1793946046905.6116,
+          "toWallMs": 1793946055905.6116,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.729625000152737,
+            "median": 16.729625007428695,
+            "p95": 16.729625007428695
+          },
+          "matches": 23,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 6.726799999999999,
+            "p99": 11.73242,
+            "max": 31.602,
+            "over9ms": 73,
+            "over9msPerSecond": 8.11111111111111
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 4000,
+            "phase": 1,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-1-1.wav",
+            "seconds": 9.0,
+            "sha256": "0c8fe30ca2639bfa19ceb541a248c6aa2ddff25e3ac53bb90aa8dca34eda97c6"
+          }
+        },
+        {
+          "phase": 2,
+          "mode": "interactive",
+          "fromWallMs": 1793946056905.6116,
+          "toWallMs": 1793946065905.6116,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.729625000152737,
+            "median": 16.729625007428695,
+            "p95": 71.22962500579888
+          },
+          "matches": 19,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 7.281199999999998,
+            "p99": 13.865839999999988,
+            "max": 43.103,
+            "over9ms": 110,
+            "over9msPerSecond": 12.222222222222221
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 3998,
+            "phase": 2,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-1-2.wav",
+            "seconds": 9.0,
+            "sha256": "249ecf502511966ba9f0298d8ea31c147305e0de588f58061af362ebd50bfc26"
+          }
+        },
+        {
+          "phase": 3,
+          "mode": "default",
+          "fromWallMs": 1793946066905.6116,
+          "toWallMs": 1793946075905.6116,
+          "seconds": 9.0,
+          "latencyMs": {
+            "p05": 16.729625000152737,
+            "median": 16.729625007428695,
+            "p95": 16.729625007428695
+          },
+          "matches": 29,
+          "eligible": 36,
+          "arrivalGapMs": {
+            "p95": 6.949399999999999,
+            "p99": 14.575759999999981,
+            "max": 54.921,
+            "over9ms": 115,
+            "over9msPerSecond": 12.777777777777779
+          },
+          "policy": {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 12673,
+            "phase": 3,
+            "requestedClass": 21,
+            "samples": 20,
+            "threadCount": 10
+          },
+          "audio": {
+            "url": "/qa-network-qos-r1830-1-3.wav",
+            "seconds": 9.0,
+            "sha256": "09ee92b44556ec401453627240b20d584474af239a4b5fec2a826f3beef8f48f"
+          }
+        }
+      ],
+      "defaultMeanMedianMs": 16.729625007428695,
+      "interactiveMeanMedianMs": 16.729625007428695,
+      "improvementMs": 0.0,
+      "qos": {
+        "cycleEnabled": true,
+        "observationOnly": false,
+        "overflowPackets": 0,
+        "phaseSeconds": 10,
+        "phases": [
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 3997,
+            "phase": 0,
+            "requestedClass": 21,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 4000,
+            "phase": 1,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              33
+            ],
+            "packets": 3998,
+            "phase": 2,
+            "requestedClass": 33,
+            "samples": 10,
+            "threadCount": 10
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "observedRequestedClasses": [
+              21
+            ],
+            "packets": 12673,
+            "phase": 3,
+            "requestedClass": 21,
+            "samples": 20,
+            "threadCount": 10
+          }
+        ],
+        "policyErrors": 0,
+        "sampleEveryPackets": 1024,
+        "setAttempts": 20,
+        "startSteadyUs": 58507505873,
+        "threads": [
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2435,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2539,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2396,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2471,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2507,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2529,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2425,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2466,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2419,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          },
+          {
+            "kernelBasePriorityMax": 31,
+            "kernelBasePriorityMin": 31,
+            "kernelCurrentPriorityMax": 31,
+            "kernelCurrentPriorityMin": 31,
+            "kernelErrors": 0,
+            "lastKernelPolicy": 1,
+            "lastRelativePriority": 0,
+            "lastRequestedClass": 21,
+            "packets": 2481,
+            "qosErrors": 0,
+            "requestedClasses": [
+              21,
+              33
+            ],
+            "samples": 3,
+            "threadName": "RTC worker"
+          }
+        ]
+      },
+      "recordingSeconds": 64.469,
+      "hardwareRestored": true,
+      "sourceCaptureUnchanged": true,
+      "perPhaseDecoderConcealmentMeasured": false,
+      "stress": {
+        "events": [
+          {
+            "ready": true,
+            "workers": 8,
+            "watchdogSeconds": 70
+          },
+          {
+            "type": "final",
+            "workers": 8,
+            "cpuSeconds": 212.100341,
+            "wallSeconds": 45.694397,
+            "checksum": "18136131764841736470",
+            "watchdog": false,
+            "normal": true
+          }
+        ],
+        "startedWallMs": 1793946039698,
+        "endedWallMs": 1793946085392,
+        "exit": [
+          0,
+          null
+        ]
+      },
+      "scope": "Actual independently captured source/output on one Mac, directly selected UDP. Only uniquely matched original music windows; not acoustic, remote-jam or global success-rate proof. QoS is a request; sampled kernel priority stayed31. No per-phase decoder-concealment counter; arrival gaps and waveform matching do not equal audible-dropout rates.",
+      "video": {
+        "url": "/qa-network-qos-r1830-1.mp4",
+        "sha256": "970bbff75afae4bc4182fb92b7d800cfddf48c2955d3c704d9d9e836a9e9ed06"
+      },
+      "phases": [
+        {
+          "label": "before-fault",
+          "atSeconds": 1.0
+        },
+        {
+          "label": "native-restored",
+          "atSeconds": 5.342
+        },
+        {
+          "label": "steady-output",
+          "atSeconds": 56.429
+        }
+      ]
+    }
+  ],
+  "scope": "Two actual same-Mac source/output tests, same peer/source/codec/route within each ABBA cycle. Additional8-worker CPU-only stress in second test. Matched original music windows only; no per-phase decoder-concealment counters or acoustic/remote-jam proof.",
+  "next": "Measure UDP/library-delivery queue timing; do not repeat this unchanged QoS request test.",
+  "mediaServingAcceptance": {
+    "passed": true,
+    "mediaFiles": 10,
+    "rangeVariantsPerFile": 4,
+    "coldPlayerPasses": 2,
+    "roomServiceRestarted": false,
+    "scope": "Public QA media MIME, full bytes, HEAD and byte ranges; not call-audio dropout fix or physical output acceptance."
+  }
+}

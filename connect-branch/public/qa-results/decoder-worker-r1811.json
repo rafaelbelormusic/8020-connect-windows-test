@@ -1,0 +1,152 @@
+{
+  "date": "2026-11-05",
+  "scope": "Private Chromium WebCodecs comparison on actual own virtual input/output. Shared decode core, identical Opus/2.5ms packet/10ms reserve policy; source output independently recorded. UI pair deliberately blocks the window30ms every200ms. Not a production room or independent Internet/acoustic acceptance.",
+  "uiTrials": [
+    {
+      "thread": "main",
+      "actualWorker": false,
+      "actualChannelTransfer": false,
+      "received": 16002,
+      "decoded": 15095,
+      "backlogDrops": 907,
+      "sourceGapFrames": 0,
+      "decoderErrors": 0,
+      "directSelectedEmptyMs": 902.5,
+      "directSelectedSeconds": 16,
+      "uiLoad": {
+        "requestedMs": 30,
+        "periodMs": 200,
+        "events": 204,
+        "totalMs": 6120,
+        "maximumMs": 30
+      },
+      "extraCpuWorkers": 0
+    },
+    {
+      "thread": "worker",
+      "actualWorker": true,
+      "actualChannelTransfer": true,
+      "received": 16002,
+      "decoded": 16002,
+      "backlogDrops": 0,
+      "sourceGapFrames": 0,
+      "decoderErrors": 0,
+      "directSelectedEmptyMs": 0,
+      "directSelectedSeconds": 16,
+      "uiLoad": {
+        "requestedMs": 30,
+        "periodMs": 200,
+        "events": 204,
+        "totalMs": 6120,
+        "maximumMs": 30
+      },
+      "extraCpuWorkers": 0
+    }
+  ],
+  "cpuOnlyQuartet": [
+    {
+      "thread": "main",
+      "backlog": 0,
+      "received": 16002,
+      "decoded": 16002,
+      "sourceGaps": 0,
+      "emptyMs": 13,
+      "decoderErrors": 0,
+      "workerConfirmed": false,
+      "channelTransferred": false,
+      "load": true
+    },
+    {
+      "thread": "worker",
+      "backlog": 7,
+      "received": 15963,
+      "decoded": 15956,
+      "sourceGaps": 4688,
+      "emptyMs": 130,
+      "decoderErrors": 0,
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "load": true
+    },
+    {
+      "thread": "worker",
+      "backlog": 0,
+      "received": 16002,
+      "decoded": 16002,
+      "sourceGaps": 0,
+      "emptyMs": 0,
+      "decoderErrors": 0,
+      "workerConfirmed": true,
+      "channelTransferred": true,
+      "load": true
+    },
+    {
+      "thread": "main",
+      "backlog": 2,
+      "received": 15997,
+      "decoded": 15995,
+      "sourceGaps": 600,
+      "emptyMs": 23.666666666666668,
+      "decoderErrors": 0,
+      "workerConfirmed": false,
+      "channelTransferred": false,
+      "load": true
+    }
+  ],
+  "workerValidLatencyPhases": [
+    {
+      "phase": 0,
+      "mode": "rtp",
+      "matched": 70,
+      "medianMs": 55.772791674826294,
+      "p95Ms": 55.772791703930125
+    },
+    {
+      "phase": 1,
+      "mode": "direct",
+      "matched": 70,
+      "medianMs": 33.16862499923445,
+      "p95Ms": 33.16862502833828
+    },
+    {
+      "phase": 2,
+      "mode": "direct",
+      "matched": 70,
+      "medianMs": 33.16862499923445,
+      "p95Ms": 33.16862502833828
+    },
+    {
+      "phase": 3,
+      "mode": "rtp",
+      "matched": 70,
+      "medianMs": 55.772791674826294,
+      "p95Ms": 55.772791703930125
+    }
+  ],
+  "clockAcceptance": {
+    "uiControlValid": false,
+    "uiControlReason": "Strict hardware-clock audit rejected; no control latency claim",
+    "uiWorkerValid": true,
+    "cpuValidComparisons": 2,
+    "scope": "Clock failures and insufficient waveform coverage preserved; thresholds not relaxed."
+  },
+  "softwareTests": 15,
+  "decision": "Keep the direct worker path as a private UI-isolation candidate: identical UI load changed907decoder backlog drops/902.5ms direct-selected empty time to0/0. CPU-only outcomes remain mixed, so do not call this a general CPU/dropout fix. Next exercise the worker over actual public TURN and network impairment, then integrate only with compatible browser fallback and recording/mixer acceptance.",
+  "captureAudit": {
+    "ownedThreadComparisonCancelled": true,
+    "priorDecisions": [
+      "r1121: standalone owned thread had no reliable benefit",
+      "r1220: realtime writer was not a standalone loss fix"
+    ],
+    "preRefactorControlPreserved": true,
+    "noCaptureModePromoted": true
+  },
+  "implementation": {
+    "actualDataChannelTransferred": true,
+    "workletPortTransferred": true,
+    "mainThreadPcmHopRemoved": true,
+    "addedFixedReceiveWait": false,
+    "packetLossConcealmentImplemented": false
+  },
+  "publishedAsProduct": false
+}

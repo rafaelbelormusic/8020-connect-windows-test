@@ -1,0 +1,1070 @@
+{
+  "revision": "r201",
+  "status": "Device timing and first controlled stress comparison completed; original Connect failure remains open. No product audio change.",
+  "method": {
+    "actualDevice": "BlackHole 2ch, duplex CoreAudio via PortAudio, exact name required; no default fallback",
+    "devicePolicy": "paMacCorePlayNice, no requested change of shared device parameters",
+    "actualFramesPerCallback": 128,
+    "actualRate": 48000,
+    "durationPerRunSeconds": 30,
+    "initialOrder": [
+      "pcm",
+      "opus"
+    ],
+    "matchedOrder": [
+      "opus",
+      "pcm"
+    ],
+    "stressOrder": [
+      "pcm",
+      "opus"
+    ],
+    "sameFinalBinaryForMatchedAndStress": true,
+    "binarySha256": "f8055c16e504ff2b1548d462712eb9d13294d16e5521d44c35556e2c899b82d2",
+    "scopedPrivateUdp": "127.0.0.1 only; other origins/destinations rejected",
+    "quality": "PCM Float32/512 frames; Opus Restricted Low Delay/240 frames. Different audio qualities, not same-quality codec parity proof."
+  },
+  "normal": {
+    "scope": "Actual BlackHole 2ch duplex CoreAudio callback, captured source plus native AOO/loopback-only UDP/sink. No physical microphone/speaker, browser, WAN or acoustic latency test.",
+    "analysis": "20ms Hann projection; exclude first/last 2s. Reference is known synthetic tone amplitude 0.08; no claim that nominal jitter target equals measured latency.",
+    "processesPassed": false,
+    "networkProfile": null,
+    "rows": [
+      {
+        "mode": "opus",
+        "exit": 1,
+        "result": {
+          "mode": "opus",
+          "hardware": true,
+          "device": "BlackHole 2ch",
+          "scope": "independent native AOO, loopback-only UDP, no WAN or acoustic latency",
+          "rate": 48000,
+          "frames": 128,
+          "channels": 2,
+          "sampleFrames": 1440000,
+          "sinkTargetMs": 20,
+          "packetFrames": 240,
+          "sentPackets": 6065,
+          "receivedPackets": 6065,
+          "feedbackPackets": 63,
+          "networkErrors": 1,
+          "sourceErrors": 0,
+          "sinkErrors": 0,
+          "maxScheduleLateMs": 0.0,
+          "callbackBlocks": 11250,
+          "callbackGapMaxMs": 2.8437,
+          "callbackStatusCount": 0,
+          "missingInputBlocks": 0,
+          "deviceFailed": 0,
+          "inputLatencySeconds": 0.002667,
+          "outputLatencySeconds": 0.005333,
+          "stress": false,
+          "delayedPackets": 0,
+          "maxNetworkResidenceMs": 0.0
+        },
+        "sha256": "e41532ba1949f354cbfc59ce3a9d4e602a3b841160418b60d6862c0dbd3876e2",
+        "peak": 0.12936168909072876,
+        "measurementSeconds": 26.0,
+        "tones": [
+          {
+            "frequency": 440,
+            "channel": 0,
+            "medianAmplitude": 0.06440197666206617,
+            "weak6dBSeconds": 0.1,
+            "longest6dBSeconds": 0.06,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 550,
+            "channel": 1,
+            "medianAmplitude": 0.06290580915939058,
+            "weak6dBSeconds": 0.14,
+            "longest6dBSeconds": 0.14,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 660,
+            "channel": 0,
+            "medianAmplitude": 0.06493481668420661,
+            "weak6dBSeconds": 0.1,
+            "longest6dBSeconds": 0.06,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 770,
+            "channel": 1,
+            "medianAmplitude": 0.06362879744544209,
+            "weak6dBSeconds": 0.14,
+            "longest6dBSeconds": 0.14,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          }
+        ],
+        "capturedSource": {
+          "sha256": "5254541969d8698dba345b634c76d5730a088518ba1fe29c4a63ed28f1c0605f",
+          "peak": 0.12276902794837952,
+          "measurementSeconds": 26.0,
+          "tones": [
+            {
+              "frequency": 440,
+              "channel": 0,
+              "medianAmplitude": 0.06346752968760705,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 550,
+              "channel": 1,
+              "medianAmplitude": 0.06347005622430243,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 660,
+              "channel": 0,
+              "medianAmplitude": 0.06347005356975745,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 770,
+              "channel": 1,
+              "medianAmplitude": 0.06346986834777744,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            }
+          ]
+        }
+      },
+      {
+        "mode": "pcm",
+        "exit": 1,
+        "result": {
+          "mode": "pcm",
+          "hardware": true,
+          "device": "BlackHole 2ch",
+          "scope": "independent native AOO, loopback-only UDP, no WAN or acoustic latency",
+          "rate": 48000,
+          "frames": 128,
+          "channels": 2,
+          "sampleFrames": 1440000,
+          "sinkTargetMs": 20,
+          "packetFrames": 512,
+          "sentPackets": 25369,
+          "receivedPackets": 25369,
+          "feedbackPackets": 59,
+          "networkErrors": 1,
+          "sourceErrors": 0,
+          "sinkErrors": 0,
+          "maxScheduleLateMs": 0.0,
+          "callbackBlocks": 11250,
+          "callbackGapMaxMs": 2.8047,
+          "callbackStatusCount": 0,
+          "missingInputBlocks": 0,
+          "deviceFailed": 0,
+          "inputLatencySeconds": 0.002667,
+          "outputLatencySeconds": 0.005333,
+          "stress": false,
+          "delayedPackets": 0,
+          "maxNetworkResidenceMs": 0.0
+        },
+        "sha256": "eb82944efd326b283b7cefede509c061110585f822a4620187a90df797564768",
+        "peak": 0.12276902794837952,
+        "measurementSeconds": 26.0,
+        "tones": [
+          {
+            "frequency": 440,
+            "channel": 0,
+            "medianAmplitude": 0.06341772555796524,
+            "weak6dBSeconds": 0.0,
+            "longest6dBSeconds": 0.0,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 550,
+            "channel": 1,
+            "medianAmplitude": 0.0634192575206482,
+            "weak6dBSeconds": 0.0,
+            "longest6dBSeconds": 0.0,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 660,
+            "channel": 0,
+            "medianAmplitude": 0.06341925017941674,
+            "weak6dBSeconds": 0.0,
+            "longest6dBSeconds": 0.0,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 770,
+            "channel": 1,
+            "medianAmplitude": 0.06341898669849079,
+            "weak6dBSeconds": 0.0,
+            "longest6dBSeconds": 0.0,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          }
+        ],
+        "capturedSource": {
+          "sha256": "5254541969d8698dba345b634c76d5730a088518ba1fe29c4a63ed28f1c0605f",
+          "peak": 0.12276902794837952,
+          "measurementSeconds": 26.0,
+          "tones": [
+            {
+              "frequency": 440,
+              "channel": 0,
+              "medianAmplitude": 0.06346752968760705,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 550,
+              "channel": 1,
+              "medianAmplitude": 0.06347005622430243,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 660,
+              "channel": 0,
+              "medianAmplitude": 0.06347005356975745,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 770,
+              "channel": 1,
+              "medianAmplitude": 0.06346986834777744,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stress": {
+    "scope": "Actual BlackHole 2ch duplex CoreAudio callback, captured source plus native AOO/loopback-only UDP/sink. No physical microphone/speaker, browser, WAN or acoustic latency test.",
+    "analysis": "20ms Hann projection; exclude first/last 2s. Reference is known synthetic tone amplitude 0.08; no claim that nominal jitter target equals measured latency.",
+    "processesPassed": false,
+    "networkProfile": {
+      "forwardDelayMs": 10,
+      "jitterMs": 3,
+      "activeSeconds": [
+        10,
+        20
+      ],
+      "seed": 8020,
+      "addedLoss": 0,
+      "bandwidthCap": null
+    },
+    "rows": [
+      {
+        "mode": "pcm",
+        "exit": 1,
+        "result": {
+          "mode": "pcm",
+          "hardware": true,
+          "device": "BlackHole 2ch",
+          "scope": "independent native AOO, loopback-only UDP, no WAN or acoustic latency",
+          "rate": 48000,
+          "frames": 128,
+          "channels": 2,
+          "sampleFrames": 1440000,
+          "sinkTargetMs": 20,
+          "packetFrames": 512,
+          "sentPackets": 25376,
+          "receivedPackets": 25376,
+          "feedbackPackets": 63,
+          "networkErrors": 1,
+          "sourceErrors": 0,
+          "sinkErrors": 0,
+          "maxScheduleLateMs": 0.0,
+          "callbackBlocks": 11250,
+          "callbackGapMaxMs": 3.5607,
+          "callbackStatusCount": 0,
+          "missingInputBlocks": 0,
+          "deviceFailed": 0,
+          "inputLatencySeconds": 0.002667,
+          "outputLatencySeconds": 0.005333,
+          "stress": true,
+          "delayedPackets": 8466,
+          "maxNetworkResidenceMs": 20.9968
+        },
+        "sha256": "3da2c34bad8d7c73bf559108bd85a0ace5789e1e53ca6d67702d154c350efce3",
+        "peak": 0.12276902794837952,
+        "measurementSeconds": 26.0,
+        "tones": [
+          {
+            "frequency": 440,
+            "channel": 0,
+            "medianAmplitude": 0.06341772555796524,
+            "weak6dBSeconds": 0.02,
+            "longest6dBSeconds": 0.02,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 550,
+            "channel": 1,
+            "medianAmplitude": 0.0634192575206482,
+            "weak6dBSeconds": 0.02,
+            "longest6dBSeconds": 0.02,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 660,
+            "channel": 0,
+            "medianAmplitude": 0.06341925017941674,
+            "weak6dBSeconds": 0.02,
+            "longest6dBSeconds": 0.02,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          },
+          {
+            "frequency": 770,
+            "channel": 1,
+            "medianAmplitude": 0.06341898669849079,
+            "weak6dBSeconds": 0.02,
+            "longest6dBSeconds": 0.02,
+            "weak30dBSeconds": 0.0,
+            "longest30dBSeconds": 0.0
+          }
+        ],
+        "capturedSource": {
+          "sha256": "5254541969d8698dba345b634c76d5730a088518ba1fe29c4a63ed28f1c0605f",
+          "peak": 0.12276902794837952,
+          "measurementSeconds": 26.0,
+          "tones": [
+            {
+              "frequency": 440,
+              "channel": 0,
+              "medianAmplitude": 0.06346752968760705,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 550,
+              "channel": 1,
+              "medianAmplitude": 0.06347005622430243,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 660,
+              "channel": 0,
+              "medianAmplitude": 0.06347005356975745,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 770,
+              "channel": 1,
+              "medianAmplitude": 0.06346986834777744,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            }
+          ]
+        },
+        "segments": {
+          "baseline": {
+            "startSeconds": 2,
+            "endSeconds": 8,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760767,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06347005622430257,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975681,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06346986834777732,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06341772555796593,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06341925752064831,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06341925017941606,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06341898669849066,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            }
+          },
+          "impaired": {
+            "startSeconds": 12,
+            "endSeconds": 18,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760658,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06347005622430228,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975792,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634698683477776,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06341772555796513,
+                  "weak6dBSeconds": 0.02,
+                  "longest6dBSeconds": 0.02,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.063419257520648,
+                  "weak6dBSeconds": 0.02,
+                  "longest6dBSeconds": 0.02,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06341925017941684,
+                  "weak6dBSeconds": 0.02,
+                  "longest6dBSeconds": 0.02,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06341898669849091,
+                  "weak6dBSeconds": 0.02,
+                  "longest6dBSeconds": 0.02,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            }
+          },
+          "recovery": {
+            "startSeconds": 22,
+            "endSeconds": 28,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760522,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634700562243023,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975927,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634698683477776,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.0634177255579639,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634192575206482,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06341925017941807,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06341898669849078,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "mode": "opus",
+        "exit": 1,
+        "result": {
+          "mode": "opus",
+          "hardware": true,
+          "device": "BlackHole 2ch",
+          "scope": "independent native AOO, loopback-only UDP, no WAN or acoustic latency",
+          "rate": 48000,
+          "frames": 128,
+          "channels": 2,
+          "sampleFrames": 1440000,
+          "sinkTargetMs": 20,
+          "packetFrames": 240,
+          "sentPackets": 6078,
+          "receivedPackets": 6078,
+          "feedbackPackets": 77,
+          "networkErrors": 1,
+          "sourceErrors": 2340,
+          "sinkErrors": 0,
+          "maxScheduleLateMs": 0.0,
+          "callbackBlocks": 11250,
+          "callbackGapMaxMs": 3.0977,
+          "callbackStatusCount": 0,
+          "missingInputBlocks": 0,
+          "deviceFailed": 0,
+          "inputLatencySeconds": 0.002667,
+          "outputLatencySeconds": 0.005333,
+          "stress": true,
+          "delayedPackets": 2035,
+          "maxNetworkResidenceMs": 15.7167
+        },
+        "sha256": "e1ff4ff5e18d7c5090d3f860c18b0b18307934d481ae817e4112f556729659e8",
+        "peak": 0.12936168909072876,
+        "measurementSeconds": 26.0,
+        "tones": [
+          {
+            "frequency": 440,
+            "channel": 0,
+            "medianAmplitude": 0.06493041063005492,
+            "weak6dBSeconds": 4.28,
+            "longest6dBSeconds": 4.28,
+            "weak30dBSeconds": 4.24,
+            "longest30dBSeconds": 4.24
+          },
+          {
+            "frequency": 550,
+            "channel": 1,
+            "medianAmplitude": 0.06264302229101174,
+            "weak6dBSeconds": 4.28,
+            "longest6dBSeconds": 4.28,
+            "weak30dBSeconds": 4.2,
+            "longest30dBSeconds": 4.18
+          },
+          {
+            "frequency": 660,
+            "channel": 0,
+            "medianAmplitude": 0.06502590457556597,
+            "weak6dBSeconds": 4.26,
+            "longest6dBSeconds": 4.26,
+            "weak30dBSeconds": 4.22,
+            "longest30dBSeconds": 4.22
+          },
+          {
+            "frequency": 770,
+            "channel": 1,
+            "medianAmplitude": 0.06364288036355,
+            "weak6dBSeconds": 4.28,
+            "longest6dBSeconds": 4.28,
+            "weak30dBSeconds": 4.22,
+            "longest30dBSeconds": 4.22
+          }
+        ],
+        "capturedSource": {
+          "sha256": "5254541969d8698dba345b634c76d5730a088518ba1fe29c4a63ed28f1c0605f",
+          "peak": 0.12276902794837952,
+          "measurementSeconds": 26.0,
+          "tones": [
+            {
+              "frequency": 440,
+              "channel": 0,
+              "medianAmplitude": 0.06346752968760705,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 550,
+              "channel": 1,
+              "medianAmplitude": 0.06347005622430243,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 660,
+              "channel": 0,
+              "medianAmplitude": 0.06347005356975745,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            },
+            {
+              "frequency": 770,
+              "channel": 1,
+              "medianAmplitude": 0.06346986834777744,
+              "weak6dBSeconds": 0.0,
+              "longest6dBSeconds": 0.0,
+              "weak30dBSeconds": 0.0,
+              "longest30dBSeconds": 0.0
+            }
+          ]
+        },
+        "segments": {
+          "baseline": {
+            "startSeconds": 2,
+            "endSeconds": 8,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760767,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06347005622430257,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975681,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06346986834777732,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12936168909072876,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06493041063005492,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06264302229101174,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06502590457556597,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06364288036355,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            }
+          },
+          "impaired": {
+            "startSeconds": 12,
+            "endSeconds": 18,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760658,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06347005622430228,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975792,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634698683477776,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12936168909072876,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06493041063005492,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.06264302229101174,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06502590457556597,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.06364288036355,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            }
+          },
+          "recovery": {
+            "startSeconds": 22,
+            "endSeconds": 28,
+            "source": {
+              "peak": 0.12276902794837952,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 0.06346752968760522,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634700562243023,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 0.06347005356975927,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 0.0634698683477776,
+                  "weak6dBSeconds": 0.0,
+                  "longest6dBSeconds": 0.0,
+                  "weak30dBSeconds": 0.0,
+                  "longest30dBSeconds": 0.0
+                }
+              ]
+            },
+            "receiver": {
+              "peak": 0.12936168909072876,
+              "measurementSeconds": 6.0,
+              "tones": [
+                {
+                  "frequency": 440,
+                  "channel": 0,
+                  "medianAmplitude": 2.3577788785692978e-08,
+                  "weak6dBSeconds": 4.28,
+                  "longest6dBSeconds": 4.28,
+                  "weak30dBSeconds": 4.24,
+                  "longest30dBSeconds": 4.24
+                },
+                {
+                  "frequency": 550,
+                  "channel": 1,
+                  "medianAmplitude": 2.0091541179833904e-08,
+                  "weak6dBSeconds": 4.28,
+                  "longest6dBSeconds": 4.28,
+                  "weak30dBSeconds": 4.2,
+                  "longest30dBSeconds": 4.18
+                },
+                {
+                  "frequency": 660,
+                  "channel": 0,
+                  "medianAmplitude": 1.4874496651269347e-08,
+                  "weak6dBSeconds": 4.26,
+                  "longest6dBSeconds": 4.26,
+                  "weak30dBSeconds": 4.22,
+                  "longest30dBSeconds": 4.22
+                },
+                {
+                  "frequency": 770,
+                  "channel": 1,
+                  "medianAmplitude": 1.309996719508765e-08,
+                  "weak6dBSeconds": 4.28,
+                  "longest6dBSeconds": 4.28,
+                  "weak30dBSeconds": 4.22,
+                  "longest30dBSeconds": 4.22
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "strictProcessStatus": "All six processes returned1 because each retained one startup ping with source-not-found; none called a full pass. Stress Opus additionally2340 source errors/overflow warnings.",
+  "limits": [
+    "Only one actual virtual stereo device, not two independent physical devices.",
+    "No WAN, actual student hardware, native Connect receiver, or acoustic latency acceptance.",
+    "20ms sink target and reported IO latency are settings/driver reports, not measured microphone-to-speaker latency.",
+    "Stress is deterministic per-packet7\u201313ms forwarding delay during10\u201320s. Different packet counts mean not identical lost/time indexes; added loss0.",
+    "Actual host load was not held constant. Reverse-order same-binary check reduces confounding but does not prove causality.",
+    "Tone analysis uses20ms windows and6/30dB thresholds, excludes first/last2s. It does not prove bit-perfect losslessness, instrument audibility or all shorter glitches.",
+    "Do not replace the product transport with this experimental AOO path; no encryption/NAT/browser compatibility acceptance here."
+  ],
+  "cleanup": {
+    "allSixScopedProcessesExited": true,
+    "normalAppMainViewAndRoomCameraScreenInputsRetained": true,
+    "productRestarted": false,
+    "productPublished": false
+  },
+  "next": "One bounded reproduction of the post-stress Opus overflow, with exact source-error/network-thread/timestamp timeline; no additional easy baseline repetitions and no arbitrary buffer inflation."
+}

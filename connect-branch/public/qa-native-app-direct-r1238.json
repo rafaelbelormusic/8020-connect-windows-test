@@ -1,0 +1,232 @@
+{
+  "revision": "r1238",
+  "checkedAt": "2026-11-03T23:29:55.419384+00:00",
+  "status": "private-direct-application-hardware-capture-tested-no-jam-acceptance",
+  "implemented": [
+    "Direct CoreAudio IOProc accepts explicitly trusted selected48kHz packed float32 devices with1–64channels; selected device name checked, no device fallback or callback format conversion",
+    "New trusted rt64-direct-async service profile reuses existing encoder/network worker with no synthetic input/audit requirement; ordinary application defaults unchanged",
+    "Explicit silent packaged async local-test profile chooses direct route; no stable application installation",
+    "Typed qaDirectInput status and actual callback block minimum/maximum retained through sanitized receipt, arbitrary metadata excluded",
+    "QA-only catalog readback verifies actual selected input period after stop; normal helper syntax gate passed",
+    "Owned Electron test window remains until all cleanup/report writing; finite phase receipts and nonzero failure exit preserve failed trials"
+  ],
+  "software": {
+    "targetedTestsPassed": 43,
+    "actualNativeHandoffProbePassed": true,
+    "nativeMappedOpusPackets": 2416,
+    "metadataFailBefore": "metadata-before-test.log DIRECT_METADATA_LOST",
+    "metadataPassAfter": "metadata-after-test.log",
+    "normalNonQaHelperSyntaxPassed": true
+  },
+  "actualMicrophone": {
+    "passed": true,
+    "runtime": {
+      "electron": "45.0.0",
+      "node": "24.22.0",
+      "arch": "arm64"
+    },
+    "device": "MacBook Pro-Mikrofon",
+    "before": {
+      "name": "MacBook Pro-Mikrofon",
+      "channels": 1,
+      "sampleRate": 48000,
+      "hardwareBufferFrames": 512
+    },
+    "after": {
+      "name": "MacBook Pro-Mikrofon",
+      "channels": 1,
+      "sampleRate": 48000,
+      "hardwareBufferFrames": 512
+    },
+    "metrics": {
+      "sendQueue": {
+        "accepted": 1093,
+        "fullDrops": 0,
+        "staleDrops": 0,
+        "sendCallsAccepted": 1093,
+        "sendCallsFailed": 0,
+        "shutdownDrops": 0,
+        "capacity": 4,
+        "maximumQueuedAgeUs": 5000
+      },
+      "localPcm": null,
+      "localDelivery": null,
+      "controlAckDrops": 0,
+      "captureProfile": {
+        "minimumBlockFrames": 64,
+        "maximumBlockFrames": 64,
+        "directInput": true,
+        "inputFrames": 64,
+        "ownedThread": true,
+        "realtime": false,
+        "injectedMusic": false
+      },
+      "writerPolicy": null,
+      "captureChildClosed": true,
+      "cancelledSession": true,
+      "acceptedSourceFrames": 131264,
+      "encodedPackets": 1093,
+      "missingBlocks": 0,
+      "missingSourceFrames": 0,
+      "monoPackets": 1093,
+      "stereoPackets": 0
+    },
+    "normalSourceStop": true,
+    "normalUtilityExit": true,
+    "windowsOpened": 0,
+    "scope": "Actual named hardware microphone, actual64-frame callback blocks, mono native encoder and real Electron production utility/owner. No signal substitution, peer/output/audio archive; aggregate counts only. No network-delivery, quality or latency acceptance."
+  },
+  "actualVirtualDeviceMedia": {
+    "originalOverallGatePassed": false,
+    "failedGate": "qaDirectInput was omitted by the C++ ready-metadata whitelist; never retrospectively relabel original gate as passed",
+    "mediaAndRecordingStagesProven": true,
+    "twoRecordings": [
+      {
+        "decodedDuration": 8.04,
+        "channels": 2,
+        "rms": 0.035223969167882736,
+        "differenceRms": 0.04985066497385916,
+        "savedFileBytes": 199320
+      },
+      {
+        "decodedDuration": 8.04,
+        "channels": 2,
+        "rms": 0.035095050399356884,
+        "differenceRms": 0.04962489060070302,
+        "savedFileBytes": 199320
+      }
+    ],
+    "rtpReceivers": [
+      {
+        "packets": 3359,
+        "errors": 0,
+        "exit": {
+          "code": 0,
+          "signal": null
+        }
+      },
+      {
+        "packets": 3221,
+        "errors": 0,
+        "exit": {
+          "code": 0,
+          "signal": null
+        }
+      }
+    ],
+    "sourceMetrics": [
+      {
+        "sendQueue": {
+          "accepted": 3371,
+          "fullDrops": 3,
+          "staleDrops": 0,
+          "sendCallsAccepted": 3370,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 1,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "localPcm": {
+          "deliveredBlocks": 6321,
+          "droppedBlocks": 6,
+          "droppedFrames": 384,
+          "enqueuedBlocks": 6321,
+          "failed": false,
+          "pendingBlocks": 0
+        },
+        "localDelivery": {
+          "deliveryDroppedBlocks": 0,
+          "deliveryDroppedFrames": 0
+        },
+        "controlAckDrops": 0,
+        "captureProfile": {
+          "directInput": null,
+          "inputFrames": 64,
+          "ownedThread": true,
+          "realtime": false,
+          "injectedMusic": false
+        },
+        "writerPolicy": null,
+        "captureChildClosed": true,
+        "cancelledSession": true,
+        "acceptedSourceFrames": 404928,
+        "encodedPackets": 3374,
+        "missingBlocks": 0,
+        "missingSourceFrames": 0,
+        "monoPackets": 0,
+        "stereoPackets": 3374
+      },
+      {
+        "sendQueue": {
+          "accepted": 3245,
+          "fullDrops": 9,
+          "staleDrops": 15,
+          "sendCallsAccepted": 3229,
+          "sendCallsFailed": 0,
+          "shutdownDrops": 1,
+          "capacity": 4,
+          "maximumQueuedAgeUs": 5000
+        },
+        "localPcm": {
+          "deliveredBlocks": 6091,
+          "droppedBlocks": 11,
+          "droppedFrames": 704,
+          "enqueuedBlocks": 6091,
+          "failed": false,
+          "pendingBlocks": 0
+        },
+        "localDelivery": {
+          "deliveryDroppedBlocks": 2,
+          "deliveryDroppedFrames": 128
+        },
+        "controlAckDrops": 0,
+        "captureProfile": {
+          "directInput": null,
+          "inputFrames": 64,
+          "ownedThread": true,
+          "realtime": false,
+          "injectedMusic": false
+        },
+        "writerPolicy": null,
+        "captureChildClosed": true,
+        "cancelledSession": true,
+        "acceptedSourceFrames": 390528,
+        "encodedPackets": 3254,
+        "missingBlocks": 0,
+        "missingSourceFrames": 0,
+        "monoPackets": 0,
+        "stereoPackets": 3254
+      }
+    ],
+    "producerQuantum": {
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "normalStop": true,
+      "restored": true
+    },
+    "hardwareBefore": {
+      "hardwareBufferFrames": 512,
+      "inputBufferFrames": 512,
+      "outputBufferFrames": 512,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    },
+    "hardwareAfter": {
+      "hardwareBufferFrames": 512,
+      "inputBufferFrames": 512,
+      "outputBufferFrames": 512,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    },
+    "scope": "Independent distinct AC tones written into actual BlackHole64 device, real driver/capture/utility/local PCM/meter/recording/RTP. No helper substitution, physical speakers, WAN or measured latency. Existing media reused after metadata correction."
+  },
+  "limits": [
+    "Only named MacBook microphone and virtual BlackHole64 directly exercised; other hardware formats/drivers remain open",
+    "No full normal app room/modes/rights/recording history/network/jam/long-session acceptance",
+    "Virtual media residuals remain in exact sourceMetrics. PCM-fork/queue counts are not proof of heard recording dropouts",
+    "Ordinary installed stable application0.2.5 unchanged; all native candidates private"
+  ],
+  "next": "Exercise this same direct async application service across existing authenticated WAN and native receiver/recording path with qualified source clocks; measure end-to-end stage/quality before normal app adoption. Keep Opus without RED; do not repeat unchanged metadata or local waveform tests."
+}

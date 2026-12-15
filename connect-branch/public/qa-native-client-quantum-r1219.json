@@ -1,0 +1,224 @@
+{
+  "revision": "r1219",
+  "date": "2026-11-03",
+  "stage": "Private helper and QA changes only; not installed or shipped as product",
+  "result": "64/128-frame callbacks verified in the actual direct capture helper; local capture ring drops prevent acceptance",
+  "accepted": false,
+  "decision": "Keep production unchanged. Optimize native capture ring consumption/writer handoff before retesting lower-quantum music latency. No larger waiting buffer proposed as latency fix.",
+  "silentClientProbes": [
+    {
+      "requested": 64,
+      "setReadback": 64,
+      "runningReadback": 64,
+      "callbacks": 1895,
+      "minFrames": 64,
+      "maxFrames": 64,
+      "restored": true,
+      "original": 512,
+      "final": 512,
+      "passed": true
+    },
+    {
+      "requested": 128,
+      "setReadback": 128,
+      "runningReadback": 128,
+      "callbacks": 770,
+      "minFrames": 128,
+      "maxFrames": 128,
+      "restored": true,
+      "original": 512,
+      "final": 512,
+      "passed": true
+    }
+  ],
+  "trials": [
+    {
+      "runId": "eddef75b-693c-44a0-97fb-cf84d6572aa2",
+      "requestedQuantum": 64,
+      "actualQuantumVerified": true,
+      "rawIdentityGatePassed": false,
+      "continuityAccepted": false,
+      "rows": [
+        {
+          "channel": "stereo:0",
+          "continuityPassed": false,
+          "receivedFrames": 6912,
+          "actualPacketFrameSizes": [
+            64
+          ],
+          "exactMatchedFrames": 6848,
+          "invalidSamplesAfterFirstMarker": 126,
+          "warmupFrames": 0,
+          "droppedBlocks": 15,
+          "missingBlocks": 15,
+          "markerFrameGaps": 960
+        },
+        {
+          "channel": 63,
+          "continuityPassed": false,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            64
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 36,
+          "missingBlocks": 36,
+          "markerFrameGaps": 2304
+        },
+        {
+          "channel": "stereo:62",
+          "continuityPassed": false,
+          "receivedFrames": 704,
+          "actualPacketFrameSizes": [
+            64
+          ],
+          "exactMatchedFrames": 640,
+          "invalidSamplesAfterFirstMarker": 126,
+          "warmupFrames": 0,
+          "droppedBlocks": 0,
+          "missingBlocks": 0,
+          "markerFrameGaps": 0
+        }
+      ],
+      "producerFrames": 512,
+      "producerSettingsUnchanged": true,
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:00:26.118Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 111.54,
+        "loadPerCPU": 11.154,
+        "swapBytes": 26660632002.56,
+        "cameraResidentBytes": 6389760
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:00:37.857Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 119.08,
+        "loadPerCPU": 11.908,
+        "swapBytes": 25650266112,
+        "cameraResidentBytes": 6455296
+      }
+    },
+    {
+      "runId": "a57a22d8-f68e-4084-a43a-5a4c8c5d7ec3",
+      "requestedQuantum": 128,
+      "actualQuantumVerified": true,
+      "rawIdentityGatePassed": true,
+      "continuityAccepted": false,
+      "rows": [
+        {
+          "channel": "stereo:0",
+          "continuityPassed": false,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            128
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 321,
+          "missingBlocks": 321,
+          "markerFrameGaps": 41088
+        },
+        {
+          "channel": 63,
+          "continuityPassed": false,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            128
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 8,
+          "missingBlocks": 8,
+          "markerFrameGaps": 1024
+        },
+        {
+          "channel": "stereo:62",
+          "continuityPassed": false,
+          "receivedFrames": 12288,
+          "actualPacketFrameSizes": [
+            128
+          ],
+          "exactMatchedFrames": 12288,
+          "invalidSamplesAfterFirstMarker": 0,
+          "warmupFrames": 0,
+          "droppedBlocks": 235,
+          "missingBlocks": 235,
+          "markerFrameGaps": 30080
+        }
+      ],
+      "producerFrames": 512,
+      "producerSettingsUnchanged": true,
+      "hostBefore": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:02:36.652Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 124.53,
+        "loadPerCPU": 12.453,
+        "swapBytes": 27254912450.56,
+        "cameraResidentBytes": 5947392
+      },
+      "hostAfter": {
+        "platform": "darwin",
+        "at": "2026-11-03T18:02:58.601Z",
+        "memoryBytes": 17179869184,
+        "cpuCount": 10,
+        "pressure": 2,
+        "load1": 123.17,
+        "loadPerCPU": 12.317,
+        "swapBytes": 27301647482.88,
+        "cameraResidentBytes": 5947392
+      }
+    }
+  ],
+  "attribution": {
+    "confirmed": "Native droppedBlocks counter increments in NAPushStamped when its 16-slot capture ring is full. This trial has no network; these drops predate transmission.",
+    "unproven": "Relative contributions of writer scheduling, pipe backpressure and consumer pauses; reasons for the additional invalid marker samples in 64-frame run. Producer still uses 512-frame callbacks, so this is not a complete low-latency pipeline."
+  },
+  "excludedTrials": [
+    {
+      "runId": "cc2560c1-b88f-4aa4-8b9d-2565930b8780",
+      "reason": "Direct QA entered legacy AudioUnit tuning branch; no captured blocks. Guard corrected, original receipt preserved."
+    },
+    {
+      "runId": "20e39240-f144-403b-bab6-a222fa1da3bb",
+      "reason": "Device enumeration exceeded 4s before media. Explicit QA-only 12s enumeration deadline used on subsequent trial; production timeout unchanged."
+    }
+  ],
+  "scoringCorrection": "128-frame raw receipt passed sample identity despite gaps. Continuity acceptance is false; future quantum trials require continuity as well as actual callback-size proof. Existing raw evidence retained; no recapture to change the score.",
+  "tests": {
+    "focusedTestsPassed": 2,
+    "nonQaSyntaxPassed": true,
+    "qaHelperBuiltAndSigned": true
+  },
+  "restoration": {
+    "readOnlyCheckAfterTrials": true,
+    "hardwareBufferFrames": 512,
+    "inputBufferFrames": 512,
+    "outputBufferFrames": 512,
+    "sampleRate": 48000,
+    "running": false
+  },
+  "limits": [
+    "No audio end-to-end latency or acoustic measurement",
+    "No WAN/piano listening acceptance",
+    "No causal 64-vs-128 quality ranking: unequal gaps, durations and host conditions",
+    "Original Electron host reload, physical mobile devices and native utility production acceptance remain open"
+  ],
+  "followupR1222": {
+    "url": "https://connect.8020musicschool.com/qa-native-encoder-r1222.json",
+    "correction": "Local ring losses measured with JS diagnostic PCM consumer do not establish the same bottleneck in native C++ encoding. Actual native encoder had0 missing blocks in both64/128 trials, but large source-clock residuals prevent timing acceptance."
+  }
+}

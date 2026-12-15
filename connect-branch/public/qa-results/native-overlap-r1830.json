@@ -1,0 +1,663 @@
+{
+  "at": "2026-11-06T04:17:57.576509+00:00",
+  "status": "private-candidate-overlap-verified-not-shipped",
+  "rootCause": "A retired native receive stream returns false during a valid output selection. This obsolete result was treated as failed hardware and rolled the channel choice back. Now ignore only receipts from closed/replaced/removed source; retain real current failures/rejections.",
+  "before": {
+    "id": "8e3b175d-fafd-498b-8b7c-97fee28013a3",
+    "failure": "OVERLAP_FINAL_STATE_FAILED:mode:speech",
+    "phases": [
+      {
+        "kind": "mode",
+        "value": "speech",
+        "selection": "stereo:12",
+        "nativeExpected": false,
+        "intents": [
+          {
+            "at": 1793938209080,
+            "kind": "mode",
+            "value": "speech",
+            "disabledAfter": true
+          },
+          {
+            "at": 1793938209081,
+            "selection": "stereo:12",
+            "disabledAfter": true
+          }
+        ],
+        "intentDeltaMs": 1,
+        "state": {
+          "hostMode": "speech",
+          "guestMode": "speech",
+          "hostPriority": true,
+          "guestPriority": true,
+          "browserOutput": {
+            "route": "context",
+            "baseLatency": 0.0026666666666666666,
+            "outputLatency": 0.005
+          },
+          "native": null,
+          "recording": true,
+          "selectedChannel": "stereo:14"
+        },
+        "primary": {
+          "values": 19200,
+          "rms": 0.050250762814014506,
+          "peak": 0.147216796875
+        },
+        "alternate": {
+          "values": 19200,
+          "rms": 0,
+          "peak": 0
+        },
+        "settledAfterMs": 14130,
+        "atSeconds": 14.508,
+        "passed": false
+      }
+    ]
+  },
+  "successfulCalls": [
+    {
+      "id": "2c80badf-c2d6-4ff6-97b7-39949a729bb5",
+      "isolatedObserverAtNativeOpen": false,
+      "phases": [
+        {
+          "label": "mode:speech",
+          "kind": "mode",
+          "value": "speech",
+          "selection": "stereo:12",
+          "intentDeltaMs": 1,
+          "controlSettledAfterMs": 961,
+          "output": {
+            "values": 115584,
+            "rms": 0.040560956169058776,
+            "peak": 0.190338134765625
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 3.137,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "mode:opus",
+          "kind": "mode",
+          "value": "opus",
+          "selection": "stereo:14",
+          "intentDeltaMs": 3,
+          "controlSettledAfterMs": 2887,
+          "output": {
+            "values": 115200,
+            "rms": 0.04057357090789571,
+            "peak": 0.195063978433609
+          },
+          "otherOutput": {
+            "values": 115200,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 7.855,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 192,
+            "requestedFrames": 64,
+            "runningBeforeOpen": true
+          }
+        },
+        {
+          "label": "mode:lossless",
+          "kind": "mode",
+          "value": "lossless",
+          "selection": "stereo:12",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 486,
+          "output": {
+            "values": 115200,
+            "rms": 0.04232100316297105,
+            "peak": 0.19515275955200195
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 10.184,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "mode:opus",
+          "kind": "mode",
+          "value": "opus",
+          "selection": "stereo:14",
+          "intentDeltaMs": 1,
+          "controlSettledAfterMs": 3011,
+          "output": {
+            "values": 115584,
+            "rms": 0.03962577465882938,
+            "peak": 0.2521849274635315
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 15.02,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 192,
+            "requestedFrames": 64,
+            "runningBeforeOpen": true
+          }
+        },
+        {
+          "label": "priority:False",
+          "kind": "priority",
+          "value": false,
+          "selection": "stereo:12",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 504,
+          "output": {
+            "values": 115584,
+            "rms": 0.04555072673481237,
+            "peak": 0.193206787109375
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 17.371,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "priority:True",
+          "kind": "priority",
+          "value": true,
+          "selection": "stereo:14",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 2462,
+          "output": {
+            "values": 115584,
+            "rms": 0.0420993194930123,
+            "peak": 0.1839187741279602
+          },
+          "otherOutput": {
+            "values": 115968,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 21.662,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 192,
+            "requestedFrames": 64,
+            "runningBeforeOpen": true
+          }
+        }
+      ],
+      "recording": {
+        "url": "/qa-native-overlap-r1830-0.mp4",
+        "bytes": 575637,
+        "sha256": "6dc0ef16b42905ad1fdc73a0cfde02e72358dfdb1a11be5b5f78da8e65ff052c",
+        "audio": {
+          "duration": 29.439666666666668,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04237116453579284,
+          "peak": 0.2525331974029541
+        }
+      },
+      "normalReceiverCloses": 4,
+      "receiverCallbacks": [
+        {
+          "minimumCallbackFrames": 192,
+          "maximumCallbackFrames": 192,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 192,
+          "maximumCallbackFrames": 192,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 192,
+          "maximumCallbackFrames": 192,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 64,
+          "maximumCallbackFrames": 64,
+          "callbackBudgetOverruns": 0
+        }
+      ],
+      "hardwareRestored": true
+    },
+    {
+      "id": "ddaf4a74-9498-4d51-89b8-210743cc0cde",
+      "isolatedObserverAtNativeOpen": true,
+      "phases": [
+        {
+          "label": "mode:speech",
+          "kind": "mode",
+          "value": "speech",
+          "selection": "stereo:12",
+          "intentDeltaMs": 2,
+          "controlSettledAfterMs": 950,
+          "output": {
+            "values": 115584,
+            "rms": 0.04773890561319841,
+            "peak": 0.2080078125
+          },
+          "otherOutput": {
+            "values": 115200,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 3.09,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "mode:opus",
+          "kind": "mode",
+          "value": "opus",
+          "selection": "stereo:14",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 3754,
+          "output": {
+            "values": 115200,
+            "rms": 0.043123217903896595,
+            "peak": 0.24373900890350342
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 9.105,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          }
+        },
+        {
+          "label": "mode:lossless",
+          "kind": "mode",
+          "value": "lossless",
+          "selection": "stereo:12",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 485,
+          "output": {
+            "values": 117120,
+            "rms": 0.04717595727375145,
+            "peak": 0.20365802943706512
+          },
+          "otherOutput": {
+            "values": 116736,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 11.436,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "mode:opus",
+          "kind": "mode",
+          "value": "opus",
+          "selection": "stereo:14",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 3747,
+          "output": {
+            "values": 115584,
+            "rms": 0.043839038918631286,
+            "peak": 0.24205589294433594
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 17.368,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          }
+        },
+        {
+          "label": "priority:False",
+          "kind": "priority",
+          "value": false,
+          "selection": "stereo:12",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 526,
+          "output": {
+            "values": 115584,
+            "rms": 0.0456989973025854,
+            "peak": 0.212371826171875
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 19.72,
+          "nativeOutput": false,
+          "nativeHardware": null
+        },
+        {
+          "label": "priority:True",
+          "kind": "priority",
+          "value": true,
+          "selection": "stereo:14",
+          "intentDeltaMs": 0,
+          "controlSettledAfterMs": 4362,
+          "output": {
+            "values": 115584,
+            "rms": 0.03820144595284469,
+            "peak": 0.199524387717247
+          },
+          "otherOutput": {
+            "values": 115584,
+            "rms": 0,
+            "peak": 0
+          },
+          "recordingContinued": true,
+          "atSeconds": 26.259,
+          "nativeOutput": true,
+          "nativeHardware": {
+            "originalFrames": 192,
+            "activeFrames": 64,
+            "requestedFrames": 64,
+            "runningBeforeOpen": false
+          }
+        }
+      ],
+      "recording": {
+        "url": "/qa-native-overlap-r1830-1.mp4",
+        "bytes": 657867,
+        "sha256": "4478aa6f977492c39f3f885e9ccc6d4169729ded9681d574da7c9b1fd166696c",
+        "audio": {
+          "duration": 33.919666666666664,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04168584909687823,
+          "peak": 0.24378181993961334
+        }
+      },
+      "normalReceiverCloses": 4,
+      "receiverCallbacks": [
+        {
+          "minimumCallbackFrames": 64,
+          "maximumCallbackFrames": 64,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 64,
+          "maximumCallbackFrames": 64,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 64,
+          "maximumCallbackFrames": 64,
+          "callbackBudgetOverruns": 0
+        },
+        {
+          "minimumCallbackFrames": 64,
+          "maximumCallbackFrames": 64,
+          "callbackBudgetOverruns": 0
+        }
+      ],
+      "hardwareRestored": true
+    }
+  ],
+  "regressionTests": 53,
+  "productionScope": {
+    "privateOnly": true,
+    "liveAppHasNativeReceivePlaybackBranch": false,
+    "liveAppBeforeSHA": "4f0648511196f6e6c623fe81d63705510e2d303f7b8ec770985d6b2b5a2d4685",
+    "conclusion": "Fix belongs to the private native candidate; publishing the whole local app.js would ship unrelated experiments. Only QA report/media may be published for this unit.",
+    "liveAppAfterSHA": "4f0648511196f6e6c623fe81d63705510e2d303f7b8ec770985d6b2b5a2d4685"
+  },
+  "scope": "Same Mac, signed source app, own Device10 piano and independent Device09 stereo13-14 and15-16 captures. Each pair dispatches two visible enabled controls in separate windows within250ms. Continuous external observer may hold shared192; isolated variant pauses only external observers before native open. App recording never paused. No acoustic/remote latency, zero-transient-gap or long-session/stress proof.",
+  "localRecordingValidation": {
+    "passed": true,
+    "players": [
+      {
+        "duration": 29.4205,
+        "advancedTo": 0.330316,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 575637,
+        "phases": [
+          {
+            "label": "mode:speech",
+            "from": 2.587,
+            "to": 2.987,
+            "rms": 0.03857467604373746
+          },
+          {
+            "label": "mode:opus",
+            "from": 7.305,
+            "to": 7.705,
+            "rms": 0.04568314697169815
+          },
+          {
+            "label": "mode:lossless",
+            "from": 9.633979166666666,
+            "to": 10.033979166666667,
+            "rms": 0.04551290587074329
+          },
+          {
+            "label": "mode:opus",
+            "from": 14.47,
+            "to": 14.87,
+            "rms": 0.029153959150472433
+          },
+          {
+            "label": "priority:False",
+            "from": 16.821,
+            "to": 17.221,
+            "rms": 0.04045630453443579
+          },
+          {
+            "label": "priority:True",
+            "from": 21.112,
+            "to": 21.512,
+            "rms": 0.044170151047976634
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 29.439666666666668,
+          "rms": 0.04237116453579284,
+          "peak": 0.2525331974029541
+        }
+      },
+      {
+        "duration": 33.897583,
+        "advancedTo": 0.3102,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 657867,
+        "phases": [
+          {
+            "label": "mode:speech",
+            "from": 2.54,
+            "to": 2.94,
+            "rms": 0.048581785727844426
+          },
+          {
+            "label": "mode:opus",
+            "from": 8.555,
+            "to": 8.955,
+            "rms": 0.05049144650865268
+          },
+          {
+            "label": "mode:lossless",
+            "from": 10.886,
+            "to": 11.286,
+            "rms": 0.04530983190639982
+          },
+          {
+            "label": "mode:opus",
+            "from": 16.818,
+            "to": 17.218,
+            "rms": 0.03907706001915309
+          },
+          {
+            "label": "priority:False",
+            "from": 19.17,
+            "to": 19.57,
+            "rms": 0.03867747945225135
+          },
+          {
+            "label": "priority:True",
+            "from": 25.709,
+            "to": 26.109,
+            "rms": 0.04135317722723016
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.919666666666664,
+          "rms": 0.04168584909687823,
+          "peak": 0.24378181993961334
+        }
+      }
+    ],
+    "scope": "Actual published HTML video players advanced and were paused/reset, stereo audio decoded. Both webContents and media elements muted; not physical-speaker or app download-button acceptance."
+  },
+  "publishedRecordingValidation": {
+    "passed": true,
+    "players": [
+      {
+        "duration": 29.4205,
+        "advancedTo": 0.341565,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 575637,
+        "phases": [
+          {
+            "label": "mode:speech",
+            "from": 2.587,
+            "to": 2.987,
+            "rms": 0.03857467604373746
+          },
+          {
+            "label": "mode:opus",
+            "from": 7.305,
+            "to": 7.705,
+            "rms": 0.04568314697169815
+          },
+          {
+            "label": "mode:lossless",
+            "from": 9.633979166666666,
+            "to": 10.033979166666667,
+            "rms": 0.04551290587074329
+          },
+          {
+            "label": "mode:opus",
+            "from": 14.47,
+            "to": 14.87,
+            "rms": 0.029153959150472433
+          },
+          {
+            "label": "priority:False",
+            "from": 16.821,
+            "to": 17.221,
+            "rms": 0.04045630453443579
+          },
+          {
+            "label": "priority:True",
+            "from": 21.112,
+            "to": 21.512,
+            "rms": 0.044170151047976634
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 29.439666666666668,
+          "rms": 0.04237116453579284,
+          "peak": 0.2525331974029541
+        }
+      },
+      {
+        "duration": 33.897583,
+        "advancedTo": 0.340585,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 657867,
+        "phases": [
+          {
+            "label": "mode:speech",
+            "from": 2.54,
+            "to": 2.94,
+            "rms": 0.048581785727844426
+          },
+          {
+            "label": "mode:opus",
+            "from": 8.555,
+            "to": 8.955,
+            "rms": 0.05049144650865268
+          },
+          {
+            "label": "mode:lossless",
+            "from": 10.886,
+            "to": 11.286,
+            "rms": 0.04530983190639982
+          },
+          {
+            "label": "mode:opus",
+            "from": 16.818,
+            "to": 17.218,
+            "rms": 0.03907706001915309
+          },
+          {
+            "label": "priority:False",
+            "from": 19.17,
+            "to": 19.57,
+            "rms": 0.03867747945225135
+          },
+          {
+            "label": "priority:True",
+            "from": 25.709,
+            "to": 26.109,
+            "rms": 0.04135317722723016
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.919666666666664,
+          "rms": 0.04168584909687823,
+          "peak": 0.24378181993961334
+        }
+      }
+    ],
+    "scope": "Actual published HTML video players advanced and were paused/reset, stereo audio decoded. Both webContents and media elements muted; not physical-speaker or app download-button acceptance."
+  }
+}

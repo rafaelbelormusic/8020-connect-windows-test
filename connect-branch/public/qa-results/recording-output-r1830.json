@@ -1,0 +1,434 @@
+{
+  "published": true,
+  "scope": "Only owned output-transition tracking/resume plus bounded3000ms same-context recording repair tolerance; existing context replacement/closed/source failure handling retained. No native transport,mirror,codec,or quality experiment.",
+  "files": [
+    {
+      "name": "app.js",
+      "beforeSha256": "407bed172a8c6c39ea13fd6a0452abf2d60f901a66df14dfd33ea66d13a4c5fa",
+      "afterSha256": "4f0648511196f6e6c623fe81d63705510e2d303f7b8ec770985d6b2b5a2d4685"
+    },
+    {
+      "name": "audio-session.js",
+      "beforeSha256": "7e11f31f5372e9526ee8a56b183a31b626ba941dcda52d5201acec1cc77e024c",
+      "afterSha256": "9a556787c9da1eb23142999c8275a50f8317e9e12b4b04630bbeee64fbc656c9"
+    },
+    {
+      "name": "session-recorder.js",
+      "beforeSha256": "60f4190596b9011729f7959c1432ca517b51eab152b761ce9382970d96a2d86d",
+      "afterSha256": "25852b6f7653735b09a1a6a31702f3ec808929e2326f73f296fece1be5dc3b15"
+    }
+  ],
+  "rollback": "/opt/8020-connect/qa-rollbacks/r1830-recording-output",
+  "isolatedUnitTestsPassed": 91,
+  "realRoomHandoffCalls": [
+    {
+      "case": 0,
+      "id": "d436989c-d4ee-4011-9326-55fd1f1f62af",
+      "handoffs": [
+        {
+          "phase": 0,
+          "selection": "stereo:12",
+          "nativeExpected": false,
+          "state": {
+            "sinkType": "device",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": false,
+              "firstFrame": 403648
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 404224
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0.05664194924932275,
+            "peak": 0.20542697608470917
+          },
+          "passed": true
+        },
+        {
+          "phase": 1,
+          "selection": "stereo:14",
+          "nativeExpected": true,
+          "state": {
+            "sinkType": "none",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": true,
+              "firstFrame": 418752
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 404224
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0.035922808394328945,
+            "peak": 0.10751421749591827
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "passed": true
+        },
+        {
+          "phase": 2,
+          "selection": "stereo:12",
+          "nativeExpected": false,
+          "state": {
+            "sinkType": "device",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": false,
+              "firstFrame": 433472
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 404224
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0.05440469651979438,
+            "peak": 0.14397838711738586
+          },
+          "passed": true
+        },
+        {
+          "phase": 3,
+          "selection": "stereo:14",
+          "nativeExpected": true,
+          "state": {
+            "sinkType": "none",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": true,
+              "firstFrame": 448448
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 451520
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0.04004620617233785,
+            "peak": 0.18023505806922913
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "passed": true
+        }
+      ],
+      "recordingAudio": {
+        "duration": 9.173,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04209537175002277,
+        "peak": 0.2504395842552185
+      },
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "download": "https://connect.8020musicschool.com/qa-recording-output-r1830-0.mp4",
+      "sha256": "41e3e3963b069cf9a541fd0ba9b7eaedfcc9b2020135ee0a174d6e161bbcc744",
+      "hardwareRestored": true
+    },
+    {
+      "case": 1,
+      "id": "7a74cd23-7b42-4e45-9978-cac21c79537b",
+      "handoffs": [
+        {
+          "phase": 0,
+          "selection": "stereo:12",
+          "nativeExpected": false,
+          "state": {
+            "sinkType": "device",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": false,
+              "firstFrame": 422720
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 405056
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0.04996983577258639,
+            "peak": 0.18039025366306305
+          },
+          "passed": true
+        },
+        {
+          "phase": 1,
+          "selection": "stereo:14",
+          "nativeExpected": true,
+          "state": {
+            "sinkType": "none",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": true,
+              "firstFrame": 438016
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 405056
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0.015643100088183984,
+            "peak": 0.05213391035795212
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "passed": true
+        },
+        {
+          "phase": 2,
+          "selection": "stereo:12",
+          "nativeExpected": false,
+          "state": {
+            "sinkType": "device",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": false,
+              "firstFrame": 453056
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 453184
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0.04715114523263797,
+            "peak": 0.1386910378932953
+          },
+          "passed": true
+        },
+        {
+          "phase": 3,
+          "selection": "stereo:14",
+          "nativeExpected": true,
+          "state": {
+            "sinkType": "none",
+            "ack": {
+              "gain": 1,
+              "muted": false,
+              "outputEnabled": true,
+              "firstFrame": 468160
+            },
+            "callbacks": {
+              "currentFrames": 64,
+              "minimumFrames": 64,
+              "maximumFrames": 64,
+              "budgetOverruns": 0,
+              "renderedFrames": 453184
+            },
+            "recording": true
+          },
+          "primary": {
+            "values": 19200,
+            "rms": 0.04836615776407388,
+            "peak": 0.18280941247940063
+          },
+          "alternate": {
+            "values": 19200,
+            "rms": 0,
+            "peak": 0
+          },
+          "passed": true
+        }
+      ],
+      "recordingAudio": {
+        "duration": 9.087666666666667,
+        "channels": 2,
+        "sampleRate": 48000,
+        "rms": 0.04301742306550783,
+        "peak": 0.24041908979415894
+      },
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "download": "https://connect.8020musicschool.com/qa-recording-output-r1830-1.mp4",
+      "sha256": "e725e10a8c5870254179c047a1271dcb44d57c25b1061d3db092311890024de1",
+      "hardwareRestored": true
+    }
+  ],
+  "liveBrowserInterruptionProof": {
+    "passed": true,
+    "before": {
+      "deviceUid": "RafaVirtualAudioDevice09",
+      "hardwareBufferFrames": 192,
+      "inputBufferFrames": 192,
+      "outputBufferFrames": 192,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    },
+    "cases": [
+      {
+        "variant": "candidate",
+        "transitions": [
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          }
+        ],
+        "states": [
+          {
+            "state": "recording",
+            "message": "Aufnahme l\u00e4uft \u00b7 WebM mit komprimiertem Ton."
+          }
+        ],
+        "media": {
+          "bytes": 90806,
+          "duration": 3.54,
+          "rms": 0.03532442993880636
+        },
+        "scope": "Actual Chromium and MediaRecorder; same selected own virtual output. Four controlled120ms AudioContext suspensions injected inside the selected sink operation. Not a real hardware-disconnect test."
+      },
+      {
+        "variant": "candidate",
+        "transitions": [
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          },
+          {
+            "active": true,
+            "context": "running"
+          }
+        ],
+        "states": [
+          {
+            "state": "recording",
+            "message": "Aufnahme l\u00e4uft \u00b7 WebM mit komprimiertem Ton."
+          }
+        ],
+        "media": {
+          "bytes": 90806,
+          "duration": 3.54,
+          "rms": 0.03532442993880636
+        },
+        "scope": "Actual Chromium and MediaRecorder; same selected own virtual output. Four controlled120ms AudioContext suspensions injected inside the selected sink operation. Not a real hardware-disconnect test."
+      }
+    ],
+    "after": {
+      "deviceUid": "RafaVirtualAudioDevice09",
+      "hardwareBufferFrames": 192,
+      "inputBufferFrames": 192,
+      "outputBufferFrames": 192,
+      "readOnly": true,
+      "running": false,
+      "sampleRate": 48000
+    }
+  },
+  "appReopen": {
+    "reopened": true,
+    "mainPid": 73329,
+    "oneMainInstance": true,
+    "uiConfirmed": {
+      "permissionCount": 4,
+      "permissionTotal": 4,
+      "savedRooms": 4,
+      "input": "Virtual 1+2 - 8020 Music School (Virtual)",
+      "output": "MacBook Pro-Lautsprecher (Built-in)",
+      "camera": "Rafa Virtual Cam 2"
+    },
+    "scope": "Native UI readback after ordinary quit/reopen; installed-app recording not exercised in this check."
+  },
+  "limits": [
+    "Two room calls use private native path; release itself contains no native path changes.",
+    "Live browser checks inject120ms same-context suspension inside an owned sink operation; not physical disconnect, Safari/iOS or long-call proof.",
+    "Actual installed app UI reopened and state preserved; this check did not record a new installed-app call.",
+    "Closed/replaced contexts and unowned interruptions still stop; known owned repair grace is bounded3000ms."
+  ]
+}

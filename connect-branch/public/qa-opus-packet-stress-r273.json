@@ -1,0 +1,860 @@
+{
+  "revision": "r273",
+  "checkedAtUtc": "2026-10-30T11:25:13.009448+00:00",
+  "stage": "Complete source-referenced music/network QA comparison; no normal-app audio change",
+  "originalPupilToMacDropoutsResolved": false,
+  "normalAppAudioChanged": false,
+  "scope": "Actual Chrome156 sender, two changing synthetic musical signals through actual BlackHole2ch/16ch inputs, recorded processed send tracks -> own school TURN -> native M157 CoreAudio BlackHole64ch output, independently captured. Same Mac, no physical instrument, speaker, original Windows-Firefox/Android receive acceptance, lossless fidelity or acoustic latency proof.",
+  "design": "default20 versus requested10ms; fast-accelerate off in both",
+  "phases": "warmup30s/baseline45s/+30ms45s/+/-10ms jitter45s/1percent UDP loss45s/recovery45s",
+  "trials": {
+    "20": {
+      "privateTrial": "trial11-packet-default",
+      "packetTimeMsObserved": 20.0,
+      "nativeBinarySha256": "adc27edcd4955a4b497526e238d817594c965a8ee22a823e5a0cf3c59efea15b",
+      "fastAccelerate": false,
+      "captureRingSlots": 16,
+      "fullStressSequenceCompleted": true,
+      "scoredPhasesAndTransitionsComplete": true,
+      "totalIndependentCaptureMissingFrames": 13312,
+      "captureGapsOutsideScoredWindowsOnly": true,
+      "normalNativeProcessExit": true,
+      "ownRoomEnded": true,
+      "ownProxyClosed": true,
+      "traffic": {
+        "scope": "Both music streams aggregated, measured between actual baseline and recovery boundaries; includes header-candidate packet bytes, excludes outer TURN/UDP/IP",
+        "seconds": 179.993,
+        "packetsPerSecond": 108.04309056463308,
+        "rtpKbitPerSecond": 172.4980415905063
+      },
+      "phases": [
+        {
+          "phase": "baseline",
+          "seconds": 39.0,
+          "receiverBufferMs": 124.71762542684529,
+          "nativeCounters": {
+            "packetsReceived": 3833,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3651840,
+            "concealedSamples": 0,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 455808.0,
+            "jitterBufferEmittedCount": 3654720,
+            "insertedSamplesForDeceleration": 661,
+            "removedSamplesForAcceleration": 3045
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9341667761589155,
+              "globalEnergyDeficit6dBSeconds": 0.38,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.933233386366461,
+              "globalEnergyDeficit6dBSeconds": 0.36,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9765869894624104,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.04
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.975763472647231,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.06
+            }
+          ]
+        },
+        {
+          "phase": "delay",
+          "seconds": 39.0,
+          "receiverBufferMs": 153.26081258191346,
+          "nativeCounters": {
+            "packetsReceived": 3846,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3665280,
+            "concealedSamples": 23824,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 561302.3999999999,
+            "jitterBufferEmittedCount": 3662400,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 21915
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.5329336607595154,
+              "globalEnergyDeficit6dBSeconds": 4.54,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.4
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.5336922776667896,
+              "globalEnergyDeficit6dBSeconds": 4.32,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.42000000000000004
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.3197628265484981,
+              "globalEnergyDeficit6dBSeconds": 6.140000000000001,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.44
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.32321589061803396,
+              "globalEnergyDeficit6dBSeconds": 6.24,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.42000000000000004
+            }
+          ]
+        },
+        {
+          "phase": "jitter",
+          "seconds": 39.0,
+          "receiverBufferMs": 142.585481325618,
+          "nativeCounters": {
+            "packetsReceived": 4130,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3651840,
+            "concealedSamples": 18615,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 520425.5999999996,
+            "jitterBufferEmittedCount": 3649920,
+            "insertedSamplesForDeceleration": 576,
+            "removedSamplesForAcceleration": 17067
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.7023119186779148,
+              "globalEnergyDeficit6dBSeconds": 3.68,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.54
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.7015222917248909,
+              "globalEnergyDeficit6dBSeconds": 3.7,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.52
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.5350445694614508,
+              "globalEnergyDeficit6dBSeconds": 5.08,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.54
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.5398979567155032,
+              "globalEnergyDeficit6dBSeconds": 5.14,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.62
+            }
+          ]
+        },
+        {
+          "phase": "loss",
+          "seconds": 39.0,
+          "receiverBufferMs": 132.72703203600744,
+          "nativeCounters": {
+            "packetsReceived": 4718,
+            "packetsLost": 39,
+            "totalSamplesReceived": 3652800,
+            "concealedSamples": 28289,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 481257.6000000001,
+            "jitterBufferEmittedCount": 3625920,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 1536
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.6497292223515858,
+              "globalEnergyDeficit6dBSeconds": 4.2,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.6488588327099064,
+              "globalEnergyDeficit6dBSeconds": 4.16,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.04
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.601538071300317,
+              "globalEnergyDeficit6dBSeconds": 5.34,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.28
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.6084616421932841,
+              "globalEnergyDeficit6dBSeconds": 5.26,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.24000000000000002
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "seconds": 39.0,
+          "receiverBufferMs": 129.62473002159822,
+          "nativeCounters": {
+            "packetsReceived": 3730,
+            "packetsLost": 1,
+            "totalSamplesReceived": 3559680,
+            "concealedSamples": 9049,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 460924.7999999998,
+            "jitterBufferEmittedCount": 3555840,
+            "insertedSamplesForDeceleration": 2699,
+            "removedSamplesForAcceleration": 8834
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9086173166269513,
+              "globalEnergyDeficit6dBSeconds": 0.52,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.54
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9059216943686127,
+              "globalEnergyDeficit6dBSeconds": 0.52,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.52
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.8335735137949315,
+              "globalEnergyDeficit6dBSeconds": 0.96,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.7
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.8285780666859824,
+              "globalEnergyDeficit6dBSeconds": 0.96,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.76
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "phase": "delay",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "jitter",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.48,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.48,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.98,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.9400000000000001,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "loss",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.96,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.96,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 1.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 1.06,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.36,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.34,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        }
+      ],
+      "hostHealthBefore": {
+        "at": 1793357833470,
+        "loadAverage": [
+          118.92041015625,
+          56.5654296875,
+          46.26611328125
+        ],
+        "cpuCount": 10,
+        "memoryPressure": "2",
+        "swap": "total = 21504.00M  used = 20631.44M  free = 872.56M  (encrypted)"
+      },
+      "hostHealthAfter": {
+        "at": 1793358229831,
+        "load": [
+          65.67578125,
+          46.17236328125,
+          44.8701171875
+        ],
+        "pressure": "2"
+      },
+      "generatorTiming": [
+        "TONE_TIMING:{\"outputFrames\":21649920,\"zeroBufferCallbacks\":0,\"sampleClockJumps\":0,\"maxSampleClockJumpFrames\":0,\"maxCallbackGapMs\":24.733,\"gapsOver80ms\":[]}",
+        "TONE_TIMING:{\"outputFrames\":21605376,\"zeroBufferCallbacks\":0,\"sampleClockJumps\":0,\"maxSampleClockJumpFrames\":0,\"maxCallbackGapMs\":24.422,\"gapsOver80ms\":[]}"
+      ],
+      "evidenceSha256": {
+        "report.json": "77927a8744e58c94ef7650d49c659ec1b458707fc118ab55b2c52d25769b2569",
+        "source-report.json": "75cfa2ccee81ad6dd87736ef20692323088609c663ccbfa646319ee8b4374a6b",
+        "native-output.f32.json": "f7c6d2b6b405e033132d3866fd098d1ca39a74550790554f9bce9a1d929ef726",
+        "native-webrtc-stress-analysis.json": "78349864ebc51486af533bbfa86ef9116ae4cf7e516e1b5266fc1a1f4eccb9a5",
+        "source-1.webm": "91a65d9679da60248aea9e445cee2475f1f0155a22abc8c76477433b61f6bf0b",
+        "source-2.webm": "9b0b998f2eae0e67940f8a0bc322e920733a9490209dda86e2291f340c4e8ce1",
+        "native-output.f32": "193751fabce7c726c97cf091b50f1ece166c5066e96d5a7ce371e362364c03a2"
+      }
+    },
+    "10": {
+      "privateTrial": "trial13-packet-10-recapture",
+      "packetTimeMsObserved": 10.0,
+      "nativeBinarySha256": "adc27edcd4955a4b497526e238d817594c965a8ee22a823e5a0cf3c59efea15b",
+      "fastAccelerate": false,
+      "captureRingSlots": 256,
+      "fullStressSequenceCompleted": true,
+      "scoredPhasesAndTransitionsComplete": true,
+      "totalIndependentCaptureMissingFrames": 0,
+      "captureGapsOutsideScoredWindowsOnly": false,
+      "normalNativeProcessExit": true,
+      "ownRoomEnded": true,
+      "ownProxyClosed": true,
+      "traffic": {
+        "scope": "Both music streams aggregated, measured between actual baseline and recovery boundaries; includes header-candidate packet bytes, excludes outer TURN/UDP/IP",
+        "seconds": 179.993,
+        "packetsPerSecond": 209.53037062552434,
+        "rtpKbitPerSecond": 207.3523748145761
+      },
+      "phases": [
+        {
+          "phase": "baseline",
+          "seconds": 39.0,
+          "receiverBufferMs": 151.03018108651912,
+          "nativeCounters": {
+            "packetsReceived": 7477,
+            "packetsLost": 2,
+            "totalSamplesReceived": 3578880,
+            "concealedSamples": 1524,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 540446.4,
+            "jitterBufferEmittedCount": 3578400,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 1153
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9790598622790468,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9793314154056275,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9827427872801198,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9778391495061145,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "delay",
+          "seconds": 39.0,
+          "receiverBufferMs": 138.59830176355325,
+          "nativeCounters": {
+            "packetsReceived": 7680,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3674880,
+            "concealedSamples": 1862,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 509265.6000000001,
+            "jitterBufferEmittedCount": 3674400,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 1657
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9428269835359548,
+              "globalEnergyDeficit6dBSeconds": 0.36,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9427881450994151,
+              "globalEnergyDeficit6dBSeconds": 0.32,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.8808624885327754,
+              "globalEnergyDeficit6dBSeconds": 1.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.886835757684318,
+              "globalEnergyDeficit6dBSeconds": 1.5,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "jitter",
+          "seconds": 39.0,
+          "receiverBufferMs": 136.5613529103304,
+          "nativeCounters": {
+            "packetsReceived": 8274,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3661440,
+            "concealedSamples": 0,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 500011.2000000002,
+            "jitterBufferEmittedCount": 3661440,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 0
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9987633227033367,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9988225037011804,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.9346322499272779,
+              "globalEnergyDeficit6dBSeconds": 0.26,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.9385130622560838,
+              "globalEnergyDeficit6dBSeconds": 0.38,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "loss",
+          "seconds": 39.0,
+          "receiverBufferMs": 191.74452362100826,
+          "nativeCounters": {
+            "packetsReceived": 8417,
+            "packetsLost": 77,
+            "totalSamplesReceived": 3669120,
+            "concealedSamples": 72352,
+            "silentConcealedSamples": 18878,
+            "jitterBufferDelay": 697459.2000000002,
+            "jitterBufferEmittedCount": 3637440,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 40271
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.48161990577470865,
+              "globalEnergyDeficit6dBSeconds": 4.72,
+              "locallyAlignedEnergyDeficit6dBSeconds": 1.58
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.4850564729038175,
+              "globalEnergyDeficit6dBSeconds": 4.8,
+              "locallyAlignedEnergyDeficit6dBSeconds": 1.8
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.41919573586760533,
+              "globalEnergyDeficit6dBSeconds": 5.34,
+              "locallyAlignedEnergyDeficit6dBSeconds": 1.18
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.4284537165029954,
+              "globalEnergyDeficit6dBSeconds": 5.58,
+              "locallyAlignedEnergyDeficit6dBSeconds": 1.16
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "seconds": 39.0,
+          "receiverBufferMs": 143.59081967213123,
+          "nativeCounters": {
+            "packetsReceived": 7643,
+            "packetsLost": 0,
+            "totalSamplesReceived": 3657600,
+            "concealedSamples": 0,
+            "silentConcealedSamples": 0,
+            "jitterBufferDelay": 525542.4000000004,
+            "jitterBufferEmittedCount": 3660000,
+            "insertedSamplesForDeceleration": 0,
+            "removedSamplesForAcceleration": 1974
+          },
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.8804328037953295,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.8802937436554086,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnvelopeCorrelation": 0.8401092227242617,
+              "globalEnergyDeficit6dBSeconds": 0.02,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.1
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnvelopeCorrelation": 0.8291673489482857,
+              "globalEnergyDeficit6dBSeconds": 0.02,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.12000000000000001
+            }
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "phase": "delay",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "jitter",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.04,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.04
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.06,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.06
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.02,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.04,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "loss",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.04,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.06,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            }
+          ]
+        },
+        {
+          "phase": "recovery",
+          "seconds": 6.0,
+          "perSourceChannelEnergy": [
+            {
+              "source": 1,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 1,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.0,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            },
+            {
+              "source": 2,
+              "channel": 1,
+              "globalEnergyDeficit6dBSeconds": 0.72,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.0
+            },
+            {
+              "source": 2,
+              "channel": 2,
+              "globalEnergyDeficit6dBSeconds": 0.74,
+              "locallyAlignedEnergyDeficit6dBSeconds": 0.02
+            }
+          ]
+        }
+      ],
+      "hostHealthBefore": {
+        "at": 1793358954192,
+        "loadAverage": [
+          142.5361328125,
+          100.2802734375,
+          75.05126953125
+        ],
+        "pressure": "2",
+        "swap": "total = 20480.00M  used = 19420.12M  free = 1059.88M  (encrypted)"
+      },
+      "hostHealthAfter": {
+        "at": 1793359334948,
+        "load": [
+          51.384765625,
+          62.42041015625,
+          65.54833984375
+        ],
+        "pressure": "2"
+      },
+      "generatorTiming": [
+        "TONE_TIMING:{\"outputFrames\":19683328,\"zeroBufferCallbacks\":0,\"sampleClockJumps\":0,\"maxSampleClockJumpFrames\":0,\"maxCallbackGapMs\":13.316,\"gapsOver80ms\":[]}",
+        "TONE_TIMING:{\"outputFrames\":19533824,\"zeroBufferCallbacks\":0,\"sampleClockJumps\":1,\"maxSampleClockJumpFrames\":1152,\"maxCallbackGapMs\":34.282,\"gapsOver80ms\":[]}"
+      ],
+      "evidenceSha256": {
+        "report.json": "3b5b49e20946904f7aa7ae724561a052e4d47b75fce7ce3d6977543dcf98b67a",
+        "source-report.json": "ce8b703894e5726d0ccac90cf68bad53b4e75f417e9b1e295572eb92b84686e8",
+        "native-output.f32.json": "6b4cf22a5f8125e10106e6b49a99f5d002f158cf3a6daad43b078c04b3559bdc",
+        "native-webrtc-stress-analysis.json": "1d10d8125c7744e894518535c309e59594b44eb80ef5f36d85fe9351dfec992d",
+        "source-1.webm": "4d621ac5da5aad972704c47e6d9c5dcbc197a5f0226b243b44120753f00fd8ba",
+        "source-2.webm": "02ba5d46da68b82ae8d82852cb6c4161fa063d88878cec9aed0a87e4c11b6d94",
+        "native-output.f32": "a67a69d1a2c05e2875566a17621b9242b5514db804459fe2dbb63ae65f516de2"
+      }
+    }
+  },
+  "rtpTrafficIncreasePercent": 20.205639961299184,
+  "measurementRepair": {
+    "scope": "Only independent capture instrumentation, not product audio",
+    "baselineSlots": 16,
+    "qaSlots": 256,
+    "baselineFramesLost": 32256,
+    "qaFramesLost": 0,
+    "ownJsPauseMs": 1000,
+    "normalHelperUnchanged": true,
+    "callbackOperationsUnchanged": true,
+    "privateSourceModification": "Copied audio-ring.h: NA_SLOTS16u ->256u; all other copied headers and .m sources unchanged",
+    "bufferCapacityAt512Frames48kMs": {
+      "baseline": 170.66666666666666,
+      "qa": 2730.6666666666665
+    },
+    "qaRingMaximumStorageBytes": 33566720,
+    "originalFailedTrial": "trial12-packet-10/native",
+    "excludedFromPrimaryCompleteWaveformComparison": true
+  },
+  "excludedTrial": {
+    "trial": "trial12-packet-10",
+    "fullScenarioRan": true,
+    "independentCaptureMissingFrames": 94720,
+    "reason": "Missing measurement samples inside scored jitter/recovery windows; no complete waveform comparison permitted. Raw evidence preserved; repaired instrument retrial included."
+  },
+  "decision": "Mixed result, no consistent receiver-buffer advantage; do not make10ms the normal-app default from this pair. Keep default20ms. Next isolate the loss-phase regression with reversed trial order10->20; preserve original Firefox/Android->Mac acceptance as open.",
+  "limitations": [
+    "One sequential pair under changing host scheduling/memory pressure is not a causal population estimate.",
+    "Both runs had the same native receiver, no fast-accelerate; only receiver Opus packet-time preference differed. Measurement-only capture helper ring was enlarged after actual overflow reproduction, normal app unchanged.",
+    "Mean receiver buffering is not acoustic end-to-end latency.",
+    "Energy-deficit seconds represent occupancy of overlapping100ms windows advanced20ms, not exact silent durations or audible dropout counts.",
+    "Both fixed-global and per5s-local alignment retained; local alignment may conceal time variation.",
+    "Raw RTP/header-candidate data excludes outer TURN/UDP/IP overhead; loss is applied to UDP datagrams including control packets.",
+    "Real-time callback, encoded musical fidelity and independent physical-device path are not fully established by these measurements."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "question": "Does adding3ms reserve to the current native normal-room receive path materially reduce late/PLC while retaining its latency advantage?",
+  "orderMs": [
+    9,
+    12,
+    12,
+    9
+  ],
+  "trials": [
+    {
+      "phase": 0,
+      "reserveMs": 9,
+      "id": "07a9c579-5d19-4a3d-9ed7-4e8cd9fe00ef",
+      "medianMs": 23.63379167218227,
+      "matchedWindows": 70,
+      "eligibleWindows": 127,
+      "latencyMs": {
+        "p05": 23.63379167218227,
+        "median": 23.63379167218227,
+        "p95": 35.13379167270614
+      },
+      "reserveFrames": 432,
+      "sourceMissingFrames": 5760,
+      "nativeCounters": {
+        "concealedFrames": 26912,
+        "latePackets": 177,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1738368,
+      "callbackFrames": 192,
+      "functionalPassed": true,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-reserve-0.wav",
+        "duration": 33.02,
+        "sha256": "ea878b143f7e511375a7c0da9bd393b3a3464c8fc93f2f8f7801f3764fc5515f"
+      }
+    },
+    {
+      "phase": 1,
+      "reserveMs": 12,
+      "id": "a10f7705-9265-4278-880c-147b1bf87e0d",
+      "medianMs": 28.593541668669786,
+      "matchedWindows": 63,
+      "eligibleWindows": 129,
+      "latencyMs": {
+        "p05": 17.768541668192483,
+        "median": 28.593541668669786,
+        "p95": 28.593541668669786
+      },
+      "reserveFrames": 576,
+      "sourceMissingFrames": 34048,
+      "nativeCounters": {
+        "concealedFrames": 144240,
+        "latePackets": 411,
+        "queueDrops": 282,
+        "decodeErrors": 0,
+        "caughtUpFrames": 26680,
+        "catchUpEvents": 58
+      },
+      "renderedFrames": 1794816,
+      "callbackFrames": 192,
+      "functionalPassed": true,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-reserve-1.wav",
+        "duration": 33.536,
+        "sha256": "bcade6e3494c1bd147d1941b8842c3b029d9fb0fbfb6e9bba1fe8057a073cccc"
+      }
+    },
+    {
+      "phase": 2,
+      "reserveMs": 12,
+      "id": "2aed82ca-a014-4f92-bfc3-e4743be2e5c9",
+      "medianMs": 25.09404166630702,
+      "matchedWindows": 68,
+      "eligibleWindows": 127,
+      "latencyMs": {
+        "p05": 25.09404166630702,
+        "median": 25.09404166630702,
+        "p95": 32.56904166664752
+      },
+      "reserveFrames": 576,
+      "sourceMissingFrames": 576,
+      "nativeCounters": {
+        "concealedFrames": 9192,
+        "latePackets": 71,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 0,
+        "catchUpEvents": 0
+      },
+      "renderedFrames": 1736256,
+      "callbackFrames": 192,
+      "functionalPassed": true,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-reserve-2.wav",
+        "duration": 32.964,
+        "sha256": "035ad3f0a363c8e452136a9884e8ccb694e08e11786661d575b64565482dc063"
+      }
+    },
+    {
+      "phase": 3,
+      "reserveMs": 9,
+      "id": "b46f13e8-0cd6-4b2d-a11a-383d40b7530d",
+      "medianMs": 23.28983333427459,
+      "matchedWindows": 97,
+      "eligibleWindows": 126,
+      "latencyMs": {
+        "p05": 17.789833334973082,
+        "median": 23.28983333427459,
+        "p95": 23.28983333427459
+      },
+      "reserveFrames": 432,
+      "sourceMissingFrames": 768,
+      "nativeCounters": {
+        "concealedFrames": 96960,
+        "latePackets": 805,
+        "queueDrops": 0,
+        "decodeErrors": 0,
+        "caughtUpFrames": 264,
+        "catchUpEvents": 1
+      },
+      "renderedFrames": 1728384,
+      "callbackFrames": 192,
+      "functionalPassed": true,
+      "clip": {
+        "url": "https://connect.8020musicschool.com/qa-native-r1830-reserve-3.wav",
+        "duration": 32.96,
+        "sha256": "6ec7d96a01a4f738e4e4470b5a787f3affeebecb87d1d629ebb2c6452b85d75d"
+      }
+    }
+  ],
+  "meanRunMediansMs": {
+    "9": 23.46181250322843,
+    "12": 26.843791667488404
+  },
+  "addedDelayMs": 3.381979164259974,
+  "decision": "Do not replace9ms with fixed12ms: added delay, no consistently better PLC/queue result. Retain both as private evidence, no production audio change. Next isolate duplicate browser hardware output ownership.",
+  "limits": [
+    "Same Mac virtual drivers only, no distant/acoustic/live-jam proof.",
+    "No equal executed CPU-load claim. One12ms case also had higher source missing frames and receiver queue drops.",
+    "PLC counters cover each entire receiver lifetime and include startup/mute/control phases; not heard dropout counts.",
+    "Latency includes only explicitly matched250ms signal windows; rejected/unmatched portions remain excluded.",
+    "Capture/source missing counters and receiver PLC have different windows; do not sum or subtract them."
+  ],
+  "testsPassed": 52
+}

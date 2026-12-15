@@ -1,0 +1,178 @@
+{
+  "date": "2026-10-29T12:37:10.808521",
+  "unit": "r203",
+  "status": "Specific AOO-style permanent full-buffer blockage not reproduced in freshly served Connect sender/receiver code. Original classroom dropout not repaired.",
+  "source": "https://connect.8020musicschool.com/",
+  "frozenModuleCount": 28,
+  "manifest": [
+    {
+      "name": "peak-guard-worklet.js",
+      "sha256": "5e5c8561a8b21fd7be2f768de818dc6dcca2e9d678fd87e391e2911a33f35232",
+      "changedSinceR198": false
+    },
+    {
+      "name": "playback-worklet.js",
+      "sha256": "576f12c653f3b99e9607f127825b9d9d3d99d987a466beb881e9de28903924a7",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-bridge.js",
+      "sha256": "fa35faad4b865b4d9583f89853ce67745a7664f6d96a543e25ed1f8749b63377",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-worker.js",
+      "sha256": "1b7a9aef682ff55dd448c11e361089d94c65bed08bc52888591d03a6be0dfc0f",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-worker-core.js",
+      "sha256": "bd4f4d55b99e797a9df3c3b2732188ff29ecab0ce0d9d02d8aa3771636fa4e21",
+      "changedSinceR198": false
+    },
+    {
+      "name": "source-state.js",
+      "sha256": "0a9d823e9731cccd0ab9dec9f07afca7b414dca718cbe94c104921684ffae65f",
+      "changedSinceR198": false
+    },
+    {
+      "name": "pcm.js",
+      "sha256": "8a3d627edd41dfbda1dc906d1778ba5cd1813da4838f46a33738b1a8e475d506",
+      "changedSinceR198": false
+    },
+    {
+      "name": "transport-budget.js",
+      "sha256": "ac637d0329ff65d80112d719abb452fd5ec41c39fa6a75ce09fb423dcde7a094",
+      "changedSinceR198": false
+    },
+    {
+      "name": "worker-playback.js",
+      "sha256": "b27b1e3e52cc2d3ee4a4ee98599770fa4e592ad24edd609781a2a508b1c8c147",
+      "changedSinceR198": false
+    },
+    {
+      "name": "playout-metrics.js",
+      "sha256": "f3603394da81b580551b1f4a4e830143cb234ddcee33dbf538af118fe0a043a7",
+      "changedSinceR198": false
+    },
+    {
+      "name": "realtime-audio.js",
+      "sha256": "f192fd4789df57edb4c062724c139b6f5df0c13cf57572b2e1d9cee8bbdf1f20",
+      "changedSinceR198": false
+    },
+    {
+      "name": "pcm-repair.js",
+      "sha256": "647a4c03381b6d1a51d53bac4c7aadd178a1bd7ea55f71c96cccc5a149dc7e2e",
+      "changedSinceR198": false
+    },
+    {
+      "name": "pcm-range-trace.js",
+      "sha256": "93b535496e5243da244b53c97ba2a937238597f983ad70a55db77848a7a088b7",
+      "changedSinceR198": false
+    },
+    {
+      "name": "audio-events.js",
+      "sha256": "c246116d475150d149ef44fc3f0599d471ba9d2a54955e5d7bc8356d381e545f",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-probe.js",
+      "sha256": "f3502d17618c4805c4ce815b9f71996d6fdb2706ae7f83955c03911caba16bc7",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-lifecycle.js",
+      "sha256": "c59b5b6e90c67b6153f5aabc377a0e2d54fe6f71ad5edfc098f395f136aaa11d",
+      "changedSinceR198": false
+    },
+    {
+      "name": "capture-clock.js",
+      "sha256": "ec59814ec047e6b698786b5f5dfa97981a70d20eeee612c28d58b9b42b135150",
+      "changedSinceR198": false
+    },
+    {
+      "name": "pcm-send-metrics.js",
+      "sha256": "74b3fa7b0b3b486e56a753210a9e1d909f57bd66e900d02f1e5bfe872aa7891c",
+      "changedSinceR198": false
+    },
+    {
+      "name": "capture-graph.js",
+      "sha256": "4567837f0082319fedcbb9a910f21aa763f171364d5140aad79eecfc009bfbf6",
+      "changedSinceR198": false
+    },
+    {
+      "name": "native-audio-input.js",
+      "sha256": "c281e55ef608b6d09b4ea005b87b4694ad64c2bcf48218ce5763995782521ca4",
+      "changedSinceR198": false
+    },
+    {
+      "name": "native-audio-worker-client.js",
+      "sha256": "860cf6dcdf17869fc2753dd923d962eb2c1dfb6e4f6d078ff1f0d942ba5a4e18",
+      "changedSinceR198": false
+    },
+    {
+      "name": "native-audio-worker.js",
+      "sha256": "ee78256114796f92d20801a9c670be94f4b46cf9a0321a88981fbc6c5cf54a31",
+      "changedSinceR198": false
+    },
+    {
+      "name": "native-audio-fault.js",
+      "sha256": "287de0d6d6cbca0f75abb95861be300f71abfbca8584a0450c7e157cbd75a590",
+      "changedSinceR198": false
+    },
+    {
+      "name": "channel-selection.js",
+      "sha256": "e66af7cd3b0be33cfab806bb38aba716767d210a4bc287f85035440e64bae72d",
+      "changedSinceR198": false
+    },
+    {
+      "name": "peak-guard.js",
+      "sha256": "45bb2c7268128e4263b86e09a22850cd05d044d69454897df04559fd22853179",
+      "changedSinceR198": false
+    },
+    {
+      "name": "capture-worklet.js",
+      "sha256": "ecc7526d92772baae94a79c9353aab72a283c17ddc02aa302dc310c308e65448"
+    },
+    {
+      "name": "audio-session.js",
+      "sha256": "973cc60812eda6769329383fc601d5a6b090106b4f4e959ccc9fb02c794921c5"
+    },
+    {
+      "name": "app.js",
+      "sha256": "b77583e1b04198d70cd3fb5d8baa8cca06fe57f1fe1d801b465bbc8c353fa65a"
+    }
+  ],
+  "regression": {
+    "file": "test/queue-recovery.test.mjs",
+    "sha256": "7dc8e7000414bbe87eaf6f01c2ef14debeccf16d32dbdba2d9c3c69d4bbd537d",
+    "uniqueCases": 10,
+    "productionFrozen": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "localCheckout": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": [
+      "Same two stereo sender sources resume at new sequence numbers after200 rejected packets, without reopening transport; both legacy and revisioned paths.",
+      "Two receive sources recover through actual decoder/revision/Worker/Worklet code after a30-packet burst, followed by0/60/250/2000ms synthetic render-clock interruption.",
+      "Source rates44100/48000, stereo output, bounded80ms queue, same player nodes and source state retained."
+    ]
+  },
+  "staticAudit": {
+    "sender": "Reads current bufferedAmount on every new packet; rejected packet does not fill an application resampler or disable later capture.",
+    "receiver": "Overflow trims existing queue; expired held audio is removed; later packets can restart the same Worklet.",
+    "nativeInput": "A writer failure or greater-than8 delivery queue is an explicit terminated-source fault, not demonstrated by the classroom trace and not changed here."
+  },
+  "limits": [
+    "Node VM and controlled channel/clock objects; no actual device, browser audio thread, RTC congestion, WAN, acoustic latency or endurance acceptance.",
+    "Capture-clock calibration, MediaStreamTrackGenerator writer stalls and the Opus RTP decoder are outside these cases.",
+    "Passing known software recovery cases does not establish why actual captured/received recordings have dropouts.",
+    "No product patch manufactured from this negative result; quarantine experiments remain unpublished."
+  ],
+  "next": "One actual sender-to-native-host run with paired complete diagnostic reports saved at intervals shorter than the360-sample packet-history window; retain source and receiver audio. Fill the previously unmatched packet intervals, not another unchanged fixed-buffer or small-packet comparison."
+}

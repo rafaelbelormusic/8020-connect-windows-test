@@ -1,0 +1,64 @@
+{
+  "revision": "r1233",
+  "scope": "Separate actual Mac\u2192VPS\u2192sameMac direct-UDP trials, async native Opus, fixed9ms receive reserve,64-frame virtual-device clock. Own synthetic piano; actual decoded archive before local mix/limiter. No physical speaker/microphone or two-device latency acceptance.",
+  "gain": 0.25,
+  "secondsEach": 32,
+  "artifacts": [
+    {
+      "frameSamples": 240,
+      "packetMs": 5.0,
+      "sourceStartFrame": 48360,
+      "archiveStartFrame": 77040,
+      "files": {
+        "reference": {
+          "name": "qa-native-packet-r1233-5-reference.wav",
+          "seconds": 32,
+          "bytes": 6144078,
+          "sha256": "6510febfb2973c59d3f90bc7b6c28e7a4fc7120a217f68b7c65d3cf1c0f51300",
+          "gain": 0.25
+        },
+        "received": {
+          "name": "qa-native-packet-r1233-5-received.wav",
+          "seconds": 32,
+          "bytes": 6144078,
+          "sha256": "709a4f8211ba9a970c5cdec0ccf4fa44b1533267ace856b15d8b13ffef8027e3",
+          "gain": 0.25
+        }
+      },
+      "qualifiedRoundtripOriginalP50Ms": 26.200458333333334,
+      "qualifiedRoundtripOriginalP95Ms": 30.88157916666666,
+      "fullRunConcealedFramesIncludingStartupTail": 366480,
+      "sourceMissingFrames": 0,
+      "runId": "f0a1e7f6-fe33-4b78-91d0-686ea594fefd"
+    },
+    {
+      "frameSamples": 120,
+      "packetMs": 2.5,
+      "sourceStartFrame": 48000,
+      "archiveStartFrame": 75912,
+      "files": {
+        "reference": {
+          "name": "qa-native-packet-r1233-2p5-reference.wav",
+          "seconds": 32,
+          "bytes": 6144078,
+          "sha256": "c13354c625b9c599132160afaefba88a94e130d7df651332df3837e58c757c1c",
+          "gain": 0.25
+        },
+        "received": {
+          "name": "qa-native-packet-r1233-2p5-received.wav",
+          "seconds": 32,
+          "bytes": 6144078,
+          "sha256": "a8c1a4a9048ece166ba8459e96ced3b49e62b8c7d172b6a723d7e2a852ae4fb6",
+          "gain": 0.25
+        }
+      },
+      "qualifiedRoundtripOriginalP50Ms": 29.249937499999998,
+      "qualifiedRoundtripOriginalP95Ms": 31.085041666666665,
+      "fullRunConcealedFramesIncludingStartupTail": 359280,
+      "sourceMissingFrames": 0,
+      "runId": "97eefdcb-ff8d-4a85-8b88-bf48d0c7829c"
+    }
+  ],
+  "alignment": "Each original/received pair starts at its own confirmed original decoded sample; the pairs start at different source frames. Later catch-up shifts remain. No repair, normalization, per-file gain change or silence removal.",
+  "decision": "No causal packet-duration winner: only one qualified late-phase latency run per duration; early source-clock failures preserved. Native experiment remains private, ordinary product audio unchanged."
+}

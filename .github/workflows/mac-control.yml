@@ -5,8 +5,11 @@ on:
       mode: {default: 'speech'}
       patch: {default: 'false'}   # true: helper + control files from mac-patch/ (branch under test) instead of the released ones
       extra: {default: 'false'}   # true: host also sends production keys (F5, <>, Cmd+C, Escape, right click)
+      local: {default: 'false'}   # true: server + web app from connect-branch/ (branch under test) on this runner
+      noshare: {default: 'false'} # true: guest shares nothing; teacher asks from the camera tile
+      daw: {default: ''}          # reaper: control a real REAPER instead of the input logger
 permissions: {contents: read}
-concurrency: {group: mac-control}
+concurrency: {group: "mac-control-${{ inputs.daw }}-${{ inputs.noshare }}"}
 jobs:
   mac:
     runs-on: macos-15
@@ -36,14 +39,33 @@ jobs:
             done
           done
           echo "helper probe: $("$H" --probe)"
+      - name: branch server
+        if: inputs.local == 'true'
+        run: |
+          cd connect-branch && npm i --no-save --no-package-lock ws@8.22.0 >/dev/null
+          (PORT=4478 PUBLIC_ORIGIN=http://127.0.0.1:4478 node server/main.mjs > ../server.log 2>&1 &)
+          printf '{"version":1,"origin":"http://127.0.0.1:4478","profile":"local-test"}' > "/Applications/8020 Connect.app/Contents/Resources/service-endpoint.json"
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4478/ >/dev/null && break; sleep 1; done; curl -s -o /dev/null -w "server %{http_code}\n" http://127.0.0.1:4478/
+      - name: REAPER
+        if: inputs.daw == 'reaper'
+        run: |
+          U=$(curl -s https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_universal\.dmg' | head -1)
+          curl -sSfLo r.dmg "https://www.reaper.fm/$U" && hdiutil attach -nobrowse -quiet r.dmg -mountpoint /Volumes/R && cp -R /Volumes/R/REAPER.app /Applications/ && hdiutil detach -quiet /Volumes/R
+          mkdir -p "$HOME/Library/Application Support/REAPER"
+          printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for s in kTCCServiceMicrophone kTCCServiceAccessibility; do sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','com.cockos.reaper',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true; done
+          open -a /Applications/REAPER.app; sleep 15
+          echo "reaper tracks: $(curl -s http://127.0.0.1:8080/_/NTRACK)"; screencapture -x reaper-start.png || true
+          osascript -e 'tell application "System Events" to get name of every window of process "REAPER"' || true
       - run: swiftc -O -o target-mac target-mac.swift
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", MODE: "${{ inputs.mode }}", EXTRA: "${{ inputs.extra }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", MODE: "${{ inputs.mode }}", EXTRA: "${{ inputs.extra }}", BASE: "${{ inputs.local == 'true' && 'http://127.0.0.1:4478' || '' }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}", DAW: "${{ inputs.daw }}"}
         run: |
           mkdir -p out
           CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node host.mjs "qa-mac-$ROOM_KEY-${{ github.run_id }}" out > host.log 2>&1 &
           node guest-mac.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-mac-$ROOM_KEY-${{ github.run_id }}"
       - if: always()
-        run: cat host.log || true; screencapture -x shot.png || true
+        run: cat host.log || true; tail -50 server.log || true; screencapture -x shot.png || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -51,4 +73,5 @@ jobs:
           if-no-files-found: ignore
           path: |
             shot.png
+            reaper-start.png
             out/*.png

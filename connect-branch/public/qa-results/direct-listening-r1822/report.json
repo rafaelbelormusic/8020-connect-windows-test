@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "files": [
+        {
+          "kind": "b1",
+          "label": "Vorheriger Netzlauf \u00b7 anderer zeitlicher Ablauf",
+          "file": "qa-native-r1821-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1821-piano-b1.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 0.256088525056839,
+          "nearFullScaleSamples": 0,
+          "audioAmplitudeAcceptance": "not-human-accepted",
+          "captureFirstFrame": 596348,
+          "sha256": "22d0249686ca6fad3c8cae0de34e7129d310b89ab4712ecd080d7514a954223d"
+        },
+        {
+          "kind": "direct",
+          "label": "Neuer Netzlauf \u00b7 korrigierter \u00dcberlauf",
+          "file": "qa-native-r1822-piano-direct.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1822-piano-direct.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 0.2547307014465332,
+          "nearFullScaleSamples": 0,
+          "audioAmplitudeAcceptance": "not-human-accepted",
+          "captureFirstFrame": 619178,
+          "sha256": "d75b5f5b7601d5191f72515654e294249a9fef6cbf6f76c598a06b613dedd853"
+        }
+      ]
+    }
+  ],
+  "initialExportRejection": "Inherited<.99peak gate rejected the captures. That amplitude failure is retained, not waived. These explicitly labelled raw failure copies fit PCM16 without additional clipping and let the faults be heard. No audio-quality acceptance.",
+  "scope": "Single actual own virtual15s direct receive window after private overflow fix, independent-frame encoder,20ms message lifetime, same-host public TURN with18\u00b16ms owned jitter. No overflow occurred in this run, so controlled Worklet comparison proves overflow recovery separately. No normalization or added post-repair.",
+  "referenceSeries": [
+    "r1821"
+  ]
+}

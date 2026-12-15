@@ -1,0 +1,278 @@
+{
+  "revision": "r268",
+  "checkedAtUtc": "2026-10-30T08:43:03.800584+00:00",
+  "stage": "Native QA receive/signaling correction verified; normal app audio unchanged",
+  "originalPupilToMacDropoutsResolved": false,
+  "before": {
+    "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+    "mode": "default",
+    "collision": true,
+    "ownRoomEnded": true,
+    "rounds": [],
+    "exit": {
+      "code": 1,
+      "signal": null
+    },
+    "stderrBytes": 0,
+    "errors": [
+      {
+        "type": "error",
+        "at": 1793348997439,
+        "operation": "set-local"
+      }
+    ],
+    "retiredCommands": 0
+  },
+  "after": {
+    "defaultCollision": {
+      "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+      "mode": "default",
+      "collision": true,
+      "ignoredOfferCollisions": 3,
+      "ownRoomEnded": true,
+      "rounds": [
+        {
+          "round": 0,
+          "link": "initial",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 1,
+          "retiredDescriptionRejected": false
+        },
+        {
+          "round": 1,
+          "link": "00000000-0000-0000-0000-000000000001",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 2,
+          "retiredDescriptionRejected": true
+        },
+        {
+          "round": 2,
+          "link": "00000000-0000-0000-0000-000000000002",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 3,
+          "retiredDescriptionRejected": true
+        }
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "errors": [],
+      "retiredCommands": 2
+    },
+    "fastCollision": {
+      "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+      "mode": "fast",
+      "collision": true,
+      "ignoredOfferCollisions": 3,
+      "ownRoomEnded": true,
+      "rounds": [
+        {
+          "round": 0,
+          "link": "initial",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 1,
+          "retiredDescriptionRejected": false
+        },
+        {
+          "round": 1,
+          "link": "00000000-0000-0000-0000-000000000001",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 2,
+          "retiredDescriptionRejected": true
+        },
+        {
+          "round": 2,
+          "link": "00000000-0000-0000-0000-000000000002",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 3,
+          "retiredDescriptionRejected": true
+        }
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "errors": [],
+      "retiredCommands": 2
+    },
+    "noncollision": {
+      "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+      "mode": "default",
+      "collision": false,
+      "ignoredOfferCollisions": 0,
+      "ownRoomEnded": true,
+      "rounds": [
+        {
+          "round": 0,
+          "link": "initial",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 1,
+          "retiredDescriptionRejected": false
+        },
+        {
+          "round": 1,
+          "link": "00000000-0000-0000-0000-000000000001",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 2,
+          "retiredDescriptionRejected": true
+        },
+        {
+          "round": 2,
+          "link": "00000000-0000-0000-0000-000000000002",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 3,
+          "retiredDescriptionRejected": true
+        }
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "errors": [],
+      "retiredCommands": 2
+    }
+  },
+  "change": [
+    "Keep makingOffer true across asynchronous native offer generation and broker stereo transform",
+    "Use the same polite/impolite election as the production browser; ignore colliding offers and their candidates on the impolite side",
+    "Enable native implicit rollback for the polite side",
+    "Retain numeric RTC error category/signaling state without raw SDP or credentials"
+  ],
+  "fixtureCorrection": "Pinned Node M106 sender needs explicit polite rollback; actual modern Chrome uses its existing production behavior",
+  "browser": {
+    "browser": "Chrome",
+    "sourceDevices": [
+      "BlackHole 2ch (Virtual)",
+      "BlackHole 16ch (Virtual)"
+    ],
+    "media": "Two actual browser-captured musical stereo probes through school TURN",
+    "forcedRecoveries": 2,
+    "actualOfferCollisionsHandled": 2,
+    "perGenerationReception": [
+      {
+        "slot": 1,
+        "selected": true,
+        "localType": "relay",
+        "audio": [
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 3688,
+            "packetsLost": 1,
+            "concealedSamples": 3209
+          },
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 3449,
+            "packetsLost": 0,
+            "concealedSamples": 2143
+          }
+        ]
+      },
+      {
+        "slot": 2,
+        "selected": true,
+        "localType": "relay",
+        "audio": [
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 2041,
+            "packetsLost": 0,
+            "concealedSamples": 3852
+          },
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 2081,
+            "packetsLost": 0,
+            "concealedSamples": 4438
+          }
+        ]
+      },
+      {
+        "slot": 3,
+        "selected": true,
+        "localType": "relay",
+        "audio": [
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 5620,
+            "packetsLost": 0,
+            "concealedSamples": 3076
+          },
+          {
+            "codec": "audio/opus",
+            "packetsReceived": 5701,
+            "packetsLost": 0,
+            "concealedSamples": 4448
+          }
+        ]
+      }
+    ],
+    "nativeExit": {
+      "code": 0,
+      "signal": null
+    },
+    "ownRoomEndConfirmed": true,
+    "sourceRecordings": [
+      {
+        "name": "8020-QA-r182-1793349324979-processed-1.webm",
+        "device": "BlackHole 2ch (Virtual)",
+        "bytes": 3216257,
+        "decodedFrames": 4806720,
+        "sha256": "b279503274d8e8ece7d1c9be4b37ffd6691ee1de99a2dc18098214782f44ed3d"
+      },
+      {
+        "name": "8020-QA-r182-1793349324979-processed-2.webm",
+        "device": "BlackHole 16ch (Virtual)",
+        "bytes": 3216257,
+        "decodedFrames": 4806720,
+        "sha256": "50f00375d070ecaab4a54813487f224b4c8ab48393329b3cd5214be008be963e"
+      }
+    ]
+  },
+  "deviceOutput": {
+    "scope": "Actual CoreAudio BlackHole64 stereo output after native peer recovery; signal-presence only, no physical speaker or acoustic latency acceptance",
+    "frames": 1920512,
+    "seconds": 40.010666666666665,
+    "peak": 0.101287841796875,
+    "rms": [
+      0.015380653888901577,
+      0.01528364179492164
+    ]
+  },
+  "captureReceipt": {
+    "frames": 1920512,
+    "missingFrames": 0,
+    "missingBlocks": 0,
+    "droppedBlocks": 0,
+    "fault": null
+  },
+  "softwareTests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "nativeBinarySha256": "adc27edcd4955a4b497526e238d817594c965a8ee22a823e5a0cf3c59efea15b",
+  "limits": [
+    "Protocol recovery, received Opus packets and actual virtual CoreAudio output verified; no physical microphone or speaker acceptance",
+    "The 40s output includes a deliberate connection reset; no dropout-rate or default-vs-fast quality verdict",
+    "Source trial deliberately stopped before its long profile finished",
+    "No measured acoustic end-to-end latency and no jam-readiness claim",
+    "No production native-audio integration or normal app installation"
+  ],
+  "next": [
+    "Repeat full default/fast music stress comparison with preserved source references",
+    "Recheck original Firefox/Android pupil-to-Mac route before product-audio integration"
+  ]
+}

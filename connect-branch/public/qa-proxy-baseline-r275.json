@@ -1,0 +1,2396 @@
+{
+  "revision": "r275",
+  "checkedAtUtc": "2026-10-30T12:30:18.062609+00:00",
+  "stage": "QA zero-impairment proxy fixed, software regressions and two actual source-referenced steady music trials completed",
+  "originalStudentToMacDropoutsResolved": false,
+  "normalAppAudioChanged": false,
+  "scope": "Synthetic changing music through actual BlackHole2ch/16ch inputs -> actual Chrome156 -> school TURN -> native M157 CoreAudio BlackHole64ch output. Proxy and verified direct-UDP routes, same Mac; no physical instrument, original Windows-Firefox/Android path or acoustic latency acceptance.",
+  "fix": {
+    "problem": "Even zero configured delay deferred every packet through a timer; own scheduling stalls confounded earlier packet-time comparison.",
+    "change": "Zero-delay forwarding now occurs synchronously without a timer; configured loss/byte bounds retained; closed proxy rejects late data.",
+    "regressionsFailedBefore": 3,
+    "targetedTestsPassedAfter": 21,
+    "softwareTestReceiptSha256": {
+      "before": "dd256e1ed2ef1b41cbf69c5e81a4ebf00f42bc6f333e39ff476509d501399e7b",
+      "after": "fd387f273d8ee22a5535983a228867b7f40715610104309ace86fe2ab23186b9"
+    },
+    "sourceSha256": "efbca62ea6c96d9d0f2d4385f4d71bc1d8b955e02ecfcbf9357c181a7f5f5500"
+  },
+  "trials": {
+    "proxy": {
+      "trial": "trial16-proxy-zero",
+      "fullScenarioSeconds": 210,
+      "nativeSha256": "adc27edcd4955a4b497526e238d817594c965a8ee22a823e5a0cf3c59efea15b",
+      "captureSha256": "39c700919e1b119a2097e578fa0cc21a92d4c4bdd2c76c583d9d4c99cf2066e7",
+      "captureMissingFrames": 0,
+      "roomEnded": true,
+      "processExit": {
+        "code": 0,
+        "signal": null
+      },
+      "selectedTransport": {
+        "localType": "relay",
+        "remoteType": "relay",
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "serverEndpointCategories": [
+          "own-loopback-probe"
+        ]
+      },
+      "hostHealthBefore": {
+        "at": 1793361768648,
+        "loadAverage": [
+          107.8212890625,
+          43.603515625,
+          42.68994140625
+        ],
+        "pressure": "2",
+        "swap": "total = 21504.00M  used = 19968.31M  free = 1535.69M  (encrypted)"
+      },
+      "hostHealthAfter": {
+        "at": 1793362115274,
+        "load": [
+          94.0830078125,
+          62.66162109375,
+          52.70458984375
+        ],
+        "pressure": "2"
+      },
+      "sourceReferencedAnalysis": {
+        "scope": "Two changing synthetic musical sources; actual browser send-track references -> public TURN -> actual native CoreAudio output. No physical instrument or acoustic latency acceptance.",
+        "engine": "native-webrtc-m157-direct",
+        "intentionalNetworkImpairment": false,
+        "nativeCaptureComplete": true,
+        "measurementWindowComplete": true,
+        "calibrationWindowComplete": true,
+        "captureTimeline": {
+          "missingFramesOutsideScoredWindow": 0,
+          "gaps": [],
+          "usesActualSourceFrames": true
+        },
+        "seconds": 174.0,
+        "measurementWindowUtcMs": [
+          1793361854962,
+          1793362028962
+        ],
+        "calibrationWindowUtcMs": [
+          1793361854962,
+          1793361871962
+        ],
+        "statsSeconds": 173.087,
+        "maximumCallbackExecutionUs": null,
+        "callbackBudgetOverrunsInWindow": null,
+        "sourceCounterDeltas": [],
+        "rows": [
+          {
+            "source": 1,
+            "channel": 1,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5426510223994604,
+            "initialFiveSecondCorrelation": 0.9089593064890131,
+            "globalEnvelopeCorrelation": 0.8016949560007792,
+            "globalRelativeAlignmentMs": 261.0,
+            "gain": 1.0395517382333967,
+            "globalActiveSeconds": 83.82000000000001,
+            "globalEnergyDeficit6dBSeconds": 9.96,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.62,
+            "segments": [
+              {
+                "relativeStartSeconds": 69.806,
+                "alignmentLagMs": 267.0,
+                "correlation": 0.9987598256726173,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 74.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9422262734245844,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 79.806,
+                "alignmentLagMs": 243.0,
+                "correlation": 0.9274378238312274,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.1
+              },
+              {
+                "relativeStartSeconds": 84.806,
+                "alignmentLagMs": 276.0,
+                "correlation": 0.9982484363070758,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 89.806,
+                "alignmentLagMs": 267.0,
+                "correlation": 0.9569927180395766,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 94.806,
+                "alignmentLagMs": 280.0,
+                "correlation": 0.9949045588289355,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 99.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9972148460303006,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 104.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9972383933669465,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 109.806,
+                "alignmentLagMs": 374.0,
+                "correlation": 0.5523390735315329,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.46
+              },
+              {
+                "relativeStartSeconds": 114.806,
+                "alignmentLagMs": 301.0,
+                "correlation": 0.8922237336889037,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.12
+              },
+              {
+                "relativeStartSeconds": 119.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9982683707352841,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 124.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9984223480713064,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 129.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.998239963635003,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 134.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9984932099427933,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 139.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9981814615096085,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 144.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9984312987836619,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 149.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9982850480031537,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 154.806,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.9281661506502066,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 159.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9972177538050121,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 164.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.997246163292412,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 169.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9969844050336641,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 174.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9973480265246247,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 179.806,
+                "alignmentLagMs": 259.0,
+                "correlation": 0.9784486083484265,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 184.806,
+                "alignmentLagMs": 265.0,
+                "correlation": 0.9978260160511487,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 189.806,
+                "alignmentLagMs": 265.0,
+                "correlation": 0.9938333851011841,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 194.806,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9771018769638902,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 199.806,
+                "alignmentLagMs": 253.0,
+                "correlation": 0.9990441948784142,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 204.806,
+                "alignmentLagMs": 242.0,
+                "correlation": 0.9967112539652013,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 209.806,
+                "alignmentLagMs": 254.0,
+                "correlation": 0.9503432051187555,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 214.806,
+                "alignmentLagMs": 257.0,
+                "correlation": 0.96098318434841,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 219.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9974570226650662,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 224.806,
+                "alignmentLagMs": 258.0,
+                "correlation": 0.9574160999277415,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 229.806,
+                "alignmentLagMs": 264.0,
+                "correlation": 0.9976026313991203,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 234.806,
+                "alignmentLagMs": 258.0,
+                "correlation": 0.7709185291409281,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.36
+              },
+              {
+                "relativeStartSeconds": 239.806,
+                "alignmentLagMs": 590.0,
+                "correlation": 0.31773874467696483,
+                "activeSeconds": 2.0,
+                "energyDeficit6dBSeconds": 0.52
+              }
+            ]
+          },
+          {
+            "source": 1,
+            "channel": 2,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5412419574134741,
+            "initialFiveSecondCorrelation": 0.9085044691181956,
+            "globalEnvelopeCorrelation": 0.7996199888160449,
+            "globalRelativeAlignmentMs": 261.0,
+            "gain": 1.0390617535520548,
+            "globalActiveSeconds": 83.82000000000001,
+            "globalEnergyDeficit6dBSeconds": 10.040000000000001,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.66,
+            "segments": [
+              {
+                "relativeStartSeconds": 69.806,
+                "alignmentLagMs": 267.0,
+                "correlation": 0.9991375524101277,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 74.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9389025036673219,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 79.806,
+                "alignmentLagMs": 243.0,
+                "correlation": 0.9299671583623916,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.1
+              },
+              {
+                "relativeStartSeconds": 84.806,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.998321521718896,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 89.806,
+                "alignmentLagMs": 267.0,
+                "correlation": 0.9575961538202672,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 94.806,
+                "alignmentLagMs": 280.0,
+                "correlation": 0.9949485598385888,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 99.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.997667351026517,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 104.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9977030387559778,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 109.806,
+                "alignmentLagMs": 375.0,
+                "correlation": 0.557655775673963,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.5
+              },
+              {
+                "relativeStartSeconds": 114.806,
+                "alignmentLagMs": 302.0,
+                "correlation": 0.8887573911342952,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.12
+              },
+              {
+                "relativeStartSeconds": 119.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988789325161092,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 124.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988429138728574,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 129.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9987926123810306,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 134.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988015044319577,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 139.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988586011875235,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 144.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988440902554955,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 149.806,
+                "alignmentLagMs": 286.0,
+                "correlation": 0.9988909057174894,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 154.806,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.9282605954600444,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 159.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9976322364987025,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 164.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9977142532929808,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 169.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9976866392036897,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 174.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9978195921101095,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 179.806,
+                "alignmentLagMs": 259.0,
+                "correlation": 0.9740135423179285,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 184.806,
+                "alignmentLagMs": 265.0,
+                "correlation": 0.9982649911106631,
+                "activeSeconds": 2.54,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 189.806,
+                "alignmentLagMs": 265.0,
+                "correlation": 0.9944899195143687,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 194.806,
+                "alignmentLagMs": 240.0,
+                "correlation": 0.978402356348788,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 199.806,
+                "alignmentLagMs": 253.0,
+                "correlation": 0.9994404846544326,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 204.806,
+                "alignmentLagMs": 242.0,
+                "correlation": 0.9973419452182266,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 209.806,
+                "alignmentLagMs": 254.0,
+                "correlation": 0.9489884315482862,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 214.806,
+                "alignmentLagMs": 257.0,
+                "correlation": 0.9624625574493886,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 219.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9979674021951765,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 224.806,
+                "alignmentLagMs": 259.0,
+                "correlation": 0.9570803692546083,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 229.806,
+                "alignmentLagMs": 264.0,
+                "correlation": 0.9981684838151942,
+                "activeSeconds": 2.32,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 234.806,
+                "alignmentLagMs": 258.0,
+                "correlation": 0.7298823395058802,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.36
+              },
+              {
+                "relativeStartSeconds": 239.806,
+                "alignmentLagMs": 588.0,
+                "correlation": 0.3293081719225907,
+                "activeSeconds": 2.08,
+                "energyDeficit6dBSeconds": 0.52
+              }
+            ]
+          },
+          {
+            "source": 2,
+            "channel": 1,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.549376794398899,
+            "initialFiveSecondCorrelation": 0.9795196346007736,
+            "globalEnvelopeCorrelation": 0.777674520409678,
+            "globalRelativeAlignmentMs": 247.0,
+            "gain": 0.9790003699222384,
+            "globalActiveSeconds": 83.96000000000001,
+            "globalEnergyDeficit6dBSeconds": 9.56,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.68,
+            "segments": [
+              {
+                "relativeStartSeconds": 69.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9985059681275565,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 74.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9987728811707676,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 79.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9821325390350922,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 84.806,
+                "alignmentLagMs": 261.0,
+                "correlation": 0.9985717934802419,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 89.806,
+                "alignmentLagMs": 255.0,
+                "correlation": 0.9859863757060318,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 94.806,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.8930451827671229,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.06
+              },
+              {
+                "relativeStartSeconds": 99.806,
+                "alignmentLagMs": 273.0,
+                "correlation": 0.9279319526945861,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 104.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9991083011706949,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 109.806,
+                "alignmentLagMs": 606.0,
+                "correlation": 0.4356094158078361,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.64
+              },
+              {
+                "relativeStartSeconds": 114.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.8876188775432481,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.1
+              },
+              {
+                "relativeStartSeconds": 119.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9982067785781996,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 124.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9982934341661035,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 129.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9981896337817711,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 134.806,
+                "alignmentLagMs": 274.0,
+                "correlation": 0.9707761444599009,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 139.806,
+                "alignmentLagMs": 285.0,
+                "correlation": 0.9991559830144968,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 144.806,
+                "alignmentLagMs": 279.0,
+                "correlation": 0.9714936484174003,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 149.806,
+                "alignmentLagMs": 270.0,
+                "correlation": 0.9978256643449853,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 154.806,
+                "alignmentLagMs": 270.0,
+                "correlation": 0.9979289213883495,
+                "activeSeconds": 2.7,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 159.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9871504939440946,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 164.806,
+                "alignmentLagMs": 257.0,
+                "correlation": 0.9804795022712719,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 169.806,
+                "alignmentLagMs": 260.0,
+                "correlation": 0.9987086510563892,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 174.806,
+                "alignmentLagMs": 253.0,
+                "correlation": 0.9748673072814718,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 179.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9989350861230453,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 184.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9990184498680121,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 189.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9984698980021584,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 194.806,
+                "alignmentLagMs": 214.0,
+                "correlation": 0.957859788512642,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.06
+              },
+              {
+                "relativeStartSeconds": 199.806,
+                "alignmentLagMs": 235.0,
+                "correlation": 0.9975401118256154,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 204.806,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9950314001768681,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 209.806,
+                "alignmentLagMs": 233.0,
+                "correlation": 0.944133686348634,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.06
+              },
+              {
+                "relativeStartSeconds": 214.806,
+                "alignmentLagMs": 238.0,
+                "correlation": 0.9777181666015002,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 219.806,
+                "alignmentLagMs": 229.0,
+                "correlation": 0.9982349180422434,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 224.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9360580664185978,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 229.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9814146432191998,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 234.806,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.810389125331956,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.24
+              },
+              {
+                "relativeStartSeconds": 239.806,
+                "alignmentLagMs": 570.0,
+                "correlation": 0.3707766952926322,
+                "activeSeconds": 2.16,
+                "energyDeficit6dBSeconds": 0.36
+              }
+            ]
+          },
+          {
+            "source": 2,
+            "channel": 2,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5519484006575156,
+            "initialFiveSecondCorrelation": 0.979322658615688,
+            "globalEnvelopeCorrelation": 0.7670319814677568,
+            "globalRelativeAlignmentMs": 246.0,
+            "gain": 0.9897569594681704,
+            "globalActiveSeconds": 84.48,
+            "globalEnergyDeficit6dBSeconds": 10.38,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.78,
+            "segments": [
+              {
+                "relativeStartSeconds": 69.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9984104470773101,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 74.806,
+                "alignmentLagMs": 244.0,
+                "correlation": 0.9985266573003988,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 79.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9822401523389079,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 84.806,
+                "alignmentLagMs": 260.0,
+                "correlation": 0.9980023676560457,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 89.806,
+                "alignmentLagMs": 255.0,
+                "correlation": 0.9863132809996469,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 94.806,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.8929161291962834,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.08
+              },
+              {
+                "relativeStartSeconds": 99.806,
+                "alignmentLagMs": 273.0,
+                "correlation": 0.9281677252708436,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 104.806,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9972369161138278,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 109.806,
+                "alignmentLagMs": 605.0,
+                "correlation": 0.43057850145668586,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.68
+              },
+              {
+                "relativeStartSeconds": 114.806,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.8825448264018309,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.1
+              },
+              {
+                "relativeStartSeconds": 119.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9960697361259613,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 124.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9956874918145404,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 129.806,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9960898476203559,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 134.806,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.9653726471630714,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 139.806,
+                "alignmentLagMs": 285.0,
+                "correlation": 0.9973628064222066,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 144.806,
+                "alignmentLagMs": 279.0,
+                "correlation": 0.9687466150346279,
+                "activeSeconds": 2.44,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 149.806,
+                "alignmentLagMs": 270.0,
+                "correlation": 0.9956333358667347,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 154.806,
+                "alignmentLagMs": 270.0,
+                "correlation": 0.995251678149506,
+                "activeSeconds": 2.62,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 159.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9852296275650826,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 164.806,
+                "alignmentLagMs": 257.0,
+                "correlation": 0.9769443624410717,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 169.806,
+                "alignmentLagMs": 261.0,
+                "correlation": 0.9969297533917613,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 174.806,
+                "alignmentLagMs": 253.0,
+                "correlation": 0.9705976343769607,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 179.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9970652556306209,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 184.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9966699140251631,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 189.806,
+                "alignmentLagMs": 246.0,
+                "correlation": 0.9960345614774814,
+                "activeSeconds": 2.42,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 194.806,
+                "alignmentLagMs": 214.0,
+                "correlation": 0.9577330283770285,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.08
+              },
+              {
+                "relativeStartSeconds": 199.806,
+                "alignmentLagMs": 235.0,
+                "correlation": 0.9953881220173365,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 204.806,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9923991403803549,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 209.806,
+                "alignmentLagMs": 233.0,
+                "correlation": 0.9405133659921439,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.06
+              },
+              {
+                "relativeStartSeconds": 214.806,
+                "alignmentLagMs": 238.0,
+                "correlation": 0.9751009685014914,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 219.806,
+                "alignmentLagMs": 229.0,
+                "correlation": 0.9961829610593481,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 224.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9311217706052201,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 229.806,
+                "alignmentLagMs": 248.0,
+                "correlation": 0.9800187653233887,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 234.806,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.8092545968775733,
+                "activeSeconds": 2.44,
+                "energyDeficit6dBSeconds": 0.28
+              },
+              {
+                "relativeStartSeconds": 239.806,
+                "alignmentLagMs": 571.0,
+                "correlation": 0.38326867431007566,
+                "activeSeconds": 2.08,
+                "energyDeficit6dBSeconds": 0.34
+              }
+            ]
+          }
+        ],
+        "limitations": [
+          "100ms overlapping energy windows advanced20ms; deficit duration is window occupancy, not exact silent time.",
+          "Send references use MediaRecorder Opus; approximate wall alignment has uncertainty.",
+          "Global alignment and every local alignment are retained. Local search +/-400ms can hide timing variation; it does not prove latency.",
+          "Sequential trials share configuration, not identical packet arrival history. One pair does not establish population success rates.",
+          "Direct SDK device callback execution and output FIFO depth are not instrumented; device delay is the SDK estimate, not measured acoustic latency."
+        ],
+        "nativeWebRtcAggregateDeltas": {
+          "packetsReceived": 17407,
+          "packetsLost": 0,
+          "totalSamplesReceived": 16617600,
+          "concealedSamples": 99401,
+          "silentConcealedSamples": 0,
+          "jitterBufferDelay": 2168534.4000000004,
+          "jitterBufferEmittedCount": 16590720,
+          "insertedSamplesForDeceleration": 5141,
+          "removedSamplesForAcceleration": 76834
+        },
+        "nativeWebRtcAverageJitterBufferMs": 130.7076727230645,
+        "observedDeviceDelayEstimateMs": [
+          30
+        ],
+        "pcmPipeUsed": false
+      },
+      "evidenceSha256": {
+        "source-report.json": "107bfc24967abe870e78c3d79d5eb4db09381cfdd0c3ed4eab6b754ee0396611",
+        "report.json": "cf4011c90da759da1e8859a1983d9c816e828f99f1fe59d132f693b8d77a89ef",
+        "native-output.f32": "619483b7b755caf4a1bbe13d0afe77936c3e5be6c39466080b775ef1cdb960be",
+        "native-output.f32.json": "e177857009674dc72f285d35b743e176e0714723cb8c133871faf58d0b756b6a",
+        "source-1.webm": "f07ce078f6fe431fb54784516b0db1260102e44e903ff592ee54cc2b4e2ed9c7",
+        "source-2.webm": "067f89ec83f3fd3fb0e2b19cc68cbdb58c1b903ef19462fcb95af24d087e01b5",
+        "steady-analysis.json": "e42e5a446933f1644ede56d603b7a4758ad6809cb6bf4bfbe8b970e11ef28027"
+      },
+      "proxyReceipt": {
+        "residenceScope": "Own JS receipt-to-forward scheduling only; excludes OS socket queues and remote/network latency",
+        "localListenerOnly": true,
+        "bound": true,
+        "closed": false,
+        "clients": 2,
+        "queuedPackets": 0,
+        "queuedBytes": 0,
+        "rejected": 0,
+        "errors": 0,
+        "profile": {
+          "delayMs": 0,
+          "jitterMs": 0,
+          "loss": 0,
+          "seed": 8020
+        },
+        "fromBrowser": {
+          "received": 35278,
+          "receivedBytes": 7091439,
+          "forwarded": 35278,
+          "forwardedBytes": 7091439,
+          "immediateForwarded": 35278,
+          "scheduledForwarded": 0,
+          "dropped": 0,
+          "queueDropped": 0,
+          "maxResidenceMs": 18.277750000008382,
+          "totalResidenceMs": 102.28658399841515
+        },
+        "fromTurn": {
+          "received": 7133,
+          "receivedBytes": 346716,
+          "forwarded": 7133,
+          "forwardedBytes": 346716,
+          "immediateForwarded": 7133,
+          "scheduledForwarded": 0,
+          "dropped": 0,
+          "queueDropped": 0,
+          "maxResidenceMs": 6.27679099998204,
+          "totalResidenceMs": 16.985658001525735
+        },
+        "rtpHeaders": {
+          "scope": "Pre-impairment clear-header candidates inside TURN ChannelData only. Consecutive sender timestamp steps, not decoded payload durations or end-to-end latency. DTX/talkspurts can enlarge steps even without sequence gaps. Clock rate requires negotiated codec mapping. No ciphertext decoded; no authentication or redundant-block recovery proof. No raw source/channel/flow identifiers retained in report.",
+          "candidates": 34795,
+          "trackedStreams": 2,
+          "streamEvictions": 0,
+          "counts": {
+            "fromBrowser": {
+              "111": {
+                "packets": 34795,
+                "packetBytes": 6907359,
+                "consecutivePairs": 34793,
+                "sequenceGaps": 0,
+                "missingSequences": 0,
+                "duplicates": 0,
+                "reordered": 0,
+                "payloadTransitions": 0,
+                "timestampResets": 0,
+                "zeroTimestampSteps": 217,
+                "timestampDeltaTicks": {
+                  "960": 34576
+                },
+                "deltaBinOverflow": 0
+              }
+            },
+            "fromTurn": {}
+          }
+        }
+      },
+      "proxyClosed": true
+    },
+    "direct": {
+      "trial": "trial18-direct-turn-verified",
+      "fullScenarioSeconds": 210,
+      "nativeSha256": "adc27edcd4955a4b497526e238d817594c965a8ee22a823e5a0cf3c59efea15b",
+      "captureSha256": "39c700919e1b119a2097e578fa0cc21a92d4c4bdd2c76c583d9d4c99cf2066e7",
+      "captureMissingFrames": 0,
+      "roomEnded": true,
+      "processExit": {
+        "code": 0,
+        "signal": null
+      },
+      "selectedTransport": {
+        "localType": "relay",
+        "remoteType": "relay",
+        "protocol": "udp",
+        "relayProtocol": "udp",
+        "serverEndpointCategories": [
+          "stun",
+          "school-turn",
+          "school-turn",
+          "school-turn",
+          "school-turn"
+        ]
+      },
+      "hostHealthBefore": {
+        "at": 1793362655427,
+        "loadAverage": [
+          23.880859375,
+          42.64013671875,
+          49.32421875
+        ],
+        "pressure": "2",
+        "swap": "total = 19456.00M  used = 18526.44M  free = 929.56M  (encrypted)"
+      },
+      "hostHealthAfter": {
+        "at": 1793363123629,
+        "load": [
+          33.32666015625,
+          43.27197265625,
+          49.15478515625
+        ],
+        "pressure": "2"
+      },
+      "sourceReferencedAnalysis": {
+        "scope": "Two changing synthetic musical sources; actual browser send-track references -> public TURN -> actual native CoreAudio output. No physical instrument or acoustic latency acceptance.",
+        "engine": "native-webrtc-m157-direct",
+        "intentionalNetworkImpairment": false,
+        "nativeCaptureComplete": true,
+        "measurementWindowComplete": true,
+        "calibrationWindowComplete": true,
+        "captureTimeline": {
+          "missingFramesOutsideScoredWindow": 0,
+          "gaps": [],
+          "usesActualSourceFrames": true
+        },
+        "seconds": 174.0,
+        "measurementWindowUtcMs": [
+          1793362831451,
+          1793363005451
+        ],
+        "calibrationWindowUtcMs": [
+          1793362831451,
+          1793362848451
+        ],
+        "statsSeconds": 172.533,
+        "maximumCallbackExecutionUs": null,
+        "callbackBudgetOverrunsInWindow": null,
+        "sourceCounterDeltas": [],
+        "rows": [
+          {
+            "source": 1,
+            "channel": 1,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5363337422481378,
+            "initialFiveSecondCorrelation": 0.9971927135486988,
+            "globalEnvelopeCorrelation": 0.7991580801345405,
+            "globalRelativeAlignmentMs": 299.0,
+            "gain": 0.9998166434981791,
+            "globalActiveSeconds": 87.02,
+            "globalEnergyDeficit6dBSeconds": 3.8000000000000003,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.5,
+            "segments": [
+              {
+                "relativeStartSeconds": 72.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9973732611842447,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 77.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9969756026865281,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 82.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9973751290263609,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 87.473,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9145196736915026,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.12
+              },
+              {
+                "relativeStartSeconds": 92.473,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.9989167394641582,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 97.473,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.9991364912475785,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 102.473,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.988705091557122,
+                "activeSeconds": 2.38,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 107.473,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9974413043733065,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 112.473,
+                "alignmentLagMs": 264.0,
+                "correlation": 0.9807258933894003,
+                "activeSeconds": 2.38,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 117.473,
+                "alignmentLagMs": 278.0,
+                "correlation": 0.9972128823857574,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 122.473,
+                "alignmentLagMs": 293.0,
+                "correlation": 0.9761984954993345,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 127.473,
+                "alignmentLagMs": 291.0,
+                "correlation": 0.9590186277566934,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 132.473,
+                "alignmentLagMs": 288.0,
+                "correlation": 0.9761204922198228,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 137.473,
+                "alignmentLagMs": 313.0,
+                "correlation": 0.8137873144899362,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.2
+              },
+              {
+                "relativeStartSeconds": 142.473,
+                "alignmentLagMs": 328.0,
+                "correlation": 0.9757092084402111,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 147.473,
+                "alignmentLagMs": 322.0,
+                "correlation": 0.9974477185146194,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 152.473,
+                "alignmentLagMs": 313.0,
+                "correlation": 0.9511843635469942,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 157.473,
+                "alignmentLagMs": 311.0,
+                "correlation": 0.9990695658198575,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 162.473,
+                "alignmentLagMs": 312.0,
+                "correlation": 0.9990963517192257,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 167.473,
+                "alignmentLagMs": 312.0,
+                "correlation": 0.9988652539499531,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 172.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9917939165936285,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 177.473,
+                "alignmentLagMs": 298.0,
+                "correlation": 0.997501373427982,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 182.473,
+                "alignmentLagMs": 285.0,
+                "correlation": 0.9419299923191043,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 187.473,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9837421675468231,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 192.473,
+                "alignmentLagMs": 279.0,
+                "correlation": 0.983809272545405,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 197.473,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.9979085499004261,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 202.473,
+                "alignmentLagMs": 280.0,
+                "correlation": 0.9840484023315053,
+                "activeSeconds": 2.56,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 207.473,
+                "alignmentLagMs": 301.0,
+                "correlation": 0.8422505769131791,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.16
+              },
+              {
+                "relativeStartSeconds": 212.473,
+                "alignmentLagMs": 298.0,
+                "correlation": 0.9770417155749399,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 217.473,
+                "alignmentLagMs": 297.0,
+                "correlation": 0.9976491011429481,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 222.473,
+                "alignmentLagMs": 296.0,
+                "correlation": 0.9974835933028902,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 227.473,
+                "alignmentLagMs": 294.0,
+                "correlation": 0.9775119969027316,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 232.473,
+                "alignmentLagMs": 278.0,
+                "correlation": 0.9973970048149097,
+                "activeSeconds": 2.36,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 237.473,
+                "alignmentLagMs": 499.0,
+                "correlation": 0.5486636648851093,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.46
+              },
+              {
+                "relativeStartSeconds": 242.473,
+                "alignmentLagMs": 372.0,
+                "correlation": 0.3922086154776622,
+                "activeSeconds": 1.92,
+                "energyDeficit6dBSeconds": 0.54
+              }
+            ]
+          },
+          {
+            "source": 1,
+            "channel": 2,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5363690562218347,
+            "initialFiveSecondCorrelation": 0.9971849308862174,
+            "globalEnvelopeCorrelation": 0.7994879443358508,
+            "globalRelativeAlignmentMs": 299.0,
+            "gain": 1.0011611267408504,
+            "globalActiveSeconds": 86.86,
+            "globalEnergyDeficit6dBSeconds": 3.86,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.5,
+            "segments": [
+              {
+                "relativeStartSeconds": 72.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9971818323662079,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 77.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9970980748426209,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 82.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9972604999645928,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 87.473,
+                "alignmentLagMs": 283.0,
+                "correlation": 0.9105397163910878,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.08
+              },
+              {
+                "relativeStartSeconds": 92.473,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.998813997529068,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 97.473,
+                "alignmentLagMs": 272.0,
+                "correlation": 0.9988482966936274,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 102.473,
+                "alignmentLagMs": 269.0,
+                "correlation": 0.9880135672289181,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 107.473,
+                "alignmentLagMs": 262.0,
+                "correlation": 0.9971983445315082,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 112.473,
+                "alignmentLagMs": 264.0,
+                "correlation": 0.9806909865142198,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 117.473,
+                "alignmentLagMs": 278.0,
+                "correlation": 0.997295657706218,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 122.473,
+                "alignmentLagMs": 293.0,
+                "correlation": 0.9684428383588545,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 127.473,
+                "alignmentLagMs": 291.0,
+                "correlation": 0.9613883183382675,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 132.473,
+                "alignmentLagMs": 288.0,
+                "correlation": 0.9764206812788981,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 137.473,
+                "alignmentLagMs": 307.0,
+                "correlation": 0.7958082405063122,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.26
+              },
+              {
+                "relativeStartSeconds": 142.473,
+                "alignmentLagMs": 329.0,
+                "correlation": 0.9753260465048961,
+                "activeSeconds": 2.34,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 147.473,
+                "alignmentLagMs": 322.0,
+                "correlation": 0.9975553250594922,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 152.473,
+                "alignmentLagMs": 313.0,
+                "correlation": 0.9493209599360777,
+                "activeSeconds": 2.32,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 157.473,
+                "alignmentLagMs": 312.0,
+                "correlation": 0.9989312210540389,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 162.473,
+                "alignmentLagMs": 312.0,
+                "correlation": 0.9990933515276259,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 167.473,
+                "alignmentLagMs": 312.0,
+                "correlation": 0.9986679008441397,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 172.473,
+                "alignmentLagMs": 299.0,
+                "correlation": 0.9921293374461339,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 177.473,
+                "alignmentLagMs": 298.0,
+                "correlation": 0.9974166913492067,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 182.473,
+                "alignmentLagMs": 285.0,
+                "correlation": 0.9418092997515957,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 187.473,
+                "alignmentLagMs": 282.0,
+                "correlation": 0.9834805888599515,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 192.473,
+                "alignmentLagMs": 279.0,
+                "correlation": 0.982544638620448,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 197.473,
+                "alignmentLagMs": 275.0,
+                "correlation": 0.9978853995754077,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 202.473,
+                "alignmentLagMs": 280.0,
+                "correlation": 0.9839358951414549,
+                "activeSeconds": 2.58,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 207.473,
+                "alignmentLagMs": 301.0,
+                "correlation": 0.8459378464906883,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.16
+              },
+              {
+                "relativeStartSeconds": 212.473,
+                "alignmentLagMs": 298.0,
+                "correlation": 0.9776633784801544,
+                "activeSeconds": 2.32,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 217.473,
+                "alignmentLagMs": 297.0,
+                "correlation": 0.9974855958727009,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 222.473,
+                "alignmentLagMs": 297.0,
+                "correlation": 0.9974713670382741,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 227.473,
+                "alignmentLagMs": 294.0,
+                "correlation": 0.9779482168023479,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 232.473,
+                "alignmentLagMs": 278.0,
+                "correlation": 0.9973276026818743,
+                "activeSeconds": 2.3000000000000003,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 237.473,
+                "alignmentLagMs": 499.0,
+                "correlation": 0.542144343553346,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.44
+              },
+              {
+                "relativeStartSeconds": 242.473,
+                "alignmentLagMs": 372.0,
+                "correlation": 0.395561248021069,
+                "activeSeconds": 1.92,
+                "energyDeficit6dBSeconds": 0.54
+              }
+            ]
+          },
+          {
+            "source": 2,
+            "channel": 1,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5356836935584081,
+            "initialFiveSecondCorrelation": 0.9970949096754029,
+            "globalEnvelopeCorrelation": 0.8598313312009319,
+            "globalRelativeAlignmentMs": 227.0,
+            "gain": 1.002290638062749,
+            "globalActiveSeconds": 87.06,
+            "globalEnergyDeficit6dBSeconds": 3.12,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.24,
+            "segments": [
+              {
+                "relativeStartSeconds": 72.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9970466055168671,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 77.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9971680760206315,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 82.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9971771321639854,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 87.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9971466401288993,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 92.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9970436672425333,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 97.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9899750651612611,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 102.473,
+                "alignmentLagMs": 201.0,
+                "correlation": 0.9597329916605684,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 107.473,
+                "alignmentLagMs": 185.0,
+                "correlation": 0.9972583415720842,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 112.473,
+                "alignmentLagMs": 187.0,
+                "correlation": 0.9802654015216259,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 117.473,
+                "alignmentLagMs": 201.0,
+                "correlation": 0.9983225141022373,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 122.473,
+                "alignmentLagMs": 217.0,
+                "correlation": 0.968576230028256,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 127.473,
+                "alignmentLagMs": 215.0,
+                "correlation": 0.9585141565194406,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 132.473,
+                "alignmentLagMs": 215.0,
+                "correlation": 0.9791612027139428,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 137.473,
+                "alignmentLagMs": 241.0,
+                "correlation": 0.8142409651645481,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.16
+              },
+              {
+                "relativeStartSeconds": 142.473,
+                "alignmentLagMs": 249.0,
+                "correlation": 0.929647874136503,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 147.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9988809396280707,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 152.473,
+                "alignmentLagMs": 234.0,
+                "correlation": 0.9858453898808407,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 157.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9988368272904543,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 162.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9988364447201536,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 167.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9988707743765064,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 172.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9955509692093453,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 177.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9972359600214877,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 182.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9970875852998856,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 187.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.997189578705954,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 192.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9970830305454152,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 197.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9972534830222106,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 202.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9972113741034243,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 207.473,
+                "alignmentLagMs": 230.0,
+                "correlation": 0.9691703179333543,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 212.473,
+                "alignmentLagMs": 235.0,
+                "correlation": 0.9741198629808011,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 217.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9970251562203671,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 222.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9969460256671487,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 227.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9970817292174003,
+                "activeSeconds": 2.52,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 232.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.997049665714974,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 237.473,
+                "alignmentLagMs": 423.0,
+                "correlation": 0.5043324266940616,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.42
+              },
+              {
+                "relativeStartSeconds": 242.473,
+                "alignmentLagMs": 302.0,
+                "correlation": 0.35928307878098614,
+                "activeSeconds": 1.92,
+                "energyDeficit6dBSeconds": 0.54
+              }
+            ]
+          },
+          {
+            "source": 2,
+            "channel": 2,
+            "seconds": 174.0,
+            "sourceRelativeVariation": 0.5353320920772853,
+            "initialFiveSecondCorrelation": 0.9954025552802841,
+            "globalEnvelopeCorrelation": 0.8565057595800989,
+            "globalRelativeAlignmentMs": 227.0,
+            "gain": 0.9968389369915626,
+            "globalActiveSeconds": 87.0,
+            "globalEnergyDeficit6dBSeconds": 3.04,
+            "locallyAlignedEnergyDeficit6dBSeconds": 1.2,
+            "segments": [
+              {
+                "relativeStartSeconds": 72.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9954680199306107,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 77.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9952791782031196,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 82.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9954939478841841,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 87.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.995173467512395,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 92.473,
+                "alignmentLagMs": 227.0,
+                "correlation": 0.9954421165496128,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 97.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9868757667806355,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 102.473,
+                "alignmentLagMs": 201.0,
+                "correlation": 0.9596631139794536,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 107.473,
+                "alignmentLagMs": 184.0,
+                "correlation": 0.9953847534298594,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 112.473,
+                "alignmentLagMs": 187.0,
+                "correlation": 0.9786168164547874,
+                "activeSeconds": 2.48,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 117.473,
+                "alignmentLagMs": 200.0,
+                "correlation": 0.9965523255285853,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 122.473,
+                "alignmentLagMs": 217.0,
+                "correlation": 0.9663169289967344,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 127.473,
+                "alignmentLagMs": 215.0,
+                "correlation": 0.9562311458229081,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 132.473,
+                "alignmentLagMs": 215.0,
+                "correlation": 0.9771955191499928,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 137.473,
+                "alignmentLagMs": 240.0,
+                "correlation": 0.8042678695406474,
+                "activeSeconds": 2.46,
+                "energyDeficit6dBSeconds": 0.16
+              },
+              {
+                "relativeStartSeconds": 142.473,
+                "alignmentLagMs": 249.0,
+                "correlation": 0.9241917371215574,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.04
+              },
+              {
+                "relativeStartSeconds": 147.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9973322853040913,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 152.473,
+                "alignmentLagMs": 234.0,
+                "correlation": 0.9842042594381737,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 157.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9975581992489694,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 162.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.997493644623642,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 167.473,
+                "alignmentLagMs": 239.0,
+                "correlation": 0.9975148026981796,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 172.473,
+                "alignmentLagMs": 225.0,
+                "correlation": 0.9935137660646857,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 177.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9952343280041948,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 182.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9954721624863249,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 187.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9954510939699988,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 192.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9954899910646163,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 197.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9954428811038595,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 202.473,
+                "alignmentLagMs": 224.0,
+                "correlation": 0.9955192685770152,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 207.473,
+                "alignmentLagMs": 230.0,
+                "correlation": 0.9689815999482986,
+                "activeSeconds": 2.6,
+                "energyDeficit6dBSeconds": 0.02
+              },
+              {
+                "relativeStartSeconds": 212.473,
+                "alignmentLagMs": 234.0,
+                "correlation": 0.9704439644816057,
+                "activeSeconds": 2.5,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 217.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9953932002704142,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 222.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9954149437149783,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 227.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9952451259352727,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 232.473,
+                "alignmentLagMs": 226.0,
+                "correlation": 0.9954322315361889,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.0
+              },
+              {
+                "relativeStartSeconds": 237.473,
+                "alignmentLagMs": 422.0,
+                "correlation": 0.5078749851161578,
+                "activeSeconds": 2.4,
+                "energyDeficit6dBSeconds": 0.42
+              },
+              {
+                "relativeStartSeconds": 242.473,
+                "alignmentLagMs": 301.0,
+                "correlation": 0.36191840759250377,
+                "activeSeconds": 1.92,
+                "energyDeficit6dBSeconds": 0.52
+              }
+            ]
+          }
+        ],
+        "limitations": [
+          "100ms overlapping energy windows advanced20ms; deficit duration is window occupancy, not exact silent time.",
+          "Send references use MediaRecorder Opus; approximate wall alignment has uncertainty.",
+          "Global alignment and every local alignment are retained. Local search +/-400ms can hide timing variation; it does not prove latency.",
+          "Sequential trials share configuration, not identical packet arrival history. One pair does not establish population success rates.",
+          "Direct SDK device callback execution and output FIFO depth are not instrumented; device delay is the SDK estimate, not measured acoustic latency."
+        ],
+        "nativeWebRtcAggregateDeltas": {
+          "packetsReceived": 17353,
+          "packetsLost": 0,
+          "totalSamplesReceived": 16563840,
+          "concealedSamples": 32179,
+          "silentConcealedSamples": 216,
+          "jitterBufferDelay": 1813171.2000000002,
+          "jitterBufferEmittedCount": 16558080,
+          "insertedSamplesForDeceleration": 3337,
+          "removedSamplesForAcceleration": 30120
+        },
+        "nativeWebRtcAverageJitterBufferMs": 109.50371057513917,
+        "observedDeviceDelayEstimateMs": [
+          30,
+          40
+        ],
+        "pcmPipeUsed": false
+      },
+      "evidenceSha256": {
+        "source-report.json": "a7ce6da85f2d66f6ccf506df811579a28d2a396d35fde2857c0ff571fa10a11f",
+        "report.json": "2355b1d31935fc3100f079e97abb269fba81b0e25b2c66892bc387c2c6d98fc6",
+        "native-output.f32": "b3e5c800188f41e60806bb404557eb2443ce33996c05240e6ee324b20cda0ab1",
+        "native-output.f32.json": "291b26fb615b83b5f688010e6c2a7587bbb255bda390bb30c6da9430f2b464b8",
+        "source-1.webm": "c724e6558441571a8532f7e7fc7a3dfe3a12867018e0c99c4a1254a2d9280d81",
+        "source-2.webm": "6f353823f171517b24394d47ec95b48bbf1f8a567284ec3ea38ca503e8106140",
+        "steady-analysis.json": "2577572cf86a10b72913f95caffc9c2b160887c334269f82bfa9c8c929888be2"
+      }
+    }
+  },
+  "excludedSetup": {
+    "trial": "trial17-direct-turn",
+    "musicTrialStarted": false,
+    "reason": "Saved ICE configuration still pointed to former loopback probe and had0 relay candidates/701 timeout; excluded, setup capture and process closed normally. New exact address-bar navigation and actual selected school-TURN UDP route verified before trial18.",
+    "evidenceSha256": "456dae4ee75ca0b5d8e097235364f94db810f309f3501e7fbe99c465608d6d92"
+  },
+  "skillUpdate": {
+    "skill": "8020-release-captain",
+    "reference": "references/rafa-compact-app-acceptance.md",
+    "localAndOwnPluginCopyUpdated": true,
+    "bothValidated": true,
+    "rule": "Verify actual selected route/transport before measuring and after peer replacement; zero impairment adds no packet timer; separate proxy scheduling from OS/network delay and isolate fixture confounds before codec/receiver conclusions."
+  },
+  "limitations": [
+    "Proxy residence measures JS receipt-to-submission only; OS receive/send queue delay and remote latency are excluded.",
+    "Direct and proxy trials were sequential with changing host load; their receiver-buffer difference is not a causal latency improvement or acoustic latency proof.",
+    "Source-referenced energy deficits use overlapping100ms windows advanced20ms, not exact silent durations or audible dropout counts.",
+    "Both normal-steady windows and calibrations are complete; remaining attenuation-window occupancy prevents claiming perfect audio or completed original receiver acceptance.",
+    "Only QA tooling and evidence changed. Normal app media remains the verified public version; no native prototype installed."
+  ],
+  "next": "Return to original Firefox/Android -> installed Mac-app receiver path using the corrected measurement basis; packet-time hypothesis remains closed without unchanged repeats."
+}

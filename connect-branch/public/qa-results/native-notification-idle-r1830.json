@@ -1,0 +1,378 @@
+{
+  "at": "2026-11-06T02:53:00.426463+00:00",
+  "status": "private-end-to-end-verified-not-shipped",
+  "passed": true,
+  "runs": [
+    {
+      "kind": "native-cli",
+      "run": 0,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 21,
+      "sources": 0,
+      "originalHardwareFrames": 192,
+      "settingsPreservedAfterShutdown": true,
+      "independentOwnOutputCapture": true
+    },
+    {
+      "kind": "native-cli",
+      "run": 1,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 16,
+      "sources": 0,
+      "originalHardwareFrames": 192,
+      "settingsPreservedAfterShutdown": true,
+      "independentOwnOutputCapture": true
+    },
+    {
+      "kind": "service",
+      "run": 0,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 177,
+      "sources": 0,
+      "originalHardwareFrames": 192,
+      "settingsPreservedAfterShutdown": true,
+      "independentOwnOutputCapture": true
+    },
+    {
+      "kind": "service",
+      "run": 1,
+      "minimumCallbackFrames": 64,
+      "maximumCallbackFrames": 64,
+      "callbackBudgetOverruns": 0,
+      "maximumCallbackExecutionUs": 11,
+      "sources": 0,
+      "originalHardwareFrames": 192,
+      "settingsPreservedAfterShutdown": true,
+      "independentOwnOutputCapture": true
+    }
+  ],
+  "testsPassed": 147,
+  "dsp": {
+    "passed": true,
+    "arrivalPeak": 0.04,
+    "arrivalEnergy": 9.98336,
+    "limitedFrames": 96000,
+    "protectedPeak": 0.944061,
+    "scope": "actual native tone generator and post-sum limiter; no audio device opened"
+  },
+  "binarySha256": "04363870a1cf0f85dd8167b0c66c108a45c6901482e117a525535c2ec7ea0d4d",
+  "preservedTurnLibrarySha256": "abb1f721b4895aacbc3a91906b6c1b760b2f6e9d16703d14b2f6d21503bbcb77",
+  "scope": "Private owned Device09 stereo15-16 on same Mac: component output/service tests, real waiting-room events, cold output starts, and two exclusive idle-to-RTP handovers with actual receive audio and recordings. No physical-speaker, remote-device, acoustic latency, stress or long-session acceptance. No normal app rollout.",
+  "open": [
+    "Mixed-source and mode/output failure transitions",
+    "Firefox/Safari, mobile/physical devices, remote routes and60\u201390minute session",
+    "Normal app rollout after broader native acceptance"
+  ],
+  "waitingRoom": {
+    "runs": [
+      {
+        "index": 0,
+        "ui": {
+          "popup": "WarteraumAlle hereinlassenPR\u00dcFUNG Wartegast 1Hereinlassen",
+          "receipt": {
+            "notification": "arrival",
+            "played": true,
+            "firstFrame": 467712
+          },
+          "buttons": [
+            {
+              "label": null,
+              "text": "Alle hereinlassen"
+            },
+            {
+              "label": "Warteraum schlie\u00dfen",
+              "text": ""
+            },
+            {
+              "label": "PR\u00dcFUNG Wartegast 1 hereinlassen",
+              "text": "Hereinlassen"
+            }
+          ],
+          "sessionVisible": true
+        },
+        "waitedBeforeAdmit": true,
+        "admittedAfterHostClick": true,
+        "admitButton": "individual",
+        "capturedSamples": 73344,
+        "peak": 0.03999999910593033
+      },
+      {
+        "index": 1,
+        "ui": {
+          "popup": "WarteraumAlle hereinlassenPR\u00dcFUNG Wartegast 2Hereinlassen",
+          "receipt": {
+            "notification": "arrival",
+            "played": true,
+            "firstFrame": 519360
+          },
+          "buttons": [
+            {
+              "label": null,
+              "text": "Alle hereinlassen"
+            },
+            {
+              "label": "Warteraum schlie\u00dfen",
+              "text": ""
+            },
+            {
+              "label": "PR\u00dcFUNG Wartegast 2 hereinlassen",
+              "text": "Hereinlassen"
+            }
+          ],
+          "sessionVisible": true
+        },
+        "waitedBeforeAdmit": true,
+        "admittedAfterHostClick": true,
+        "admitButton": "all",
+        "capturedSamples": 72576,
+        "peak": 0.03999999910593033
+      }
+    ],
+    "outputPrewarmedWithChatBeforeGuests": true,
+    "guestMessagesAreRealHttpAndWebSocket": true,
+    "nativeRtpSourcesAtShutdown": 0,
+    "callbackFrames": [
+      64,
+      64
+    ],
+    "callbackBudgetOverruns": 0,
+    "normalNativeOutputStop": true,
+    "originalSettingsRestored": true,
+    "scope": "Real private host room with zero selected microphones/cameras and zero RTP source; real HTTP/WebSocket waiting guests, native arrival receipt and independent own output capture before host admits. Same Mac; output prewarmed with chat pattern before capture; not outside-call saved-room popup or physical speaker proof."
+  },
+  "coldWaitingRoom": {
+    "passed": true,
+    "runs": [
+      {
+        "index": 0,
+        "frames": 69888,
+        "peak": 0.03999999910593033,
+        "arrivalBandPowerRatio": 0.9702273607254028,
+        "callbackFrames": 192,
+        "sharedDevice": true,
+        "normalStop": true,
+        "settingsRestored": true
+      },
+      {
+        "index": 1,
+        "frames": 65664,
+        "peak": 0.03999999910593033,
+        "arrivalBandPowerRatio": 0.9705721139907837,
+        "callbackFrames": 192,
+        "sharedDevice": true,
+        "normalStop": true,
+        "settingsRestored": true
+      }
+    ],
+    "noPrewarm": true,
+    "firstFreshApp64AckOnlySeparateFromCapture": true,
+    "scope": "Two cold native-output starts with no chat prewarm. Real private host with no capture or RTP sources. Independent own virtual input capture started BEFORE guest arrival and kept device hardware192. Each real guest waited until host admit. First ever app cold start64 separately acknowledged but its late capture was not counted as external-tone proof."
+  },
+  "exclusiveHandoff": {
+    "passed": true,
+    "calls": [
+      {
+        "id": "9223f5d1-b5a3-4b69-a7ed-7e06299523c8",
+        "idleOutputStartedAt64": true,
+        "idleOutputClosedBeforeReceive": true,
+        "cancellationConfirmed": true,
+        "activeReceiverOutputHardware": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": false,
+          "channels": 16,
+          "firstChannel": 14,
+          "originalFrames": 192,
+          "requestedFrames": 64,
+          "runningBeforeOpen": false,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "callbackFrames": [
+          64,
+          64
+        ],
+        "callbackBudgetOverruns": 0,
+        "maximumCallbackExecutionUs": 471,
+        "notificationCount": 4,
+        "speakerMutePeak": 0,
+        "recordingAudio": {
+          "duration": 7.957,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04252258330011459,
+          "peak": 0.24569907784461975
+        },
+        "recording": {
+          "url": "https://connect.8020musicschool.com/qa-native-idle-handoff-r1830-0.mp4",
+          "bytes": 157893,
+          "sha256": "08b7e20188940a79cf1dfe42a0a86a1a1d559bcdd6bdff0e34770da32fd9d11c"
+        },
+        "normalReceiverClose": true,
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        }
+      },
+      {
+        "id": "78654836-12f7-491b-90d1-e2b54f71835a",
+        "idleOutputStartedAt64": true,
+        "idleOutputClosedBeforeReceive": true,
+        "cancellationConfirmed": true,
+        "activeReceiverOutputHardware": {
+          "activeFrames": 64,
+          "bufferChangeSkippedForExistingClient": false,
+          "channels": 16,
+          "firstChannel": 14,
+          "originalFrames": 192,
+          "requestedFrames": 64,
+          "runningBeforeOpen": false,
+          "selectedChannels": 2,
+          "settingsPreservedAfterShutdown": true
+        },
+        "callbackFrames": [
+          64,
+          64
+        ],
+        "callbackBudgetOverruns": 0,
+        "maximumCallbackExecutionUs": 719,
+        "notificationCount": 4,
+        "speakerMutePeak": 0,
+        "recordingAudio": {
+          "duration": 7.935666666666667,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.04273047134308661,
+          "peak": 0.24665005505084991
+        },
+        "recording": {
+          "url": "https://connect.8020musicschool.com/qa-native-idle-handoff-r1830-1.mp4",
+          "bytes": 158055,
+          "sha256": "aaacd45770ce749d021e47e4a41a3e72bf5d9e3511a8fc40a93c0b2e8dab4156"
+        },
+        "normalReceiverClose": true,
+        "hardwareBefore": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        },
+        "hardwareAfter": {
+          "channels": 16,
+          "sampleRate": 48000,
+          "bufferFrames": 192
+        }
+      }
+    ],
+    "newLatencyMeasurement": false,
+    "scope": "Same Mac, signed normal-main source app and private receiving room UI, owned Device09 stereo15-16. Idle hint output is completely stopped before native RTP output opens. Two actual calls, not remote-device, acoustic, physical-speaker, stress or long-session acceptance."
+  },
+  "rejectedApproaches": [
+    "Persistent parallel idle output did not preserve64 when receiver started; actual192-frame results retained and excluded.",
+    "Channel-count inventory-only change did not independently repair this; removed.",
+    "Not preparing a browser output for an absent disabled source is retained as a correctness fix but did not independently restore64."
+  ],
+  "testHarnessCorrections": [
+    "Admit sends admitted, not welcome, before guest reconnect.",
+    "Fresh host room required; existing saved name could produce a guest.",
+    "Large PCM maxima use bounded reduction instead of spread.",
+    "Credit-only unit test uses a controlled timer; real batch deadline can legitimately flush64 before128 under runner load."
+  ],
+  "publishedPlayers": {
+    "passed": true,
+    "players": [
+      {
+        "duration": 7.951833,
+        "advancedTo": 0.30678,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 157893,
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 7.957,
+          "rms": 0.04252258330011459,
+          "peak": 0.24569907784461975
+        }
+      },
+      {
+        "duration": 7.9305,
+        "advancedTo": 0.271122,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 158055,
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 7.935666666666667,
+          "rms": 0.04273047134308661,
+          "peak": 0.24665005505084991
+        }
+      }
+    ],
+    "scope": "Actual published HTML video players advanced and were paused/reset, stereo audio decoded. Both webContents and media elements muted; not physical-speaker or app download-button acceptance."
+  },
+  "outsideCallWaiting": {
+    "passed": true,
+    "runs": [
+      {
+        "case": "1",
+        "mainWindowBeforeCall": true,
+        "noPrewarmedNativeOutput": true,
+        "savedOwnerRoom": true,
+        "popup": "Warteraumhinweisvorstart1830PR\u00dcFUNG Gast vor Raumstart 1Raum starten",
+        "nativeArrivalPlayed": true,
+        "signal": {
+          "frames": 86592,
+          "peak": 0.03999999910593033,
+          "arrivalBandPowerRatio": 0.9704747796058655
+        },
+        "hostStartedByPopup": true,
+        "guestNotAdmittedByRoomStart": true,
+        "explicitAdmitConfirmed": true,
+        "outputNormalClose": true,
+        "callbackFrames": [
+          192,
+          192
+        ],
+        "callbackBudgetOverruns": 0,
+        "settingsPreserved": true,
+        "image": "https://connect.8020musicschool.com/qa-results/native-outside-waiting-r1830-1.png"
+      },
+      {
+        "case": "2",
+        "mainWindowBeforeCall": true,
+        "noPrewarmedNativeOutput": true,
+        "savedOwnerRoom": true,
+        "popup": "Warteraumhinweisvorstart1830bPR\u00dcFUNG Gast vor Raumstart 2Raum starten",
+        "nativeArrivalPlayed": true,
+        "signal": {
+          "frames": 74496,
+          "peak": 0.03999999910593033,
+          "arrivalBandPowerRatio": 0.970432698726654
+        },
+        "hostStartedByPopup": true,
+        "guestNotAdmittedByRoomStart": true,
+        "explicitAdmitConfirmed": true,
+        "outputNormalClose": true,
+        "callbackFrames": [
+          192,
+          192
+        ],
+        "callbackBudgetOverruns": 0,
+        "settingsPreserved": true,
+        "image": "https://connect.8020musicschool.com/qa-results/native-outside-waiting-r1830-2.png"
+      }
+    ],
+    "scope": "Two fresh private receiving-app main windows. Room bookmarked before first call, owner watch receives real guest, native tone independently captured. Popup starts owned room but does not admit; explicit separate host admit required. Own virtual device with capture observer, not physical speaker/mobile/WAN acceptance.",
+    "at": "2026-11-06T02:53:00.426463+00:00"
+  }
+}

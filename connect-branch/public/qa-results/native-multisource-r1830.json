@@ -1,0 +1,1048 @@
+{
+  "at": "2026-11-06T03:44:51.847876+00:00",
+  "status": "private-multisource-intermittent-failure-not-shipped",
+  "successfulCalls": [
+    {
+      "id": "2c6406b5-7231-4cd2-9230-a6c2c33ef5f3",
+      "order": null,
+      "phases": [
+        {
+          "label": "both",
+          "atSeconds": 5.056,
+          "output": {
+            "values": 134400,
+            "rms": 0.04387227159958239,
+            "peak": 0.2167990505695343
+          },
+          "tone997BandPower": 0.17806401697781585,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "tone-only",
+          "atSeconds": 7.786,
+          "output": {
+            "values": 134400,
+            "rms": 0.017651865783384096,
+            "peak": 0.02621540054678917
+          },
+          "tone997BandPower": 0.9995924739991073,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-muted",
+          "atSeconds": 10.516,
+          "output": {
+            "values": 134400,
+            "rms": 0,
+            "peak": 0
+          },
+          "tone997BandPower": 0.0,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "piano-only",
+          "atSeconds": 13.248,
+          "output": {
+            "values": 134400,
+            "rms": 0.0399937292537476,
+            "peak": 0.19260841608047485
+          },
+          "tone997BandPower": 0.0007586722954492489,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-restored",
+          "atSeconds": 15.984,
+          "output": {
+            "values": 134400,
+            "rms": 0.04168758166590132,
+            "peak": 0.21107840538024902
+          },
+          "tone997BandPower": 0.15642758838711587,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "sum-plus20",
+          "atSeconds": 18.729,
+          "output": {
+            "values": 134784,
+            "rms": 0.34422463714829193,
+            "peak": 0.9440608620643616
+          },
+          "tone997BandPower": 0.2055471028719408,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "doubleclick-unity",
+          "atSeconds": 21.47,
+          "output": {
+            "values": 134400,
+            "rms": 0.04130988185131889,
+            "peak": 0.2063997983932495
+          },
+          "tone997BandPower": 0.15502609717028532,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "one-source-restored",
+          "atSeconds": 25.187,
+          "output": {
+            "values": 134400,
+            "rms": 0.04362775770401134,
+            "peak": 0.2516006529331207
+          },
+          "tone997BandPower": 0.0006193194895378277,
+          "nativeOutputEnabled": true,
+          "recordingContinued": true
+        }
+      ],
+      "callbackFrames": [
+        64,
+        64
+      ],
+      "callbackBudgetOverruns": 0,
+      "nativeOutputRestored": true,
+      "hardwareRestored": true,
+      "recording": {
+        "url": "/qa-native-multisource-r1830-0.mp4",
+        "bytes": 596677,
+        "sha256": "0cdea11134d6d8bd4ee60255acbf7bae6bf0a3ef54a96585f3f111017e4b9736",
+        "audio": {
+          "duration": 33.045,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.10288040667196517,
+          "peak": 0.902317464351654
+        }
+      }
+    },
+    {
+      "id": "1e76364e-9545-439c-9621-2ddb6746e294",
+      "order": "guest-first",
+      "phases": [
+        {
+          "label": "both",
+          "atSeconds": 5.332,
+          "output": {
+            "values": 134400,
+            "rms": 0.04878516942408037,
+            "peak": 0.24516381323337555
+          },
+          "tone997BandPower": 0.13730350567061206,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "tone-only",
+          "atSeconds": 8.07,
+          "output": {
+            "values": 134400,
+            "rms": 0.01761662670429441,
+            "peak": 0.026001770049333572
+          },
+          "tone997BandPower": 0.9996342378316495,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-muted",
+          "atSeconds": 10.816,
+          "output": {
+            "values": 134784,
+            "rms": 0,
+            "peak": 0
+          },
+          "tone997BandPower": 0.0,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "piano-only",
+          "atSeconds": 13.55,
+          "output": {
+            "values": 134400,
+            "rms": 0.042864691119337855,
+            "peak": 0.22366376221179962
+          },
+          "tone997BandPower": 0.00012073259524314057,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-restored",
+          "atSeconds": 16.289,
+          "output": {
+            "values": 134784,
+            "rms": 0.04695074235860204,
+            "peak": 0.2628833055496216
+          },
+          "tone997BandPower": 0.16339736324629772,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "sum-plus20",
+          "atSeconds": 19.029,
+          "output": {
+            "values": 134400,
+            "rms": 0.31990582286924113,
+            "peak": 0.9440608620643616
+          },
+          "tone997BandPower": 0.26891610151194345,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "doubleclick-unity",
+          "atSeconds": 21.77,
+          "output": {
+            "values": 134400,
+            "rms": 0.04651708599160795,
+            "peak": 0.22176483273506165
+          },
+          "tone997BandPower": 0.1364520778767862,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "one-source-restored",
+          "atSeconds": 25.484,
+          "output": {
+            "values": 134400,
+            "rms": 0.04395515675734289,
+            "peak": 0.2028907835483551
+          },
+          "tone997BandPower": 0.000553428921076324,
+          "nativeOutputEnabled": true,
+          "recordingContinued": true
+        }
+      ],
+      "callbackFrames": [
+        64,
+        64
+      ],
+      "callbackBudgetOverruns": 0,
+      "nativeOutputRestored": true,
+      "hardwareRestored": true,
+      "recording": {
+        "url": "/qa-native-multisource-r1830-1.mp4",
+        "bytes": 602375,
+        "sha256": "036beb2a76a808f6b1e4d7298abefb3131d395c5cf89c90ec41b3f40a1f0d8e8",
+        "audio": {
+          "duration": 33.365,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.1044561629873883,
+          "peak": 0.9043988585472107
+        }
+      }
+    },
+    {
+      "id": "b07168d5-fff3-45f4-9edd-b41f01068982",
+      "order": "guest-first",
+      "phases": [
+        {
+          "label": "both",
+          "atSeconds": 5.39,
+          "output": {
+            "values": 134784,
+            "rms": 0.046244574843470714,
+            "peak": 0.2131582647562027
+          },
+          "tone997BandPower": 0.14488811593106454,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "tone-only",
+          "atSeconds": 8.129,
+          "output": {
+            "values": 134400,
+            "rms": 0.017712840553673427,
+            "peak": 0.02618408203125
+          },
+          "tone997BandPower": 0.9996650027645633,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-muted",
+          "atSeconds": 10.874,
+          "output": {
+            "values": 134400,
+            "rms": 0,
+            "peak": 0
+          },
+          "tone997BandPower": 0.0,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "piano-only",
+          "atSeconds": 13.616,
+          "output": {
+            "values": 134784,
+            "rms": 0.04169096430471386,
+            "peak": 0.1958686113357544
+          },
+          "tone997BandPower": 0.0008791594113849047,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-restored",
+          "atSeconds": 16.348,
+          "output": {
+            "values": 134400,
+            "rms": 0.04457367886645921,
+            "peak": 0.20395679771900177
+          },
+          "tone997BandPower": 0.16255207217463383,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "sum-plus20",
+          "atSeconds": 19.111,
+          "output": {
+            "values": 134400,
+            "rms": 0.3643627410915358,
+            "peak": 0.9440608620643616
+          },
+          "tone997BandPower": 0.17125354614595906,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "doubleclick-unity",
+          "atSeconds": 21.848,
+          "output": {
+            "values": 134400,
+            "rms": 0.0487164043708296,
+            "peak": 0.21542322635650635
+          },
+          "tone997BandPower": 0.126887952466609,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "one-source-restored",
+          "atSeconds": 25.668,
+          "output": {
+            "values": 134400,
+            "rms": 0.04056349904212206,
+            "peak": 0.24162232875823975
+          },
+          "tone997BandPower": 0.00012785839560381507,
+          "nativeOutputEnabled": true,
+          "recordingContinued": true
+        }
+      ],
+      "callbackFrames": [
+        64,
+        64
+      ],
+      "callbackBudgetOverruns": 2,
+      "nativeOutputRestored": true,
+      "hardwareRestored": true,
+      "recording": {
+        "url": "/qa-native-multisource-r1830-2.mp4",
+        "bytes": 604549,
+        "sha256": "90256230b2c438163e9473dd2dea2a7c294c3164120eac047fb2e7ef9af1666b",
+        "audio": {
+          "duration": 33.471666666666664,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.10522076507300991,
+          "peak": 0.9001960158348083
+        }
+      }
+    },
+    {
+      "id": "1b642227-088c-4987-9a29-3460e052bd62",
+      "order": "host-first",
+      "phases": [
+        {
+          "label": "both",
+          "atSeconds": 5.136,
+          "output": {
+            "values": 134400,
+            "rms": 0.04534672014814137,
+            "peak": 0.2185209095478058
+          },
+          "tone997BandPower": 0.167332790432045,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "tone-only",
+          "atSeconds": 7.874,
+          "output": {
+            "values": 134400,
+            "rms": 0.017648970430618208,
+            "peak": 0.025940733030438423
+          },
+          "tone997BandPower": 0.9996780710098284,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-muted",
+          "atSeconds": 10.613,
+          "output": {
+            "values": 134400,
+            "rms": 0,
+            "peak": 0
+          },
+          "tone997BandPower": 0.0,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "piano-only",
+          "atSeconds": 13.354,
+          "output": {
+            "values": 134784,
+            "rms": 0.04095812574623329,
+            "peak": 0.19408497214317322
+          },
+          "tone997BandPower": 0.00046985188807481597,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "both-restored",
+          "atSeconds": 16.091,
+          "output": {
+            "values": 134400,
+            "rms": 0.04779905803445309,
+            "peak": 0.207429900765419
+          },
+          "tone997BandPower": 0.14947893109212854,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "sum-plus20",
+          "atSeconds": 18.831,
+          "output": {
+            "values": 134400,
+            "rms": 0.3515113944849674,
+            "peak": 0.9440608620643616
+          },
+          "tone997BandPower": 0.2198383587991336,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "doubleclick-unity",
+          "atSeconds": 21.572,
+          "output": {
+            "values": 134400,
+            "rms": 0.04383165288063658,
+            "peak": 0.2007925659418106
+          },
+          "tone997BandPower": 0.17760500723064412,
+          "nativeOutputEnabled": false,
+          "recordingContinued": true
+        },
+        {
+          "label": "one-source-restored",
+          "atSeconds": 25.283,
+          "output": {
+            "values": 134400,
+            "rms": 0.04517196246399303,
+            "peak": 0.20444712042808533
+          },
+          "tone997BandPower": 0.0006852737414923207,
+          "nativeOutputEnabled": true,
+          "recordingContinued": true
+        }
+      ],
+      "callbackFrames": [
+        64,
+        64
+      ],
+      "callbackBudgetOverruns": 1,
+      "nativeOutputRestored": true,
+      "hardwareRestored": true,
+      "recording": {
+        "url": "/qa-native-multisource-r1830-3.mp4",
+        "bytes": 593470,
+        "sha256": "1378e210ab1aa053d80068771c9a3235a7243088d067ad4f943017cb51a27205",
+        "audio": {
+          "duration": 33.045,
+          "channels": 2,
+          "sampleRate": 48000,
+          "rms": 0.10190665202773422,
+          "peak": 0.9011436700820923
+        }
+      },
+      "conditionNote": "A short muted verification of three earlier MP4s overlapped this functional trial. Not an isolated stress or latency comparison."
+    }
+  ],
+  "failedCalls": [
+    {
+      "id": "68cac5a8-8570-4f45-a5e5-8b79e6f0c0a6",
+      "failure": "MULTISOURCE_AUDIO_GATE:tone-only",
+      "hostNegotiation": {
+        "peers": [
+          {
+            "connection": "connected",
+            "ice": "connected",
+            "gathering": "complete",
+            "signaling": "stable",
+            "sctp": "connected",
+            "dtls": "connected",
+            "local": {
+              "type": "answer",
+              "sections": [
+                {
+                  "kind": "application",
+                  "active": true,
+                  "protocol": "UDP/DTLS/SCTP",
+                  "mid": "0",
+                  "candidates": 3
+                }
+              ]
+            },
+            "remote": {
+              "type": "offer",
+              "sections": [
+                {
+                  "kind": "application",
+                  "active": true,
+                  "protocol": "UDP/DTLS/SCTP",
+                  "mid": "0",
+                  "candidates": 3
+                }
+              ]
+            },
+            "tracks": [],
+            "events": [
+              {
+                "at": 8284.77499999851,
+                "type": "signalingstatechange",
+                "connection": "new",
+                "ice": "new",
+                "gathering": "new",
+                "signaling": "have-remote-offer"
+              },
+              {
+                "at": 8286.939999997616,
+                "type": "signalingstatechange",
+                "connection": "new",
+                "ice": "new",
+                "gathering": "new",
+                "signaling": "stable"
+              },
+              {
+                "at": 8288.070000000298,
+                "type": "icegatheringstatechange",
+                "connection": "new",
+                "ice": "new",
+                "gathering": "gathering",
+                "signaling": "stable"
+              },
+              {
+                "at": 8289.890000000596,
+                "type": "iceconnectionstatechange",
+                "connection": "new",
+                "ice": "checking",
+                "gathering": "gathering",
+                "signaling": "stable"
+              },
+              {
+                "at": 8290.404999993742,
+                "type": "candidate",
+                "kind": "host",
+                "protocol": "udp"
+              },
+              {
+                "at": 8290.579999998212,
+                "type": "connectionstatechange",
+                "connection": "connecting",
+                "ice": "checking",
+                "gathering": "gathering",
+                "signaling": "stable"
+              },
+              {
+                "at": 8293.789999999106,
+                "type": "candidate",
+                "kind": "host",
+                "protocol": "udp"
+              },
+              {
+                "at": 8293.884999997914,
+                "type": "candidate",
+                "kind": "host",
+                "protocol": "udp"
+              },
+              {
+                "at": 8293.954999998212,
+                "type": "iceconnectionstatechange",
+                "connection": "connecting",
+                "ice": "connected",
+                "gathering": "gathering",
+                "signaling": "stable"
+              },
+              {
+                "at": 8294.009999997914,
+                "type": "icegatheringstatechange",
+                "connection": "connecting",
+                "ice": "connected",
+                "gathering": "complete",
+                "signaling": "stable"
+              },
+              {
+                "at": 8294.015000000596,
+                "type": "candidate",
+                "kind": null,
+                "protocol": null
+              },
+              {
+                "at": 8295.859999999404,
+                "type": "connectionstatechange",
+                "connection": "connected",
+                "ice": "connected",
+                "gathering": "complete",
+                "signaling": "stable"
+              },
+              {
+                "at": 8298.744999997318,
+                "type": "channel-created",
+                "label": "pcm-v3",
+                "origin": "remote"
+              },
+              {
+                "at": 8299.5,
+                "type": "channel-created",
+                "label": "control-v1",
+                "origin": "remote"
+              },
+              {
+                "at": 8300.214999996126,
+                "type": "channel-open",
+                "label": "control-v1",
+                "origin": "remote"
+              }
+            ],
+            "channels": [
+              {
+                "label": "pcm-v3",
+                "origin": "remote",
+                "state": "closed"
+              },
+              {
+                "label": "control-v1",
+                "origin": "remote",
+                "state": "open"
+              }
+            ]
+          }
+        ],
+        "negotiation": [
+          {
+            "link": "initial",
+            "rejected": [],
+            "stage": "local-description-start",
+            "signaling": "stable",
+            "ice": "connected",
+            "local": "answer",
+            "remote": "offer",
+            "gathering": "complete",
+            "candidates": {
+              "local": 3,
+              "remote": 3,
+              "localMdns": 0,
+              "remoteMdns": 0,
+              "pairs": 4,
+              "checking": 0,
+              "succeeded": 3,
+              "failed": 0,
+              "localUdp": 3,
+              "remoteUdp": 3
+            },
+            "signaled": {
+              "remote": {
+                "count": 3,
+                "mdns": 0,
+                "udp": 3,
+                "ipv4": 3,
+                "ipv6": 0
+              },
+              "local": {
+                "count": 3,
+                "mdns": 0,
+                "udp": 3,
+                "ipv4": 3,
+                "ipv6": 0
+              }
+            },
+            "queuedCandidates": 0,
+            "steps": [
+              {
+                "stage": "initial-offer-deferred",
+                "at": 8254.114999994636,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "remote-offer-start",
+                "at": 8281.009999997914,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "remote-offer-applied",
+                "at": 8284.909999996424,
+                "signaling": "have-remote-offer",
+                "ice": "new"
+              },
+              {
+                "stage": "local-answer-start",
+                "at": 8285.079999998212,
+                "signaling": "have-remote-offer",
+                "ice": "new"
+              },
+              {
+                "stage": "local-answer-ready",
+                "at": 8287.004999995232,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "local-answer-sent",
+                "at": 8287.064999997616,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-start",
+                "at": 8287.22499999404,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-applied",
+                "at": 8287.754999995232,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-start",
+                "at": 8287.765000000596,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-applied",
+                "at": 8288.154999993742,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-start",
+                "at": 8288.164999999106,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "candidate-applied",
+                "at": 8288.320000000298,
+                "signaling": "stable",
+                "ice": "new"
+              },
+              {
+                "stage": "local-description-start",
+                "at": 8288.335000000894,
+                "signaling": "stable",
+                "ice": "new"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "excludedHarnessTrials": [
+    {
+      "id": "2c8365c4-9fe7-4f22-96c2-2d86972ddc42",
+      "reason": "Hidden legacy mute; corrected to actual visible source overview."
+    },
+    {
+      "id": "7575fb57-c14b-46c0-84ae-2b42408c7ad3",
+      "reason": "Saved extra input remained selected; baseline was not a single source. Reset own QA selections before new call."
+    }
+  ],
+  "scope": "Same Mac; owned Device10 piano and independently generated Device08 997Hz; signed source app native Opus plus browser Opus; separate Device09 stereo15-16 capture. No physical speaker, remote-device, audible clean-quality, long-session or new latency acceptance. Original failures retained. Normal application and public media transport unchanged.",
+  "publishedRecordingValidation": {
+    "passed": true,
+    "players": [
+      {
+        "duration": 33.023479,
+        "advancedTo": 0.359089,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 596677,
+        "phases": [
+          {
+            "label": "both",
+            "from": 4.505979166666667,
+            "to": 4.905979166666667,
+            "rms": 0.04843857179490654
+          },
+          {
+            "label": "tone-only",
+            "from": 7.235979166666667,
+            "to": 7.635979166666667,
+            "rms": 0.017631643485732394
+          },
+          {
+            "label": "both-muted",
+            "from": 9.966,
+            "to": 10.366,
+            "rms": 0
+          },
+          {
+            "label": "piano-only",
+            "from": 12.698,
+            "to": 13.098,
+            "rms": 0.047072756765029825
+          },
+          {
+            "label": "both-restored",
+            "from": 15.434,
+            "to": 15.834,
+            "rms": 0.038703222546757926
+          },
+          {
+            "label": "sum-plus20",
+            "from": 18.179,
+            "to": 18.579,
+            "rms": 0.34613775384262235
+          },
+          {
+            "label": "doubleclick-unity",
+            "from": 20.92,
+            "to": 21.32,
+            "rms": 0.0424459308503191
+          },
+          {
+            "label": "one-source-restored",
+            "from": 24.637,
+            "to": 25.037,
+            "rms": 0.05100696873708968
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.045,
+          "rms": 0.10288040667196517,
+          "peak": 0.902317464351654
+        }
+      },
+      {
+        "duration": 33.343271,
+        "advancedTo": 0.345049,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 602375,
+        "phases": [
+          {
+            "label": "both",
+            "from": 4.781979166666667,
+            "to": 5.181979166666666,
+            "rms": 0.049456972960092896
+          },
+          {
+            "label": "tone-only",
+            "from": 7.52,
+            "to": 7.92,
+            "rms": 0.01761757066743718
+          },
+          {
+            "label": "both-muted",
+            "from": 10.266,
+            "to": 10.666,
+            "rms": 0
+          },
+          {
+            "label": "piano-only",
+            "from": 13,
+            "to": 13.4,
+            "rms": 0.040051549673747126
+          },
+          {
+            "label": "both-restored",
+            "from": 15.739,
+            "to": 16.139,
+            "rms": 0.050111647482108876
+          },
+          {
+            "label": "sum-plus20",
+            "from": 18.479,
+            "to": 18.879,
+            "rms": 0.3044111743965554
+          },
+          {
+            "label": "doubleclick-unity",
+            "from": 21.22,
+            "to": 21.62,
+            "rms": 0.04469055287119684
+          },
+          {
+            "label": "one-source-restored",
+            "from": 24.934,
+            "to": 25.334,
+            "rms": 0.04302562396629578
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.365,
+          "rms": 0.1044561629873883,
+          "peak": 0.9043988585472107
+        }
+      },
+      {
+        "duration": 33.449875,
+        "advancedTo": 0.34023,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 604549,
+        "phases": [
+          {
+            "label": "both",
+            "from": 4.839979166666667,
+            "to": 5.239979166666667,
+            "rms": 0.05164579574230732
+          },
+          {
+            "label": "tone-only",
+            "from": 7.578979166666667,
+            "to": 7.978979166666667,
+            "rms": 0.017671278293049972
+          },
+          {
+            "label": "both-muted",
+            "from": 10.324,
+            "to": 10.724,
+            "rms": 0
+          },
+          {
+            "label": "piano-only",
+            "from": 13.066,
+            "to": 13.466,
+            "rms": 0.04601939442626651
+          },
+          {
+            "label": "both-restored",
+            "from": 15.798,
+            "to": 16.198,
+            "rms": 0.047298317852053615
+          },
+          {
+            "label": "sum-plus20",
+            "from": 18.561,
+            "to": 18.961,
+            "rms": 0.3618987179329892
+          },
+          {
+            "label": "doubleclick-unity",
+            "from": 21.298,
+            "to": 21.698,
+            "rms": 0.052378626970075046
+          },
+          {
+            "label": "one-source-restored",
+            "from": 25.118,
+            "to": 25.518,
+            "rms": 0.043272830215834564
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.471666666666664,
+          "rms": 0.10522076507300991,
+          "peak": 0.9001960158348083
+        }
+      },
+      {
+        "duration": 33.023479,
+        "advancedTo": 0.348293,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "bytes": 593470,
+        "phases": [
+          {
+            "label": "both",
+            "from": 4.586,
+            "to": 4.986,
+            "rms": 0.048250260045397814
+          },
+          {
+            "label": "tone-only",
+            "from": 7.323979166666667,
+            "to": 7.723979166666667,
+            "rms": 0.017633778024962254
+          },
+          {
+            "label": "both-muted",
+            "from": 10.062979166666667,
+            "to": 10.462979166666667,
+            "rms": 4.1727532565098317e-07
+          },
+          {
+            "label": "piano-only",
+            "from": 12.804,
+            "to": 13.204,
+            "rms": 0.04107421865522289
+          },
+          {
+            "label": "both-restored",
+            "from": 15.541,
+            "to": 15.941,
+            "rms": 0.06190239793007755
+          },
+          {
+            "label": "sum-plus20",
+            "from": 18.281,
+            "to": 18.681,
+            "rms": 0.3491441179236997
+          },
+          {
+            "label": "doubleclick-unity",
+            "from": 21.022,
+            "to": 21.422,
+            "rms": 0.04772977522691019
+          },
+          {
+            "label": "one-source-restored",
+            "from": 24.733,
+            "to": 25.133,
+            "rms": 0.024410485012823717
+          }
+        ],
+        "decodedAudio": {
+          "channels": 2,
+          "duration": 33.045,
+          "rms": 0.10190665202773422,
+          "peak": 0.9011436700820923
+        }
+      }
+    ],
+    "scope": "Actual published HTML video players advanced and were paused/reset, stereo audio decoded. Both webContents and media elements muted; not physical-speaker or app download-button acceptance."
+  },
+  "followUp": {
+    "url": "https://connect.8020musicschool.com/qa-results/native-negotiation-repair-r1830.html",
+    "status": "One reproduced default-destination comparison cause fixed and shipped; original failed trials preserved. Broader reliability not closed."
+  }
+}

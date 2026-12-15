@@ -1,0 +1,128 @@
+{
+  "at": "2026-11-06T10:04:30.122436+00:00",
+  "universalBuildPassed": true,
+  "releasePayloadPrepared": true,
+  "releaseConfigurationIncludesHelpers": true,
+  "normalAppActivation": false,
+  "installed": false,
+  "publishedApp": false,
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ],
+  "minimumMacOS": "13.0",
+  "developerIdSigned": true,
+  "qaInstrumentation": false,
+  "runtimeDependencies": "Only system Apple frameworks, libc++ and libSystem; no separately installed Opus/TLS libraries.",
+  "helperArtifacts": [
+    {
+      "name": "connect-native-opus-browser-source",
+      "sha256": "73c03e6fde2831e8bffc30f97aa1b343600cfcff13ebc688a6b24e66a06f2936",
+      "bytes": 7518800
+    },
+    {
+      "name": "connect-native-opus-receiver",
+      "sha256": "990d260482b19b387e582fb9f3af2b973e02e22288e85fbad0da021eb1db53b8",
+      "bytes": 8260768
+    }
+  ],
+  "softwareSelfTests": {
+    "arm64": {
+      "receiver": true,
+      "sourceIceConfiguration": true
+    },
+    "x86_64UnderRosetta": {
+      "receiver": true,
+      "sourceIceConfiguration": true
+    }
+  },
+  "actualTransport": [
+    {
+      "arch": "arm64",
+      "passed": true,
+      "failure": null,
+      "exits": {
+        "source": {
+          "code": 0,
+          "signal": null
+        },
+        "receiver": {
+          "code": 0,
+          "signal": null
+        }
+      },
+      "ready": true,
+      "selectedLoopback": true,
+      "selectedTransport": true,
+      "restored": true,
+      "callbacks": {
+        "min": 64,
+        "max": 64
+      },
+      "sources": [
+        {
+          "packets": 4800,
+          "decodedFrames": 590160,
+          "concealedFrames": 37560,
+          "latePackets": 195,
+          "decodeErrors": 0,
+          "queueDrops": 0
+        }
+      ],
+      "scope": "Actual local DTLS/SRTP/Opus exchange between both universal helpers. Initial output gate remains disabled; own virtual output only, no capture or physical/WAN latency claim. x86_64 runs under Rosetta on this Apple-Silicon Mac."
+    },
+    {
+      "arch": "x86_64",
+      "passed": true,
+      "failure": null,
+      "exits": {
+        "source": {
+          "code": 0,
+          "signal": null
+        },
+        "receiver": {
+          "code": 0,
+          "signal": null
+        }
+      },
+      "ready": true,
+      "selectedLoopback": true,
+      "selectedTransport": true,
+      "restored": true,
+      "callbacks": {
+        "min": 64,
+        "max": 64
+      },
+      "sources": [
+        {
+          "packets": 4800,
+          "decodedFrames": 590280,
+          "concealedFrames": 45480,
+          "latePackets": 260,
+          "decodeErrors": 0,
+          "queueDrops": 0
+        }
+      ],
+      "scope": "Actual local DTLS/SRTP/Opus exchange between both universal helpers. Initial output gate remains disabled; own virtual output only, no capture or physical/WAN latency claim. x86_64 runs under Rosetta on this Apple-Silicon Mac."
+    }
+  ],
+  "packageTestsPassed": 7,
+  "pinnedNativeSourceFiles": 77,
+  "staleSourcePayloadRejected": true,
+  "unchangedPassedSlicesReused": 4,
+  "sourceAndLicenseArchive": {
+    "bytes": 75915835,
+    "members": 10000,
+    "modifiedSourcesAndLicensesReadBack": true,
+    "sha256": "d5a02552a6869f63d937b65e2e1108b24d7740951b20981664a13f932df268c4"
+  },
+  "excludedAttempt": "First build stopped before packaging because the existing DTLS-SRTP MbedTLS user config was missing. Corrected build validates this config explicitly; both actual DTLS/SRTP exchanges then passed.",
+  "limits": [
+    "No installed normal-app native activation yet.",
+    "Intel software runs under Rosetta on this Apple-Silicon Mac, not a physical Intel-Mac audio test.",
+    "File-source loopback transport test only, no microphone, camera, WAN latency or subjective sound-quality acceptance.",
+    "Both resources remain opt-in/inactive until the normal main/renderer capability and explicit native-output/fallback integration is completed.",
+    "Concealed/late audio counts remain visible and cannot be called a dropout-free result."
+  ],
+  "next": "Enable the verified resources in the normal Mac app with trusted capabilities, explicit selected output only, browser fallback, matching native retry signaling; test actual installed same app and then publish/notarize the completed update."
+}

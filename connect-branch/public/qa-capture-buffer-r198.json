@@ -1,0 +1,284 @@
+{
+  "unit": "r198",
+  "kind": "Rejected local candidate; no normal-product change",
+  "at": "2026-10-29T10:02:54.813737+00:00",
+  "comparison": "Same served-baseline capture code with shared timing instrumentation; control allocates/transfers sample buffers, candidate preallocates sender arrays/views and uses structured clone. Receiver still allocates clone storage. Not SAB, zero-copy or allocation-free entire pipeline.",
+  "sources": [
+    "BlackHole 2ch (Virtual)",
+    "BlackHole 16ch (Virtual)"
+  ],
+  "camera": "Rafa Virtual Cam 2",
+  "videoScope": "Actual local preview only; video was not transmitted or included in receiver recordings.",
+  "deviceSettings": [
+    {
+      "label": "BlackHole 2ch (Virtual)",
+      "rate": 48000,
+      "channels": 2
+    },
+    {
+      "label": "BlackHole 16ch (Virtual)",
+      "rate": 48000,
+      "channels": 2
+    }
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "reuseBuffers": false,
+      "fileBytes": 963407,
+      "sha256": "fa3e7df1fdb882db58c90a147517030cd16646f6b380713382e844a696519694",
+      "decodeExit": 0,
+      "frames": 1440000,
+      "seconds": 30.0,
+      "measurementSeconds": 26.0,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "referenceAmplitude": 0.0638440043438416,
+          "medianAmplitude": 0.06351028609645237,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "referenceAmplitude": 0.06370687061223579,
+          "medianAmplitude": 0.06348512518333284,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "referenceAmplitude": 0.08018916782988635,
+          "medianAmplitude": 0.0799858540687854,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "referenceAmplitude": 0.08029108510346308,
+          "medianAmplitude": 0.08009425640141477,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "phase": 1,
+      "reuseBuffers": true,
+      "fileBytes": 964041,
+      "sha256": "89aa83656b95aa57fd09ca1cd0b1061076c46b0e22b1a7a3c94686eb2b84211e",
+      "decodeExit": 0,
+      "frames": 1440000,
+      "seconds": 30.0,
+      "measurementSeconds": 26.0,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "referenceAmplitude": 0.0638440043438416,
+          "medianAmplitude": 0.06348520151509783,
+          "weak6dBSeconds": 0.08,
+          "longest6dBSeconds": 0.04,
+          "weak30dBSeconds": 0.04,
+          "longest30dBSeconds": 0.04
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "referenceAmplitude": 0.06370687061223579,
+          "medianAmplitude": 0.06351153163008091,
+          "weak6dBSeconds": 0.08,
+          "longest6dBSeconds": 0.04,
+          "weak30dBSeconds": 0.04,
+          "longest30dBSeconds": 0.04
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "referenceAmplitude": 0.08018916782988635,
+          "medianAmplitude": 0.0801165020256607,
+          "weak6dBSeconds": 0.12,
+          "longest6dBSeconds": 0.04,
+          "weak30dBSeconds": 0.04,
+          "longest30dBSeconds": 0.04
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "referenceAmplitude": 0.08029108510346308,
+          "medianAmplitude": 0.08003938907816915,
+          "weak6dBSeconds": 0.08,
+          "longest6dBSeconds": 0.04,
+          "weak30dBSeconds": 0.04,
+          "longest30dBSeconds": 0.04
+        }
+      ]
+    },
+    {
+      "phase": 2,
+      "reuseBuffers": false,
+      "fileBytes": 963407,
+      "sha256": "012f95f654e2cc8aa2105219d4c9ba36efa5582855e6d5b25b82982dcc939fe4",
+      "decodeExit": 0,
+      "frames": 1440000,
+      "seconds": 30.0,
+      "measurementSeconds": 26.0,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "referenceAmplitude": 0.0638440043438416,
+          "medianAmplitude": 0.06352592943531588,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "referenceAmplitude": 0.06370687061223579,
+          "medianAmplitude": 0.06354567025997859,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "referenceAmplitude": 0.08018916782988635,
+          "medianAmplitude": 0.08008110903409146,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "referenceAmplitude": 0.08029108510346308,
+          "medianAmplitude": 0.0801439249008691,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    },
+    {
+      "phase": 3,
+      "reuseBuffers": true,
+      "fileBytes": 964041,
+      "sha256": "d31dd917fb6856f7d9b19810738f2dfcad972ee956f3636f57e3fae55ad8c472",
+      "decodeExit": 0,
+      "frames": 1440000,
+      "seconds": 30.0,
+      "measurementSeconds": 26.0,
+      "tones": [
+        {
+          "frequency": 440,
+          "channel": 0,
+          "referenceAmplitude": 0.0638440043438416,
+          "medianAmplitude": 0.06351534081740065,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 550,
+          "channel": 1,
+          "referenceAmplitude": 0.06370687061223579,
+          "medianAmplitude": 0.0635832099187137,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 660,
+          "channel": 0,
+          "referenceAmplitude": 0.08018916782988635,
+          "medianAmplitude": 0.07994122642348775,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        },
+        {
+          "frequency": 770,
+          "channel": 1,
+          "referenceAmplitude": 0.08029108510346308,
+          "medianAmplitude": 0.08003930007852986,
+          "weak6dBSeconds": 0.0,
+          "longest6dBSeconds": 0.0,
+          "weak30dBSeconds": 0.0,
+          "longest30dBSeconds": 0.0
+        }
+      ]
+    }
+  ],
+  "renderScope": "Four actual same-Mac Chrome runs, two virtual stereo sources, local RTC, frozen production Worker/playout, isolated capture buffer reuse; receiver MediaRecorder audio decoded. Not acoustic latency, physical pupil devices, public WAN or native app acceptance.",
+  "analysisMethod": "20ms Hann-windowed tone projection, >=6/30dB below first-run 90th-percentile reference. Exclude first and last2s of each saved file; missing tone is not automatically network loss.",
+  "candidateSelected": false,
+  "conclusion": "No improvement demonstrated. Both control runs have no weak tone windows in measured interiors; first candidate run has brief weak windows, second has none. Uncontrolled host conditions and no independent source recording preclude a causal claim that copying caused these dips.",
+  "cleanup": {
+    "workersClosed": true,
+    "rtcClosed": true,
+    "contextsClosed": true,
+    "tracksEnded": true,
+    "ownTabClosed": true,
+    "serverStoppedNormally": true,
+    "serverExitCode": 0
+  },
+  "frozenProductionModules": 25,
+  "productionReadback": [
+    {
+      "name": "capture-graph.js",
+      "sha256": "4567837f0082319fedcbb9a910f21aa763f171364d5140aad79eecfc009bfbf6",
+      "unchanged": true
+    },
+    {
+      "name": "channel-bridge.js",
+      "sha256": "fa35faad4b865b4d9583f89853ce67745a7664f6d96a543e25ed1f8749b63377",
+      "unchanged": true
+    },
+    {
+      "name": "channel-worker-core.js",
+      "sha256": "bd4f4d55b99e797a9df3c3b2732188ff29ecab0ce0d9d02d8aa3771636fa4e21",
+      "unchanged": true
+    },
+    {
+      "name": "playback-worklet.js",
+      "sha256": "576f12c653f3b99e9607f127825b9d9d3d99d987a466beb881e9de28903924a7",
+      "unchanged": true
+    }
+  ],
+  "captureWorkletUnchangedSha256": "ecc7526d92772baae94a79c9353aab72a283c17ddc02aa302dc310c308e65448",
+  "targetedTests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "notProven": [
+    "Original pupil dropouts fixed",
+    "Acoustic latency reduced",
+    "Native host or public WAN quality improved",
+    "Physical mobile devices accepted",
+    "Sample-perfect HD recording from lossy receiver MediaRecorder output"
+  ],
+  "next": "Test a genuinely shared preallocated SPSC handoff in isolated cross-origin-isolated fixture, not repeated cloning. If no benefit, move to independent transport/native audio comparison, retaining current product."
+}

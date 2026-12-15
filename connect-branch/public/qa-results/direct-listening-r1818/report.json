@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "stimulus": "piano",
+      "files": [
+        {
+          "kind": "a1",
+          "label": "A1 \u00b7 Bisherige Einstellung",
+          "file": "qa-native-r1818-piano-a1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-a1.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 1.0,
+          "nearFullScaleSamples": 384,
+          "audioAmplitudeAcceptance": "failed-near-full-scale",
+          "captureFirstFrame": 1116466,
+          "sha256": "5000846a35f67d9949870a67ed8631ea39aa1182dfd667f1ca2324a83e0a7b45"
+        },
+        {
+          "kind": "b1",
+          "label": "B1 \u00b7 20 ms Paketlebensdauer",
+          "file": "qa-native-r1818-piano-b1.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-b1.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 1.0,
+          "nearFullScaleSamples": 5154,
+          "audioAmplitudeAcceptance": "failed-near-full-scale",
+          "captureFirstFrame": 832858,
+          "sha256": "95e4c68dffed7b0e2043ddf58bfb08f8ee257b3e27b93da997ad0bc085f23fed"
+        },
+        {
+          "kind": "b2",
+          "label": "B2 \u00b7 20 ms Paketlebensdauer",
+          "file": "qa-native-r1818-piano-b2.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-b2.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 1.0,
+          "nearFullScaleSamples": 2620,
+          "audioAmplitudeAcceptance": "failed-near-full-scale",
+          "captureFirstFrame": 806946,
+          "sha256": "6bf866856b6d7728487aeaf2cc57a1296cf2a0ebbbb7587b250886ae577f22da"
+        },
+        {
+          "kind": "a2",
+          "label": "A2 \u00b7 Bisherige Einstellung",
+          "file": "qa-native-r1818-piano-a2.wav",
+          "url": "https://connect.8020musicschool.com/qa-native-r1818-piano-a2.wav",
+          "seconds": 15,
+          "channels": 1,
+          "pcmBits": 16,
+          "gain": 1,
+          "peak": 1.0,
+          "nearFullScaleSamples": 372,
+          "audioAmplitudeAcceptance": "failed-near-full-scale",
+          "captureFirstFrame": 702324,
+          "sha256": "949f957b1f155c14a6521b2664ed61ab999b5934e622fd820f906b76a6f18684"
+        }
+      ]
+    }
+  ],
+  "initialExportRejection": "Inherited<.99peak gate rejected the captures. That amplitude failure is retained, not waived. These explicitly labelled raw failure copies fit PCM16 without additional clipping and let the faults be heard. No audio-quality acceptance.",
+  "scope": "Four separate sequential actualTURN A/B/B/A trials; same owned source file, different live arrival schedules/source phases. Fixed direct-phase+500ms15s receive windows with continuous capture clocks. Mono/PCM16 conversion only, gain1,no normalization or post repair. Captures already reach full scale; B2source clock anomaly remains disclosed."
+}

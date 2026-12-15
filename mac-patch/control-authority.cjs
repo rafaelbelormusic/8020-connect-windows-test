@@ -68,7 +68,9 @@ class ControlAuthority {
   tick() {
     const g=this.grant;if(!g)return;
     const silent=this.now()-g.lastSeen;
-    if(silent>=6000 || this.now()-g.started>=600000){this.revoke('Steuerungsfreigabe abgelaufen');return;}
+    // No time limit (Rafael, 16.12.2026: a cap interrupts the lesson). It ends when the teacher's heartbeats stop,
+    // by the student's stop button or emergency hotkey, a locked screen, or the end of the share.
+    if(silent>=6000){this.revoke('Steuerungsfreigabe abgelaufen');return;}
     if(silent<1000)return;
     try {
       for(const release of g.held.values())if(!g.handle.send(release)){this.revoke('Steuerungspuffer voll');return;}

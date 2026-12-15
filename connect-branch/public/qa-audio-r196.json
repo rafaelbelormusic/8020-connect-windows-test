@@ -1,0 +1,13 @@
+{
+  "unit": "r196",
+  "sourceRun": "r195",
+  "kind": "analysis of saved packet traces; no new media test",
+  "receiverLongIntervals": 696,
+  "matchedIntervals": 59,
+  "unmatchedUnknown": 637,
+  "senderLongIntervalProven": 42,
+  "maxReceiverIntervalMs": 6785.89990234375,
+  "maxAdditionalAfterSendStretchLowerBoundMs": 42.699951171875,
+  "scope": "After-send includes transport and receiver scheduling; no one-way or acoustic latency inferred; partial retained traces are not a causal attribution of all gaps.",
+  "next": "Separate sender backlog/callback/transport effects with one independent bounded variant; do not rerun identical fixed-buffer or small-packet tests."
+}

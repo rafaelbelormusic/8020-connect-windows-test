@@ -1,0 +1,129 @@
+{
+  "at": "2026-11-06T09:26:21.640396+00:00",
+  "localSelectedMacOutputAcceptancePassed": true,
+  "projectComplete": false,
+  "installed": false,
+  "normalAppChanged": false,
+  "componentTestsPassed": 140,
+  "nativeSignalTest": {
+    "postFaderMuteConfirmed": true,
+    "toneDetected": true,
+    "selectedChannelsOnly": true,
+    "concurrentSnapshotsCoherent": true
+  },
+  "nativeHelperSelfTestPassed": true,
+  "sampleRate": 48000,
+  "callbacks": {
+    "minimum": 64,
+    "maximum": 64
+  },
+  "outputSwitches": 4,
+  "sameCapture": true,
+  "normalReceiveClosures": 1,
+  "restored": {
+    "volume": true,
+    "hardwareSettings": true,
+    "ownedOutputBeforeAfterEqual": true
+  },
+  "withinCallComparison": {
+    "scope": "One continuous physical microphone capture in an actual local call; bounded same-reference PCM through system player and native receiver, system/native then native/system. No raw mic audio saved. Both use built-in speaker at system level65; initial level restored.",
+    "fixedMicrophonePowerRatioThreshold": 10,
+    "cycles": [
+      {
+        "cycle": 0,
+        "order": "system/native",
+        "nativeMicrophoneOnOffPowerRatio": 138.0941187556027,
+        "systemPlayerMicrophoneOnOffPowerRatio": 127.03718729739037,
+        "nativeToPlayerPower": 1.087727532606095,
+        "nativeToPlayerDb": 0.3652012155246592,
+        "nativeOutputRmsOn": 0.1076664775208794,
+        "nativeOutputRmsMuted": 0,
+        "nativeOutputPilotPower": 0.011245084032564079,
+        "nativeOutputPeak": 0.2503601908683777
+      },
+      {
+        "cycle": 1,
+        "order": "native/system",
+        "nativeMicrophoneOnOffPowerRatio": 671.700463893387,
+        "systemPlayerMicrophoneOnOffPowerRatio": 645.245441933824,
+        "nativeToPlayerPower": 1.0410635764533362,
+        "nativeToPlayerDb": 0.17477252142394042,
+        "nativeOutputRmsOn": 0.10759602191837404,
+        "nativeOutputRmsMuted": 0,
+        "nativeOutputPilotPower": 0.01126480873335421,
+        "nativeOutputPeak": 0.2503601908683777
+      }
+    ]
+  },
+  "recording": {
+    "wallDurationMs": 48738,
+    "decodedAudioDurationMs": 48725.0,
+    "differenceMs": 13,
+    "bytes": 578254,
+    "channels": 2,
+    "sampleRate": 48000,
+    "actualPreviewPlaySeconds": [
+      0.660614,
+      0.661366
+    ],
+    "fourAudibleSwitchPhases": [
+      {
+        "kind": "speaker",
+        "value": 0,
+        "wallAt": 1793956822671,
+        "at": 20.379,
+        "from": 19.979,
+        "to": 20.379,
+        "rms": 0.10164780226139257,
+        "samples": 38400
+      },
+      {
+        "kind": "virtual",
+        "value": 0,
+        "wallAt": 1793956825390,
+        "at": 23.098,
+        "from": 22.698,
+        "to": 23.098,
+        "rms": 0.10745087233639564,
+        "samples": 38400
+      },
+      {
+        "kind": "speaker",
+        "value": 1,
+        "wallAt": 1793956830859,
+        "at": 28.567,
+        "from": 28.167,
+        "to": 28.567,
+        "rms": 0.10439165716156379,
+        "samples": 38400
+      },
+      {
+        "kind": "virtual",
+        "value": 1,
+        "wallAt": 1793956842631,
+        "at": 40.339,
+        "from": 39.939,
+        "to": 40.339,
+        "rms": 0.10691850365036051,
+        "samples": 38400
+      }
+    ]
+  },
+  "residualNativeLoss": {
+    "packets": 24808,
+    "decodedFrames": 2955792,
+    "concealedFrames": 23592,
+    "latePackets": 180,
+    "queueDrops": 0,
+    "decodeErrors": 0
+  },
+  "excludedMeasurement": "First scalar interval used cached UI snapshots. Its mute window straddled an earlier audible period; not a native mute failure. Replaced by fresh acknowledged native stats before/after each window. Original reports retained.",
+  "limits": [
+    "Instrumented private ARM64 helper only; ordinary signed receiver baseline preserved.",
+    "Previous weak acoustic trials remain unclassified; this controlled call is scoped acceptance, not a universal stability claim.",
+    "No WAN or acoustic latency measurement; no new claim of fewer dropouts, lossless transmission or camera/video quality.",
+    "Actual recording includes intentionally muted source windows; system-player reference is outside call audio and is correctly absent from recording.",
+    "Universal Mac resource packaging, ordinary activation and full cross-platform/long-session acceptance remain open."
+  ],
+  "next": "Build universal arm64+x86_64 native source/receiver resources without QA instrumentation; integrate actual normal-app capability and verify the installed same app and fallback."
+}

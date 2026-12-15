@@ -1,0 +1,124 @@
+{
+  "revision": "r265",
+  "checkedAtUtc": "2026-10-30T07:13:31.048346+00:00",
+  "stage": "QA-only native signaling/recovery correction; normal audio app unchanged",
+  "originalPupilToMacDropoutsResolved": false,
+  "beforeFix": {
+    "regressions": 2,
+    "failed": 2,
+    "faults": [
+      "native broker ignored production restart message",
+      "retired SDP reached replacement connection"
+    ]
+  },
+  "change": [
+    "Reuse production PeerRecovery leader and link epochs",
+    "Tag native async signaling callbacks and fence queued retired callbacks and commands",
+    "Rebind only own receive-only output after scoped PC replacement",
+    "Collect pinned sender wrapper finalizers before Node environment shutdown"
+  ],
+  "softwareTests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "nativeBinarySha256": "f17ea3b05d8277d0850f42f5d6099611d88429ee18f3f1c7f171c11a7b961d0e",
+  "runs": [
+    {
+      "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+      "mode": "default",
+      "ownRoomEnded": true,
+      "rounds": [
+        {
+          "round": 0,
+          "link": "initial",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 1,
+          "retiredDescriptionRejected": false
+        },
+        {
+          "round": 1,
+          "link": "00000000-0000-0000-0000-000000000001",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 2,
+          "retiredDescriptionRejected": true
+        },
+        {
+          "round": 2,
+          "link": "00000000-0000-0000-0000-000000000002",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 3,
+          "retiredDescriptionRejected": true
+        }
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "errors": [],
+      "retiredCommands": 2
+    },
+    {
+      "scope": "Generated Opus / school TURN recovery and real native process exit only; no physical microphone, continuity or latency acceptance",
+      "mode": "fast",
+      "ownRoomEnded": true,
+      "rounds": [
+        {
+          "round": 0,
+          "link": "initial",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 1,
+          "retiredDescriptionRejected": false
+        },
+        {
+          "round": 1,
+          "link": "00000000-0000-0000-0000-000000000001",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 2,
+          "retiredDescriptionRejected": true
+        },
+        {
+          "round": 2,
+          "link": "00000000-0000-0000-0000-000000000002",
+          "connected": true,
+          "receivedAtLeast20OpusPackets": true,
+          "nativeSlot": 3,
+          "retiredDescriptionRejected": true
+        }
+      ],
+      "exit": {
+        "code": 0,
+        "signal": null
+      },
+      "stderrBytes": 0,
+      "errors": [],
+      "retiredCommands": 2
+    }
+  ],
+  "harnessExitObserved": {
+    "default": 0,
+    "fast": 0
+  },
+  "failedPretrialsRetained": [
+    "early stats command before native readiness",
+    "receiver recovery passed but sender wrapper aborted at Node exit"
+  ],
+  "limitations": [
+    "Generated signal from a Node M106 sender, not a physical microphone or real pupil browser",
+    "School TURN used; no deliberate delay, jitter or loss in this focused regression",
+    "RTP reception proves resumed transport, not output continuity or acoustic latency",
+    "No valid default-vs-fast audio-quality or latency conclusion",
+    "Reference recordings still need durable preservation across page navigation before long comparison"
+  ],
+  "publishedProductAudioChange": false,
+  "next": [
+    "Persist QA reference chunks and phase evidence across unexpected page navigation",
+    "Recheck actual browser-to-native forced recovery",
+    "Repeat default/fast music stress comparison with matching impairments and physical-output reference"
+  ]
+}

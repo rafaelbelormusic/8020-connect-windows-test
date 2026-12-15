@@ -1,0 +1,849 @@
+{
+  "date": "2026-11-05",
+  "scope": "Exact r1815actual received raw Opus payloads and arrival times replayed through existing native DemandDecoder with actual OpusPLC, ideal64sample output clock and fixed10ms initial reserve. Only persistence before catchup changed. No devices opened, new network-media session, live/acoustic latency or human-quality acceptance.",
+  "inputAuditSha256": "70fcb62cfa3c4d595c3d7a9b3a846beef856c4e2c957ec85fa5cc52b630b8c18",
+  "arrivalOffsetAnalysis": {
+    "scope": "Arrival worker clock minus native source sample count; arbitrary initial offset. Does not independently attribute sender delay, network delay, source clock or receiver scheduling. Full existing packet audit reused.",
+    "bins": [
+      {
+        "sourceSecond": 0,
+        "packets": 400,
+        "relativeOffsetP05Ms": -13.70499999999999,
+        "relativeOffsetMedianMs": 27.349999999999966,
+        "relativeOffsetP95Ms": 123.12499999999989
+      },
+      {
+        "sourceSecond": 1,
+        "packets": 400,
+        "relativeOffsetP05Ms": 2.6300000000000447,
+        "relativeOffsetMedianMs": 94.85000000000002,
+        "relativeOffsetP95Ms": 204.17999999999984
+      },
+      {
+        "sourceSecond": 2,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.92500000000009,
+        "relativeOffsetMedianMs": 19.800000000000182,
+        "relativeOffsetP95Ms": 102.62499999999989
+      },
+      {
+        "sourceSecond": 3,
+        "packets": 400,
+        "relativeOffsetP05Ms": -8.004999999999995,
+        "relativeOffsetMedianMs": 56.950000000000045,
+        "relativeOffsetP95Ms": 169.17499999999984
+      },
+      {
+        "sourceSecond": 4,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.209999999999809,
+        "relativeOffsetMedianMs": 17.350000000000136,
+        "relativeOffsetP95Ms": 66.90999999999967
+      },
+      {
+        "sourceSecond": 5,
+        "packets": 400,
+        "relativeOffsetP05Ms": -7.645000000000343,
+        "relativeOffsetMedianMs": 75.90000000000009,
+        "relativeOffsetP95Ms": 164.94499999999962
+      },
+      {
+        "sourceSecond": 6,
+        "packets": 400,
+        "relativeOffsetP05Ms": 6.1849999999998095,
+        "relativeOffsetMedianMs": 142.3499999999999,
+        "relativeOffsetP95Ms": 214.91999999999965
+      },
+      {
+        "sourceSecond": 7,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.82500000000018,
+        "relativeOffsetMedianMs": 14.349999999999909,
+        "relativeOffsetP95Ms": 53.60500000000033
+      },
+      {
+        "sourceSecond": 8,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.21500000000069,
+        "relativeOffsetMedianMs": 8.100000000000364,
+        "relativeOffsetP95Ms": 60.6100000000003
+      },
+      {
+        "sourceSecond": 9,
+        "packets": 400,
+        "relativeOffsetP05Ms": 42.73999999999933,
+        "relativeOffsetMedianMs": 120.94999999999982,
+        "relativeOffsetP95Ms": 169.90999999999966
+      },
+      {
+        "sourceSecond": 10,
+        "packets": 400,
+        "relativeOffsetP05Ms": 22.160000000000675,
+        "relativeOffsetMedianMs": 78.89999999999964,
+        "relativeOffsetP95Ms": 141.1400000000003
+      },
+      {
+        "sourceSecond": 11,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.010000000000035,
+        "relativeOffsetMedianMs": 14.050000000000182,
+        "relativeOffsetP95Ms": 63.15000000000032
+      },
+      {
+        "sourceSecond": 12,
+        "packets": 400,
+        "relativeOffsetP05Ms": -8.130000000000381,
+        "relativeOffsetMedianMs": 46.900000000000546,
+        "relativeOffsetP95Ms": 123.5
+      },
+      {
+        "sourceSecond": 13,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.41499999999969,
+        "relativeOffsetMedianMs": 43.75,
+        "relativeOffsetP95Ms": 101.61500000000031
+      },
+      {
+        "sourceSecond": 14,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.404999999999655,
+        "relativeOffsetMedianMs": 7.399999999999636,
+        "relativeOffsetP95Ms": 61.23000000000063
+      },
+      {
+        "sourceSecond": 15,
+        "packets": 400,
+        "relativeOffsetP05Ms": -11.404999999999655,
+        "relativeOffsetMedianMs": 16.949999999999818,
+        "relativeOffsetP95Ms": 87.12000000000033
+      },
+      {
+        "sourceSecond": 16,
+        "packets": 400,
+        "relativeOffsetP05Ms": -9.799999999999272,
+        "relativeOffsetMedianMs": 26.5,
+        "relativeOffsetP95Ms": 104.29500000000053
+      },
+      {
+        "sourceSecond": 17,
+        "packets": 400,
+        "relativeOffsetP05Ms": -13.405000000001381,
+        "relativeOffsetMedianMs": -0.7000000000007276,
+        "relativeOffsetP95Ms": 27.400000000001455
+      },
+      {
+        "sourceSecond": 18,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.804999999999382,
+        "relativeOffsetMedianMs": 12.800000000001091,
+        "relativeOffsetP95Ms": 65.42499999999916
+      },
+      {
+        "sourceSecond": 19,
+        "packets": 400,
+        "relativeOffsetP05Ms": -9.71500000000069,
+        "relativeOffsetMedianMs": 19.149999999999636,
+        "relativeOffsetP95Ms": 85.60499999999865
+      },
+      {
+        "sourceSecond": 20,
+        "packets": 400,
+        "relativeOffsetP05Ms": 47.97499999999855,
+        "relativeOffsetMedianMs": 158.89999999999964,
+        "relativeOffsetP95Ms": 206.79999999999927
+      },
+      {
+        "sourceSecond": 21,
+        "packets": 400,
+        "relativeOffsetP05Ms": -0.5999999999985448,
+        "relativeOffsetMedianMs": 117.15000000000146,
+        "relativeOffsetP95Ms": 181.42500000000143
+      },
+      {
+        "sourceSecond": 22,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.504999999999926,
+        "relativeOffsetMedianMs": 6.049999999999272,
+        "relativeOffsetP95Ms": 54.374999999999204
+      },
+      {
+        "sourceSecond": 23,
+        "packets": 400,
+        "relativeOffsetP05Ms": -13.11499999999869,
+        "relativeOffsetMedianMs": 3.25,
+        "relativeOffsetP95Ms": 38.10999999999857
+      },
+      {
+        "sourceSecond": 24,
+        "packets": 378,
+        "relativeOffsetP05Ms": 150.72499999999854,
+        "relativeOffsetMedianMs": 429.59999999999854,
+        "relativeOffsetP95Ms": 503.59999999999854
+      },
+      {
+        "sourceSecond": 25,
+        "packets": 400,
+        "relativeOffsetP05Ms": 1.9899999999999642,
+        "relativeOffsetMedianMs": 221.04999999999927,
+        "relativeOffsetP95Ms": 405.585
+      },
+      {
+        "sourceSecond": 26,
+        "packets": 393,
+        "relativeOffsetP05Ms": -13.560000000000581,
+        "relativeOffsetMedianMs": 11.099999999998545,
+        "relativeOffsetP95Ms": 165.78000000000029
+      },
+      {
+        "sourceSecond": 27,
+        "packets": 400,
+        "relativeOffsetP05Ms": -11.210000000000763,
+        "relativeOffsetMedianMs": 21.099999999998545,
+        "relativeOffsetP95Ms": 124.46000000000126
+      },
+      {
+        "sourceSecond": 28,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.225000000000726,
+        "relativeOffsetMedianMs": 33.70000000000073,
+        "relativeOffsetP95Ms": 102.80500000000056
+      },
+      {
+        "sourceSecond": 29,
+        "packets": 400,
+        "relativeOffsetP05Ms": -12.705000000000654,
+        "relativeOffsetMedianMs": 6.25,
+        "relativeOffsetP95Ms": 67.64499999999857
+      },
+      {
+        "sourceSecond": 30,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.41000000000131,
+        "relativeOffsetMedianMs": 33.79999999999927,
+        "relativeOffsetP95Ms": 117.00499999999992
+      },
+      {
+        "sourceSecond": 31,
+        "packets": 396,
+        "relativeOffsetP05Ms": -10.550000000000182,
+        "relativeOffsetMedianMs": 21.149999999999636,
+        "relativeOffsetP95Ms": 80.40000000000055
+      },
+      {
+        "sourceSecond": 32,
+        "packets": 400,
+        "relativeOffsetP05Ms": -0.8716666666685339,
+        "relativeOffsetMedianMs": 43.483333333337214,
+        "relativeOffsetP95Ms": 89.15833333333137
+      },
+      {
+        "sourceSecond": 33,
+        "packets": 400,
+        "relativeOffsetP05Ms": -13.471666666667078,
+        "relativeOffsetMedianMs": 11.583333333335759,
+        "relativeOffsetP95Ms": 65.4633333333342
+      },
+      {
+        "sourceSecond": 34,
+        "packets": 400,
+        "relativeOffsetP05Ms": -8.471666666667078,
+        "relativeOffsetMedianMs": 61.033333333336486,
+        "relativeOffsetP95Ms": 140.9383333333342
+      },
+      {
+        "sourceSecond": 35,
+        "packets": 400,
+        "relativeOffsetP05Ms": -10.981666666666932,
+        "relativeOffsetMedianMs": 7.483333333333576,
+        "relativeOffsetP95Ms": 69.04333333333305
+      },
+      {
+        "sourceSecond": 36,
+        "packets": 400,
+        "relativeOffsetP05Ms": 5.418333333334522,
+        "relativeOffsetMedianMs": 77.18333333333794,
+        "relativeOffsetP95Ms": 149.14333333333852
+      },
+      {
+        "sourceSecond": 37,
+        "packets": 400,
+        "relativeOffsetP05Ms": -11.166666666664241,
+        "relativeOffsetMedianMs": 59.83333333333576,
+        "relativeOffsetP95Ms": 127.44333333333552
+      },
+      {
+        "sourceSecond": 38,
+        "packets": 400,
+        "relativeOffsetP05Ms": -8.981666666666932,
+        "relativeOffsetMedianMs": 22.33333333333576,
+        "relativeOffsetP95Ms": 115.73833333333714
+      },
+      {
+        "sourceSecond": 39,
+        "packets": 400,
+        "relativeOffsetP05Ms": -11.766666666662786,
+        "relativeOffsetMedianMs": 12.933333333334303,
+        "relativeOffsetP95Ms": 58.65333333333836
+      }
+    ],
+    "nextQuestion": "Do brief contiguous receive bursts trigger immediate catchup and erase the headroom needed by following packets? Compare a40ms persistence gate with same exact Opus arrival trace,10ms reserve and ideal64sample output. No additional source/network session."
+  },
+  "change": "Private QA compile-guard only: require contiguous available prefix above unchanged target+5ms for40ms before existing max10ms/callback catchup. No new startup wait, no PLC reset, no loss-window reanchor.",
+  "baseline": {
+    "adaptive": false,
+    "batchArrivalUs": 0,
+    "catchUp": true,
+    "catchUpEvents": 261,
+    "caughtUpFrames": 116352,
+    "concealedFrames": 1571640,
+    "decoderResets": 0,
+    "devicesOpened": false,
+    "finalReserveFrames": 480,
+    "guardedFrames": 0,
+    "highReserveFrames": 0,
+    "insertedBridgeFrames": 0,
+    "latePackets": 12295,
+    "longestHighPrefixFrames": 576,
+    "lossWindowRecovery": false,
+    "originalMarks": 226,
+    "packetsFed": 15964,
+    "peakBlock": {
+      "catchUpEventsAfter": 75,
+      "catchUpEventsBefore": 75,
+      "concealedFramesAfter": 307320,
+      "concealedFramesBefore": 307320,
+      "firstFrame": 370176,
+      "peak": 0.6518445611000061,
+      "sample": 72
+    },
+    "peakSource": {
+      "deviceFrame": 370212,
+      "fading": false,
+      "framesSinceConcealed": 157,
+      "original": true
+    },
+    "persistenceFrames": 0,
+    "queueDrops": 0,
+    "recoveryDiscardedPackets": 0,
+    "recoveryGuardFrames": 0,
+    "relativeOriginalLagEndMs": -1.6666666666666667,
+    "relativeOriginalLagMedianMs": -0.3333333333333333,
+    "relativeOriginalLagP95Ms": 161.83333333333334,
+    "reserveFrames": 480,
+    "reserveLowers": 0,
+    "reserveRaises": 0,
+    "resetAfterLoss": false,
+    "runningQueueDrops": 0,
+    "simulatedOutputFrames": 1922240,
+    "startupQueueDrops": 0,
+    "suppressedCatchupCallbacks": 0,
+    "windowReanchors": 0
+  },
+  "candidate": {
+    "adaptive": false,
+    "batchArrivalUs": 0,
+    "catchUp": true,
+    "catchUpEvents": 180,
+    "caughtUpFrames": 83552,
+    "concealedFrames": 1222728,
+    "decoderResets": 0,
+    "devicesOpened": false,
+    "finalReserveFrames": 480,
+    "guardedFrames": 0,
+    "highReserveFrames": 0,
+    "insertedBridgeFrames": 0,
+    "latePackets": 9600,
+    "longestHighPrefixFrames": 2560,
+    "lossWindowRecovery": false,
+    "originalMarks": 281,
+    "packetsFed": 15964,
+    "peakBlock": {
+      "catchUpEventsAfter": 24,
+      "catchUpEventsBefore": 24,
+      "concealedFramesAfter": 60960,
+      "concealedFramesBefore": 60960,
+      "firstFrame": 108992,
+      "peak": 0.3789043128490448,
+      "sample": 50
+    },
+    "peakSource": {
+      "deviceFrame": 109017,
+      "fading": false,
+      "framesSinceConcealed": 162,
+      "original": true
+    },
+    "persistenceFrames": 1920,
+    "queueDrops": 5,
+    "recoveryDiscardedPackets": 0,
+    "recoveryGuardFrames": 0,
+    "relativeOriginalLagEndMs": 4.333333333333333,
+    "relativeOriginalLagMedianMs": 11.833333333333334,
+    "relativeOriginalLagP95Ms": 185.0,
+    "reserveFrames": 480,
+    "reserveLowers": 0,
+    "reserveRaises": 0,
+    "resetAfterLoss": false,
+    "runningQueueDrops": 5,
+    "simulatedOutputFrames": 1922240,
+    "startupQueueDrops": 0,
+    "suppressedCatchupCallbacks": 3811,
+    "windowReanchors": 0
+  },
+  "comparison": {
+    "concealedMsBefore": 32742.5,
+    "concealedMsAfter": 25473.5,
+    "concealedMsReduction": 7269.0,
+    "latePacketsBefore": 12295,
+    "latePacketsAfter": 9600,
+    "modeledOriginalMedianLagAddedMs": 12.166666666666668,
+    "modeledOriginalP95LagAddedMs": 23.166666666666657,
+    "peakBefore": 0.6518445611000061,
+    "peakAfter": 0.3789043128490448,
+    "codecResets": 0
+  },
+  "selfTest": {
+    "burstRecovery": {
+      "adaptive": true,
+      "batchArrivalUs": 0,
+      "catchUp": true,
+      "catchUpEvents": 0,
+      "caughtUpFrames": 144,
+      "concealedFrames": 4800,
+      "decoderResets": 0,
+      "devicesOpened": false,
+      "finalReserveFrames": 432,
+      "guardedFrames": 0,
+      "highReserveFrames": 156416,
+      "insertedBridgeFrames": 144,
+      "latePackets": 40,
+      "longestHighPrefixFrames": 0,
+      "lossWindowRecovery": false,
+      "originalMarks": 99,
+      "packetsFed": 4800,
+      "peakBlock": {
+        "catchUpEventsAfter": 0,
+        "catchUpEventsBefore": 0,
+        "concealedFramesAfter": 0,
+        "concealedFramesBefore": 0,
+        "firstFrame": 512,
+        "peak": 0.10371250659227371,
+        "sample": 4
+      },
+      "peakSource": {
+        "deviceFrame": 514,
+        "fading": false,
+        "framesSinceConcealed": null,
+        "original": true
+      },
+      "persistenceFrames": 0,
+      "queueDrops": 0,
+      "recoveryDiscardedPackets": 0,
+      "recoveryGuardFrames": 0,
+      "relativeOriginalLagEndMs": 7.0,
+      "relativeOriginalLagMedianMs": 7.0,
+      "relativeOriginalLagP95Ms": 10.0,
+      "reserveFrames": 432,
+      "reserveLowers": 1,
+      "reserveRaises": 1,
+      "resetAfterLoss": false,
+      "runningQueueDrops": 0,
+      "simulatedOutputFrames": 576000,
+      "startupQueueDrops": 0,
+      "suppressedCatchupCallbacks": 0,
+      "windowReanchors": 0
+    },
+    "cleanBitIdenticalTo9ms": true,
+    "passed": true,
+    "persistenceCleanBitIdentical": true,
+    "persistenceHolds": [
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": true,
+        "catchUpEvents": 3,
+        "caughtUpFrames": 1400,
+        "concealedFrames": 0,
+        "decoderResets": 0,
+        "devicesOpened": false,
+        "finalReserveFrames": 480,
+        "guardedFrames": 0,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 0,
+        "longestHighPrefixFrames": 2048,
+        "lossWindowRecovery": false,
+        "originalMarks": 100,
+        "packetsFed": 4800,
+        "peakBlock": {
+          "catchUpEventsAfter": 0,
+          "catchUpEventsBefore": 0,
+          "concealedFramesAfter": 0,
+          "concealedFramesBefore": 0,
+          "firstFrame": 512,
+          "peak": 0.10371250659227371,
+          "sample": 100
+        },
+        "peakSource": {
+          "deviceFrame": 562,
+          "fading": false,
+          "framesSinceConcealed": null,
+          "original": true
+        },
+        "persistenceFrames": 1920,
+        "queueDrops": 0,
+        "recoveryDiscardedPackets": 0,
+        "recoveryGuardFrames": 0,
+        "relativeOriginalLagEndMs": 9.5,
+        "relativeOriginalLagMedianMs": 9.5,
+        "relativeOriginalLagP95Ms": 9.5,
+        "reserveFrames": 480,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "resetAfterLoss": false,
+        "runningQueueDrops": 0,
+        "simulatedOutputFrames": 576000,
+        "startupQueueDrops": 0,
+        "suppressedCatchupCallbacks": 29,
+        "windowReanchors": 0
+      },
+      {
+        "adaptive": false,
+        "batchArrivalUs": 0,
+        "catchUp": true,
+        "catchUpEvents": 10,
+        "caughtUpFrames": 4792,
+        "concealedFrames": 0,
+        "decoderResets": 0,
+        "devicesOpened": false,
+        "finalReserveFrames": 480,
+        "guardedFrames": 0,
+        "highReserveFrames": 0,
+        "insertedBridgeFrames": 0,
+        "latePackets": 0,
+        "longestHighPrefixFrames": 2496,
+        "lossWindowRecovery": false,
+        "originalMarks": 100,
+        "packetsFed": 4800,
+        "peakBlock": {
+          "catchUpEventsAfter": 0,
+          "catchUpEventsBefore": 0,
+          "concealedFramesAfter": 0,
+          "concealedFramesBefore": 0,
+          "firstFrame": 512,
+          "peak": 0.10371250659227371,
+          "sample": 100
+        },
+        "peakSource": {
+          "deviceFrame": 562,
+          "fading": false,
+          "framesSinceConcealed": null,
+          "original": true
+        },
+        "persistenceFrames": 1920,
+        "queueDrops": 0,
+        "recoveryDiscardedPackets": 0,
+        "recoveryGuardFrames": 0,
+        "relativeOriginalLagEndMs": 8.166666666666666,
+        "relativeOriginalLagMedianMs": 8.166666666666666,
+        "relativeOriginalLagP95Ms": 8.166666666666666,
+        "reserveFrames": 480,
+        "reserveLowers": 0,
+        "reserveRaises": 0,
+        "resetAfterLoss": false,
+        "runningQueueDrops": 0,
+        "simulatedOutputFrames": 576000,
+        "startupQueueDrops": 0,
+        "suppressedCatchupCallbacks": 29,
+        "windowReanchors": 0
+      }
+    ],
+    "scatteredBaseline": {
+      "adaptive": false,
+      "batchArrivalUs": 0,
+      "catchUp": true,
+      "catchUpEvents": 0,
+      "caughtUpFrames": 0,
+      "concealedFrames": 464640,
+      "decoderResets": 0,
+      "devicesOpened": false,
+      "finalReserveFrames": 480,
+      "guardedFrames": 0,
+      "highReserveFrames": 0,
+      "insertedBridgeFrames": 0,
+      "latePackets": 3861,
+      "longestHighPrefixFrames": 0,
+      "lossWindowRecovery": false,
+      "originalMarks": 67,
+      "packetsFed": 4786,
+      "peakBlock": {
+        "catchUpEventsAfter": 0,
+        "catchUpEventsBefore": 0,
+        "concealedFramesAfter": 0,
+        "concealedFramesBefore": 0,
+        "firstFrame": 512,
+        "peak": 0.10371250659227371,
+        "sample": 100
+      },
+      "peakSource": {
+        "deviceFrame": 562,
+        "fading": false,
+        "framesSinceConcealed": null,
+        "original": true
+      },
+      "persistenceFrames": 0,
+      "queueDrops": 0,
+      "recoveryDiscardedPackets": 0,
+      "recoveryGuardFrames": 0,
+      "relativeOriginalLagEndMs": 8.0,
+      "relativeOriginalLagMedianMs": 8.0,
+      "relativeOriginalLagP95Ms": 8.0,
+      "reserveFrames": 480,
+      "reserveLowers": 0,
+      "reserveRaises": 0,
+      "resetAfterLoss": false,
+      "runningQueueDrops": 0,
+      "simulatedOutputFrames": 576000,
+      "startupQueueDrops": 0,
+      "suppressedCatchupCallbacks": 0,
+      "windowReanchors": 0
+    },
+    "scatteredRecovery": {
+      "adaptive": false,
+      "batchArrivalUs": 0,
+      "catchUp": true,
+      "catchUpEvents": 0,
+      "caughtUpFrames": 0,
+      "concealedFrames": 4560,
+      "decoderResets": 1,
+      "devicesOpened": false,
+      "finalReserveFrames": 480,
+      "guardedFrames": 0,
+      "highReserveFrames": 0,
+      "insertedBridgeFrames": 0,
+      "latePackets": 31,
+      "longestHighPrefixFrames": 0,
+      "lossWindowRecovery": true,
+      "originalMarks": 100,
+      "packetsFed": 4786,
+      "peakBlock": {
+        "catchUpEventsAfter": 0,
+        "catchUpEventsBefore": 0,
+        "concealedFramesAfter": 0,
+        "concealedFramesBefore": 0,
+        "firstFrame": 512,
+        "peak": 0.10371250659227371,
+        "sample": 100
+      },
+      "peakSource": {
+        "deviceFrame": 562,
+        "fading": false,
+        "framesSinceConcealed": null,
+        "original": true
+      },
+      "persistenceFrames": 0,
+      "queueDrops": 0,
+      "recoveryDiscardedPackets": 0,
+      "recoveryGuardFrames": 0,
+      "relativeOriginalLagEndMs": 42.833333333333336,
+      "relativeOriginalLagMedianMs": 42.833333333333336,
+      "relativeOriginalLagP95Ms": 42.833333333333336,
+      "reserveFrames": 480,
+      "reserveLowers": 0,
+      "reserveRaises": 0,
+      "resetAfterLoss": false,
+      "runningQueueDrops": 0,
+      "simulatedOutputFrames": 576000,
+      "startupQueueDrops": 0,
+      "suppressedCatchupCallbacks": 0,
+      "windowReanchors": 1
+    },
+    "windowCleanBitIdentical": true
+  },
+  "nonQaBuildChecks": [
+    {
+      "case": "clean-start",
+      "clockMatching": false,
+      "decodedFrames": 143760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 0,
+      "startupSilentFrames": 384,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "startup-loss-then-clean",
+      "clockMatching": false,
+      "decodedFrames": 95760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 48384,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "startup-loss-rtp-wrap",
+      "clockMatching": false,
+      "decodedFrames": 95760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 48384,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "running-outage-sparse-recovery",
+      "clockMatching": false,
+      "decodedFrames": 167760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 72384,
+      "state": 1,
+      "tailRms": 0.07069299419351546
+    },
+    {
+      "case": "clean-start",
+      "clockMatching": true,
+      "decodedFrames": 143760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 0,
+      "startupSilentFrames": 390,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "startup-loss-then-clean",
+      "clockMatching": true,
+      "decodedFrames": 95760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 49140,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "startup-loss-rtp-wrap",
+      "clockMatching": true,
+      "decodedFrames": 95760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 49140,
+      "state": 1,
+      "tailRms": 0.07073914966394318
+    },
+    {
+      "case": "running-outage-sparse-recovery",
+      "clockMatching": true,
+      "decodedFrames": 167760,
+      "devicesOpened": false,
+      "passed": true,
+      "queueDrops": 140,
+      "startupSilentFrames": 73515,
+      "state": 1,
+      "tailRms": 0.07069299419351546
+    }
+  ],
+  "disabledEquality": {
+    "bitIdentical": true,
+    "sha256": "0ce57770aa45ce52c89a295f984701bd7eb085d399b45d2f5fe4f1c837edaa39",
+    "retainedBaseline": "dist/private/virtual-decoder-r1815/0891ea59-96b2-421f-b197-2af2501cb7a6/raw-arrivals.f32"
+  },
+  "listening": {
+    "referenceSeries": [
+      "r1815"
+    ],
+    "rows": [
+      {
+        "stimulus": "piano",
+        "files": [
+          {
+            "kind": "rtp",
+            "label": "Bisheriges sofortiges Aufholen",
+            "file": "qa-native-r1815-piano-rtp.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1815-piano-rtp.wav",
+            "seconds": 15,
+            "sourceFrames": [
+              48000,
+              768000
+            ],
+            "gain": 1,
+            "channels": 2,
+            "pcmBits": 16,
+            "peak": 0.6518445611000061,
+            "sha256": "5fedef33a5221dd5f0f78c2e7a0b03757c5778d2d4b1d7b35076f5d8855c8990"
+          },
+          {
+            "kind": "direct",
+            "label": "Aufholen erst nach40ms",
+            "file": "qa-native-r1816-piano-direct.wav",
+            "url": "https://connect.8020musicschool.com/qa-native-r1816-piano-direct.wav",
+            "seconds": 15,
+            "sourceFrames": [
+              48000,
+              768000
+            ],
+            "gain": 1,
+            "channels": 2,
+            "pcmBits": 16,
+            "peak": 0.3789043128490448,
+            "sha256": "999eb85b5bc04149afc94c70b0d00d57653a089a53e5a05a23f2d17fb6be0eac"
+          }
+        ]
+      }
+    ],
+    "scope": "Same exact r1815recorded raw Opus/arrivals, ideal64sample output clock,10msreserve, actual native OpusPLC. Same1\u201316s modeled-time crop, existing sum limiter, PCM16conversion only. Baseline reused byte-identical existing public artifact; no new baseline copy. No live device/acoustic latency or human quality acceptance."
+  },
+  "publicPlayback": {
+    "passed": true,
+    "rows": [
+      {
+        "id": "piano-rtp",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      },
+      {
+        "id": "piano-direct",
+        "duration": 15,
+        "playPauseResumeSeekEnd": true,
+        "otherPlayersPaused": true,
+        "muted": true
+      }
+    ],
+    "singlePlayerVerified": true,
+    "allStopped": true,
+    "silentSink": true,
+    "scope": "Actual public WAV media decode, controls/progress/seek/end, single-player policy. Inaudible validation, not human listening or cross-browser acceptance.",
+    "downloads": [
+      {
+        "file": "qa-native-r1815-piano-rtp.wav",
+        "savedBytes": 2880044,
+        "sha256Equal": true
+      },
+      {
+        "file": "qa-native-r1816-piano-direct.wav",
+        "savedBytes": 2880044,
+        "sha256Equal": true
+      }
+    ],
+    "actualBrowserDownloadsVerified": true,
+    "verifiedDownloadCopiesRemoved": true
+  },
+  "interpretation": [
+    "Generated PLC duration measures substituted originals, not perceived dropout or silence. Smaller PLC count is not proof of better heard quality.",
+    "All lag values are relative to the arbitrary first input packet/model clock. Paired differences are valid here; negative absolutes are not negative transmission latency.",
+    "Arrival offset distributions move back and forth over the40second trace, so a single constant source-clock drift alone is insufficient. Without same-packet sender timestamps this cannot causally divide source queuing, network and receiver-worker scheduling.",
+    "The40ms persistence gate delays only catchup of excess buffered audio, not initial capture/playout. Its measured extra latency still counts against the low-latency objective.",
+    "The clean stream is bit-identical, and30.67/100ms callback holds recover within3ms of the clean final lag. Disabled full-trace output remains byte-identical. These do not establish enabled live stability."
+  ],
+  "decision": "Reject for current blitz/default use: lowered PLC replacement duration by7.269s in this40s stressed model, but added12.17ms median/23.17msP95 relative original lag and still25.47s replacement. Do not tune another arbitrary persistence threshold on the same failure. Next reuse existing sender transport audit and establish bounded common-clock same-packet send/receipt timing before another transport or recovery change.",
+  "productChanged": false,
+  "manualInputNeeded": false
+}
