@@ -54,6 +54,28 @@ for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech
  out.ergebnisse[`echo_${mode}_${g}`]={zurueckBeimHost:r1(back),schleifeAmGastMikro:r1(mic),gastgeberSendet:r1(send),daempfung:back!=null&&mic!=null?r1(mic-back):null,gastModus:[...new Set(gm)]};
  const valid=mic!=null&&mic>-30;
  add('Echo',`${g} ${lbl}: eigene Stimme kommt beim Gastgeber zurück`,'< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)',back==null?'kein Kanal':`${r1(back)} dBFS (am Gast-Mikro ${r1(mic)} dBFS, Dämpfung ${back!=null&&mic!=null?r1(mic-back):'—'} dB, Gastgeber sendet ${r1(send)} dBFS, Gastmodus ${[...new Set(gm)].join('/')}${(G.lautsprecherWechsel||[]).some(w=>w[0]===mode)?', Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war':''})`+(valid?'':' – Schleife zu leise, ungültig'),valid&&back<-35&&mic-back>=20);}
+// ---------- 5 near tone (PFLICHT): a guest plays close to the host's tone (494 Hz next to 440 Hz) while the host plays.
+// An echo filter with coarse bands takes the guest's own tone for the host's echo and cuts it (seen 15.12. with 550/494 Hz).
+// One guest per slot, the others silent. The guest's channel at the host is the loudest received channel in its slot: a change of
+// room mode builds new connections, so the channel from the tone phase can be dead by then. Windows count against the full slot
+// (a window without a pitch counts as missed); only windows with a measurement gap of the page are left out.
+if(S.nah){const N=S.nah,tEnd=S.still?S.still[0]:S.ton[1],ownOf=J=>Object.values(J.chs||{}).find(c=>c.info?.own),lvOf=(ch,a,b)=>med(rows(ch,a,b).map(r=>r[1])),fOf=(ch,a,b)=>med(rows(ch,a,b).filter(r=>r[2]&&!r[3]).map(r=>r[2]));
+ for(const mode of ['opus','speech'])for(const g of GUESTS){const sl=N[mode]?.[g];if(!sl)continue;const a=sl[0]+N.settle,b=sl[1]-1,G=R[g];
+  let best=null;for(const [k,c] of Object.entries(H.chs||{}))if(c.info?.remote){const lv=lvOf(c,a,b);if(lv!=null&&(!best||lv>best.lv))best={k,c,lv};}
+  const w=best?rows(best.c,a,b).filter(r=>!r[5]):[],cents=w.map(r=>r[2]&&!r[3]?1200*Math.log2(r[2]/N.hz):null),inn=cents.filter(x=>x!=null&&Math.abs(x)<=10).length,pct=w.length?Math.round(100*inn/w.length):null,mc=r2(med(cents.filter(x=>x!=null)));
+  // level reference: the wide tone phase at the host (both playing; guest alone if that is louder), corrected by the guest's own send level (Chrome switches from ton.wav to the oscillator)
+  const gc=chanOf(H,g),lvWide=lvOf(gc?.ch,S.ton[0],tEnd),lvAlone=S.still?lvOf(gc?.ch,S.still[0]+3,S.still[1]):null,ref=[lvWide,lvAlone].filter(x=>x!=null),refLv=ref.length?Math.max(...ref):null;
+  const og=ownOf(G),ownWide=lvOf(og,S.ton[0],tEnd),ownNear=lvOf(og,a,b),fOwn=fOf(og,a,b),corr=ownWide!=null&&ownNear!=null?ownNear-ownWide:0,drop=refLv!=null&&best?refLv+corr-best.lv:null;
+  // validity: host sends its 440 Hz tone, the guest sends the near tone, the guest is in the expected room mode
+  const fHost=fOf(ownOf(H),a,b),lvHost=lvOf(ownOf(H),a,b),gm=[...new Set((G.states||[]).filter(s=>s[0]>=sl[0]&&s[0]<sl[1]).map(s=>s[3]))],why=[];
+  if(!(fHost&&Math.abs(fHost-FREQ.host)<5&&lvHost>-30))why.push(`Gastgeber sendet nicht ${FREQ.host} Hz (${fHost?r1(fHost)+' Hz':'—'}, ${lvHost!=null?r1(lvHost)+' dBFS':'—'})`);
+  if(!(fOwn&&Math.abs(1200*Math.log2(fOwn/N.hz))<=10&&ownNear>-30))why.push(`Gast sendet nicht ${N.hz} Hz (${fOwn?r1(fOwn)+' Hz':'—'}, ${ownNear!=null?r1(ownNear)+' dBFS':'—'})`);
+  if(!(gm.length===1&&gm[0]===mode))why.push(`Gastmodus ${gm.join('/')||'unbekannt'} statt ${mode}`);
+  const neu=best&&gc&&best.k!==gc.key;
+  out.ergebnisse[`nahton_${mode}_${g}`]={hz:N.hz,kanal:best?.k??null,kanalNeuNachWechsel:!!neu,pegel:r1(best?.lv),referenz:{weit:r1(lvWide),allein:r1(lvAlone),eigenWeit:r1(ownWide),eigenNah:r1(ownNear)},einbusseDb:r1(drop),fenster:w.length,innen10ct:pct,medianCt:mc,gastgeberHz:r1(fHost),gastHz:r1(fOwn),gastModus:gm,ungueltig:why};
+  const ok=!why.length&&best&&best.lv>-60&&w.length>=20&&pct>=90&&drop!=null&&drop<=6;
+  add('Nahton',`PFLICHT ${g}→Gastgeber ${N.hz} Hz neben Gastgeber ${FREQ.host} Hz (${mode}, ${N.slot - N.settle - 1} s)`,'≥ 90 % der 1-s-Fenster in ±10 ct, Pegeleinbuße ≤ 6 dB gegenüber der weiten Tonphase, ≥ 20 Fenster',
+   !best?'kein Kanal':`${pct??'—'} % in ±10 ct (Median ${mc??'—'} ct, ${w.length} Fenster), ${r1(best.lv)} dBFS, Einbuße ${drop!=null?r1(drop)+' dB':'—'} (weite Tonphase ${r1(refLv)} dBFS${Math.abs(corr)>=.5?', Sendepegel '+(corr>0?'+':'')+r1(corr)+' dB berücksichtigt':''})${neu?', Kanal nach Moduswechsel neu':''}`+(why.length?' – ungültig: '+why.join('; '):''),ok);}}
 // ---------- 4 video both ways
 const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const f=pick(s[0]),l=pick(s.at(-1));if(!f||!l)return null;return {res:l[0]+'x'+l[1],fps:r1((l[2]-f[2])/((l[3]-f[3])/1000))};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
