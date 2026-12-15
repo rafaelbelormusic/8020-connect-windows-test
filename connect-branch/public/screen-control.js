@@ -11,6 +11,9 @@ export class ScreenControl {
    // Asked while nothing (or only a window) is shared: the app shares the whole screen itself, so the
    // student cannot pick the wrong thing. Refusing ends this share again (16.12.2026).
    if(!this.share){const preparing={peer:peer.id,cancelled:false};this.preparing=preparing;
+    // Consent first: the teacher sees nothing of this screen unless the student allows it.
+    let consent=false;try{consent=typeof this.native.askControl==='function'&&!!await this.native.askControl({id:peer.id,name:peer.name});}catch{}
+    if(!consent||preparing.cancelled){if(this.preparing===preparing)this.preparing=null;if(!preparing.cancelled)this.send(peer.id,{type:'control-denied',reason:typeof this.native.askControl==='function'?'Der Gast hat die Bildschirmkontrolle abgelehnt.':'Steuerung setzt eine freigegebene Desktop-App und einen ganzen Bildschirm voraus.'});return;}
     try{shared=!!await this.shareForControl?.();}catch(error){this.send(peer.id,{type:'control-denied',reason:String(error?.message??'Bildschirm konnte nicht geteilt werden.').slice(0,200)});return;}
     finally{if(this.preparing===preparing)this.preparing=null;}
     if(preparing.cancelled||!this.share){if(shared)void this.unshareForControl?.();if(!preparing.cancelled)this.send(peer.id,{type:'control-denied',reason:'Steuerung setzt eine freigegebene Desktop-App und einen ganzen Bildschirm voraus.'});return;}}
