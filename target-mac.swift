@@ -17,10 +17,11 @@ class V:NSView{
  override func keyUp(with e:NSEvent){w("keyup \(e.keyCode)")}
  override func flagsChanged(with e:NSEvent){w("flags \(e.modifierFlags.rawValue & 0xffff0000)")}
 }
+class KeyWindow:NSWindow{override var canBecomeKey:Bool{true};override var canBecomeMain:Bool{true}}
 let app=NSApplication.shared;app.setActivationPolicy(.regular)
 let f=NSScreen.screens[0].frame
-let win=NSWindow(contentRect:f,styleMask:[.borderless],backing:.buffered,defer:false)
-win.level = .floating;let v=V(frame:f);win.contentView=v;win.makeKeyAndOrderFront(nil);win.makeFirstResponder(v)
+let win=KeyWindow(contentRect:f,styleMask:[.borderless],backing:.buffered,defer:false)
+win.level = .screenSaver;let v=V(frame:f);win.contentView=v;win.makeKeyAndOrderFront(nil);win.makeFirstResponder(v)
 app.activate(ignoringOtherApps:true)
 w("ready \(Int(f.width)) \(Int(f.height))")
 app.run()
