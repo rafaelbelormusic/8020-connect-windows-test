@@ -1,0 +1,33 @@
+name: mac-probe
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - run: csrutil status; sw_vers; whoami; ps -o pid,comm -p $PPID; ps -axo pid,ppid,comm | grep -iE "runner|provisioner|Runner.Listener|Worker" | head
+      - run: |
+          curl -sSfLo c.zip https://connect.8020musicschool.com/releases/stable/8020-Connect-0.2.96-universal.zip
+          ditto -x -k c.zip /Applications && ls /Applications | grep -i connect
+          H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
+          echo "probe before: $("$H" --probe)"
+          DB="/Library/Application Support/com.apple.TCC/TCC.db"
+          sudo sqlite3 "$DB" ".schema access" | head -3
+          T=$(date +%s)
+          for c in "com.paparafa.connect:0" "$H:1" "/bin/bash:1" "/usr/bin/osascript:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1"; do
+            cl="${c%:*}"; ty="${c##*:}"
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','$cl',$ty,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" && echo "ok $s $cl" || echo "FAIL $s $cl"
+            done
+          done
+          echo "probe after: $("$H" --probe)"
+          sudo sqlite3 "$DB" "select service,client,auth_value from access" | head -40
+      - run: |
+          osascript -e 'tell application "System Events" to get name of every process whose background only is false' && echo "SYSEVENTS OK"
+          python3 - <<'P'
+          import ctypes,ctypes.util
+          a=ctypes.cdll.LoadLibrary(ctypes.util.find_library('ApplicationServices'))
+          a.AXIsProcessTrusted.restype=ctypes.c_bool
+          print('python AXIsProcessTrusted',a.AXIsProcessTrusted())
+          P
