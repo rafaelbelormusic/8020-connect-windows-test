@@ -29,7 +29,7 @@ else{const pw=await import('playwright');const eng=BR==='firefox'?pw.firefox:pw.
  const b=await eng.launch(BR==='firefox'?{firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true,'media.autoplay.default':0,'media.autoplay.block-webaudio':false}}:{channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',`--use-file-for-fake-video-capture=${MD}/cam.y4m`,`--use-file-for-fake-audio-capture=${MD}/ton.wav`,'--autoplay-policy=no-user-gesture-required','--mute-audio']});
  const c=await b.newContext({viewport:{width:1280,height:850},...(BR==='chrome'?{permissions:['camera','microphone']}:{})});
  // switch the fast way off: audio stays on RTP, so every received track can be measured on its own
- await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);const p=await c.newPage();p.on('pageerror',e=>res.fehler.length<30&&res.fehler.push(String(e.message).slice(0,160)));
+ await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);const p=await c.newPage();p.on('pageerror',e=>res.fehler.length<30&&res.fehler.push(String(e.message).slice(0,160)));res.konsole=[];p.on('console',m=>{if(['error','warning'].includes(m.type())&&res.konsole.length<60)res.konsole.push([+rel(),m.type(),m.text().slice(0,200)]);});
  D={ev:(f,a)=>one(()=>p.evaluate(f,a)),raw:s=>one(()=>p.evaluate(s)),goto:u=>one(()=>p.goto(u)),click:sel=>one(()=>p.click(sel,{timeout:10000})),close:()=>b.close()};}
 const inject=async()=>{for(let i=0;i<20;i++){try{if(await D.ev(()=>!!window.__ut))return true;if(BR==='safari')await D.raw("try{localStorage.setItem('8020-fast-way','0')}catch(e){};"+SRC);}catch(e){}await sleep(500);}return false;};
 const st=()=>D.ev(()=>window.__ut?.state()).catch(()=>null);
@@ -39,10 +39,12 @@ const ready=async()=>{for(let i=0;i<80;i++){if(await D.ev(()=>{const b=document.
 const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getElementById(k);if(e&&v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}};set('name',n);if(r)set('room',r);return true;},[name,room||null]);
 async function poll(){try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
  try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
- const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100)]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
+ const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100),s.notice]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
 const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.clock.push({label,t:Date.now(),...c});}catch{}};
 let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
-async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length}));}catch{}
+// hook state is read while the call still runs (after leaving, the page is a new document)
+const hookInfo=async()=>{try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length,gaps:Object.fromEntries([...__ut.chs].map(([k,c])=>[k,c.gaps]))}));}catch{}};
+async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}if(!res.hook)await hookInfo();
  fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
 
@@ -61,7 +63,7 @@ if(ROLE==='host'){
  await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));
  await at(S.lat[1]+3);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
  await at(S.speechAt);await policy({audioMode:'speech'});
- await at(S.end);await D.ev(()=>__ut.music(false));await clock('ende');await poll();
+ await at(S.end);await D.ev(()=>__ut.music(false));await clock('ende');await poll();await hookInfo();
  await at(S.close);const ended=await D.ev(async()=>{document.getElementById('leave')?.click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('dialog button')].find(x=>/Für alle beenden/.test(x.textContent));if(b){b.click();return 'für alle beendet';}return 'kein Knopf';}).catch(e=>'fehler');res.raumEnde=ended;say('RAUM',ended);
 }else{
  const link=BASE+'/room/'+ROOM,W=res.warteraum;
@@ -86,7 +88,7 @@ if(ROLE==='host'){
  await at(S.lat[1]);await D.ev(()=>__ut.respond(null)).catch(()=>{});
  await at(S.lat[1]+3);say('EIGENER TON STUMM',await D.ev(()=>__ut.mute(true)));
  for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);await at(b);await D.ev(()=>__ut.loop(false));}
- await at(S.end);await D.ev(()=>__ut.mute(false));await clock('ende');await poll();res.ende_zustand=await st();
+ await at(S.end);await D.ev(()=>__ut.mute(false));await clock('ende');await poll();await hookInfo();res.ende_zustand=await st();
  await at(S.close+5);
 }
 await finish('ok');process.exit(0);

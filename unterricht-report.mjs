@@ -9,7 +9,7 @@ if(!H){console.log('## Unterrichts-Gesamttest\n\nKein Ergebnis vom Gastgeber.');
 const S=H.sched,START=H.start,FREQ=H.freq,T=s=>START+s*1000;
 const med=a=>{const s=a.filter(x=>x!=null&&Number.isFinite(x)).sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
 const sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));};
-const r1=x=>x==null?null:Math.round(x*10)/10,r2=x=>x==null?null:Math.round(x*100)/100;
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))];};const r1=x=>x==null?null:Math.round(x*10)/10,r2=x=>x==null?null:Math.round(x*100)/100;
 const rows=(ch,a,b)=>(ch?.rows||[]).filter(r=>r[0]>=T(a)&&r[0]<T(b));
 // who is on a received channel: its frequency in the tone phase, nearest nominal within 25 Hz
 const who=ch=>{const f=med(rows(ch,S.ton[0],S.ton[1]).filter(r=>r[2]).map(r=>r[2]));if(!f)return null;let best=null;for(const [k,v] of Object.entries(FREQ))if(Math.abs(f-v)<25&&(!best||Math.abs(f-v)<Math.abs(f-FREQ[best])))best=k;return best;};
@@ -23,19 +23,22 @@ for(const g of GUESTS){const W=R[g].warteraum||{},st=(R[g].states||[]).filter(s=
  add('Warteraum',`${g}: Wartezeit bis Einlass`,'≥ 60 s',W.gewartetS!=null?W.gewartetS+' s':'—',W.gewartetS>=60);
  add('Warteraum',`${g}: eingelassen und drin geblieben`,'eingelassen, 0 Aussetzer',`${W.eingelassen?'eingelassen':'NICHT eingelassen'}, ${drops} von ${st.length} Proben draußen, Ende ${R[g].ende_zustand?.inCall?'im Raum':'nicht im Raum'}`,W.eingelassen&&drops===0&&st.length>0&&R[g].ende_zustand?.inCall);}
 // ---------- 2 sound: level both ways, pitch, round trip, audio clock
-const pitch=(ch,nom)=>{const c=rows(ch,S.ton[0],S.ton[1]).filter(r=>r[2]&&!r[3]).map(r=>1200*Math.log2(r[2]/nom));return {n:c.length,median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
+const pitch=(ch,nom)=>{const all=rows(ch,S.ton[0],S.ton[1]),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom));return {n:c.length,fenster:all.length,luecken:all.filter(r=>r[5]).length,median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  const lvG=med(rows(hc?.ch,S.ton[0],S.ton[1]).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],S.ton[1]).map(r=>r[1]));
  add('Ton',`${g} hört Gastgeber (Pegel)`,'> −40 dBFS',lvG!=null?r1(lvG)+' dBFS':'kein Kanal',lvG>-40);
  add('Ton',`Gastgeber hört ${g} (Pegel)`,'> −40 dBFS',lvH!=null?r1(lvH)+' dBFS':'kein Kanal',lvH>-40);
  const p1=pitch(hc?.ch,FREQ.host),p2=pitch(gc?.ch,FREQ[g]);out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2};
  for(const [lbl,p,nom] of [[`Gastgeber→${g}`,p1,FREQ.host],[`${g}→Gastgeber`,p2,FREQ[g]]])
-  add('Tonhöhe',`${lbl} ${nom} Hz über ${S.ton[1]-S.ton[0]} s`,'|Median| ≤ 10 ct, Streuung ≤ 5 ct, ≥ 150 Fenster',p.n?`${p.median} ct, SD ${p.sd} ct, max ${p.maxAbs} ct, ${p.n} Fenster`:'keine Fenster',p.n>=150&&Math.abs(p.median)<=10&&p.sd<=5);
+  add('Tonhöhe',`${lbl} ${nom} Hz über ${S.ton[1]-S.ton[0]} s`,'|Median| ≤ 10 ct, Streuung ≤ 5 ct, ≥ 150 Fenster',p.n?`${p.median} ct, SD ${p.sd} ct, max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke)`:'keine Fenster',p.n>=150&&Math.abs(p.median)<=10&&p.sd<=5);
  // round trip: host click (own channel) -> guest answers on hearing it -> answer on the guest's channel at the host
  const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
- const rt=[];for(const r of got){const s=sent.filter(x=>x<r-.01&&r-x<1.5).pop();if(s!=null)rt.push((r-s)*1000);}
- out.ergebnisse['rundlauf_'+g]={klicksGesendet:sent.length,antworten:got.length,ms:rt.map(x=>Math.round(x))};
- add('Latenz',`Rundlauf Gastgeber→${g}→Gastgeber (Klick)`,'≥ 10 Antworten (Wert informativ)',rt.length?`Median ${Math.round(med(rt))} ms, ${Math.round(Math.min(...rt))}–${Math.round(Math.max(...rt))} ms, ${rt.length} von ${sent.length}`:`0 von ${sent.length} Klicks beantwortet`,rt.length>=10);}
+ // the guest's own reaction (host click heard -> answer in its own outgoing mix, same clock) is taken off
+ const gOwn=Object.values(G.chs).find(c=>c.info?.own),heard=(hc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),ans=(gOwn?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
+ const react=[];for(const a of ans){const h=heard.filter(x=>x<a&&a-x<.5).pop();if(h!=null)react.push((a-h)*1000);}const rx=med(react)??0;
+ const raw=[];for(const r of got){const s=sent.filter(x=>x<r-.01&&r-x<1.5).pop();if(s!=null)raw.push((r-s)*1000);}const rt=raw.map(x=>x-rx);
+ out.ergebnisse['rundlauf_'+g]={klicksGesendet:sent.length,antworten:got.length,rohMs:raw.map(x=>Math.round(x)),gastReaktionMs:react.map(x=>Math.round(x)),ms:rt.map(x=>Math.round(x))};
+ add('Latenz',`Rundlauf Gastgeber→${g}→Gastgeber (Klick)`,'≥ 10 Antworten (Wert informativ)',rt.length?`Median ${Math.round(med(rt))} ms (IQR ${Math.round(q(rt,.25))}–${Math.round(q(rt,.75))}), ${rt.length} von ${sent.length}, Gast-Reaktion ${Math.round(rx)} ms abgezogen`:`0 von ${sent.length} Klicks beantwortet`,rt.length>=10);}
 for(const [k,J] of Object.entries(R)){const a=J.clock?.find(c=>c.label==='ton'),b=J.clock?.find(c=>c.label==='ende');if(!a||!b||a.ctx==null||b.ctx==null){add('Audiotakt',`${k}: AudioContext gegen performance.now`,'±0,3 %','nicht gemessen',null);continue;}
  const dt=(b.perf-a.perf)/1000,d=((b.ctx-a.ctx)/dt-1)*100,app=(b.app||[]).map((x,i)=>a.app?.[i]!=null?r2(((x-a.app[i])/dt-1)*100):null);out.ergebnisse['takt_'+k]={prozent:+d.toFixed(3),appKontexte:app,sekunden:Math.round(dt),sr:a.sr};
  add('Audiotakt',`${k}: AudioContext gegen performance.now (${Math.round(dt)} s, ${a.sr} Hz)`,'±0,3 %',`${d.toFixed(3)} %`+(app.length?` (App-Kontexte ${app.join(', ')} %)`:''),Math.abs(d)<=.3&&app.every(x=>x==null||Math.abs(x)<=.3));}
@@ -56,5 +59,5 @@ const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+check
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam?' ('+J.hook.cam.slice(0,30)+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):'')+')':''} | gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'} |`),'',
  '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
  'Echt: Chrome-Aufnahmeweg mit Testgerät (Ton-Datei, Kamera-Datei), WebRTC über den echten Raumdienst/TURN, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
- 'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, −6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = virtuelle Uhr des Runners.'];
+ 'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = virtuelle Uhr des Runners.'];
 console.log(md.join('\n'));process.exit(STRICT&&bad.length?1:0);
