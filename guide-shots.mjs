@@ -37,14 +37,21 @@ say('lang',sh('defaults',['read','-g','AppleLanguages']));
 sh('open',[pkg]);await wait(12000);say('windows',allWins());win('installer-start','Installer');
 say('continue',click('Installer','Fortfahren'));await wait(4000);win('installer-2','Installer');
 say('continue',click('Installer','Fortfahren'));await wait(4000);win('installer-3','Installer');
+say('install click',click('Installer','Installieren'));await wait(5000);say('windows',allWins());full('installer-password');
+for(const proc of ['SecurityAgent','Installer'])say('cancel',proc,click(proc,'Abbrechen'));await wait(3000);
 osa('tell application "Installer" to quit');await wait(2000);sh('pkill',['-x','Installer']);
 say('install',sh('sudo',['installer','-pkg',pkg,'-target','/'],{timeout:300000}));
-if(process.env.PATCH==='true')say('patch',sh('bash',['-c',`A="/Applications/8020 Connect.app/Contents/Resources";clang -fobjc-arc -framework Foundation -framework ApplicationServices -O2 -o "$A/native/connect-control-macos" mac-patch/control-macos.m && npx -y @electron/asar@3 extract "$A/app.asar" app && cp mac-patch/control-authority.cjs mac-patch/main.cjs mac-patch/preload.cjs app/desktop/ && npx -y @electron/asar@3 pack app "$A/app.asar" && rm -rf app && (codesign --force --deep -s - "/Applications/8020 Connect.app" || true) && echo patched`],{timeout:300000}));
+if(process.env.PATCH==='true')say('patch',sh('sudo',['bash','-c',`A="/Applications/8020 Connect.app/Contents/Resources";clang -fobjc-arc -framework Foundation -framework ApplicationServices -O2 -o "$A/native/connect-control-macos" mac-patch/control-macos.m && npx -y @electron/asar@3 extract "$A/app.asar" app && cp mac-patch/control-authority.cjs mac-patch/main.cjs mac-patch/preload.cjs app/desktop/ && npx -y @electron/asar@3 pack app "$A/app.asar" && rm -rf app && (codesign --force --deep -s - "/Applications/8020 Connect.app" || true) && echo patched`],{timeout:300000}));
+say('app owner',sh('ls',['-ld','/Applications/8020 Connect.app']));
 
 // 2) First start: the permissions window opens by itself; nothing is granted yet.
 const app=spawn(EXE,['--remote-debugging-port=9333','--use-fake-device-for-media-stream'],{stdio:['ignore','pipe','pipe']});let lines=0;for(const st of [app.stdout,app.stderr])st.on('data',d=>{if(lines++<40)say('APP',String(d).trim().slice(0,200));});
 setTimeout(()=>{say('TIMEOUT');full('timeout');process.exit(1);},24*60000);
-await wait(15000);say('windows',JSON.stringify(wins('8020 Connect')));full('first-start');win('permissions-empty','8020 Connect','Berechtigungen');
+const targets=async()=>{try{return (await(await fetch('http://127.0.0.1:9333/json/list')).json()).map(p=>p.type+' '+p.url.slice(0,90));}catch(e){return [String(e)];}};
+await wait(15000);say('windows',JSON.stringify(wins('8020 Connect')),await targets());full('first-start');win('first-start-window','8020 Connect');
+// First start asks for a recording folder (sheet): accept the suggested folder like a student.
+say('folder',click('8020 Connect','Aufnahmeordner verwenden'));await wait(6000);say('windows',JSON.stringify(wins('8020 Connect')),await targets());full('after-folder');
+win('permissions-empty','8020 Connect','Berechtigungen');
 const target=async match=>{for(let i=0;i<40;i++){try{const t=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).find(p=>p.type==='page'&&match(p.url));if(t)return t;}catch{}await wait(1000);}return null;};
 const cdp=async t=>{const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const pend=new Map();ws.onmessage=m=>{const d=JSON.parse(m.data);pend.get(d.id)?.(d.result);};
  const call=(method,params={})=>new Promise(r=>{pend.set(++id,r);ws.send(JSON.stringify({id,method,params}));});
@@ -75,7 +82,7 @@ sh('pkill',['-x','System Settings']);
 
 // 4) Start screen with an example room, then the real QA room.
 {const pt=await target(u=>u.includes('permissions.html'));if(pt){const p=await cdp(pt);void p.ev('window.connectPermissions.finish()');await wait(1500);}}
-const main=await target(u=>u.startsWith(B)||u.includes('8020musicschool'));if(!main){say('FAIL no main page',allWins());full('no-main');process.exit(1);}
+const main=await target(u=>!u.includes('permissions.html')&&!u.startsWith('devtools')&&(u.startsWith(B)||u.includes('8020musicschool')||u.startsWith('file:')||u.startsWith('app:')));if(!main){say('FAIL no main page',allWins(),await targets());full('no-main');process.exit(1);}
 const g=await cdp(main);await g.call('Runtime.enable');
 for(let i=0;i<60&&!await g.ev("!!document.getElementById('name')");i++)await wait(1000);await wait(8000);
 for(const b of ['Abbrechen','Später','Nicht jetzt'])say('first-run sheet',b,click('8020 Connect',b));
