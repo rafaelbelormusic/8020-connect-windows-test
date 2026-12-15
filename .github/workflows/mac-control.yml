@@ -46,6 +46,9 @@ jobs:
         run: cat host.log || true; screencapture -x shot.png || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: mac-shot, path: |
+        with:
+          name: mac-shot
+          if-no-files-found: ignore
+          path: |
             shot.png
-            out/*.png, if-no-files-found: ignore}
+            out/*.png
