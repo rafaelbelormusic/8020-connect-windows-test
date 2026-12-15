@@ -4,7 +4,7 @@ on:
     inputs:
       url: {default: 'https://www.8020musicschool.com/piano-app/'}
 permissions: {contents: read}
-concurrency: {group: mac-control}
+concurrency: {group: connect-clavier}
 jobs:
   mac:
     runs-on: macos-15
