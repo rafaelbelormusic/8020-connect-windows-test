@@ -18,6 +18,7 @@ const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salaman
 const source=BR==='chrome'?'device':'osc';// Chrome: fake device plays ton.wav; Firefox/Safari: tone from an oscillator in the page
 const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music})};\n`+HOOK;
 res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
+const {startLoad}=await import('./load.mjs');const LOAD=startLoad(()=>{},5000);res.last=[];
 let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();
 
 // ---------- driver: Playwright (Chrome, Firefox) or WebDriver (Safari); one command at a time
@@ -39,13 +40,14 @@ const ready=async()=>{for(let i=0;i<80;i++){if(await D.ev(()=>{const b=document.
 const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getElementById(k);if(e&&v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}};set('name',n);if(r)set('room',r);return true;},[name,room||null]);
 async function poll(){try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
  try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
+try{const k=await D.ev(()=>window.__ut?.clock());if(k?.ctx!=null)res.last.push([+rel(),LOAD.recent(),+k.ctx.toFixed(3),Math.round(k.perf)]);}catch{}
  const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100),s.notice]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
 const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.clock.push({label,t:Date.now(),...c});}catch{}};
 let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
 // hook state is read while the call still runs (after leaving, the page is a new document)
 const hookInfo=async()=>{try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length,gaps:Object.fromEntries([...__ut.chs].map(([k,c])=>[k,c.gaps]))}));}catch{}};
 async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}if(!res.hook)await hookInfo();
- fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
+ res.cpu=LOAD.summary();LOAD.stop();fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
 
 try{
@@ -87,6 +89,7 @@ if(ROLE==='host'){
  res.hostKanal=hk||null;say('HOST-KANAL',hk,'antwortet',hk?await D.ev(k=>__ut.respond(k),hk[0]):false);
  await at(S.lat[1]);await D.ev(()=>__ut.respond(null)).catch(()=>{});
  await at(S.lat[1]+3);say('EIGENER TON STUMM',await D.ev(()=>__ut.mute(true)));
+ (async()=>{await at(S.speechAt-5);await D.ev(()=>__ut.mute(false)).catch(()=>{});await at(S.speechAt+10);await D.ev(()=>__ut.mute(true)).catch(()=>{});})();
  for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);
   // the app's own output can stay silent in a browser (seen: Firefox); then the received tracks are the speaker, noted in the result
   await sleep(4000);const lv=await D.ev(()=>__ut.loopLevel()).catch(()=>null);if(lv!=null&&lv<-60){const w=await D.ev(()=>__ut.spkFallback(true));(res.lautsprecherWechsel??=[]).push([label,lv,w]);say('LAUTSPRECHER STUMM',lv,'-> ',w);}await at(b);await D.ev(()=>__ut.loop(false));}

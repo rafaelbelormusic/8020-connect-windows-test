@@ -11,7 +11,7 @@
 // Analysis: every received audio track, the own outgoing mix and the loop are measured in 1 s windows
 // (level dBFS, frequency by interpolated zero crossings, clicks) on one AudioContext clock.
 (()=>{if(window.__ut)return;
-const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0};
+const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,keep:[],ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0};
 const EV=(...a)=>{if(U.ev.length<300)U.ev.push([Date.now(),...a]);};
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 // peer connections (prototype patch also catches connections made after a late install)
@@ -43,8 +43,8 @@ function channel(key,node,info){const c=ac();if(U.chs.has(key))return U.chs.get(
 const playing=new Set();
 setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==='closed')return;for(const r of pc.getReceivers()){const t=r.track;if(!t||t.kind!=='audio'||t.readyState!=='live')continue;const key='pc'+i+':'+t.id.slice(0,8);if(U.chs.has(key))continue;
  // Chrome only feeds remote WebRTC audio into Web Audio while the track also plays in a media element (muted here)
- if(!playing.has(t.id)){playing.add(t.id);try{const a=new Audio();a.muted=true;a.srcObject=new MediaStream([t]);a.play().catch(()=>{});}catch{}}
- try{channel(key,U.ctx.createMediaStreamSource(new MediaStream([t])),{pc:i,remote:true});}catch(e){EV('kanal-fehler',String(e.message||e));}}});},2000);
+ if(!playing.has(t.id)){playing.add(t.id);try{const a=new Audio();a.muted=true;a.srcObject=new MediaStream([t]);a.play().catch(()=>{});U.keep.push(a);}catch{}}
+ try{const n=U.ctx.createMediaStreamSource(new MediaStream([t]));U.keep.push(n);channel(key,n,{pc:i,remote:true});}catch(e){EV('kanal-fehler',String(e.message||e));}}});},2000);
 // ---------- mixer behind getUserMedia
 function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  M.out=c.createMediaStreamDestination();M.sum=c.createGain();M.sum.connect(M.out);
@@ -61,22 +61,22 @@ function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  return M;}
 const pendingSpk=[],spkDone=new WeakSet();
 function tapApp(ctx){if(spkDone.has(ctx))return null;spkDone.add(ctx);U.appCtx.push(ctx);const d=ctx.createMediaStreamDestination();
- const hook=()=>{try{const s=U.ctx.createMediaStreamSource(d.stream);s.connect(U.mix.spkIn);U.spk='app-ausgabe';EV('lautsprecher','app',ctx.sampleRate);}catch(e){EV('lautsprecher-fehler',String(e.message||e));}};
+ const hook=()=>{try{const s=U.ctx.createMediaStreamSource(d.stream);U.keep.push(s,d);s.connect(U.mix.spkIn);U.spk='app-ausgabe';EV('lautsprecher','app',ctx.sampleRate);}catch(e){EV('lautsprecher-fehler',String(e.message||e));}};
  if(U.mix)hook();else pendingSpk.push(hook);return d;}
 const taps=new WeakMap(),oc=AudioNode.prototype.connect,od=AudioNode.prototype.disconnect;
 AudioNode.prototype.connect=function(dest,...r){const x=oc.call(this,dest,...r);try{if(dest instanceof AudioDestinationNode&&dest.context!==U.ctx){let d=taps.get(dest.context);if(!d){d=tapApp(dest.context);if(d)taps.set(dest.context,d);}if(d)oc.call(this,d,r[0]??0);}}catch(e){EV('connect-fehler',String(e.message||e));}return x;};
 AudioNode.prototype.disconnect=function(...a){try{if(a[0] instanceof AudioDestinationNode){const d=taps.get(a[0].context);if(d)od.call(this,d);}}catch{}return od.apply(this,a);};
-U.spkFallback=(force)=>{if(!U.mix||U.spk==='empfangsspuren'||U.spk!=='keine'&&!force)return U.spk;for(const pc of U.pcs)for(const r of pc.getReceivers())if(r.track?.kind==='audio'&&r.track.readyState==='live'){try{U.ctx.createMediaStreamSource(new MediaStream([r.track])).connect(U.mix.spkIn);}catch{}}U.spk='empfangsspuren';EV('lautsprecher','empfangsspuren',!!force);return U.spk;};
+U.spkFallback=(force)=>{if(!U.mix||U.spk==='empfangsspuren'||U.spk!=='keine'&&!force)return U.spk;for(const pc of U.pcs)for(const r of pc.getReceivers())if(r.track?.kind==='audio'&&r.track.readyState==='live'){try{const n=U.ctx.createMediaStreamSource(new MediaStream([r.track]));U.keep.push(n);n.connect(U.mix.spkIn);}catch{}}U.spk='empfangsspuren';EV('lautsprecher','empfangsspuren',!!force);return U.spk;};
 U.loopLevel=()=>{const s=[...U.chs.values()].find(c=>c.info?.loop);return s?.rows.at(-1)?.[1]??null;};
 const md=navigator.mediaDevices,G=md.getUserMedia.bind(md);
-md.getUserMedia=async c=>{const s=await G(c);if(!c||!c.audio)return s;const real=s.getAudioTracks()[0];if(!real)return s;U.gum++;
+const camInfo=s=>{const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{const q=v.getSettings();U.camSettings=[q.width,q.height,q.frameRate&&Math.round(q.frameRate)];}catch{}}};
+md.getUserMedia=async c=>{const s=await G(c);camInfo(s);if(!c||!c.audio)return s;const real=s.getAudioTracks()[0];if(!real)return s;U.gum++;
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
  const t=M.out.stream.getAudioTracks()[0].clone();
  for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
  Object.defineProperty(t,'applyConstraints',{configurable:true,value:o=>real.applyConstraints(o)});Object.defineProperty(t,'label',{configurable:true,get:()=>real.label});
  const st=t.stop.bind(t);Object.defineProperty(t,'stop',{configurable:true,value:()=>{st();real.stop();}});
  EV('mikrofon',U.gum,real.label.slice(0,40),JSON.stringify(c.audio).slice(0,120));U.micLabel=real.label;
- const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{const q=v.getSettings();U.camSettings=[q.width,q.height,q.frameRate];}catch{}}
  return new MediaStream([t,...s.getVideoTracks()]);};
 // ---------- controls for the runner
 U.mute=on=>{if(U.mix)U.mix.tone.gain.value=on?0:1;return !!U.mix;};
