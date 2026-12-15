@@ -39,7 +39,13 @@ const T=await cdp(9333,t=>t.id===tab.id);await T.send('Log.enable');await T.send
 const st=`JSON.stringify((()=>{const c=document.querySelector('.input-chooser');if(!document.querySelector('.toolbar-settings'))document.querySelector('[aria-label="Einstellungen"]')?.click();return{chooser:!!c,title:c?.querySelector('h2')?.textContent??null,centered:c?(r=>Math.abs(r.x+r.width/2-innerWidth/2)<40)(c.getBoundingClientRect()):null,problem:document.querySelector('.input-chooser-problem')?.textContent??null,state:document.querySelector('.input-chooser-state')?.textContent??null,mic:document.querySelector('.toolbar-settings [aria-label="Mikrofon"]')?.title??null,name:document.querySelector('.microphone-picker-name')?.textContent??null,perm:null,times:document.querySelector('.practice-times')?.textContent??null}})())`;
 await wait(12000);say('nach Laden',await T.ev(st));say('permission',await T.ev("navigator.permissions.query({name:'microphone'}).then(s=>s.state)"));
 fs.writeFileSync('tab1.png',Buffer.from((await T.send('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
-say('Klick Mikrofon aktivieren',await T.click("b.textContent==='Mikrofon aktivieren'"));
+say('UA',await T.ev('navigator.userAgent'));say('midi perm',await T.ev("navigator.permissions.query({name:'midi'}).then(s=>s.state,e=>e.name)"));say('Klick Mikrofon aktivieren',await T.click("b.textContent==='Mikrofon aktivieren'"));
+// The teacher answers in the browser toolbar (lobby panel): first participant(s) checked, then "Erlauben".
+await wait(4000);say('Hinweis beim Warten',await T.ev("document.querySelector('.input-chooser-hint')?.textContent??null"));
+{const TB=await cdp(9333,t=>t.type==='page'&&t.url.startsWith('file:'));say('toolbar',TB.url.slice(-40),await TB.ev("JSON.stringify({lobbyHidden:document.getElementById('lobby')?.hidden,panel:!!document.getElementById('lobby-allow')})"));
+ await TB.ev("document.getElementById('lobby')?.click()");await wait(1500);
+ say('lobby panel',await TB.ev("JSON.stringify([...document.querySelectorAll('#lobby-participants input')].map(i=>[i.value,i.checked,i.closest('label')?.textContent?.trim()]))"));
+ await TB.ev("(()=>{const boxes=[...document.querySelectorAll('#lobby-participants input')];if(!boxes.some(b=>b.checked))boxes[0]?.click();document.getElementById('lobby-allow').click();})()");say('lobby erlaubt');}
 let ok=false;for(let i=0;i<24;i++){await wait(5000);const s=JSON.parse(await T.ev(st));say(i,JSON.stringify(s));if(s.mic==='Mikrofon aktiv'){ok=true;break;}if(s.chooser&&i%4===3)say('erneut klicken',await T.click("b.textContent==='Mikrofon aktivieren'"));}
 fs.writeFileSync('tab2.png',Buffer.from((await T.send('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
 say('MIDI',await T.ev("navigator.requestMIDIAccess?navigator.requestMIDIAccess().then(a=>'ok inputs='+a.inputs.size,e=>'err '+e.name):'none'"));
