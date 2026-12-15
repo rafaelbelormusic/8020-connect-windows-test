@@ -23,14 +23,14 @@ for(const g of GUESTS){const W=R[g].warteraum||{},st=(R[g].states||[]).filter(s=
  add('Warteraum',`${g}: Wartezeit bis Einlass`,'≥ 60 s',W.gewartetS!=null?W.gewartetS+' s':'—',W.gewartetS>=60);
  add('Warteraum',`${g}: eingelassen und drin geblieben`,'eingelassen, 0 Aussetzer',`${W.eingelassen?'eingelassen':'NICHT eingelassen'}, ${drops} von ${st.length} Proben draußen, Ende ${R[g].ende_zustand?.inCall?'im Raum':'nicht im Raum'}`,W.eingelassen&&drops===0&&st.length>0&&R[g].ende_zustand?.inCall);}
 // ---------- 2 sound: level both ways, pitch, round trip, audio clock
-const pitch=(ch,nom)=>{const all=rows(ch,S.ton[0],S.ton[1]),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom));return {n:c.length,fenster:all.length,luecken:all.filter(r=>r[5]).length,median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
+const pitch=(ch,nom)=>{const all=rows(ch,S.ton[0],S.ton[1]),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom));return {n:c.length,fenster:all.length,luecken:all.filter(r=>r[5]).length,spruenge:all.reduce((a,r)=>a+(r[6]||0),0),median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  const lvG=med(rows(hc?.ch,S.ton[0],S.ton[1]).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],S.ton[1]).map(r=>r[1]));
  add('Ton',`${g} hört Gastgeber (Pegel)`,'> −40 dBFS',lvG!=null?r1(lvG)+' dBFS':'kein Kanal',lvG>-40);
  add('Ton',`Gastgeber hört ${g} (Pegel)`,'> −40 dBFS',lvH!=null?r1(lvH)+' dBFS':'kein Kanal',lvH>-40);
  const p1=pitch(hc?.ch,FREQ.host),p2=pitch(gc?.ch,FREQ[g]);out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2};
  for(const [lbl,p,nom] of [[`Gastgeber→${g}`,p1,FREQ.host],[`${g}→Gastgeber`,p2,FREQ[g]]])
-  add('Tonhöhe',`${lbl} ${nom} Hz über ${S.ton[1]-S.ton[0]} s`,'|Median| ≤ 10 ct, Streuung ≤ 5 ct, ≥ 150 Fenster',p.n?`${p.median} ct, SD ${p.sd} ct, max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke)`:'keine Fenster',p.n>=150&&Math.abs(p.median)<=10&&p.sd<=5);
+  add('Tonhöhe',`${lbl} ${nom} Hz über ${S.ton[1]-S.ton[0]} s`,'|Median| ≤ 10 ct, Streuung ≤ 5 ct, ≥ 150 Fenster',p.n?`${p.median} ct, SD ${p.sd} ct, max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=150&&Math.abs(p.median)<=10&&p.sd<=5);
  // round trip: host click (own channel) -> guest answers on hearing it -> answer on the guest's channel at the host
  const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
  // the guest's own reaction (host click heard -> answer in its own outgoing mix, same clock) is taken off
@@ -59,5 +59,5 @@ const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+check
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam?' ('+J.hook.cam.slice(0,30)+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):'')+')':''} | gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'} |`),'',
  '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
  'Echt: Chrome-Aufnahmeweg mit Testgerät (Ton-Datei, Kamera-Datei), WebRTC über den echten Raumdienst/TURN, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
- 'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = virtuelle Uhr des Runners.'];
+ 'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = Uhr der Cloud-Maschine (macOS-Runner ohne echtes Audiogerät), kein echtes Interface.'];
 console.log(md.join('\n'));process.exit(STRICT&&bad.length?1:0);
