@@ -1,0 +1,45 @@
+name: fernsteuerung-probe
+# Live rehearsal of remote control: the released Connect app on a cloud Mac waits as a student
+# in a room the teacher opens, shares its screen, accepts control and logs every input.
+on:
+  workflow_dispatch:
+    inputs:
+      room: {required: true}
+      minutes: {default: '45'}
+      version: {default: '0.2.98'}
+      selfhost: {default: 'false'}   # true: headless Chrome on the runner plays the teacher (dry run)
+permissions: {contents: read}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: install Connect
+        run: |
+          curl -sSfLo c.zip "https://connect.8020musicschool.com/releases/stable/8020-Connect-${{ inputs.version }}-universal.zip"
+          ditto -x -k c.zip /Applications && rm c.zip
+          defaults read "/Applications/8020 Connect.app/Contents/Info.plist" CFBundleShortVersionString
+      - name: grant Accessibility + Screen Recording
+        run: |
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
+          for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceListenEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+          echo "helper probe: $("$H" --probe)"
+      - run: swiftc -O -o probe-target-mac probe-target-mac.swift
+      - env: {MIN: "${{ inputs.minutes }}", OUT: out}
+        run: |
+          if [ "${{ inputs.selfhost }}" = true ]; then mkdir -p out; CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node host.mjs "${{ inputs.room }}" out > out/host.log 2>&1 & fi
+          node guest-probe.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "${{ inputs.room }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fernsteuerung-probe
+          if-no-files-found: ignore
+          path: out/
