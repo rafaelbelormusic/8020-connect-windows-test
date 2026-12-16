@@ -1,7 +1,7 @@
 // Clavier inside the real Connect browser (installed app on a macOS runner): host opens the shared browser,
 // a headless Chrome guest joins, the Clavier tab must ask "Womit spielst du?" and get the microphone through the lobby.
 // MIDI: a CoreMIDI virtual source "QA Keyboard" (midi-keyboard.swift) plays C4 E4 G4; the Clavier tab inside Connect must
-// receive the note-on/note-off messages. Control: the same check in the headless Chrome guest proves the runner's MIDI works.
+// receive the note-on/note-off messages (asserted by a test listener in the tab, not Clavier's UI).
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
 const [exe,room,url]=process.argv.slice(2),B='https://connect.8020musicschool.com';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
@@ -56,13 +56,9 @@ fs.writeFileSync('tab2.png',Buffer.from((await T.send('Page.captureScreenshot',{
 // The keyboard is plugged in only now (hot-plug): with a keyboard present from the start Clavier skips "Womit spielst du?"
 // and goes straight to MIDI, which would hide the microphone flow tested above.
 let kb=null;if(fs.existsSync('./midi-keyboard')){kb=spawn('./midi-keyboard',[],{stdio:['ignore','pipe','pipe']});for(const st of[kb.stdout,kb.stderr])st.on('data',d=>{if(!/round (?!1 )/.test(d))say('KB',String(d).trim().slice(0,200));});await wait(3000);}else say('KB missing');
-{const go=await G.ev('location.origin');say('control origin',go);const v=await(await fetch(`http://127.0.0.1:${gp}/json/version`)).json(),bw=new WebSocket(v.webSocketDebuggerUrl);await new Promise(r=>bw.onopen=r);
- await new Promise(r=>{bw.onmessage=m=>{const d=JSON.parse(m.data);if(d.id){say('control grant',d.id,JSON.stringify(d.error??'ok'));if(d.id===2)r();}};for(const [k,name] of [[1,{name:'midi',sysex:true}],[2,{name:'midi'}]])bw.send(JSON.stringify({id:k,method:'Browser.setPermission',params:{origin:go,permission:name,setting:'granted'}}));});bw.close();}
-say('control perm',await G.ev("Promise.all([{name:'midi'},{name:'midi',sysex:true}].map(d=>navigator.permissions.query(d).then(s=>s.state,e=>e.name))).then(JSON.stringify)"));
-const control=JSON.parse(await G.ev(midiProbe));say('MIDI control (headless Chrome)',JSON.stringify(control));
 say('midi perm vor Probe',await T.ev("navigator.permissions.query({name:'midi'}).then(s=>s.state,e=>e.name)"));
 const midi=JSON.parse(await T.ev(midiProbe));say('MIDI in Clavier (Connect)',JSON.stringify(midi));
 fs.writeFileSync('tab3-midi.png',Buffer.from((await T.send('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
-const midiVerdict=midi.ok?'PASS Noten kommen in Clavier an':/NotAllowedError/.test(midi.reason??'')?'FAIL Connect verweigert Web MIDI ('+midi.reason+')':!control.ok?'RUNNER: virtuelles Keyboard kommt auch in Chrome nicht an (kein Urteil über Connect)':'FAIL '+(midi.reason??`Noten fehlen (on=${midi.on} off=${midi.off})`);say('MIDI-URTEIL',midiVerdict);
+const midiVerdict=midi.ok?'PASS Noten kommen in Clavier an':/NotAllowedError/.test(midi.reason??'')?'FAIL Connect verweigert Web MIDI ('+midi.reason+')':'FAIL '+(midi.reason??`Noten fehlen (on=${midi.on} off=${midi.off})`);say('MIDI-URTEIL',midiVerdict);
 say('reload: second load');await T.send('Page.reload');await wait(15000);say('nach Neuladen',await T.ev(st));for(let i=0;i<12;i++){await wait(5000);const s=JSON.parse(await T.ev(st));if(s.mic==='Mikrofon aktiv'||s.chooser){say('reload state',JSON.stringify(s));break;}}
-const pass=ok&&midi.ok;say('DONE',pass?'PASS':'FAIL',JSON.stringify({mikrofon:ok,midiControl:control.ok,midiConnect:midi.ok}));app.kill();g.kill();kb?.kill();process.exit(pass?0:1);
+const pass=ok&&midi.ok;say('DONE',pass?'PASS':'FAIL',JSON.stringify({mikrofon:ok,midiConnect:midi.ok}));app.kill();g.kill();kb?.kill();process.exit(pass?0:1);
