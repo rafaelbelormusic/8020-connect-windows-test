@@ -1,6 +1,6 @@
 // macOS guest: drives the installed Connect app over CDP, presses the native popups with System Events,
 // and logs what macOS really delivers to a full-screen window (target-mac.swift). Counterpart of guest.mjs.
-import {trace} from './trace.mjs';
+import {trace} from './trace.mjs';import {rtcstats} from './rtcstats.mjs';
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
 const [exe,room]=process.argv.slice(2),B=process.env.BASE||'https://connect.8020musicschool.com',DAW=process.env.DAW,NOSHARE=process.env.NOSHARE==='1',here=import.meta.dirname;let logN=0,log,passed,target;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
@@ -33,7 +33,7 @@ await until("!!document.getElementById('name')",'loaded');await wait(30000);
 say('caps',await ev("window.connectDesktop.capabilities().then(JSON.stringify)"));
 const fill=()=>ev(`(()=>{for(const [k,v] of [['name','Mac-Gast'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();})()`);await wait(3000);
 for(let i=0;i<40&&!await ev("document.body.classList.contains('in-call')");i++){if(i%6===0&&!await ev("!!sessionStorage.getItem('8020-session')")){await fill();await wait(700);await ev("document.getElementById('enter-room').click()");}await wait(3000);if(i%5===4)say('joining',await ev("(document.querySelector('#notice')?.textContent??'')+' | '+(document.querySelector('#app-status-message')?.textContent??'')"),windows());}
-await until("document.body.classList.contains('in-call')",'in call',5000);say('in call');await wait(4000);
+await until("document.body.classList.contains('in-call')",'in call',5000);say('in call');{let n=0;const gs=setInterval(async()=>{if(++n>12)return clearInterval(gs);say('GSTATS',await ev(rtcstats));},30000);gs.unref?.();}await wait(4000);
 say('sources',await ev("window.connectDesktop.screenSources().then(JSON.stringify)"));
 if(NOSHARE){const cam="JSON.stringify([...document.querySelectorAll('#local-camera video, .video-card video')].map(v=>v.videoWidth+'x'+v.videoHeight))";say('no share: camera before',await ev(cam));
  // Camera already running (default since 0.2.98): do not open it a second time.

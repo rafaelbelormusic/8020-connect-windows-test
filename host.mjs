@@ -1,4 +1,4 @@
-import {trace} from './trace.mjs';
+import {trace} from './trace.mjs';import {rtcstats} from './rtcstats.mjs';
 // Host for the Windows guest: real live room, headless Chrome. node host.mjs <room> <dir>
 import {spawn} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';
 const room=process.argv[2],S=path.resolve(process.argv[3]),B=process.env.BASE||'https://connect.8020musicschool.com',port=9421;
@@ -17,13 +17,13 @@ for(let i=0;i<6&&!await ev("document.body.classList.contains('in-call')");i++){a
 await until("document.body.classList.contains('in-call')",'host in call');say('host in call');if(process.env.MODE&&process.env.MODE!=='standard')say('mode',process.env.MODE,await ev(`(async()=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;for(let v=1;v<9;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,audioMode:'${process.env.MODE}'})});if(r.ok)return 'gesetzt '+v;}return 'nicht gesetzt'})()`));
 const admit=setInterval(()=>ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),3000);
 const V="document.querySelector('.screen-control-button')";
-const cards="JSON.stringify([...document.querySelectorAll('.video-card')].map(c=>{const v=c.querySelector('video'),t=v?.srcObject?.getVideoTracks?.()[0];return{id:c.id.slice(0,24),btn:!!c.querySelector('.screen-control-button'),w:v?.videoWidth??null,h:v?.videoHeight??null,rs:v?.readyState??null,paused:v?.paused??null,track:t?{muted:t.muted,state:t.readyState,enabled:t.enabled}:null,obj:!!v?.srcObject}}))";
+const cards="JSON.stringify([...document.querySelectorAll('.video-card')].map(c=>{const v=c.querySelector('video'),t=v?.srcObject?.getVideoTracks?.()[0];return{id:c.id.slice(0,24),mid:c.dataset.mid,tid:t?.id.slice(0,8),btn:!!c.querySelector('.screen-control-button'),w:v?.videoWidth??null,h:v?.videoHeight??null,rs:v?.readyState??null,q:(q=>q?q.totalVideoFrames+'/'+q.droppedVideoFrames:null)(v?.getVideoPlaybackQuality?.()),paused:v?.paused??null,track:t?{muted:t.muted,state:t.readyState,enabled:t.enabled}:null,obj:!!v?.srcObject}}))";
 {const z=Date.now()+6*60000;let next=0,btnSince=0;for(;;){if(await ev(`!!${V}&&[...document.querySelectorAll('.video-card')].some(c=>c.querySelector('.screen-control-button')&&c.querySelector('video')?.videoWidth>0)`))break;
- if(Date.now()>next){next=Date.now()+30000;say('CARDS',await ev(cards));}
+ if(Date.now()>next){next=Date.now()+30000;say('CARDS',await ev(cards));say('HSTATS',await ev(rtcstats));}
  if(await ev(`!!${V}`))btnSince||=Date.now();
- if(process.env.NOSHARE==='1'&&btnSince&&Date.now()-btnSince>90000){say('NOPICTURE button on guest tile without picture for 90 s, continuing',await ev(cards));await shot('nopicture.png');break;}
+ if(process.env.NOSHARE==='1'&&btnSince&&Date.now()-btnSince>90000){say('NOPICTURE button on guest tile without picture for 90 s, continuing',await ev(cards));say('HSTATS',await ev(rtcstats));await shot('nopicture.png');break;}
  if(Date.now()>z){say('FAIL button on guest tile',await ev(cards));await shot('fail.png');bye(1);}await wait(500);}}await wait(9000);clearInterval(admit);if(process.env.SWITCH==='true'){await wait(25000);say('AUTO',await ev("JSON.stringify([document.getElementById('mode')?.value,document.getElementById('quick-audio-mode')?.textContent,document.getElementById('auto-opus-status')?.textContent,document.getElementById('app-status-message')?.textContent])"));}
-say('button',await ev(`JSON.stringify((()=>{const b=${V}.getBoundingClientRect(),c=${V}.parentElement.getBoundingClientRect(),v=${V}.parentElement.querySelector('video');return{top:b.top-c.top,right:c.right-b.right,video:[v.videoWidth,v.videoHeight]}})())`));await shot('w1.png');
+say('HSTATS at picture',await ev(rtcstats));say('button',await ev(`JSON.stringify((()=>{const b=${V}.getBoundingClientRect(),c=${V}.parentElement.getBoundingClientRect(),v=${V}.parentElement.querySelector('video');return{top:b.top-c.top,right:c.right-b.right,video:[v.videoWidth,v.videoHeight]}})())`));await shot('w1.png');
 const status=()=>ev("document.getElementById('control-status')?.textContent");
 const press=async()=>{const c=JSON.parse(await ev(`JSON.stringify((()=>{const b=${V}.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]})())`));await mouse('mousePressed',c);await mouse('mouseReleased',c);};
 const on="!!document.querySelector('video.controlled-screen')";
