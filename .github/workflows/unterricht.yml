@@ -142,7 +142,7 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             adb shell pm list packages | grep -i chrome || true; adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
             adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 -E "avc|h264" || true
