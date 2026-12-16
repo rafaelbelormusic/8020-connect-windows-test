@@ -26,3 +26,8 @@ foreach($name in 'Run','Ausführen','Run anyway','Trotzdem ausführen'){
 if(-not $clicked){Get-Job | Stop-Job; Get-Process | Where-Object {$_.MainWindowTitle -match 'Security|Sicherheit'} | Stop-Process -Force -ErrorAction SilentlyContinue; Unblock-File $p; $j=Start-Job { Start-Process $using:p }; "restarted without MOTW"}
 $t0=Get-Date
 foreach($s in 3,6,10,15,25,40,60,90){while(((Get-Date)-$t0).TotalSeconds -lt $s){Start-Sleep 1}; Shot "after-$s"; Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {"  win: $($_.ProcessName) | $($_.MainWindowTitle)"}}
+# First start like a student: accept the recording folder, then look at the permissions window and the badge.
+function ClickName($names){foreach($name in $names){$c=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name);$b=$root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$c);if($b){try{$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke();return "clicked $name"}catch{return "invoke failed $name $_"}}};return "none"}
+ClickName @('Aufnahmeordner verwenden','Select Folder','Ordner auswählen')
+Start-Sleep 12; Shot 'after-folder'; Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {"  win: $($_.ProcessName) | $($_.MainWindowTitle)"}
+Start-Sleep 10; Shot 'after-folder-2'
