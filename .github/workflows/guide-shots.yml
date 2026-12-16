@@ -5,10 +5,12 @@ on:
     inputs:
       patch: {default: 'true'}    # true: control dialog/indicator from mac-patch/ (Freitag-Branch) instead of 0.2.96
       windows: {default: 'true'}
+      mac: {default: 'true'}
 permissions: {contents: read}
 concurrency: {group: guide-shots}
 jobs:
   mac:
+    if: inputs.mac != 'false'
     runs-on: macos-15
     timeout-minutes: 40
     steps:
