@@ -7,6 +7,8 @@ on:
       mode: {default: 'speech'}
       runs: {default: '[1]'}
       flavors: {default: '["current","scaled","legacy"]'}
+      patch: {default: 'false'}   # true: helper (Zig 0.15.2) from win-patch/ + desktop files from mac-patch/*.cjs (branch under test)
+      extra: {default: 'false'}   # true: host also sends production keys (F5, <, Numpad7, Meta+C, Escape, right click)
 permissions: {contents: read}
 concurrency: {group: windows-test}
 jobs:
@@ -18,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 24}
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", RELAY: "${{ inputs.relay }}", MODE: "${{ inputs.mode }}", SWITCH: "${{ inputs.settle }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", RELAY: "${{ inputs.relay }}", MODE: "${{ inputs.mode }}", SWITCH: "${{ inputs.settle }}", EXTRA: "${{ inputs.extra }}"}
         run: mkdir -p out && test -n "$ROOM_KEY" && CHROME=$(which google-chrome) node host.mjs "qa-win-$ROOM_KEY-${{ github.run_id }}-${{ matrix.flavor }}-${{ matrix.n }}" out
   app:
     strategy: {fail-fast: false, matrix: {flavor: "${{ fromJSON(inputs.flavors) }}", n: "${{ fromJSON(inputs.runs) }}"}}
@@ -32,6 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ROOM_KEY: ${{ secrets.ROOM_KEY }}
+          EXTRA: ${{ inputs.extra }}
           FILE: ${{ matrix.flavor == 'legacy' && '8020-Connect-0.2.96-windows-7-8-x64.exe' || '8020-Connect-0.2.96-x64.exe' }}
           SHA: ${{ matrix.flavor == 'legacy' && '42079e6abed21c00d55a8aa44f206abb3bc7e9c2af33ec48d23e80437c82b068' || 'fbef18afa04b74a67f6cce285a78b0e896b705d3e74c2e2988d3a64364aa376f' }}
         run: |
@@ -41,4 +44,13 @@ jobs:
           if('${{ matrix.flavor }}' -eq 'scaled'){powershell -NoProfile -ExecutionPolicy Bypass -File scale.ps1}
           Start-Process ".\$($env:FILE)" -ArgumentList '/S' -Wait
           $e=Get-ChildItem "$env:LOCALAPPDATA\Programs","$env:ProgramFiles" -Recurse -Filter '8020 Connect.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if('${{ inputs.patch }}' -eq 'true'){
+            $R=Join-Path $e.DirectoryName 'resources'
+            Invoke-WebRequest -Uri https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip -OutFile zig.zip; Expand-Archive zig.zip -DestinationPath zig; $z=(Get-ChildItem zig -Recurse -Filter zig.exe | Select-Object -First 1).FullName; "zig $(& $z version)"
+            Push-Location win-patch; & $z rc /fo control-windows.res control-windows.rc; if($LASTEXITCODE){throw 'rc'}
+            & $z cc -target x86_64-windows-gnu -std=c11 -Wall -Wextra -Werror -O2 -static control-windows.c control-windows.res -luser32 -o connect-control-windows.exe; if($LASTEXITCODE){throw 'cc'}; Pop-Location
+            "old helper $((Get-FileHash "$R\native\connect-control-windows.exe").Hash)"; Copy-Item win-patch\connect-control-windows.exe "$R\native\connect-control-windows.exe" -Force; "new helper $((Get-FileHash "$R\native\connect-control-windows.exe").Hash)"
+            npx -y @electron/asar@3 extract "$R\app.asar" app; Copy-Item mac-patch\*.cjs app\desktop\ -Force; Remove-Item app\desktop\patch-main.cjs
+            npx -y @electron/asar@3 pack app "$R\app.asar"; if($LASTEXITCODE){throw 'asar'}; Remove-Item app -Recurse -Force; 'patched app.asar'
+          }
           node guest.mjs "$($e.FullName)" "qa-win-$env:ROOM_KEY-${{ github.run_id }}-${{ matrix.flavor }}-${{ matrix.n }}"
