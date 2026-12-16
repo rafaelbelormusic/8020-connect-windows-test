@@ -29,7 +29,7 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
           done
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", HOST_APP: "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", HOST_APP: "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect", GUEST_NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}
         run: mkdir -p out && node host.mjs "qa-app-$ROOM_KEY-${{ github.run_id }}" out
       - if: always()
         run: screencapture -x out/host-screen.png || true
@@ -53,7 +53,7 @@ jobs:
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
           for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0" "com.cockos.reaper:0"; do
-            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
           done
