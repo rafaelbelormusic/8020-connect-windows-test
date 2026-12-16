@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       app_url: {description: 'Connect Mac zip (default: public stable)', default: ''}
+      app_asset: {description: 'zip name in release test-build (wins over app_url)', default: ''}
       daw: {default: 'reaper'}
       noshare: {default: 'true'}
 permissions: {contents: read}
@@ -16,9 +17,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - name: install Connect
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
-          echo "app: $U"; curl -sSfLo c.zip "$U" && ditto -x -k c.zip /Applications && rm c.zip
+          if [ -n "${{ inputs.app_asset }}" ]; then gh release download test-build -R ${{ github.repository }} -p "${{ inputs.app_asset }}" -O c.zip; else
+          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"; fi
+          ditto -x -k c.zip /Applications && rm c.zip
           defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
@@ -41,9 +44,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - name: install Connect
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
-          curl -sSfLo c.zip "$U" && ditto -x -k c.zip /Applications && rm c.zip
+          if [ -n "${{ inputs.app_asset }}" ]; then gh release download test-build -R ${{ github.repository }} -p "${{ inputs.app_asset }}" -O c.zip; else
+          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"; fi
+          ditto -x -k c.zip /Applications && rm c.zip
           defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
