@@ -10,6 +10,19 @@ $p="$env:USERPROFILE\Downloads\$f"
 Set-Content -Path $p -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://www.8020musicschool.com/connect"
 Shot 'desktop'
 Start-Process explorer.exe -ArgumentList "/select,`"$p`""; Start-Sleep 5; Shot 'downloads-folder'
-Start-Process $p
+# Like a double click: asynchronous, so a security question cannot block the script.
+$j=Start-Job { Start-Process $using:p }
 $t0=Get-Date
-foreach($s in 4,8,15,25,40,60,90){while(((Get-Date)-$t0).TotalSeconds -lt $s){Start-Sleep 1}; Shot "after-$s"; Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {"  win: $($_.ProcessName) | $($_.MainWindowTitle)"}}
+foreach($s in 5,10){while(((Get-Date)-$t0).TotalSeconds -lt $s){Start-Sleep 1}; Shot "motw-$s"; Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {"  win: $($_.ProcessName) | $($_.MainWindowTitle)"}}
+# Answer the question like a student ("Run"/"Ausführen"), via UI Automation; else unblock and start again.
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$root=[System.Windows.Automation.AutomationElement]::RootElement
+$clicked=$false
+foreach($name in 'Run','Ausführen','Run anyway','Trotzdem ausführen'){
+  $c=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)
+  $b=$root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$c)
+  if($b){"button $name";try{$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke();$clicked=$true;break}catch{"invoke failed $_"}}
+}
+if(-not $clicked){Get-Job | Stop-Job; Get-Process | Where-Object {$_.MainWindowTitle -match 'Security|Sicherheit'} | Stop-Process -Force -ErrorAction SilentlyContinue; Unblock-File $p; $j=Start-Job { Start-Process $using:p }; "restarted without MOTW"}
+$t0=Get-Date
+foreach($s in 3,6,10,15,25,40,60,90){while(((Get-Date)-$t0).TotalSeconds -lt $s){Start-Sleep 1}; Shot "after-$s"; Get-Process | Where-Object {$_.MainWindowTitle} | ForEach-Object {"  win: $($_.ProcessName) | $($_.MainWindowTitle)"}}
