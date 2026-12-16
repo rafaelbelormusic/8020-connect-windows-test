@@ -15,9 +15,10 @@ await call('Page.navigate',{url:B+'/'});await until("!!document.getElementById('
 for(let i=0;i<6&&!await ev("document.body.classList.contains('in-call')");i++){await ev(`(()=>{for(const [k,v] of [['name','Rafael'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);await wait(12000);}
 await until("document.body.classList.contains('in-call')",'host in call');say('host in call');
 await wait(40000);say('admitting');
-const admit=setInterval(()=>ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),3000);
+const admitOnce=()=>ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)").then(r=>say('admit',r));
+await admitOnce();const admit=setInterval(admitOnce,3000);
 const V="document.querySelector('.screen-control-button')";
-while(!fs.existsSync('guest-sharing'))await wait(1000);clearInterval(admit);
+while(!fs.existsSync('guest-admitted'))await wait(1000);clearInterval(admit);while(!fs.existsSync('guest-sharing'))await wait(1000);
 await until(`!!${V}`,'control button',3*60000);await wait(4000);
 const c=JSON.parse(await ev(`JSON.stringify((()=>{const b=${V}.getBoundingClientRect();return[b.x+b.width/2,b.y+b.height/2]})())`));
 for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x:c[0],y:c[1],button:'left',clickCount:1});

@@ -94,7 +94,8 @@ fs.writeFileSync('guest-ready','1');
 {const z=Date.now()+8*60000;for(;;){try{if((await(await fetch(B+'/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}}
 await fill('Max',room);await wait(1500);await g.ev("document.getElementById('enter-room').click()");
 for(let i=0;i<8;i++){await wait(2500);say('mask',await mask());if(i===3){win('waiting-room','8020 Connect');say('waiting text',await g.ev("document.body.innerText.slice(0,400)"));}}
-for(let i=0;i<60&&!await g.ev("document.body.classList.contains('in-call')");i++)await wait(2000);
+for(let i=0;i<90&&(!await g.ev("document.body.classList.contains('in-call')")||await g.ev("/Warteraum/.test(document.body.innerText)"));i++)await wait(2000);
+say('admitted',!await g.ev("/Warteraum/.test(document.body.innerText)"));fs.writeFileSync('guest-admitted','1');
 say('in call',await g.ev("document.body.classList.contains('in-call')"));await wait(8000);say('mask',await mask());win('in-call','8020 Connect');
 // Share the whole screen, the precondition for control on the live web side today.
 await g.ev("document.getElementById('screen').click()");await wait(3000);
