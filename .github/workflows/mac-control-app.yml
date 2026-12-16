@@ -8,6 +8,7 @@ on:
       daw: {default: 'reaper'}
       noshare: {default: 'true'}
       host_macos: {description: 'runner of the teacher (macos-15 or macos-15-intel)', default: 'macos-15'}
+      cmdt_workaround: {description: 'teacher: move the app menu shortcut Cmd+T (Neuer Browser-Tab) away, because 0.2.98 lets it swallow Cmd+T while steering', default: 'false'}
       guest_macos: {description: 'runner of the student (macos-15-intel when arm64 has no capacity)', default: 'macos-15'}
 permissions: {contents: read}
 jobs:
@@ -31,6 +32,12 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
           done
+      - name: Cmd+T workaround (teacher menu)
+        if: inputs.cmdt_workaround == 'true'
+        run: |
+          echo "::warning::WORKAROUND ON: app menu item 'Neuer Browser-Tab' remapped from Cmd+T so Cmd+T reaches the student. Without it 0.2.98 opens a browser tab instead (product bug)."
+          defaults write com.paparafa.connect NSUserKeyEquivalents -dict-add "Neuer Browser-Tab" "@~^\$t"
+          defaults read com.paparafa.connect NSUserKeyEquivalents
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", HOST_APP: "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect", GUEST_NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}
         run: mkdir -p out && node host.mjs "qa-app-$ROOM_KEY-${{ github.run_id }}" out
       - if: always()
@@ -101,6 +108,20 @@ jobs:
           click button "Allow" of w
           end try
           end repeat' || true; sleep 2; done
+          # an untitled REAPER dialog (seen at 382,129, 260x265) is modal and swallows Cmd+T: show what it is, then take its default button
+          for i in 1 2 3 4 5; do
+            N=$(osascript -e 'tell application "System Events" to tell process "REAPER" to count (windows whose name is "")' 2>/dev/null || echo 0); [ "$N" = "0" ] && break
+            echo "reaper untitled window $i: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, title, value, description} of every UI element of (first window whose name is "")' 2>&1 | tr '\n' ' ' | cut -c1-900)"
+            osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name is "") to repeat with b in (buttons)
+          set n to name of b
+          if n is in {"OK", "Allow", "Yes", "Continue", "Ignore", "Don’t Allow", "Don'"'"'t Allow"} then
+          click b
+          return n
+          end if
+          end repeat' 2>&1 | cut -c1-200
+            sleep 1; open -a /Applications/REAPER.app; sleep 1; osascript -e 'tell application "System Events" to tell process "REAPER" to perform action "AXRaise" of (first window whose name is "")' >/dev/null 2>&1 || true
+            osascript -e 'tell application "System Events" to key code 36' || true; sleep 2
+          done
           # local sanity: REAPER itself must take a real Cmd+T here (one track), otherwise the remote test cannot tell anything
           open -a /Applications/REAPER.app; sleep 2
           osascript -e 'tell application "System Events" to keystroke "t" using command down' || true; sleep 2
