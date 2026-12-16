@@ -22,24 +22,8 @@ export async function opusSupport(scope=globalThis,{rate=48000,channels=2,frameM
 // onFrame({opus, frame, frames}) gets each Opus frame with the source frame it starts at.
 export class OpusSourceEncoder{
  constructor({rate,channels,bitrate,frameMs,onFrame,onError=()=>{},scope=globalThis}){
-  const normalizedBitrate=Number.isInteger(bitrate)&&bitrate>=16000&&bitrate<=256000?bitrate:OPUS_DEFAULTS.bitrate;
-  const normalizedFrameMs=[5,10,20].includes(frameMs)?frameMs:OPUS_DEFAULTS.frameMs;
-  Object.assign(this,{rate,channels,onFrame,onError,scope,bitrate:normalizedBitrate,frameMs:normalizedFrameMs});this.frames=Math.round(rate*this.frameMs/1000);this.failed=false;this.dropped=0;this.encoded=0;
-  try{this.codec=new scope.AudioEncoder({output:chunk=>this.output(chunk),error:error=>this.fail(error)});this.codec.configure(opusEncoderConfig({rate,channels,bitrate:this.bitrate,frameMs:this.frameMs}));}catch(error){this.fail(error);}
- }
- setBitrate(bitrate){
-  if(this.failed||!Number.isInteger(bitrate)||bitrate<16000||bitrate>256000||bitrate===this.bitrate)return false;
-  const config=opusEncoderConfig({rate:this.rate,channels:this.channels,bitrate,frameMs:this.frameMs});
-  try{this.codec.configure(config);this.bitrate=bitrate;return true;}
-  catch{
-   try{
-    try{if(this.codec?.state!=='closed')this.codec?.close();}catch{}
-    this.codec=new this.scope.AudioEncoder({output:chunk=>this.output(chunk),error:error=>this.fail(error)});
-    this.codec.configure(config);
-    this.bitrate=bitrate;
-    return true;
-   }catch(error){this.fail(error);return false;}
-  }
+  Object.assign(this,{rate,channels,onFrame,onError,scope});this.frames=Math.round(rate*frameMs/1000);this.failed=false;this.dropped=0;this.encoded=0;
+  try{this.codec=new scope.AudioEncoder({output:chunk=>this.output(chunk),error:error=>this.fail(error)});this.codec.configure(opusEncoderConfig({rate,channels,bitrate,frameMs}));}catch(error){this.fail(error);}
  }
  feed(samples,frame){
   if(this.failed)return false;

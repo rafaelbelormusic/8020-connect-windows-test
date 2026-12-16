@@ -246,18 +246,13 @@ const channelBridge = new URLSearchParams(location.search).get('audio-worker') =
 const hdWire=(()=>{try{const v=localStorage.getItem('8020-hd-wire');return v==='s16'?{want:'s16'}:v==='opus'?{want:'opus',frameMs:10}:v==='opus5'?{want:'opus',frameMs:5}:null;}catch{return null;}})();
 // optional Opus bitrate for the experiment: localStorage 8020-hd-wire-kbit (16-256, default 128)
 try{const k=Number(localStorage.getItem('8020-hd-wire-kbit'));if(hdWire&&Number.isInteger(k)&&k>=16&&k<=256)hdWire.bitrate=k*1000;}catch{}
-// Fast way switch (8020-fast-way = 0 disables; default on for 1-2 guests on Blitz+Opus, explicit '1' forces it on all tiers):
-// Opus over the HD channel with redundancy as the wish of this client and asked from the other ends; group tiers keep such links on it;
-// Blitz on the host raises the room to HD (see syncFastBlitz).
-const fastWayExplicit=(()=>{try{return localStorage.getItem('8020-fast-way')==='1';}catch{return false;}})();
-const fastWay=(()=>{try{return localStorage.getItem('8020-fast-way')!=='0';}catch{return true;}})();
-// measurement switches: 8020-hd-wire-red = 0 (no redundancy), 8020-fast-loss = 0 (no loss hold), 8020-fast-bitrate = 0 (no adaptive bitrate)
-const fastExtras=(()=>{try{return{red:localStorage.getItem('8020-hd-wire-red')!=='0',lossGuard:localStorage.getItem('8020-fast-loss')!=='0',adapt:localStorage.getItem('8020-fast-bitrate')!=='0'};}catch{return{};}})();
-let lastFastWireKey='';
+// Fast way switch (8020-fast-way = 1, default off): Opus over the HD channel with redundancy as the wish of this client and
+// asked from the other ends; group tiers keep such links on it; Blitz on the host raises the room to HD (see syncFastBlitz).
+const fastWay=(()=>{try{return localStorage.getItem('8020-fast-way')==='1';}catch{return false;}})();
+// measurement switches: 8020-hd-wire-red = 0 (no redundancy), 8020-fast-loss = 0 (no loss hold)
+const fastExtras=(()=>{try{return{red:localStorage.getItem('8020-hd-wire-red')!=='0',lossGuard:localStorage.getItem('8020-fast-loss')!=='0'};}catch{return{};}})();
 // 96 kbit/s with redundancy (7.12.): same gaps and SNR (24.3-24.7 dB) as 128k, 350-360 instead of 415-430 kbit/s on the wire
-if(fastWayExplicit&&!hdWire){channelBridge?.setWire({want:'opus',frameMs:10,fast:true,bitrate:96000,...fastExtras});lastFastWireKey='fast';}
-else if(hdWire)channelBridge?.setWire({...hdWire,fast:fastWayExplicit,...fastExtras});
-else lastFastWireKey='f32';
+if(fastWay&&!hdWire)channelBridge?.setWire({want:'opus',frameMs:10,fast:true,bitrate:96000,...fastExtras});else if(hdWire)channelBridge?.setWire({...hdWire,fast:fastWay,...fastExtras});
 const $ = id => document.getElementById(id);
 const testMode = (['127.0.0.1','localhost'].includes(location.hostname)||location.hostname.endsWith('.trycloudflare.com'))&&new URLSearchParams(location.search).get('test') === '1';
 if(testMode)document.title='80/20 Connect · PRÜFUNG';
@@ -298,7 +293,7 @@ const effectiveVideoLimit=()=>receiveVideoLimit();
 // player exists, what it measures, and the audio context state (28.11.2026, silent HD receive).
 // Measures each remote player's real output for 300 ms (independent of the tile meter).
 globalThis.connectAudioPlayerPeaks=async()=>{const out=[];const taps=[];for(const [key,player] of players){try{const analyser=player.node.context.createAnalyser();analyser.fftSize=2048;player.gain.connect(analyser);taps.push({key:key.split(':')[1],player,analyser,max:0});}catch{}}for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,50));for(const tap of taps){const data=new Float32Array(tap.analyser.fftSize);tap.analyser.getFloatTimeDomainData(data);for(const v of data)tap.max=Math.max(tap.max,Math.abs(v));}}for(const tap of taps){try{tap.player.gain.disconnect(tap.analyser);}catch{}out.push({source:tap.key,peak:Math.round(tap.max*1000)/1000,gain:Math.round(tap.player.gain.gain.value*1000)/1000});}return out;};
-globalThis.connectAudioDebug=()=>{try{return{mode,running:!!audio?.running,ctx:context?.state??null,ctxSame:context===audio?.context,waitingOutput:typeof waitingOutput==='number'?waitingOutput:null,output:audioOutput?.state??null,worker:!!channelBridge&&!channelBridge.failed,peers:[...peers.values()].map(peer=>({role:peer.member?.role,pc:peer.pc?.connectionState,pcm:peer.pcm?.readyState??null,lifetime:peer.audioPolicy?.lifetime??null,peerAccepts:peer.member?.pcmLifetime??null,wire:peer.pcm?.wire??null,fast:peer.pcm?{held:peer.pcm.held===true,loss:peer.pcm.fastLoss??null,bitrate:peer.pcm.fastBitrate??null,redRecovered:peer.pcm.redRecovered??0,peerWire:peer.pcm.peerWire??[],rx:peer.pcm.rxDiag??null,wire:peer.pcm.wire??null,linkOpus:typeof linkOpus==='function'?linkOpus(peer):null}:null,failed:!!peer.playbackFailed,tx:(()=>{try{const v=peer.background?peer.sendSnapshot:peer.sendMetrics?.snapshot?.();return{skipped:peer.background?peer.pcm?.skipped:peer.skipped,peakBuffered:peer.background?peer.pcm?.peakBuffered:peer.peakBuffered,buffered:peer.pcm?.bufferedAmount??null,rttMs:peer.rtt??null,accepted:v?.acceptedPackets??null,backlog:v?.backlogPackets??null,blocked:v?.blockedPackets??null,requested:v?.requestedPackets??null};}catch{return null;}})(),health:(()=>{try{const h=peerMediaHealth(peer),start=mediaRecovery.starts.get(peer.id),stall=mediaRecovery.stall.get(peer.id);return{...h,expectedAudio:[...sources.values()].some(source=>!source.muted&&!source.unavailable),start:start?{ageMs:Math.round(performance.now()-start.at),dead:Math.round(start.dead),far:start.far.size,done:start.done,hopeless:start.hopeless}:null,stall:stall?{ageMs:Math.round(performance.now()-stall.at),hopeless:stall.hopeless}:null,hopeless:mediaRecovery.hopeless().includes(peer.id),degraded:hdDegrade.snapshot(peer.id),autoOpus:typeof autoOpus==='object'&&autoOpus?autoOpus.message:null};}catch(error){return{error:String(error?.message??error).slice(0,80)};}})(),workerStats:(()=>{try{const v=peer.pcm?.lastStats;return v?{...v,ageMs:Date.now()-v.at,at:undefined}:null;}catch{return null;}})(),sources:remoteMix.sources(peer.id).map(source=>{const player=players.get(peer.id+':'+source.id);let state=null;try{const v=remoteSourceState(peer,source);state={peak:Math.round((v?.peak??0)*1000)/1000};}catch(error){state={error:String(error?.message??error).slice(0,80)};}return{id:source.id,mode:source.mode,muted:!!source.muted,unavailable:!!source.unavailable,player:!!player,playerCtxOk:player?player.node.context===context:null,...state};})}))};}catch(error){return{error:String(error?.message??error).slice(0,120)};}};
+globalThis.connectAudioDebug=()=>{try{return{mode,running:!!audio?.running,ctx:context?.state??null,ctxSame:context===audio?.context,waitingOutput:typeof waitingOutput==='number'?waitingOutput:null,output:audioOutput?.state??null,worker:!!channelBridge&&!channelBridge.failed,peers:[...peers.values()].map(peer=>({role:peer.member?.role,pc:peer.pc?.connectionState,pcm:peer.pcm?.readyState??null,lifetime:peer.audioPolicy?.lifetime??null,peerAccepts:peer.member?.pcmLifetime??null,wire:peer.pcm?.wire??null,fast:peer.pcm?{held:peer.pcm.held===true,loss:peer.pcm.fastLoss??null,redRecovered:peer.pcm.redRecovered??0,peerWire:peer.pcm.peerWire??[],rx:peer.pcm.rxDiag??null,wire:peer.pcm.wire??null,linkOpus:typeof linkOpus==='function'?linkOpus(peer):null}:null,failed:!!peer.playbackFailed,tx:(()=>{try{const v=peer.background?peer.sendSnapshot:peer.sendMetrics?.snapshot?.();return{skipped:peer.background?peer.pcm?.skipped:peer.skipped,peakBuffered:peer.background?peer.pcm?.peakBuffered:peer.peakBuffered,buffered:peer.pcm?.bufferedAmount??null,rttMs:peer.rtt??null,accepted:v?.acceptedPackets??null,backlog:v?.backlogPackets??null,blocked:v?.blockedPackets??null,requested:v?.requestedPackets??null};}catch{return null;}})(),health:(()=>{try{const h=peerMediaHealth(peer),start=mediaRecovery.starts.get(peer.id),stall=mediaRecovery.stall.get(peer.id);return{...h,expectedAudio:[...sources.values()].some(source=>!source.muted&&!source.unavailable),start:start?{ageMs:Math.round(performance.now()-start.at),dead:Math.round(start.dead),far:start.far.size,done:start.done,hopeless:start.hopeless}:null,stall:stall?{ageMs:Math.round(performance.now()-stall.at),hopeless:stall.hopeless}:null,hopeless:mediaRecovery.hopeless().includes(peer.id),degraded:hdDegrade.snapshot(peer.id),autoOpus:typeof autoOpus==='object'&&autoOpus?autoOpus.message:null};}catch(error){return{error:String(error?.message??error).slice(0,80)};}})(),workerStats:(()=>{try{const v=peer.pcm?.lastStats;return v?{...v,ageMs:Date.now()-v.at,at:undefined}:null;}catch{return null;}})(),sources:remoteMix.sources(peer.id).map(source=>{const player=players.get(peer.id+':'+source.id);let state=null;try{const v=remoteSourceState(peer,source);state={peak:Math.round((v?.peak??0)*1000)/1000};}catch(error){state={error:String(error?.message??error).slice(0,80)};}return{id:source.id,mode:source.mode,muted:!!source.muted,unavailable:!!source.unavailable,player:!!player,playerCtxOk:player?player.node.context===context:null,...state};})}))};}catch(error){return{error:String(error?.message??error).slice(0,120)};}};
 const hostListen=new Map();
 function sendListenGain(peer){const db=hostListen.get(peer.id)??0;if(peer.control?.readyState==='open'&&peer.control.bufferedAmount<65536)peer.control.send(JSON.stringify({type:'listen-gain',db}));}
 const tileMeters=mountTileMeters({root:$('videos'),onError:error=>reportError(error),listenFor:member=>{const peer=peers.get(member);if(session?.role!=='host'||!peer||peer.member.role!=='guest')return null;return{db:hostListen.get(member)??0,set:db=>{if(!Number.isFinite(db))return;hostListen.set(member,Math.max(-60,Math.min(20,db)));sendListenGain(peer);}};},sourcesFor:member=>{
@@ -508,34 +503,17 @@ if(mobileClient){const releaseOrientation=mountOrientationReset();window.addEven
 const screenMemory=new ScreenMemory({native,media:navigator.mediaDevices});
 const participantControls=new ParticipantControlRequests({current:()=>closed?null:session,peer:id=>peers.get(id),post:input=>roomPost('/api/participant-control',input)});
 const peerMediaRequests=new PeerMediaRequests({current:()=>closed?null:session,peer:id=>peers.get(id),perform:performPeerMediaRequest,send:(id,value)=>{const peer=peers.get(id);if(peer?.pc.connectionState!=='connected'||peer.removing||peer.control?.readyState!=='open'||peer.control.bufferedAmount>4096)return false;peer.control.send(JSON.stringify(value));return true;}});
-// The teacher's running screen controls per room and guest, so a reload or restart continues them without a new
-// request. Only the grant id is kept; the guest checks it against the control it still runs (16.12.2026).
-const controlMemory={
- key:peer=>session?.room?'8020-control:'+session.room+':'+peer:null,
- get(peer){const key=this.key(peer);try{const id=key&&localStorage.getItem(key);return /^[a-f0-9]{32}$/.test(id??'')?id:null;}catch{return null;}},
- set(peer,id){const key=this.key(peer);try{if(key)localStorage.setItem(key,id);}catch{}},
- delete(peer){const key=this.key(peer);try{if(key)localStorage.removeItem(key);}catch{}}
-};
-const remoteControl=new ScreenControl({native,memory:controlMemory,shareForControl:peer=>shareWholeScreenForControl(peer),unshareForControl:()=>unshareWholeScreenForControl(),send:(id,value)=>{
+const remoteControl=new ScreenControl({native,send:(id,value)=>{
   const peer=peers.get(id),channel=peer?.control;
   if(peer?.pc.connectionState!=='connected'||peer.removing)return false;
   if(channel?.readyState!=='open' || channel.bufferedAmount>4096)return false;
   channel.send(JSON.stringify(value));return true;
 },onState:value=>{
-  /* While steering, Cmd+Q/W/H/M and other menu shortcuts go to the guest, not to this app (desktop host, 15.12.2026). */
-  void native?.controlShortcuts?.(value.kind==='controller')?.catch?.(()=>{});
-  const status=$('control-status');status.textContent=value.kind==='owner'?`${value.name} steuert diesen Computer, bis einer von euch sie beendet. Lokaler Notstopp: Ctrl + Alt + Escape.`:value.kind==='controller'?`${value.resumed?'Steuerung fortgesetzt. ':''}Du steuerst ${value.name}. Bild anklicken. Escape geht an den Gast; nur Shift + Escape oder „Kontrolle beenden“ beendet die Steuerung.`:value.kind==='paused'?`Steuerung von ${value.name} pausiert: ${value.reason}. Sie geht von selbst weiter.`:value.kind==='resuming'?`Laufende Steuerung von ${peers.get(value.peer)?.member?.name??'Gast'} wird fortgesetzt …`:value.kind==='requesting'?'Bildschirmkontrolle angefragt · Der Gast sieht jetzt ein Fenster zum Erlauben oder Ablehnen':value.kind==='denied'?value.reason:value.reason??'Steuerung beendet.';
+  const status=$('control-status');status.textContent=value.kind==='owner'?`${value.name} steuert diesen Computer. Lokaler Notstopp: Ctrl + Alt + Escape.`:value.kind==='controller'?`Du steuerst ${value.name}. Bild anklicken; Escape oder Fensterwechsel beendet die Steuerung.`:value.kind==='requesting'?'Bildschirmkontrolle angefragt · Der Gast sieht jetzt ein Fenster zum Erlauben oder Ablehnen':value.kind==='denied'?value.reason:value.reason??'Steuerung beendet.';
   $('stop-control').hidden=!remoteControl.owner&&!remoteControl.remote.size&&!remoteControl.requested;
   for(const peer of peers.values())for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);
   if(session)renderParticipants();
 }});
-// A participant who left (Wi-Fi gone for longer than the room's 15 s, page reloaded) and is back within two minutes
-// continues the screen control; otherwise nobody is left to steer or be steered and it ends (16.12.2026).
-const controlLeaving=new Map();
-function controlLeft(id){
- remoteControl.withdraw(id);remoteControl.interrupted(id);clearTimeout(controlLeaving.get(id));
- controlLeaving.set(id,setTimeout(()=>{controlLeaving.delete(id);if(closed||!peers.has(id))remoteControl.disconnected(id);},120000));
-}
 function announceControl(){for(const peer of peers.values())if(peer.control?.readyState==='open')peer.control.send(JSON.stringify(controlShare()));}
 // Name the shared screen: an extra window or screen must never receive clicks meant for this display.
 function controlShare(){const source=screenControllable?screenMemory.trackId(screenStream?.getVideoTracks()[0]):null;return{type:'control-share',active:screenControllable,...(source?{source}:{})};}
@@ -549,36 +527,24 @@ function enableScreenInput(peer,id,view){
   const active=remoteControl.remote.has(peer.id)&&controlTarget(peer,view);
   element.tabIndex=active?0:-1;element.classList.toggle('controlled-screen',active);
   if(!active || element.dataset.controlBound)return;
-  element.dataset.controlBound='1';let lastMove=0,wheelAt=0,wheelX=0,wheelY=0,last={x:.5,y:.5},pausedAt=0;const held=new Set(),keys=new Set(),clamp=v=>Math.max(0,Math.min(1,v));
+  element.dataset.controlBound='1';let lastMove=0,wheelAt=0,wheelX=0,wheelY=0;const held=new Set(),clamp=v=>Math.max(0,Math.min(1,v));
   const point=event=>normalizedPoint(element.getBoundingClientRect(),element.videoWidth,element.videoHeight,event.clientX,event.clientY);
   const enabled=()=>remoteControl.remote.has(peer.id)&&controlTarget(peer,view);
-  // A network gap or a pause at the guest drops input, never the control (16.12.2026). A release that cannot be sent
-  // is kept and sent with the next lease; the guest lets go of everything after one quiet second anyway.
-  const emit=value=>{if(!enabled())return true;if(value.kind==='pointer')last={x:value.x,y:value.y};if(remoteControl.input(peer.id,value))return true;
-   if(remoteControl.stalled(peer.id)&&performance.now()-pausedAt>5000){pausedAt=performance.now();notice('Steuerung pausiert, bis die Verbindung zum Gast wieder steht. Sie geht von selbst weiter.');}return false;};
-  // Lets go of everything this side holds, without ending the control (window change, canceled pointer).
-  const letGo=()=>{for(const button of [...held]){held.delete(button);emit({kind:'pointer',action:'up',button,...last});}for(const code of [...keys]){keys.delete(code);emit({kind:'key',code,down:false});}};
+  // A short network gap drops movement only. A lost release could leave a
+  // button or key held at the guest, so that still ends the control.
+  const emit=value=>{if(!enabled()||remoteControl.input(peer.id,value))return true;if(value.action==='up'||value.down===false||remoteControl.stalled(peer.id)){remoteControl.stopRemote(peer.id);notice('Steuerung unterbrochen. Bitte erneut anfragen.');}return false;};
   // While controlling, the picture is the guest's desktop, not a tile to drag or open.
   for(const type of ['click','dblclick'])element.addEventListener(type,event=>{if(enabled()){event.preventDefault();event.stopPropagation();}});
   element.addEventListener('pointerdown',event=>{if(!enabled())return;const p=point(event);if(!p)return;event.preventDefault();event.stopPropagation();element.focus();if(event.button>2)return;element.setPointerCapture(event.pointerId);if(emit({kind:'pointer',action:'down',button:event.button,...p}))held.add(event.button);});
   element.addEventListener('pointermove',event=>{if(!enabled()||performance.now()-lastMove<30)return;const p=point(event);if(!p)return;lastMove=performance.now();emit({kind:'pointer',action:'move',button:0,...p});});
   // Releasing just outside the picture (dragging to an edge) ends the drag at that edge.
   const edge=event=>{const r=element.getBoundingClientRect(),w=element.videoWidth,h=element.videoHeight;if(!w||!h||!r.width||!r.height)return null;const s=Math.min(r.width/w,r.height/h);return{x:clamp((event.clientX-r.left-(r.width-w*s)/2)/(w*s)),y:clamp((event.clientY-r.top-(r.height-h*s)/2)/(h*s))};};
-  element.addEventListener('pointerup',event=>{if(!enabled()){held.clear();return;}event.stopPropagation();if(!held.delete(event.button))return;const p=point(event)??edge(event)??last;emit({kind:'pointer',action:'up',button:event.button,...p});});
-  element.addEventListener('pointercancel',()=>{if(enabled())letGo();});
+  element.addEventListener('pointerup',event=>{if(!enabled()){held.clear();return;}event.stopPropagation();if(!held.delete(event.button))return;const p=point(event)??edge(event);if(!p){remoteControl.stopRemote(peer.id);return;}emit({kind:'pointer',action:'up',button:event.button,...p});});
+  element.addEventListener('pointercancel',()=>remoteControl.stopRemote(peer.id));
   element.addEventListener('contextmenu',event=>{if(enabled())event.preventDefault();});
   element.addEventListener('wheel',event=>{if(!enabled())return;event.preventDefault();event.stopPropagation();wheelX+=event.deltaX;wheelY+=event.deltaY;if(performance.now()-wheelAt<30)return;wheelAt=performance.now();const dx=Math.max(-100,Math.min(100,wheelX)),dy=Math.max(-100,Math.min(100,wheelY));wheelX=wheelY=0;emit({kind:'wheel',dx,dy});},{passive:false});
-  // Escape belongs to the guest's programs (cancel a dialog); Shift+Escape ends the control.
-  // macOS sends no keyup for a key pressed while Cmd is held: such a key is released at once, so Cmd+C does not leave C held.
-  const modifier=/^(Shift|Control|Alt|Meta)/,released=new Set();
-  for(const type of ['keydown','keyup'])element.addEventListener(type,event=>{if(!enabled())return;event.preventDefault();event.stopPropagation();
-   if(event.code==='Escape'&&event.shiftKey){if(type==='keydown')remoteControl.stopRemote(peer.id);return;}
-   if(type==='keyup'&&released.delete(event.code))return;
-   if(type==='keydown')keys.add(event.code);else keys.delete(event.code);
-   if(!emit({kind:'key',code:event.code,down:type==='keydown'}))return;
-   if(type==='keydown'&&event.metaKey&&!modifier.test(event.code)){released.add(event.code);keys.delete(event.code);emit({kind:'key',code:event.code,down:false});}});
-  // Switching windows lets go of held keys and buttons; the control itself goes on (16.12.2026).
-  element.addEventListener('blur',()=>{if(enabled())letGo();});
+  for(const type of ['keydown','keyup'])element.addEventListener(type,event=>{if(!enabled())return;event.preventDefault();event.stopPropagation();if(event.code==='Escape'){remoteControl.stopRemote(peer.id);return;}emit({kind:'key',code:event.code,down:type==='keydown'});});
+  element.addEventListener('blur',()=>{if(enabled())remoteControl.stopRemote(peer.id);});
 }
 $('stop-control').onclick=async()=>{for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);if(remoteControl.requested)remoteControl.stopRemote(remoteControl.requested);await remoteControl.revoke();$('stop-control').hidden=true;};
 if(native){native.onControl(value=>{remoteControl.nativeState(value);if(value.reason)notice(value.reason);});native.capabilities().catch(reportError);}
@@ -641,35 +607,19 @@ function groupGuests(){return[...peers.values()].filter(peer=>!peer.removing&&pe
 // move it to RTP Opus ('hold' in the offer), on any tier.
 // Only links with the host: in the group runs (6.12., 5 and 7 guests) one guest-to-guest pair over a relay was 77-94 % silent
 // on the fast way each time, while RTP Opus carried it; guest to guest therefore stays on the tier's RTP Opus.
-function hostOffersFast(){for(const peer of peers.values())if(!peer.removing&&peer.member?.role==='host'&&Array.isArray(peer.pcm?.peerWire)&&peer.pcm.peerWire.includes('fast'))return true;return false;}
-function fastWayActive(){
- if(typeof fastWay!=='boolean'||!fastWay||(typeof closed==='boolean'&&closed)||!session)return false;
- if(typeof fastWayExplicit==='boolean'&&fastWayExplicit)return true;
- if(groupGuests()>2)return false;
- if(session.role==='host')return typeof fastBlitzRaised==='boolean'&&fastBlitzRaised===true&&(mode==='lossless'||typeof guestPolicy==='object'&&guestPolicy?.state?.audioMode==='lossless');
- return session.role==='guest'&&mode==='lossless'&&hostOffersFast();
-}
-function syncFastWayWire(){
- if(typeof channelBridge!=='object'||!channelBridge||(typeof hdWire==='object'&&hdWire)||typeof lastFastWireKey!=='string')return;
- const active=fastWayActive(),key=active?'fast':'f32';if(key===lastFastWireKey)return;
- lastFastWireKey=key;
- const extras=typeof fastExtras==='object'&&fastExtras?fastExtras:{};
- channelBridge.setWire({want:active?'opus':'f32',frameMs:10,fast:active,bitrate:96000,...extras});
-}
-function fastLink(peer){const w=peer?.pcm?.peerWire;return Array.isArray(w)&&w.includes('opus')&&(fastWayActive()||w.includes('fast'))&&(session?.role==='host'||peer?.member?.role==='host'||fastGuests);}
+function fastLink(peer){const w=peer?.pcm?.peerWire;return Array.isArray(w)&&w.includes('opus')&&(fastWay||w.includes('fast'))&&(session?.role==='host'||peer?.member?.role==='host'||fastGuests);}
 // diagnosis only (8020-fast-guests = 1): guest to guest on the fast way as well
 const fastGuests=(()=>{try{return localStorage.getItem('8020-fast-guests')==='1';}catch{return false;}})();
 // Only what the OTHER end asks for: each direction is judged by its receiver, a clean direction stays fast.
 function lossHeld(peer){const w=peer?.pcm?.peerWire;return Array.isArray(w)&&w.includes('hold');}
-function fastBlitzNonOpus(peer){const w=peer?.pcm?.peerWire;return typeof fastBlitzRaised==='boolean'&&fastBlitzRaised===true&&peer?.pcm?.readyState==='open'&&Array.isArray(w)&&w.length>0&&!w.includes('opus');}
-function linkOpus(peer){return mode==='lossless'&&(typeof lossHeld==='function'&&lossHeld(peer)||typeof groupOpusLink==='function'&&typeof groupTier==='object'&&!!groupTier&&groupOpusLink(groupTier.tier,{self:session?.role,peer:peer?.member?.role})&&!(typeof fastLink==='function'&&fastLink(peer))||typeof fastBlitzNonOpus==='function'&&fastBlitzNonOpus(peer));}
+function linkOpus(peer){return mode==='lossless'&&(typeof lossHeld==='function'&&lossHeld(peer)||typeof groupOpusLink==='function'&&typeof groupTier==='object'&&!!groupTier&&groupOpusLink(groupTier.tier,{self:session?.role,peer:peer?.member?.role})&&!(typeof fastLink==='function'&&fastLink(peer)));}
 // Re-apply holds and RTP senders when a link's fast-way state changed (offer arrived, loss hold, retry).
 // link-handover.js: what this link sends and names right now (RTP on, catalog mode, HD held).
-function linkHandover(peer){const w=peer?.pcm?.peerWire,gradual=Array.isArray(w)&&w.includes('opus')&&(fastWayActive()||w.includes('fast'));peer.handover??=new LinkHandover();return peer.handover.update({opus:linkOpus(peer),rtpFlowing:peer.rtpFlowing===true,gradual});}
+function linkHandover(peer){const w=peer?.pcm?.peerWire,gradual=Array.isArray(w)&&w.includes('opus')&&(fastWay||w.includes('fast'));peer.handover??=new LinkHandover();return peer.handover.update({opus:linkOpus(peer),rtpFlowing:peer.rtpFlowing===true,gradual});}
 async function probeRtpFlow(peer){if(peer.rtpProbe)return;peer.rtpProbe=true;try{let sent=0,live=0;for(const entry of peer.speech?.senders?.values?.()??[]){live++;let n=0;for(const row of (await entry.sender.getStats()).values())if(row.type==='outbound-rtp')n=Math.max(n,row.packetsSent??0);entry.flowBase??=n;if(n>=entry.flowBase+25)sent++;}
  // 25 packets (250-500 ms) really left; after 4 s go on anyway (a muted source may send next to nothing)
  peer.rtpFlowing=live>0&&sent===live||performance.now()-peer.handover.at>4000;}catch{}finally{peer.rtpProbe=false;}}
-function syncFastLinks(){if(closed||!session)return;syncFastWayWire();let changed=false;for(const peer of peers.values()){if(peer.removing)continue;const before=peer.linkView,now=linkHandover(peer);
+function syncFastLinks(){if(closed||!session)return;let changed=false;for(const peer of peers.values()){if(peer.removing)continue;const before=peer.linkView,now=linkHandover(peer);
   if(peer.handover.state==='warming')void probeRtpFlow(peer);else if(peer.handover.state==='hd')peer.rtpFlowing=false;
   if(before?.speech===now.speech&&before?.catalog===now.catalog&&before?.hold===now.hold)continue;peer.linkView=now;
   if(before?.catalog!==now.catalog)changed=true;try{syncPcmHold(peer);}catch(error){reportError(error);}if(before?.speech!==now.speech)void peer.speech?.sync().catch(reportError);
@@ -689,9 +639,9 @@ function showGroupTier(){
 }
 function refreshGroupTier(){
  if(!groupTier)return;
- const change=closed||!session||session.waiting?groupTier.reset():groupTier.update(groupGuests());if(!change){if(typeof syncFastBlitz==='function')syncFastBlitz();if(typeof syncFastWayWire==='function')syncFastWayWire();if(groupTier.tier)showGroupTier();return;}
+ const change=closed||!session||session.waiting?groupTier.reset():groupTier.update(groupGuests());if(!change){if(groupTier.tier)showGroupTier();return;}
  try{globalThis.connectSessionLog?.event('group-tier',{role:session?.role??null,guests:change.guests,tier:change.tier,from:change.from,reason:change.reason});}catch{}
- if(!closed&&session){if(typeof syncFastBlitz==='function')syncFastBlitz();if(typeof syncFastWayWire==='function')syncFastWayWire();for(const peer of peers.values()){if(peer.removing)continue;try{syncPcmHold(peer);}catch(error){reportError(error);}void peer.speech?.sync().catch(reportError);void refreshVideoSenders(peer);}}
+ if(!closed&&session)for(const peer of peers.values()){if(peer.removing)continue;try{syncPcmHold(peer);}catch(error){reportError(error);}void peer.speech?.sync().catch(reportError);void refreshVideoSenders(peer);}
  if(!closed&&session)announceSources();
  showGroupTier();
 }
@@ -711,9 +661,8 @@ const controlPulse=setInterval(()=>{void remoteControl.pulse();if(closed)return;
  refreshMediaStatus();},500);
 // Browser history restoration resumes this same interval. Clearing it on
 // pagehide permanently disabled media health checks after a cached return.
-// Reload, closing the page or switching windows is no active stop: the screen control pauses and is picked up again
-// after the reload (controlMemory); held keys are let go by the guest after one quiet second (16.12.2026).
-window.addEventListener('pagehide',()=>{void nativeAudioInputs.setMediaActive(false).catch(()=>{});});
+window.addEventListener('pagehide',()=>{void nativeAudioInputs.setMediaActive(false).catch(()=>{});void remoteControl.revoke();for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);});
+window.addEventListener('blur',()=>{for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);});
 const deviceConstraints = (deviceId,requestedMode=mode) => captureAudioConstraints(deviceId,requestedMode,navigator.mediaDevices.getSupportedConstraints?.()??{});
 async function audioContext(){
   const ticket=mediaScope.ticket();
@@ -1266,13 +1215,9 @@ function acceptSourceCatalog(peer,value){
  if(peers.get(peer.id)!==peer||peer.removing)return false;
  const known=new Set(remoteMix.sources(peer.id).map(source=>source.stream)),previous=new Set(remoteMix.sources(peer.id).filter(source=>source.mode==='speech'&&!source.unavailable).map(source=>source.stream));
  const away=new Map(remoteMix.sources(peer.id).map(source=>[source.id,!!source.unavailable]));
- const overloadedBefore=new Map(remoteMix.sources(peer.id).map(source=>[source.id,source.inputOverload===true]));
  if(!remoteMix.update(peer.id,value))return false;nativeOpusReceive.reconcile(peer);
  // Log only: a participant's microphone went away or came back (no device or source name).
- if(globalThis.connectSessionLog?.supported)for(const source of remoteMix.sources(peer.id)){
-  if(!!source.unavailable!==(away.get(source.id)??false))globalThis.connectSessionLog.event('peer-source',{slot:audioTimeline.slot(peer.id),what:source.program?'browser':'mikrofon',state:source.unavailable?'unavailable':'back',mode:source.mode});
-  if((source.inputOverload===true)!==(overloadedBefore.get(source.id)??false))globalThis.connectSessionLog.event('input-overload',{slot:audioTimeline.slot(peer.id),what:source.program?'browser':'mikrofon',state:source.inputOverload?'on':'off'});
- }
+ if(globalThis.connectSessionLog?.supported)for(const source of remoteMix.sources(peer.id))if(!!source.unavailable!==(away.get(source.id)??false))globalThis.connectSessionLog.event('peer-source',{slot:audioTimeline.slot(peer.id),what:source.program?'browser':'mikrofon',state:source.unavailable?'unavailable':'back',mode:source.mode});
 void syncBrowserRoomOutput();
  // A source that is only unavailable keeps its mount: a microphone that iOS interrupted comes back on the
  // same sender, so no new track event follows (10.12.2026, 15:42: silent for 21 s). retiredSpeechStreams blocks it meanwhile.
@@ -1345,9 +1290,7 @@ function attachChannel(peer, channel) {
       playerIssue: kind=>recordIssue(kind),
       playerFault: value=>{recordIssue('processor-error');audioOutput?.fail(Error('Audio-Prozessor ausgefallen: '+value.error));notice('Audio-Prozessor ausgefallen: '+value.error,'audio');},
       connection: event=>recordConnection(peer,event),
-      packetError: error=>{ recordIssue('invalid-packet'); if(testMode)notice(error); },
-      fastBitrate: value=>{ globalThis.connectSessionLog?.event('fast-bitrate',{slot:audioTimeline.slot(peer.id),bitrate:value.bitrate,effectiveBitrate:value.effectiveBitrate,red:value.red,step:value.step,baseBitrate:value.baseBitrate,reason:value.reason,probeRttMs:Number.isFinite(value.probeRttMs)?Math.round(value.probeRttMs):null,probeBaseMs:value.probeBaseMs??null,backlog:value.backlog??0}); },
-      fastLoss: value=>{ globalThis.connectSessionLog?.event('fast-loss',{slot:audioTimeline.slot(peer.id),hold:value.hold,holds:value.holds,holdMs:value.holdMs,loss:value.loss??null}); }
+      packetError: error=>{ recordIssue('invalid-packet'); if(testMode)notice(error); }
     };
     const transferred=channelBridge?.attach(channel,callbacks,{realtime:true});
     peer.background=!!transferred;peer.pcm=transferred;if(transferred)channelBridge.enableRepairSend(transferred.id,repairExperiment&&peer.repairSupported===true);
@@ -1364,11 +1307,11 @@ function attachChannel(peer, channel) {
   } else if (channel.label === 'control-v1') {
     peer.control = channel;
     const current=()=>peers.get(peer.id)===peer&&!peer.removing&&peer.control===channel;
-    const announce=()=>{if(!current())return;channel.send(JSON.stringify({type:'capabilities',videoLimit:effectiveVideoLimit(),channelProbe:1,pcmRepair:1,mediaRequests:1,videoRepair:1,opusRecovery:1,mobile:mobileClient,screenShare:!mobileClient&&typeof navigator.mediaDevices.getDisplayMedia==='function',nativeControl:!!native,nativeOpus:nativeRtpReceiveEnabled?2:0,nativeDirectOpus:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?1:0,nativeDirectOpusChannels:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?[1,2]:[]}));channel.send(JSON.stringify(controlShare()));remoteControl.resume(peer.id);hqWishes.resend(peer);audioControlOpened(peer);refreshMediaStatus();void refreshVideoSenders(peer);};
+    const announce=()=>{if(!current())return;channel.send(JSON.stringify({type:'capabilities',videoLimit:effectiveVideoLimit(),channelProbe:1,pcmRepair:1,mediaRequests:1,videoRepair:1,opusRecovery:1,mobile:mobileClient,screenShare:!mobileClient&&typeof navigator.mediaDevices.getDisplayMedia==='function',nativeControl:!!native,nativeOpus:nativeRtpReceiveEnabled?2:0,nativeDirectOpus:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?1:0,nativeDirectOpusChannels:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?[1,2]:[]}));channel.send(JSON.stringify(controlShare()));hqWishes.resend(peer);audioControlOpened(peer);refreshMediaStatus();void refreshVideoSenders(peer);};
     channel.onclose=()=>{
       if(!current())return;
       nativeOpusReceive.remove(peer);if(peer.nativeOpusSupported)void nativeOpusSend.disconnect(peer).catch(reportError);nativeSourceRoutes.remove(peer);peer.nativeOpusSupported=false;peer.nativeDirectOpusSupported=false;
-      remoteControl.interrupted(peer.id);peerMediaRequests.disconnected(peer.id);participantControls.disconnected(peer.id);peer.receiver.clear();peer.pcm?.close();
+      remoteControl.disconnected(peer.id);peerMediaRequests.disconnected(peer.id);participantControls.disconnected(peer.id);peer.receiver.clear();peer.pcm?.close();
       for(const key of [...players.keys()])if(key.startsWith(peer.id+':'))clearPlayer(key);
       peer.controlRecovery.closed();
     };
@@ -1381,7 +1324,7 @@ function attachChannel(peer, channel) {
         if(value.type==='opus-repair-v1'&&peer.opusRecoverySupported===true){void opusSourceRepair.request(peer,value.stream);}else if(value.type==='opus-counter-v1'){opusRecovery.receive(peer,value);}else if(value.type==='audio-sources')acceptSourceCatalog(peer,value);
         else if(['source-state','source-ack'].includes(value.type))receiveAudioControl(peer,data);
         else if(value.type?.startsWith('control-') && value.type!=='control-share'){if(peer.pc.connectionState==='connected'||value.type==='control-revoke')void remoteControl.receive(peer.member,value).catch(reportError);}
-        else if(value.type==='control-share' && typeof value.active==='boolean'){peer.controllable=value.active;peer.controlSource=value.active&&typeof value.source==='string'&&value.source.length<=200?value.source:null;for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);renderParticipants();}
+        else if(value.type==='control-share' && typeof value.active==='boolean'){peer.controllable=value.active;peer.controlSource=value.active&&typeof value.source==='string'&&value.source.length<=200?value.source:null;if(!value.active)remoteControl.stopRemote(peer.id);for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);renderParticipants();}
         else if(['host-media-request','host-media-result','host-media-cancel'].includes(value.type)){if(value.type!=='host-media-request'||peer.pc.connectionState==='connected')peerMediaRequests.receive(peer,value);}
         else if(value.type==='hd-receive-empty-v1'){if(session?.role==='host'&&peer.member?.role==='guest')hdReceiveReports.receive(peer.id,value);}
         else if(value.type==='sync-receive-v1'){if(typeof readSyncReceive==='function')peer.syncRemote=readSyncReceive(value);}
@@ -1483,8 +1426,7 @@ function createPeer(member,link='initial') {
     if(peers.get(member.id)!==peer||peer.removing)return;
     refreshMediaStatus(); if(pc.connectionState==='connected'){peer.connectedAt??=Date.now();void refreshVideoSenders(peer);if(typeof measureStart==='function')measureStart(peer);}
     renderParticipants();
-    // A broken link pauses a given screen control; only leaving the call ends it (16.12.2026).
-    if (['disconnected','failed','closed'].includes(pc.connectionState))remoteControl.interrupted(member.id);
+    if (['disconnected','failed','closed'].includes(pc.connectionState))remoteControl.disconnected(member.id);
     // Fresh TURN access: restart at once as before. Old access: fetch it first, then restart through the coordinator,
     // whose 2 s coalescing absorbs the restart the renewal itself already issued.
     if (pc.connectionState === 'failed') freshIceRestart(peer,refreshed=>{if(!refreshed||!iceRestarts.restart(peer))pc.restartIce();});
@@ -1500,11 +1442,7 @@ function removePeer(id,reason) {
   // Log only: why and after how long a participant's link ends. 'gone' = the room service reported the departure: removed (we asked for it in the last 15 s), lost (link was already down) or left.
   const existing=peers.get(id);if(existing)try{globalThis.connectSessionLog?.event('guest-left',{slot:audioTimeline.slot(id),...leftRow(existing,reason==='gone'?(Date.now()-existing.removeAskedAt<15000?'removed':['disconnected','failed'].includes(existing.pc?.connectionState)?'lost':'left'):reason)});}catch{}
   if(existing){nativeOpusReceive.remove(existing);void nativeOpusSend.disconnect(existing).catch(reportError);nativeSourceRoutes.remove(existing);opusPackets.forget(existing);if(typeof audioJitterTarget==='object')audioJitterTarget.forget(existing);existing.removing=true;existing.controlRecovery?.dispose();existing.videoRecovery?.close();existing.videoPlaybackRecovery?.close();}
-  // We leave the call: screen control ends. Rebuilt connection, lost room link, rejoin (resync, replaced page): it
-  // pauses. The room reports a participant as gone after 15 s without a link or at once on a page reload, so a gone
-  // participant ends it only when not back within two minutes (controlLeft).
-  if(reason==='session-end')remoteControl.disconnected(id);else if(reason==='gone')controlLeft(id);else remoteControl.interrupted(id);
-  peerMediaRequests.disconnected(id);participantControls.disconnected(id);existing?.speech.close();health.forget(id);
+  remoteControl.disconnected(id);peerMediaRequests.disconnected(id);participantControls.disconnected(id);existing?.speech.close();health.forget(id);
   const peer=peers.get(id); packets+=peer?.workerReceived??0; waitingOutput+=peer?.workerWaiting??0; prerollDiscarded+=peer?.workerPreroll??0; if(peer?.background) peer.pcm.close();
   peer?.repairTx?.clear();peer?.protocol?.clear();peer?.probe?.close(); peer?.videoState.clear(); peer?.receiver.clear(); peer?.pc.close(); peers.delete(id);remoteMix.forget(id);renderRemoteSources();
   channelBridge?.setFallbackNeeded([...peers.values()].some(p=>p.pcm && !p.background),true);
@@ -1519,7 +1457,7 @@ function exitTask(name,run){exitState.tasks[name]='pending';try{return Promise.r
 function endSession() {
   if(ending)return ending;
   ending=(async()=>{
-    exitStage('media-ownership');rememberDevices();participantRemoval.cancel();for(const entry of prejoinCameras)entry.stream.getTracks().forEach(track=>track.stop());prejoinCameras=[];for(const capture of entryPreparedAudio?.captures??[])releaseAudioSource(capture);entryPreparedAudio=null;closed=true;if(typeof fastBlitzRaised==='boolean')fastBlitzRaised=false;if(typeof syncFastWayWire==='function')syncFastWayWire();syncAndroidCallAudio();androidPictureInPicture.refresh();iceRestarts.clear();iceWatch.clear();iceFreshness.clear();peerRecovery.clear();opusRecovery.clear();opusSourceRepair.clear();renderRecordingState([]);mediaRecovery.stop();roomChat.reset();chatUnread.reset();const failures=[],attempt=fn=>{try{return fn();}catch(error){failures.push(error);}};
+    exitStage('media-ownership');rememberDevices();participantRemoval.cancel();for(const entry of prejoinCameras)entry.stream.getTracks().forEach(track=>track.stop());prejoinCameras=[];for(const capture of entryPreparedAudio?.captures??[])releaseAudioSource(capture);entryPreparedAudio=null;closed=true;syncAndroidCallAudio();androidPictureInPicture.refresh();iceRestarts.clear();iceWatch.clear();iceFreshness.clear();peerRecovery.clear();opusRecovery.clear();opusSourceRepair.clear();renderRecordingState([]);mediaRecovery.stop();roomChat.reset();chatUnread.reset();const failures=[],attempt=fn=>{try{return fn();}catch(error){failures.push(error);}};
     attempt(()=>callOutputTest.stop());
     attempt(()=>guestVideoControls?.close());attempt(()=>videoControls.close());attempt(()=>peerMediaRequests.close());attempt(()=>participantControls.close());for(const card of participantPlaceholders.values())card.remove();participantPlaceholders.clear();
     const recordingEnd=attempt(()=>exitTask('recording',()=>stopRecording({strict:true})));
@@ -1589,7 +1527,6 @@ function connect() {
       const firstAccess=!mediaScope.active;mediaScope.authorize(session.id);mediaRecovery.begin(session.id);if(firstAccess&&typeof autoOpus==='object'){autoOpus?.reset();hdDegrade.reset();hdDegradeLogged.clear();hdReceiveReports.reset();hdReceiveSender.reset();hdOverload.reset();}if(firstAccess){const access=session,version=guestPolicy.state.version,setup=guestSetup.begin(session,guestPolicy);setSessionEnabled(true);const devicesReady=sessionAudioMode.reconcile().then(()=>queueSelectedDevices()).then(()=>{if(setup)showGuestSetup();}),screensReady=adoptPrejoinScreen();void Promise.allSettled([devicesReady,screensReady]).then(()=>reconcileRestoredStage({policy:guestPolicy,access,version,tracks:[cameraStream,screenStream,...(extraCameras?.streams()??[]),...(extraScreens?.streams()??[])].filter(Boolean).flatMap(stream=>stream.getVideoTracks()).map(track=>({id:screenMemory.trackId(track)})),save:savePolicy,current:()=>closed?null:session,changed:()=>{applyGuestPolicy();for(const peer of peers.values())void refreshVideoSenders(peer);}})).catch(reportError);}
       if(mediaRecovery.snapshot().lastReason)notice('Raumzugang erneut bestätigt. Ton und Bild am Empfang prüfen.');
       reconcilePeerMembership(peers,data.peers,data.resumed===true,{remove:id=>removePeer(id,'resync'),create:createPeer});
-      if(Array.isArray(data.peers))remoteControl.members(data.peers.map(peer=>peer?.id),controlLeft);
       opusPackets.resume();
       for(const peer of peers.values())if(['failed','closed'].includes(peer.pc?.connectionState)||peer.control?.readyState==='closed'||peer.pcm?.readyState==='closed')peerRecovery.request(peer.id,'channel-closed');
       refreshMediaStatus();renderParticipants();$('recording-panel').hidden=false;$('record-start').disabled=!may('recording');applyGuestPolicy();guestVideoControls?.refresh();renderRecordingState(data.recordings??[]);void roomRecordingHistory.refresh();void recordingAccess.connect({retained:data.resumed===true&&(data.recordings??[]).some(value=>value.id===session.id)}).catch(error=>{if(roomRecorder.active)$('record-status').textContent='Aufnahme läuft nur lokal: Erneute Aufnahmemeldung fehlgeschlagen. '+error.message;});
@@ -2026,13 +1963,10 @@ const savePolicy=policyWriter({policy:guestPolicy,identity:()=>closed?null:sessi
 // raised is undone; a manual mode change in between wins (raised is forgotten).
 let fastBlitzRaised=false,fastBlitzBusy=false;
 function syncFastBlitz(){
- if(closed||!session){if(fastBlitzRaised){fastBlitzRaised=false;syncFastWayWire();}return;}
- if(!fastWay||fastBlitzBusy||session.role!=='host'){syncFastWayWire();return;}
- const blitz=guestPolicy.state.audioPriority===true,fewGuests=groupGuests()<=2;
- if(fastBlitzRaised&&mode!=='lossless'&&!blitz){fastBlitzRaised=false;syncFastWayWire();return;}
- syncFastWayWire();
- const want=blitz&&fewGuests&&mode==='opus'&&!fastBlitzRaised?'lossless':(!blitz||!fewGuests)&&fastBlitzRaised&&mode==='lossless'?'opus':null;if(!want)return;
- fastBlitzBusy=true;void savePolicy({version:guestPolicy.state.version,audioMode:want}).then(result=>{guestPolicy.update(result.policy);fastBlitzRaised=want==='lossless';syncFastWayWire();globalThis.connectSessionLog?.event('fast-blitz',{mode:want});applyGuestPolicy();}).catch(reportError).finally(()=>{fastBlitzBusy=false;});
+ if(!fastWay||fastBlitzBusy||closed||session?.role!=='host')return;const blitz=guestPolicy.state.audioPriority===true;
+ if(fastBlitzRaised&&mode!=='lossless'&&!blitz){fastBlitzRaised=false;return;}
+ const want=blitz&&mode==='opus'&&!fastBlitzRaised?'lossless':!blitz&&fastBlitzRaised&&mode==='lossless'?'opus':null;if(!want)return;
+ fastBlitzBusy=true;void savePolicy({version:guestPolicy.state.version,audioMode:want}).then(result=>{guestPolicy.update(result.policy);fastBlitzRaised=want==='lossless';globalThis.connectSessionLog?.event('fast-blitz',{mode:want});applyGuestPolicy();}).catch(reportError).finally(()=>{fastBlitzBusy=false;});
 }
 const sessionAudioMode=new SessionAudioMode({session:()=>closed?null:session,policy:guestPolicy,mode:()=>mode,apply:value=>audioModeController.set(value),save:savePolicy,saveOverride:policyWriter({policy:guestPolicy,identity:()=>closed?null:session?.token,save:input=>roomPost('/api/audio-mode',input)}),allowed:()=>guestPolicy.state.controlsLocked!==true&&may('audioMode'),changed:()=>{callMenus?.refresh();if(typeof hdToggle!=='undefined')hdToggle.value=shownAudioMode();},failed:error=>{reportError(error);},observed:state=>{sessionActivity?.record({kind:'media',action:'audio-mode',phase:state.phase==='applied'?'confirmed':state.phase==='failed'?'failed':'observed',mode:state.actual,requestedMode:state.desired,policyVersion:state.version});if(session?.role==='guest')command({type:'audio-mode-result',...state});}});
 const autoOpusStatus=document.createElement('p');autoOpusStatus.id='auto-opus-status';autoOpusStatus.hidden=true;$('quality').after(autoOpusStatus);appNotices.addSource(autoOpusStatus);
@@ -2096,7 +2030,7 @@ function applyGuestPolicy(){
  for(const player of players.values())syncPCMDispatchReserve(player);
  if(typeof effectiveSmallPackets==='function'&&typeof sources!=='undefined')for(const source of sources.values())source.graph?.setSmallPackets?.(effectiveSmallPackets());
  if(typeof audioJitterTarget==='object'&&typeof peers!=='undefined')for(const peer of peers.values())audioJitterTarget.syncPeer(peer,{blitz:guestPolicy.state.audioPriority===true,metrics:peer.speechMetrics?.snapshot?.()??[]});
- const audioModeReconcile=sessionAudioMode.reconcile();if(nativeRtpReceiveEnabled&&native)void Promise.resolve(audioModeReconcile).then(()=>nativeCaptureProfile.sync()).catch(reportError);void syncSourceLevelers([...sources.values()].filter(source=>!source.program),guestPolicy.state,mode);audioPrioritySetting.refresh();controlLockSettings.refresh();hdToggle.value=shownAudioMode();void audioPriority.sync(guestPolicy.state.audioPriority===true);if(typeof syncFastBlitz==='function')syncFastBlitz();if(typeof syncFastWayWire==='function')syncFastWayWire();
+ const audioModeReconcile=sessionAudioMode.reconcile();if(nativeRtpReceiveEnabled&&native)void Promise.resolve(audioModeReconcile).then(()=>nativeCaptureProfile.sync()).catch(reportError);void syncSourceLevelers([...sources.values()].filter(source=>!source.program),guestPolicy.state,mode);audioPrioritySetting.refresh();controlLockSettings.refresh();hdToggle.value=shownAudioMode();void audioPriority.sync(guestPolicy.state.audioPriority===true);
  waitingSound.sync();$('quick-output').disabled=!may('receiveMute');refreshRecordingDownloadAccess();
  const guest=session?.role==='guest';$('quick-room-settings').hidden=guest;$('guest-lock-message').hidden=!guest||guestPolicy.state.participants[session.id]?.locked!==true;
  const fullyLocked=guest&&!guestSetup.active&&guestPolicy.state.participants[session.id]?.locked===true;document.body.classList.toggle('guest-locked',fullyLocked);document.body.classList.toggle('mobile-guest',guest&&mobileClient);document.querySelector('header').inert=false;
@@ -2182,7 +2116,7 @@ function participantControlViews(){
     {id:'receive',icon:'speaker',label:muted?'Gast nur bei mir einschalten':'Gast nur bei mir stummschalten',pressed:!muted,off:muted,disabled:!sources.length,run:()=>{for(const source of remoteMix.sources(peer.id)){remoteMix.set(peer.id,source.id,{...remoteMix.settings(peer.id,source.id),muted:!muted});applyRemoteMix(peer,source.id);}renderRemoteSources();}},
     {id:'camera',icon:'camera',label:camera?'Gastvideo ausschalten':'Gastvideo einschalten',pressed:camera,off:!camera,disabled:!camera&&!peer.mediaRequests,run:()=>camera?participantControls.request(peer.id,'camera-off'):peerMediaRequests.request(peer.id,'camera-on')},
     ...(!peer.mobile&&(screen||peer.screenShareSupported)?[{id:'screen',icon:'screen',label:screen?'Gast-Bildschirmfreigabe beenden':'Bildschirmfreigabe beim Gast anfragen',pressed:screen,disabled:!screen&&!peer.mediaRequests,run:()=>screen?participantControls.request(peer.id,'screen-off'):peerMediaRequests.request(peer.id,'screen-request')}]:[]),
-    ...(!peer.mobile&&(peer.nativeControl||peer.controllable)?[{id:'control',icon:'control',label:controlling?'Bildschirmsteuerung beenden':remoteControl.requested===peer.id?'Bildschirmsteuerung angefragt':'Bildschirmsteuerung anfragen',pressed:controlling,disabled:!controlling&&(!peer.nativeControl&&!peer.controllable||!!remoteControl.requested),run:()=>{if(controlling)remoteControl.stopRemote(peer.id);else if(!remoteControl.request(peer.id))throw Error('Bildschirmsteuerung konnte nicht angefragt werden.');}}]:[]),
+    ...(!peer.mobile&&(peer.nativeControl||peer.controllable)?[{id:'control',icon:'control',label:controlling?'Bildschirmsteuerung beenden':remoteControl.requested===peer.id?'Bildschirmsteuerung angefragt':'Bildschirmsteuerung anfragen',pressed:controlling,disabled:!controlling&&(!peer.controllable||!!remoteControl.requested),run:()=>{if(controlling)remoteControl.stopRemote(peer.id);else if(!remoteControl.request(peer.id))throw Error('Bildschirmsteuerung konnte nicht angefragt werden.');}}]:[]),
     {id:'hide',icon:'hide',label:'Video verbergen',run:()=>videoLayout.hideSource(view.card)},
     {id:'remove',icon:'leave',label:'Teilnehmer entfernen: '+peer.member.name,run:event=>participantRemoval.confirm(peer.id,event)},...(removeVideoAction(view)?[removeVideoAction(view)]:[])];
   },mix:()=>peers.get(peer.id)!==peer?[]:remoteMix.sources(peer.id).filter(source=>typeof tileMeters!=='object'||!tileMeters.shows(peer.id+':'+source.id)).map(source=>({id:source.id,name:source.name,...remoteSourceState(peer,source),send:{db:source.gainDb,muted:source.muted,allowed:!source.unavailable,gain:db=>participantControls.request(peer.id,'gain',{source:source.id,gain:db}),mute:()=>participantControls.request(peer.id,source.muted?'unmute':'mute',{source:source.id})},gain:db=>{remoteMix.set(peer.id,source.id,{...remoteMix.settings(peer.id,source.id),db});applyRemoteMix(peer,source.id);renderRemoteSources();},mute:()=>{const setting=remoteMix.settings(peer.id,source.id);remoteMix.set(peer.id,source.id,{...setting,muted:!setting.muted});applyRemoteMix(peer,source.id);renderRemoteSources();}}))});
@@ -2233,22 +2167,6 @@ async function shareBrowserWindow(sourceId){
  if(!found)throw Error('Browserfenster ist noch nicht als Fensterquelle verfügbar.');
  const stream=await screenMemory.select(sourceId);sharedBrowserStreams.add(stream);try{mediaScope.assert(ticket);if(!may('screenShare'))throw Error('Bildschirmfreigabe wurde gesperrt.');if(!screenStream)await installScreenStream(stream,ticket,++screenSerial);else extraScreens.adopt(stream);return stream;}catch(error){stream.getTracks().forEach(t=>t.stop());throw error;}
 }
-// Teacher asks for control while nothing or a window is shared: share the main display (16.12.2026).
-let controlShareStream=null;
-async function shareWholeScreenForControl(teacher){
- if(!native?.screenSources||mobileClient)throw Error('Bildschirmfreigabe wird auf diesem Gerät nicht angeboten.');
- if(!may('screenShare'))throw Error('Bildschirmfreigabe ist in diesem Raum gesperrt.');
- const capability=await native.capabilities();if(!capability.screen){await native.permissions?.();throw Error('Beim Gast fehlt noch die Freigabe „Bildschirmaufnahme“. Die Einrichtung ist dort jetzt offen; danach bitte erneut anfragen.');}
- const sources=(await native.screenSources()).filter(source=>source.id.startsWith('screen:')&&source.enabled!==false);if(!sources.length)throw Error('Kein Bildschirm zum Teilen gefunden.');
- if(screenStream&&!screenControllable)await stopPrimaryScreen();
- const stream=await shareBrowserWindow(sources[0].id);controlShareStream=stream;
- for(let i=0;i<40&&!remoteControl.share;i++)await new Promise(r=>setTimeout(r,100));
- // Starting a share rebuilds the connection to the teacher: grant only once it has settled (open control channel for 2 s),
- // or the grant and its leases would travel on the closing connection.
- let steady=0;for(let i=0;i<150&&steady<20;i++){await new Promise(r=>setTimeout(r,100));const peer=peers.get(teacher);steady=peer?.pc?.connectionState==='connected'&&peer.control?.readyState==='open'?steady+1:0;}
- return true;
-}
-async function unshareWholeScreenForControl(){const stream=controlShareStream;controlShareStream=null;if(stream&&stream.getVideoTracks()[0]?.readyState==='live')await unshareBrowserWindow(stream);}
 async function unshareBrowserWindow(stream){try{await screenMemory.forget([stream]);}finally{if(screenStream===stream)await stopPrimaryScreen();else{const row=[...extraScreens.entries].find(([,v])=>v.stream===stream);if(row)extraScreens.remove(row[0]);else stream.getTracks().forEach(t=>t.stop());}refreshQuickMedia();}}
 const sharedBrowserAudio=typeof native?.sharedBrowserArmAudio==='function'?new SharedBrowserAudio({native,media:navigator.mediaDevices,
  // 2.12.2026: Chrome's sound device is opened by the native audio helper (own process, ~2 s) – opening it in the page took
@@ -2869,7 +2787,7 @@ function logSession(now){
   rec:roomRecorder.active?{bytes:roomRecorder.bytes,inputs:roomRecorder.inputs.size}:null,
   mode,sync:browserSyncMode,browserDelayMs:browserSyncDelayMs,mix:hostSyncMix.snapshot(),clock:audio.clockSnapshot?.(),
   program:program?{muted:program.muted===true,paused:program.programPaused===true,unavailable:!!program.unavailable,rms:program.meter?.rms,gainDb:program.gainDb}:null,
-  src:[...sources.values()].slice(0,6).map(source=>{const ef=source.graph?.echoFilter;return{slot:audioTimeline.slot(String(source.id)),program:source.program===true,muted:source.muted===true,direct:source.directSend===true,rms:source.meter?.rms,peak:source.meter?.peak,echo:ef?.enabled===true,echoFrames:ef?.latencyFrames,...(ef?.enabled&&Number.isFinite(ef.prePeak)?{prePeak:Math.round(ef.prePeak*1e6)/1e6,preSat:ef.preSat??0,...(Number.isFinite(ef.postPeak)?{postPeak:Math.round(ef.postPeak*1e6)/1e6,postOver:ef.postOver??0}:{})}:{}),...(source.inputOverload===true?{overload:true}:{}),leveler:source.graph?.autoLeveler?.gainDb};}),
+  src:[...sources.values()].slice(0,6).map(source=>{const ef=source.graph?.echoFilter;return{slot:audioTimeline.slot(String(source.id)),program:source.program===true,muted:source.muted===true,direct:source.directSend===true,rms:source.meter?.rms,peak:source.meter?.peak,echo:ef?.enabled===true,echoFrames:ef?.latencyFrames,...(ef?.enabled&&Number.isFinite(ef.prePeak)?{prePeak:Math.round(ef.prePeak*1e6)/1e6,preSat:ef.preSat??0,...(Number.isFinite(ef.postPeak)?{postPeak:Math.round(ef.postPeak*1e6)/1e6,postOver:ef.postOver??0}:{})}:{}),leveler:source.graph?.autoLeveler?.gainDb};}),
   peers:[...peers.values()].slice(0,6).map(p=>{const v=hdPlayout(p),hd=hdEmpty.sample('row:'+p.id,v.audioMs,v.sources,now);return{slot:audioTimeline.slot(p.id),state:p.pc?.connectionState,net:p.networkPath,rx:p.receiveRows,...(hd?{hd}:{})};})});
  // Devices are announced after joining; keep the microphone chooser current.
  if(session.role==='host')void native?.browserLobbyParticipants?.(lobbyParticipants())?.catch?.(()=>{});
@@ -2944,7 +2862,6 @@ function applyPeerStats(p,stats){
    if(step){globalThis.connectSessionLog?.event('link-adapt',{slot:audioTimeline.slot(p.id),level:step.level,reason:step.reason,kbit,rttMs,lossPct,baseMs:p.linkAdapt.base});void refreshVideoSenders(p);if(typeof showLinkAdapt==='function')showLinkAdapt();}}
  }catch(error){console.warn('[link-adapt]',error?.message??error);}
  if(typeof musicBitrate==='object')for(const entry of p.speech?.senders?.values?.()??[])if(entry.sender)void musicBitrate.sync(entry.sender,{mode:typeof hostSyncMix==='object'&&hostSyncMix.mixed&&mode==='speech'?'opus':typeof linkAudioMode==='function'?linkAudioMode(p):mode,outgoingKbit:p.networkPath?.outgoingKbit,lossPercent:p.networkPath?.sentLossPercent,video:(p.videoSendStats?.length??0)>0,cap:typeof linkAudioCap==='function'&&!(typeof legacyAudio!=='undefined'&&legacyAudio)?linkAudioCap(p.linkAdapt?.level):null,onRefused:()=>globalThis.connectSessionLog?.event('link-adapt',{slot:audioTimeline.slot(p.id),level:p.linkAdapt?.level??null,reason:'unsupported',kind:'audio'})});
- if(p.background&&p.pcm&&typeof channelBridge?.setPeerLink==='function')channelBridge.setPeerLink(p.pcm.id,{cap:typeof linkAudioCap==='function'&&!(typeof legacyAudio!=='undefined'&&legacyAudio)?linkAudioCap(p.linkAdapt?.level):null,outgoingKbit:p.networkPath?.outgoingKbit??null,video:(p.videoSendStats?.length??0)>0});
 p.iceInventory=iceCandidateSummary(stats);
  p.videoState.observeDecoded(stats);
  p.videoPlaybackRecovery?.observe({connected:p.pc.connectionState==='connected',eligible:document.visibilityState==='visible',sources:p.videoState.sources.values(),transceivers:p.pc.getTransceivers(),stats,playbackFor:mid=>{const track=p.pc.getTransceivers().find(value=>value.mid===mid)?.receiver?.track,view=track? p.videoViews.get(track.id):null;return view&&!view.card?.hidden?view.element:null;}});
@@ -2991,7 +2908,7 @@ setInterval(()=>{
  const access=session,epoch=mediaScope.epoch;
  audio.observeClocks({checkSlow:typeof checkSlowGuestCapture==='function'?checkSlowGuestCapture:undefined,active:()=>!!access&&session===access&&!closed&&mediaScope.active&&mediaScope.epoch===epoch});
  if(!session||closed)return;const now=performance.now();if(typeof logSession==='function')logSession(now);
- if(typeof syncFastLinks==='function')syncFastLinks();if(typeof syncFastBlitz==='function')syncFastBlitz();if(typeof syncFastWayWire==='function')syncFastWayWire();
+ if(typeof syncFastLinks==='function')syncFastLinks();if(typeof syncFastBlitz==='function')syncFastBlitz();
  if(typeof logAudioRoute==='function')logAudioRoute('tick');
  audioTimeline.capture({...(nativeRtpReceiveEnabled?{nativeTransport:nativeTransportSnapshot()}:{}),routing:audioRoutingSnapshot(audio,[...sources.values()],mode),captureExpiredRanges,localNetwork:typeof jamNet==='object'?jamNet.last?.():null,audioTimeMs:context?.currentTime*1000,audioRate:context?.sampleRate,localCapture:[...sources.values()].map(source=>{const track=source.stream?.getAudioTracks?.()[0],meter=source.meter;return{source:String(source.id),revision:source.revisionBase,frame:meter?.frame,rate:meter?.rate,inputFrames:meter?.inputFrames,missingFrames:meter?.missingFrames,meterAgeMs:source.meterAt===undefined?undefined:Math.max(0,now-source.meterAt),peak:meter?.peak,rms:meter?.rms,enabled:track?.enabled,muted:track?.muted,ready:track?.readyState,graphCurrent:source.graph?.context===context};}),connection:connection?.state,audio:context?.state,recording:roomRecorder.active,recordingRemote:recordingAccess.remote,recordingInputs:roomRecorder.inputs.size,players:players.size,sources:sources.size,nativeCapture:[...sources.values()].map(source=>({source:source.id,stats:nativeInputFor(source.stream)?.stats})).filter(source=>source.stats),captureExpiredPackets:captureExpiredPackets+workerCaptureExpiredPackets,peers:[...peers.values()].map(p=>({id:p.id,network:p.networkPath,speech:p.speechMetrics?.snapshot()??[],browserAudioSend:p.browserAudioSend,...(nativeRtpReceiveEnabled?{browserMix:remoteMix.sources(p.id).filter(source=>source.mode==='speech'&&!source.unavailable).map(source=>{
  const entry=[...(p.speechViews?.values()??[])].find(view=>view.stream===source.stream);

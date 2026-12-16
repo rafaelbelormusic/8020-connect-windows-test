@@ -14,7 +14,6 @@ import {sourceState} from './source-state.js';
 import {PcmLinkGate} from './pcm-link-gate.js';
 import {OpusSourceEncoder,opusSupport,OPUS_DEFAULTS} from './pcm-opus.js';
 import {FastLossGuard} from './fast-loss.js';
-import {FastBitrateAdapt,linkFastBitrateCap} from './fast-bitrate.js';
 // HD wire format per link (experiments A/B, 6.12.2026, pcm.js): the main page sets the wish ('wire' command from
 // localStorage 8020-hd-wire, default f32); a link uses it only when its receiver offered it in a source-ack.
 // 'fast' in the receiver's offer: it wants the fast way even if this side's own wish is f32 (switch 8020-fast-way on the
@@ -27,29 +26,12 @@ export function linkWire(want,peerWire,{opusReady=false}={}){
 }
 // No DOM, microphone or signaling access. This owns only transferred PCM channels.
 export class ChannelWorkerCore {
-  constructor(emit, now=()=>performance.timeOrigin+performance.now(),{reorder={},codecs=globalThis}={}) {this.codecs=codecs;this.wire={want:'f32',bitrate:OPUS_DEFAULTS.bitrate,frameMs:OPUS_DEFAULTS.frameMs,red:true,lossGuard:true,adapt:true};this.wireOffer='s16';this.opusEncode=false;this.opusDecode=false;this.wireReady=opusSupport(codecs).then(support=>{this.opusEncode=support.encode;this.opusDecode=support.decode;this.refreshOffers();}).catch(()=>{}); this.captureTrace=null;this.captureEvents=new AudioEvents(32,{fairKinds:true});this.reorder=reorder; this.channels = new Map(); this.sources=new Map(); this.emit = emit; this.now=now; this.audioEnabled=false; this.fallbackNeeded=false; this.sourceStates=new Map();this.graphRevision=0;this.fallbackRealtime=false;this.captureClockEnabled=true;this.rawMaxCaptureDelay=0;this.maxCaptureDelay=0; this.lateCaptureBlocks=0;this.delayedCapturePackets=0;this.delayedCaptureMs=0;this.expiredCapturePackets=0;this.expiredCaptureMs=0; }
+  constructor(emit, now=()=>performance.timeOrigin+performance.now(),{reorder={},codecs=globalThis}={}) {this.codecs=codecs;this.wire={want:'f32',bitrate:OPUS_DEFAULTS.bitrate,frameMs:OPUS_DEFAULTS.frameMs};this.wireOffer='s16';this.opusEncode=false;this.opusDecode=false;this.wireReady=opusSupport(codecs).then(support=>{this.opusEncode=support.encode;this.opusDecode=support.decode;this.refreshOffers();}).catch(()=>{}); this.captureTrace=null;this.captureEvents=new AudioEvents(32,{fairKinds:true});this.reorder=reorder; this.channels = new Map(); this.sources=new Map(); this.emit = emit; this.now=now; this.audioEnabled=false; this.fallbackNeeded=false; this.sourceStates=new Map();this.graphRevision=0;this.fallbackRealtime=false;this.captureClockEnabled=true;this.rawMaxCaptureDelay=0;this.maxCaptureDelay=0; this.lateCaptureBlocks=0;this.delayedCapturePackets=0;this.delayedCaptureMs=0;this.expiredCapturePackets=0;this.expiredCaptureMs=0; }
   offerFor(peer){return['s16',...(this.opusDecode?['opus','red']:[]),...(this.opusDecode&&this.wire.fast?['fast']:[]),...(peer?.lossGuard?.hold?['hold']:[])].join(',');}
   refreshOffers(){for(const peer of this.channels.values())if(peer.protocol){const offer=this.offerFor(peer);if(offer!==peer.protocol.wireOffer){peer.protocol.wireOffer=offer;peer.protocol.reoffer(peer.playback.registry.revisions??new Map());}}}
   // A link is held only by the main page (pcm-hold): group tiers, or the receiver's loss guard ('hold' in its offer) once
   // RTP runs (link-handover.js). Holding here at once left a hole until the page had built the RTP way.
-  applyHold(peer){if(!peer?.protocol)return;const hold=peer.mainHold===true;for(const state of peer.gate.setHold(hold)){peer.repairTx.forget(state.source);if(peer.channel.readyState==='open')peer.protocol.publish(state);}this.syncOpusBitrate();}
-  effectiveOpusBitrate(){
-    let min=this.wire.bitrate;
-    let found=false;
-    for(const peer of this.channels.values()){
-      if(!peer.realtime||peer.gate?.hold||peer.channel.readyState!=='open'||linkWire(this.wire.want,peer.protocol?.peerWire,{opusReady:this.opusEncode})!=='opus')continue;
-      if(peer.fastBitrate){min=found?Math.min(min,peer.fastBitrate.current().bitrate):peer.fastBitrate.current().bitrate;found=true;}
-    }
-    return min;
-  }
-  syncOpusBitrate(){
-    const target=this.effectiveOpusBitrate();
-    for(const source of this.sources.values())source.opus?.setBitrate?.(target);
-    return target;
-  }
-  emitFastBitrate(id,peer,snap){
-    this.emit({type:'fast-bitrate',id,...snap,effectiveBitrate:this.effectiveOpusBitrate(),probeRttMs:peer.probe?.latest??null,backlog:peer.skipped});
-  }
+  applyHold(peer){if(!peer?.protocol)return;const hold=peer.mainHold===true;for(const state of peer.gate.setHold(hold)){peer.repairTx.forget(state.source);if(peer.channel.readyState==='open')peer.protocol.publish(state);}}
   command(message) {
     const timing=this.captureHandoff,from=timing?this.now():0;
     if(timing&&message.type==='stats')timing.heartbeat(from);
@@ -62,8 +44,7 @@ export class ChannelWorkerCore {
   processCommand(message) {
     const {type, id} = message;
     if(type==='capture-trace')this.captureTrace=message.enabled===true?new PCMRangeTrace(64):null;
-    else if(type==='wire'){const want=['s16','opus'].includes(message.want)?message.want:'f32';this.wire={want,fast:message.fast===true,red:message.red!==false,lossGuard:message.lossGuard!==false,adapt:message.adapt!==false,bitrate:Number.isInteger(message.bitrate)&&message.bitrate>=16000&&message.bitrate<=256000?message.bitrate:OPUS_DEFAULTS.bitrate,frameMs:[5,10,20].includes(message.frameMs)?message.frameMs:OPUS_DEFAULTS.frameMs};if(want!=='opus'){for(const source of this.sources.values()){source.opus?.close();source.opus=null;}}for(const peer of this.channels.values())peer.fastBitrate?.reconfigure({baseBitrate:this.wire.bitrate,baseRed:this.wire.red,enabled:this.wire.adapt});this.syncOpusBitrate();this.refreshOffers();}
-    else if(type==='peer-link'){const peer=this.channels.get(id);if(peer?.fastBitrate){const cap=linkFastBitrateCap({cap:message.cap,outgoingKbit:message.outgoingKbit,video:message.video===true});const changed=peer.fastBitrate.update({cap});if(changed){this.syncOpusBitrate();this.emitFastBitrate(id,peer,changed);}}}
+    else if(type==='wire'){const want=['s16','opus'].includes(message.want)?message.want:'f32';this.wire={want,fast:message.fast===true,red:message.red!==false,lossGuard:message.lossGuard!==false,bitrate:Number.isInteger(message.bitrate)&&message.bitrate>=16000&&message.bitrate<=256000?message.bitrate:OPUS_DEFAULTS.bitrate,frameMs:[5,10,20].includes(message.frameMs)?message.frameMs:OPUS_DEFAULTS.frameMs};if(want!=='opus')for(const source of this.sources.values()){source.opus?.close();source.opus=null;}this.refreshOffers();}
     else if(type==='probe-enable') this.channels.get(id)?.probe.enable();
     else if(type==='repair-send'){const peer=this.channels.get(id);if(peer?.realtime)peer.repairTx.setEnabled(message.enabled);}
     else if(type==='fallback-needed'){this.fallbackNeeded=message.needed;this.fallbackRealtime=!!message.realtime;if(this.fallbackNeeded)for(const state of this.sourceStates.values())this.emit({type:'fallback-state',data:this.fallbackRealtime?JSON.stringify(state):sourceState(state.source,state.enabled)});}
@@ -85,8 +66,8 @@ export class ChannelWorkerCore {
     else if (type === 'attach') {
       this.detach(id);
       const channel=message.channel;
-      const peer={gate:new PcmLinkGate(),repairTx:new RepairTransport(this.now),sendMetrics:new PCMSendMetrics(this.now),channel, peakBuffered:0, skipped:0,lastSkippedForAdapt:0,lastOpusBudget:0,playback:new WorkerPlayback(id,this.emit,this.audioEnabled,{realtime:!!message.realtime,now:this.now,reorder:this.reorder}),realtime:!!message.realtime};
-      if(peer.realtime)peer.protocol=new SourceProtocol((data,optional)=>this.emit({type:'audio-control',id,data,optional}),data=>peer.playback.receive(data),{now:this.now,wireOffer:this.offerFor(null)});if(peer.realtime){peer.lossGuard=new FastLossGuard({now:this.now});peer.fastBitrate=new FastBitrateAdapt({baseBitrate:this.wire.bitrate,baseRed:this.wire.red,enabled:this.wire.adapt,now:this.now});} peer.probe=new ChannelProbe(data=>{if(channel.readyState==='open')this.sendChannel(channel,data);},{now:this.now}); this.channels.set(id,peer);
+      const peer={gate:new PcmLinkGate(),repairTx:new RepairTransport(this.now),sendMetrics:new PCMSendMetrics(this.now),channel, peakBuffered:0, skipped:0,playback:new WorkerPlayback(id,this.emit,this.audioEnabled,{realtime:!!message.realtime,now:this.now,reorder:this.reorder}),realtime:!!message.realtime};
+      if(peer.realtime)peer.protocol=new SourceProtocol((data,optional)=>this.emit({type:'audio-control',id,data,optional}),data=>peer.playback.receive(data),{now:this.now,wireOffer:this.offerFor(null)});if(peer.realtime)peer.lossGuard=new FastLossGuard({now:this.now}); peer.probe=new ChannelProbe(data=>{if(channel.readyState==='open')this.sendChannel(channel,data);},{now:this.now}); this.channels.set(id,peer);
       try{if(channel.binaryType!=='arraybuffer')channel.binaryType='arraybuffer';}catch{}
       const state=()=>{ if(channel.readyState==='open'){if(peer.protocol){for(const state of this.sourceStates.values())peer.protocol.publish(peer.gate.state(state));}else for(const source of this.sources.values())this.sendChannel(channel,sourceState(source.id,!source.muted));} this.emit({type:'state',id,state:channel.readyState}); };
       channel.onopen=state;
@@ -110,15 +91,7 @@ export class ChannelWorkerCore {
     } else if(type==='stats') {
       for(const [key,p] of this.channels) { if(p.channel.readyState==='open')p.probe.tick();if(p.lossGuard&&this.wire.lossGuard!==false){const was=p.lossGuard.hold,opus=p.playback.wireCounts?.opus??0,arriving=(p.playback.registry.originalPackets??0)>0;
         // with the fast-way switch also a link where packets arrive but (almost) none can be played: relay over TCP, 290 ms
-        if(opus>0||was||this.wire.fast&&arriving){{const now=this.now(),dt=p.lossAt?Math.min(1000,Math.max(0,now-p.lossAt)):0;p.lossAt=now;p.lossExpected=(p.lossExpected??0)+(p.gate?.hold?0:(p.playback.registry.active?.size??0)*dt/10*.9);p.lossGuard.update({packets:opus>0?opus:(p.playback.received??0),gaps:p.playback.registry.gaps??0,expected:p.lossExpected});}if(was!==p.lossGuard.hold){this.emit({type:'fast-loss',id:key,...p.lossGuard.snapshot()});this.refreshOffers();}}}
-        if(p.fastBitrate&&p.realtime&&!p.gate?.hold&&p.channel.readyState==='open'&&linkWire(this.wire.want,p.protocol?.peerWire,{opusReady:this.opusEncode})==='opus'){
-          const backlogDelta=Math.max(0,p.skipped-(p.lastSkippedForAdapt??0));p.lastSkippedForAdapt=p.skipped;
-          const bufferedRatio=p.lastOpusBudget>0?p.channel.bufferedAmount/p.lastOpusBudget:0;
-          const pm=p.probe.metrics();
-          const changed=p.fastBitrate.update({backlogDelta,bufferedRatio,probeRttMs:pm.rtt??null,unresponsive:pm.unresponsive===true});
-          if(changed){this.syncOpusBitrate();this.emitFastBitrate(key,p,changed);}
-        }
-        this.emit({type:'stats',id:key,send:p.sendMetrics.snapshot(),repair:p.repairTx.snapshot(),buffered:p.channel.bufferedAmount,peak:p.peakBuffered,skipped:p.skipped,received:p.playback.received,waiting:p.playback.waiting,prerollDropped:p.playback.prerollDropped,playout:p.playback.metrics(),wire:p.realtime?linkWire(this.wire.want,p.protocol?.peerWire,{opusReady:this.opusEncode}):'f32',peerWire:p.protocol?[...p.protocol.peerWire]:[],held:p.gate?.hold===true,fastLoss:p.lossGuard?.snapshot()??null,fastBitrate:p.fastBitrate?{...p.fastBitrate.snapshot(),effectiveBitrate:this.effectiveOpusBitrate()}:null,redRecovered:p.playback.registry.redRecovered??0,lateAfterGap:p.playback.registry.lateAfterGap??0,rxDiag:(r=>({orig:r.originalPackets??0,gaps:r.gaps??0,late:r.late??0,stale:r.sourceStale??0,staleMs:Math.round(r.sourceStaleMs??0),wrongRev:r.wrongRevision??0,reorderStale:r.reorderStale??0,active:r.active?.size??0,opus:p.playback.wireCounts?.opus??0,f32:p.playback.wireCounts?.f32??0}))(p.playback.registry),protocol:p.protocol?{blocked:p.protocol.blocked,late:p.playback.registry.late,wrongRevision:p.playback.registry.wrongRevision,gaps:p.playback.registry.gaps,reordered:p.playback.registry.reordered,reorderExpired:p.playback.registry.reorderExpired,reorderPressure:p.playback.registry.reorderPressure,reorderStale:p.playback.registry.reorderStale,reorderStaleMs:p.playback.registry.reorderStaleMs,...p.playback.registry.flow(),originalPackets:p.playback.registry.originalPackets,originalSourceMs:p.playback.registry.originalSourceMs,sourceStale:p.playback.registry.sourceStale,sourceStaleMs:p.playback.registry.sourceStaleMs,repairParityReceived:p.playback.registry.repairParityReceived,reconstructed:p.playback.registry.reconstructed,repairedDelivered:p.playback.registry.repairedDelivered}:null,probe:p.probe.metrics()}); }
+        if(opus>0||was||this.wire.fast&&arriving){{const now=this.now(),dt=p.lossAt?Math.min(1000,Math.max(0,now-p.lossAt)):0;p.lossAt=now;p.lossExpected=(p.lossExpected??0)+(p.gate?.hold?0:(p.playback.registry.active?.size??0)*dt/10*.9);p.lossGuard.update({packets:opus>0?opus:(p.playback.received??0),gaps:p.playback.registry.gaps??0,expected:p.lossExpected});}if(was!==p.lossGuard.hold){this.emit({type:'fast-loss',id:key,...p.lossGuard.snapshot()});this.refreshOffers();}}} this.emit({type:'stats',id:key,send:p.sendMetrics.snapshot(),repair:p.repairTx.snapshot(),buffered:p.channel.bufferedAmount,peak:p.peakBuffered,skipped:p.skipped,received:p.playback.received,waiting:p.playback.waiting,prerollDropped:p.playback.prerollDropped,playout:p.playback.metrics(),wire:p.realtime?linkWire(this.wire.want,p.protocol?.peerWire,{opusReady:this.opusEncode}):'f32',peerWire:p.protocol?[...p.protocol.peerWire]:[],held:p.gate?.hold===true,fastLoss:p.lossGuard?.snapshot()??null,redRecovered:p.playback.registry.redRecovered??0,lateAfterGap:p.playback.registry.lateAfterGap??0,rxDiag:(r=>({orig:r.originalPackets??0,gaps:r.gaps??0,late:r.late??0,stale:r.sourceStale??0,staleMs:Math.round(r.sourceStaleMs??0),wrongRev:r.wrongRevision??0,reorderStale:r.reorderStale??0,active:r.active?.size??0,opus:p.playback.wireCounts?.opus??0,f32:p.playback.wireCounts?.f32??0}))(p.playback.registry),protocol:p.protocol?{blocked:p.protocol.blocked,late:p.playback.registry.late,wrongRevision:p.playback.registry.wrongRevision,gaps:p.playback.registry.gaps,reordered:p.playback.registry.reordered,reorderExpired:p.playback.registry.reorderExpired,reorderPressure:p.playback.registry.reorderPressure,reorderStale:p.playback.registry.reorderStale,reorderStaleMs:p.playback.registry.reorderStaleMs,...p.playback.registry.flow(),originalPackets:p.playback.registry.originalPackets,originalSourceMs:p.playback.registry.originalSourceMs,sourceStale:p.playback.registry.sourceStale,sourceStaleMs:p.playback.registry.sourceStaleMs,repairParityReceived:p.playback.registry.repairParityReceived,reconstructed:p.playback.registry.reconstructed,repairedDelivered:p.playback.registry.repairedDelivered}:null,probe:p.probe.metrics()}); }
       if(this.captureClockEnabled)for(const source of this.sources.values())source.clock.probe(value=>source.port.postMessage?.(value));
       const clocks=[...this.sources.values()].map(source=>source.clock.metrics());
       this.emit({type:'capture-stats',at:this.now(),delayedPackets:this.delayedCapturePackets,delayedSourceMs:this.delayedCaptureMs,maxDelay:this.maxCaptureDelay,rawMaxDelay:this.rawMaxCaptureDelay,late:this.lateCaptureBlocks,expiredPackets:this.expiredCapturePackets,expiredMs:this.expiredCaptureMs,events:this.captureEvents.snapshot(),...(this.captureTrace?{expiredRanges:this.captureTrace.snapshot()}:{}),...(this.captureHandoff?{handoff:this.captureHandoff.snapshot()}:{}),clocks});
@@ -170,18 +143,15 @@ export class ChannelWorkerCore {
   encodeOpus(source,data){
    if(!source.opus||source.opus.rate!==data.rate||source.opus.channels!==data.channels){
     source.opus?.close();source.opusSequence??=0;
-    const encoder=source.opus=new OpusSourceEncoder({scope:this.codecs,rate:data.rate,channels:data.channels,bitrate:this.effectiveOpusBitrate(),frameMs:this.wire.frameMs,
+    const encoder=source.opus=new OpusSourceEncoder({scope:this.codecs,rate:data.rate,channels:data.channels,bitrate:this.wire.bitrate,frameMs:this.wire.frameMs,
      onFrame:({opus,frame,frames})=>{if(source.opus!==encoder||this.sources.get(source.id)!==source||source.muted)return;const revision=this.sourceStates.get(source.id)?.revision;if(!revision)return;
       // the previous frame rides along as redundancy for receivers that offered 'red' (and only if it is the direct predecessor)
       const prev=source.opusPrev&&source.opusPrev.frame+source.opusPrev.frames===frame?source.opusPrev.opus:null;source.opusPrev={opus,frame,frames};
       const sequence=source.opusSequence=(source.opusSequence+1)>>>0,packets={};
       for(const [id,peer]of this.channels){if(!peer.realtime||linkWire(this.wire.want,peer.protocol?.peerWire,{opusReady:this.opusEncode})!=='opus')continue;
-       const peerRed=peer.fastBitrate?peer.fastBitrate.current().red:this.wire.red;
-       const red=this.wire.red&&peerRed&&prev&&peer.protocol.peerWire.has('red')?'red':'plain';
+       const red=this.wire.red&&prev&&peer.protocol.peerWire.has('red')?'red':'plain';
        packets[red]??=encodePCM({source:source.id,sequence,rate:data.rate,channels:data.channels,frame,revision,format:'opus',opus,frames,...(red==='red'?{red:prev}:{})});
-       const budget=opusQueueBudget(packets[red].byteLength,frames/data.rate*1000)*this.opusSources();
-       peer.lastOpusBudget=budget;
-       this.command({type:'send',id,data:packets[red],budget});}},
+       this.command({type:'send',id,data:packets[red],budget:opusQueueBudget(packets[red].byteLength,frames/data.rate*1000)*this.opusSources()});}},
      onError:error=>{this.opusEncode=false;this.emit({type:'capture-error',error:'Opus: '+error.message});}});
    }
    source.opus.feed(data.samples,data.frame);
@@ -204,7 +174,6 @@ export class ChannelWorkerCore {
     this.channels.delete(id);peer.repairTx.clear();peer.protocol?.clear(); peer.probe.close(); peer.playback.close(); const c=peer.channel;
     c.onopen=null; c.onmessage=null; c.onclose=null; c.onerror=null;
     c.close();
-    this.syncOpusBitrate();
   }
   close() { for(const id of [...this.sources.keys()]) this.removeSource(id); for(const id of [...this.channels.keys()]) this.detach(id); }
 }

@@ -44,7 +44,6 @@ export class ChannelBridge {
   resetCaptureClocks(enabled=true){if(!this.failed)this.worker?.postMessage({type:'capture-clock-reset',enabled});}
   // HD wire format wish (pcm.js, pcm-opus.js): {want:'f32'|'s16'|'opus', bitrate, frameMs}.
   setWire(value){if(!this.failed)this.worker?.postMessage({type:'wire',...value});}
-  setPeerLink(id,info){if(!this.failed&&this.entries.has(id))this.worker.postMessage({type:'peer-link',id,...info});}
   setAudioActive(enabled) { if(!this.failed) this.worker?.postMessage({type:'audio-active',enabled}); }
   bindPlayback(id,source,request,nodePort) {
     if(this.failed || !this.entries.has(id)) return false;
@@ -82,10 +81,9 @@ export class ChannelBridge {
     else if(message.type==='player-removed') callbacks.playerRemoved?.(message);
     else if(message.type==='player-fault') callbacks.playerFault?.(message);
     else if(message.type==='player-issue') callbacks.playerIssue?.(message.kind);
-    else if(message.type==='fast-loss'){view.fastLoss={hold:message.hold,holds:message.holds,holdMs:message.holdMs,loss:message.loss};if(callbacks.fastLoss)callbacks.fastLoss(message);else globalThis.connectSessionLog?.event('fast-loss',{hold:message.hold,holds:message.holds,holdMs:message.holdMs,loss:message.loss??null});}
-    else if(message.type==='fast-bitrate'){view.fastBitrate={bitrate:message.bitrate,effectiveBitrate:message.effectiveBitrate,red:message.red,step:message.step,baseBitrate:message.baseBitrate,reason:message.reason};callbacks.fastBitrate?.(message);}
+    else if(message.type==='fast-loss'){view.fastLoss={hold:message.hold,holds:message.holds,holdMs:message.holdMs,loss:message.loss};globalThis.connectSessionLog?.event('fast-loss',{hold:message.hold,holds:message.holds,holdMs:message.holdMs,loss:message.loss??null});}
     else if(message.type==='stats') {
-      view.bufferedAmount=message.buffered;view.wire=message.wire??null;view.peerWire=message.peerWire??[];view.held=message.held===true;view.fastLoss=message.fastLoss??null;view.fastBitrate=message.fastBitrate??null;view.redRecovered=message.redRecovered??0;view.rxDiag=message.rxDiag??null;view.lateAfterGap=message.lateAfterGap??0; view.peakBuffered=message.peak; view.skipped=message.skipped; view.lastStats={received:message.received,waiting:message.waiting,prerollDropped:message.prerollDropped,blocked:message.protocol?.blocked??null,playout:message.playout?Object.fromEntries(Object.entries(message.playout).filter(([k])=>!/events|ranges/i.test(k)).slice(0,24)):null,at:Date.now()}; callbacks.stats?.(message);
+      view.bufferedAmount=message.buffered;view.wire=message.wire??null;view.peerWire=message.peerWire??[];view.held=message.held===true;view.fastLoss=message.fastLoss??null;view.redRecovered=message.redRecovered??0;view.rxDiag=message.rxDiag??null;view.lateAfterGap=message.lateAfterGap??0; view.peakBuffered=message.peak; view.skipped=message.skipped; view.lastStats={received:message.received,waiting:message.waiting,prerollDropped:message.prerollDropped,blocked:message.protocol?.blocked??null,playout:message.playout?Object.fromEntries(Object.entries(message.playout).filter(([k])=>!/events|ranges/i.test(k)).slice(0,24)):null,at:Date.now()}; callbacks.stats?.(message);
     } else if(message.type==='connection-event') callbacks.connection?.(message.event);
     else if(message.type==='packet-error') callbacks.packetError?.(message.error);
   }
