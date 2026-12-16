@@ -39,7 +39,7 @@ export class ScreenControl {
     // Withdrawn while the app decided (teacher left, stopped or the share changed): a screen shared only for this
     // request is unshared again, so nobody keeps seeing it.
     if(epoch!==this.epoch || this.pending.get(peer.id)!==request){if(result.ok)await this.native.revoke();if(shared)void this.unshareForControl?.();return;}
-    if(result.ok){this.owner={peer:peer.id,id:result.id};this.send(peer.id,{type:'control-granted',id:result.id});this.onState({kind:'owner',peer:peer.id,name:peer.name});void this.pulse();}
+    if(result.ok){this.owner={peer:peer.id,id:result.id,shared};this.send(peer.id,{type:'control-granted',id:result.id});this.onState({kind:'owner',peer:peer.id,name:peer.name});void this.pulse();}
     else{this.send(peer.id,{type:'control-denied',reason:result.reason});if(shared)void this.unshareForControl?.();}
    }catch{this.send(peer.id,{type:'control-denied',reason:'Steuerungsfreigabe konnte nicht gestartet werden.'});if(shared)void this.unshareForControl?.();}
    finally{if(this.pending.get(peer.id)===request)this.pending.delete(peer.id);}
@@ -94,7 +94,11 @@ export class ScreenControl {
   if(lease.paused||!this.share)this.send(owner.peer,{type:'control-pause',id:owner.id,reason:lease.paused??'kein ganzer Bildschirm geteilt'});
   else this.send(owner.peer,{type:'control-lease',id:lease.id,lease:lease.lease});
  }
- async revoke(){this.epoch++;const owner=this.owner;this.owner=null;this.pending.clear();await this.native?.revoke();if(owner){this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer});}}
+ // Every active end (stop button on either side, emergency hotkey, indicator, leaving the call) comes here or to
+ // nativeState. A screen the app shared only for this control is unshared with it; a share the student started
+ // before stays. Pauses (lost link, reload) never get here, so they keep the share (16.12.2026). The revoke goes out
+ // first: stopping a share can rebuild the connection, and a lost revoke would leave the teacher paused for good.
+ async revoke(){this.epoch++;const owner=this.owner;this.owner=null;this.pending.clear();try{await this.native?.revoke();}finally{if(owner){this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer});}if(owner?.shared)void this.unshareForControl?.();}}
  stopRemote(peer){this.memory?.delete(peer);if(this.resuming?.peer===peer)this.resuming=null;if(this.remote.delete(peer)){this.send(peer,{type:'control-revoke'});this.onState({kind:'ended',peer});}if(this.requested===peer){this.requested=null;this.send(peer,{type:'control-revoke'});this.onState({kind:'ended',peer});}}
  // The participant left the call: there is nobody left to steer or to be steered. A screen still being prepared for
  // that participant is not shared (or is unshared again once its share returns).
@@ -115,7 +119,7 @@ export class ScreenControl {
  }
  // Authoritative member list after joining again: whoever is no longer in the room has left.
  members(ids,left=peer=>this.disconnected(peer)){const present=new Set(ids);for(const peer of new Set([this.owner?.peer,this.requested,this.preparing?.peer,...this.remote.keys(),...this.pending.keys()]))if(peer&&!present.has(peer))left(peer);}
- nativeState(value){if(!value.active && this.owner){const owner=this.owner;this.owner=null;this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer,reason:value.reason});}}
+ nativeState(value){if(!value.active && this.owner){const owner=this.owner;this.owner=null;this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer,reason:value.reason});if(owner.shared)void this.unshareForControl?.();}}
 }
 const isRelease=event=>event?.kind==='key'?event.down===false:event?.kind==='pointer'&&event.action==='up';
 const releaseKey=event=>event?.kind==='key'?'key:'+event.code:event?.kind==='pointer'&&event.action!=='move'?'button:'+event.button:null;
