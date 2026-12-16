@@ -1,0 +1,78 @@
+name: mac-control-app
+# Teacher AND student use the real Connect app, each on its own macOS runner, against the live service.
+on:
+  workflow_dispatch:
+    inputs:
+      app_url: {description: 'Connect Mac zip (default: public stable)', default: ''}
+      daw: {default: 'reaper'}
+      noshare: {default: 'true'}
+permissions: {contents: read}
+jobs:
+  host:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: install Connect
+        run: |
+          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
+          echo "app: $U"; curl -sSfLo c.zip "$U" && ditto -x -k c.zip /Applications && rm c.zip
+          defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", HOST_APP: "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect"}
+        run: mkdir -p out && node host.mjs "qa-app-$ROOM_KEY-${{ github.run_id }}" out
+      - if: always()
+        run: screencapture -x out/host-screen.png || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: host, path: out/*.png, if-no-files-found: ignore}
+  guest:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: install Connect
+        run: |
+          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
+          curl -sSfLo c.zip "$U" && ditto -x -k c.zip /Applications && rm c.zip
+          defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
+          for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0" "com.cockos.reaper:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+          echo "helper probe: $("$H" --probe)"
+      - name: REAPER
+        if: inputs.daw == 'reaper'
+        run: |
+          U=$(curl -s https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_universal\.dmg' | head -1)
+          curl -sSfLo r.dmg "https://www.reaper.fm/$U" && yes | hdiutil attach -nobrowse r.dmg -mountpoint /Volumes/R >/dev/null; A=$(find /Volumes/R -maxdepth 3 -name "*.app" -prune | head -1); cp -R "$A" /Applications/REAPER.app && hdiutil detach -quiet /Volumes/R
+          mkdir -p "$HOME/Library/Application Support/REAPER"
+          printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
+          open -a /Applications/REAPER.app; sleep 15
+          for b in "No" "Still Evaluating"; do osascript -e "tell application \"System Events\" to tell process \"REAPER\" to repeat with w in windows
+          try
+          click button \"$b\" of w
+          end try
+          end repeat" || true; sleep 2; done
+          osascript -e 'tell application "REAPER" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
+          echo "reaper web: $(curl -s http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ')"
+      - run: swiftc -O -o target-mac target-mac.swift
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}
+        run: node guest-mac.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-app-$ROOM_KEY-${{ github.run_id }}"
+      - if: always()
+        run: screencapture -x shot.png || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: guest, path: shot.png, if-no-files-found: ignore}
