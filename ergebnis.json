@@ -1,7 +1,7 @@
 {
- "build": "fdca088d",
+ "build": "f45fac99",
  "base": "https://connect.8020musicschool.com:8443",
- "start": "2026-12-16T20:09:51.000Z",
+ "start": "2026-12-16T20:30:39.000Z",
  "sched": {
   "join": 0,
   "leave": 25,
@@ -80,12 +80,10 @@
     "responses": 0,
     "clicksSent": 22,
     "gaps": {
-     "eigen": 18,
-     "schleife": 14,
-     "pc0:5260113a": 10,
-     "pc1:bc0804f0": 7,
-     "pc2:fd288f61": 6,
-     "pc3:86c16228": 0
+     "eigen": 8,
+     "schleife": 9,
+     "pc0:ee85452d": 2,
+     "pc2:cdf31417": 0
     }
    },
    "ende": "ok",
@@ -100,7 +98,7 @@
    },
    "haken": {
     "gum": 3,
-    "spk": "empfangsspuren",
+    "spk": "app-ausgabe",
     "mic": "Default Audio Device",
     "cam": "Default Video Device",
     "camSettings": [
@@ -114,11 +112,10 @@
     "gaps": {
      "eigen": 1,
      "schleife": 1,
-     "pc0:{b63c1eb": 0,
-     "pc1:{dc176f4": 0,
-     "pc2:{45a7ac5": 0,
-     "pc3:{8241360": 0,
-     "pc4:{5239181": 0
+     "pc0:{fef4386": 1,
+     "pc1:{9363b6d": 1,
+     "pc2:{9bfe5d6": 0,
+     "pc3:{0ace6c0": 0
     }
    },
    "ende": "ok",
@@ -133,7 +130,7 @@
    },
    "haken": {
     "sr": 48000,
-    "gum": 3,
+    "gum": 2,
     "camSettings": [
      640,
      480,
@@ -141,17 +138,13 @@
     ],
     "clicksSent": 0,
     "mic": "Mock audio device 1",
-    "responses": 22,
+    "responses": 0,
     "gaps": {
-     "schleife": 230,
-     "eigen": 235,
-     "pc2:699eef98": 200,
-     "pc3:e821dcbc": 32,
-     "pc0:d86dfa98": 207,
-     "pc1:7fc46106": 200
+     "eigen": 2,
+     "schleife": 2
     },
     "cam": "Mock video device 1",
-    "spk": "app-ausgabe"
+    "spk": "empfangsspuren"
    },
    "ende": "ok",
    "fehler": []
@@ -177,11 +170,11 @@
     "responses": 22,
     "clicksSent": 0,
     "gaps": {
-     "eigen": 2,
-     "schleife": 1,
-     "pc0:1a64e312": 2,
-     "pc1:bd5e86ce": 2,
-     "pc2:ce01eb0a": 2
+     "eigen": 0,
+     "schleife": 2,
+     "pc0:7ae0d9d6": 0,
+     "pc1:406cab17": 0,
+     "pc2:8cf7d0b4": 0
     }
    },
    "ende": "ok",
@@ -196,10 +189,10 @@
     "innen10ct": 100,
     "fenster": 36,
     "luecken": 0,
-    "spruenge": 8,
-    "median": 0,
-    "sd": 0.86,
-    "maxAbs": 1.84
+    "spruenge": 34,
+    "median": 1.84,
+    "sd": 1.58,
+    "maxAbs": 5.52
    }
   },
   "tonhoehe_linux": {
@@ -214,23 +207,23 @@
     "maxAbs": 24.6
    },
    "gastZuHost": {
-    "n": 140,
+    "n": 147,
     "innen10ct": 99,
-    "fenster": 146,
-    "luecken": 6,
-    "spruenge": 23,
+    "fenster": 147,
+    "luecken": 0,
+    "spruenge": 77,
     "median": 0,
-    "sd": 3.66,
-    "maxAbs": 42.18
+    "sd": 3.63,
+    "maxAbs": 36.04
    },
    "bodenSenderHost": {
-    "n": 144,
+    "n": 147,
     "innen10ct": 98,
     "fenster": 147,
-    "luecken": 3,
-    "spruenge": 23,
+    "luecken": 0,
+    "spruenge": 80,
     "median": 0,
-    "sd": 4.25,
+    "sd": 4.36,
     "maxAbs": 24.6
    },
    "bodenSenderGast": {
@@ -245,123 +238,123 @@
    }
   },
   "rundlauf_linux": {
-   "klicksGesendet": 22,
+   "klicksGesendet": 24,
    "antworten": 22,
    "rohMs": [
-    664,
-    655,
-    649,
-    655,
-    654,
-    635,
-    643,
-    641,
-    649,
-    649,
-    643,
-    632,
-    626,
-    623,
-    617,
-    625,
-    655,
-    661,
-    669,
-    658,
-    648,
-    641
+    390,
+    404,
+    402,
+    399,
+    393,
+    388,
+    369,
+    355,
+    372,
+    372,
+    349,
+    340,
+    346,
+    358,
+    352,
+    384,
+    375,
+    381,
+    374,
+    365,
+    369,
+    366
    ],
    "gastReaktionMs": [
-    206,
-    201,
-    195,
-    206,
+    222,
+    230,
+    230,
+    227,
+    225,
+    222,
+    204,
     198,
-    192,
-    186,
-    180,
-    192,
-    189,
-    180,
-    174,
-    169,
-    165,
-    162,
-    181,
+    213,
     210,
+    190,
     187,
-    199,
-    193,
-    187,
-    181
+    184,
+    198,
+    196,
+    225,
+    219,
+    222,
+    216,
+    213,
+    211,
+    207
    ],
    "ms": [
-    476,
-    467,
-    461,
-    466,
-    465,
-    446,
-    454,
-    452,
-    460,
-    460,
-    455,
-    443,
-    437,
-    434,
-    428,
-    436,
-    466,
-    472,
-    481,
-    469,
-    459,
-    452
+    177,
+    191,
+    189,
+    186,
+    180,
+    175,
+    157,
+    142,
+    159,
+    159,
+    136,
+    127,
+    133,
+    145,
+    139,
+    171,
+    162,
+    168,
+    161,
+    153,
+    156,
+    153
    ]
   },
   "gastAllein_windows": {
    "pegel": -25.5,
    "tonhoehe": {
-    "n": 35,
+    "n": 36,
     "innen10ct": 97,
     "fenster": 36,
-    "luecken": 1,
+    "luecken": 0,
     "spruenge": 0,
-    "median": 0,
-    "sd": 4.63,
-    "maxAbs": 24.56
+    "median": -0.22,
+    "sd": 4.7,
+    "maxAbs": 24.78
    }
   },
   "tonhoehe_windows": {
    "hostZuGast": {
+    "n": 146,
+    "innen10ct": 97,
+    "fenster": 146,
+    "luecken": 0,
+    "spruenge": 31,
+    "median": 0,
+    "sd": 4.51,
+    "maxAbs": 24.6
+   },
+   "gastZuHost": {
     "n": 147,
     "innen10ct": 97,
     "fenster": 147,
     "luecken": 0,
-    "spruenge": 37,
-    "median": 0,
-    "sd": 5.14,
-    "maxAbs": 37.35
-   },
-   "gastZuHost": {
-    "n": 142,
-    "innen10ct": 97,
-    "fenster": 146,
-    "luecken": 4,
-    "spruenge": 1,
-    "median": 0,
-    "sd": 4.42,
-    "maxAbs": 24.6
+    "spruenge": 0,
+    "median": -0.22,
+    "sd": 5.49,
+    "maxAbs": 45.3
    },
    "bodenSenderHost": {
-    "n": 144,
+    "n": 147,
     "innen10ct": 98,
     "fenster": 147,
-    "luecken": 3,
-    "spruenge": 23,
+    "luecken": 0,
+    "spruenge": 80,
     "median": 0,
-    "sd": 4.25,
+    "sd": 4.36,
     "maxAbs": 24.6
    },
    "bodenSenderGast": {
@@ -371,219 +364,150 @@
     "luecken": 0,
     "spruenge": 0,
     "median": 0,
-    "sd": 4.17,
-    "maxAbs": 24.99
+    "sd": 4.16,
+    "maxAbs": 24.56
    }
   },
   "rundlauf_windows": {
-   "klicksGesendet": 22,
+   "klicksGesendet": 24,
    "antworten": 22,
    "rohMs": [
-    434,
-    428,
-    436,
-    428,
-    437,
-    425,
-    431,
-    442,
-    436,
-    436,
-    437,
-    428,
-    425,
-    431,
-    422,
-    416,
-    410,
-    416,
-    416,
-    422,
-    419,
-    402
+    406,
+    406,
+    394,
+    397,
+    394,
+    388,
+    391,
+    397,
+    397,
+    397,
+    394,
+    385,
+    388,
+    397,
+    386,
+    385,
+    383,
+    386,
+    432,
+    385,
+    429,
+    383
    ],
    "gastReaktionMs": [
-    185,
-    183,
-    197,
-    188,
-    182,
-    194,
-    182,
-    194,
-    182,
-    182,
+    181,
     179,
+    170,
     176,
+    173,
+    173,
     176,
-    179,
-    176,
-    165,
-    171,
-    165,
-    162,
-    162,
-    165,
-    153
+    173,
+    170,
+    173,
+    170,
+    164,
+    158,
+    164,
+    167,
+    161,
+    155,
+    158,
+    199,
+    158,
+    196,
+    152
    ],
    "ms": [
-    254,
-    248,
-    257,
-    248,
-    257,
-    246,
-    251,
-    263,
-    257,
-    256,
-    257,
-    249,
-    246,
-    251,
-    242,
-    237,
-    231,
-    237,
-    237,
-    242,
-    240,
-    222
+    236,
+    236,
+    224,
+    227,
+    224,
+    218,
+    221,
+    227,
+    227,
+    227,
+    224,
+    216,
+    218,
+    227,
+    216,
+    216,
+    213,
+    216,
+    262,
+    216,
+    259,
+    213
    ]
   },
   "gastAllein_mac": {
-   "pegel": -22.6,
+   "pegel": null,
    "tonhoehe": {
-    "n": 35,
-    "innen10ct": 100,
-    "fenster": 36,
-    "luecken": 1,
-    "spruenge": 1,
-    "median": 0,
-    "sd": 0.09,
-    "maxAbs": 0.52
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
    }
   },
   "tonhoehe_mac": {
    "hostZuGast": {
-    "n": 122,
-    "innen10ct": 78,
-    "fenster": 145,
-    "luecken": 23,
-    "spruenge": 32,
-    "median": 0,
-    "sd": 25.73,
-    "maxAbs": 88.8
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
    },
    "gastZuHost": {
-    "n": 142,
-    "innen10ct": 99,
-    "fenster": 146,
-    "luecken": 4,
-    "spruenge": 19,
-    "median": 0,
-    "sd": 48.55,
-    "maxAbs": 578.01
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
    },
    "bodenSenderHost": {
-    "n": 144,
+    "n": 147,
     "innen10ct": 98,
     "fenster": 147,
-    "luecken": 3,
-    "spruenge": 23,
+    "luecken": 0,
+    "spruenge": 80,
     "median": 0,
-    "sd": 4.25,
+    "sd": 4.36,
     "maxAbs": 24.6
    },
    "bodenSenderGast": {
-    "n": 122,
-    "innen10ct": 100,
-    "fenster": 146,
-    "luecken": 24,
-    "spruenge": 10,
-    "median": 0,
-    "sd": 0,
-    "maxAbs": 0
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
    }
   },
   "rundlauf_mac": {
-   "klicksGesendet": 22,
-   "antworten": 22,
-   "rohMs": [
-    671,
-    690,
-    1468,
-    1240,
-    1027,
-    922,
-    854,
-    946,
-    863,
-    774,
-    777,
-    740,
-    748,
-    751,
-    753,
-    720,
-    726,
-    643,
-    815,
-    792,
-    792,
-    762
-   ],
-   "gastReaktionMs": [
-    185,
-    188,
-    188,
-    153,
-    193,
-    188,
-    180,
-    167,
-    173,
-    163,
-    191,
-    154,
-    160,
-    165,
-    168,
-    179,
-    176,
-    162,
-    175,
-    168,
-    173,
-    176
-   ],
-   "ms": [
-    496,
-    515,
-    1293,
-    1065,
-    852,
-    747,
-    679,
-    771,
-    688,
-    599,
-    602,
-    565,
-    573,
-    576,
-    578,
-    545,
-    551,
-    468,
-    640,
-    617,
-    617,
-    587
-   ]
+   "klicksGesendet": 24,
+   "antworten": 0,
+   "rohMs": [],
+   "gastReaktionMs": [],
+   "ms": []
   },
   "takt_host": {
-   "prozent": -0.003,
+   "prozent": 0,
    "appKontexte": [
     0
    ],
@@ -591,22 +515,6 @@
    "sr": 44100
   },
   "takt_linux": {
-   "prozent": 0.005,
-   "appKontexte": [
-    0
-   ],
-   "sekunden": 510,
-   "sr": 44100
-  },
-  "takt_mac": {
-   "prozent": -0.594,
-   "appKontexte": [
-    -0.59
-   ],
-   "sekunden": 509,
-   "sr": 48000
-  },
-  "takt_windows": {
    "prozent": 0.002,
    "appKontexte": [
     0
@@ -614,63 +522,77 @@
    "sekunden": 510,
    "sr": 44100
   },
+  "takt_mac": {
+   "prozent": -0.605,
+   "appKontexte": [
+    -0.6
+   ],
+   "sekunden": 48,
+   "sr": 48000
+  },
+  "takt_windows": {
+   "prozent": 0.001,
+   "appKontexte": [
+    0
+   ],
+   "sekunden": 510,
+   "sr": 44100
+  },
   "echo_opus_linux": {
-   "zurueckBeimHost": -150,
-   "schleifeAmGastMikro": -150,
-   "gastgeberSendet": -23.2,
-   "daempfung": 0,
+   "zurueckBeimHost": -113.8,
+   "schleifeAmGastMikro": -23.3,
+   "gastgeberSendet": -23.1,
+   "daempfung": 90.5,
    "gastModus": [
     "opus"
    ]
   },
   "echo_opus_windows": {
-   "zurueckBeimHost": -122,
-   "schleifeAmGastMikro": -22.7,
-   "gastgeberSendet": -23.1,
-   "daempfung": 99.3,
+   "zurueckBeimHost": -120.5,
+   "schleifeAmGastMikro": -22.6,
+   "gastgeberSendet": -23.3,
+   "daempfung": 97.9,
    "gastModus": [
     "opus"
    ]
   },
   "echo_opus_mac": {
-   "zurueckBeimHost": -97.9,
-   "schleifeAmGastMikro": -22.7,
+   "zurueckBeimHost": null,
+   "schleifeAmGastMikro": null,
    "gastgeberSendet": -23.1,
-   "daempfung": 75.2,
-   "gastModus": [
-    "opus"
-   ]
+   "daempfung": null,
+   "gastModus": []
   },
   "echo_speech_linux": {
-   "zurueckBeimHost": -150,
-   "schleifeAmGastMikro": -150,
-   "gastgeberSendet": -23.1,
-   "daempfung": 0,
+   "zurueckBeimHost": -112.5,
+   "schleifeAmGastMikro": -22.4,
+   "gastgeberSendet": -23.2,
+   "daempfung": 90.1,
    "gastModus": [
     "speech"
    ]
   },
   "echo_speech_windows": {
-   "zurueckBeimHost": -128.9,
-   "schleifeAmGastMikro": -22.4,
-   "gastgeberSendet": -23,
-   "daempfung": 106.5,
+   "zurueckBeimHost": -131,
+   "schleifeAmGastMikro": -22.3,
+   "gastgeberSendet": -22.9,
+   "daempfung": 108.7,
    "gastModus": [
     "speech"
    ]
   },
   "echo_speech_mac": {
-   "zurueckBeimHost": -97.3,
-   "schleifeAmGastMikro": -22.3,
+   "zurueckBeimHost": null,
+   "schleifeAmGastMikro": -150,
    "gastgeberSendet": -23.2,
-   "daempfung": 75,
+   "daempfung": null,
    "gastModus": [
-    "speech"
+    "lossless"
    ]
   },
   "video_Gastgeber→linux": {
    "res": "1280x720",
-   "fps": 9.3
+   "fps": 16.5
   },
   "video_linux→Gastgeber": {
    "res": "640x480",
@@ -678,20 +600,14 @@
   },
   "video_Gastgeber→windows": {
    "res": "1280x720",
-   "fps": 23.4
+   "fps": 25
   },
   "video_windows→Gastgeber": {
    "res": "1280x720",
    "fps": 25
   },
-  "video_Gastgeber→mac": {
-   "res": "1280x720",
-   "fps": 23.5
-  },
-  "video_mac→Gastgeber": {
-   "res": "962x722",
-   "fps": 26.7
-  }
+  "video_Gastgeber→mac": null,
+  "video_mac→Gastgeber": null
  },
  "checks": [
   {
@@ -706,7 +622,7 @@
    "gruppe": "Warteraum",
    "was": "linux: Wartezeit bis Einlass",
    "soll": "≥ 60 s",
-   "ist": "87.3 s",
+   "ist": "88.3 s",
    "ok": true,
    "info": false
   },
@@ -730,7 +646,7 @@
    "gruppe": "Warteraum",
    "was": "windows: Wartezeit bis Einlass",
    "soll": "≥ 60 s",
-   "ist": "88.2 s",
+   "ist": "89.2 s",
    "ok": true,
    "info": false
   },
@@ -754,16 +670,16 @@
    "gruppe": "Warteraum",
    "was": "mac: Wartezeit bis Einlass",
    "soll": "≥ 60 s",
-   "ist": "82.8 s",
-   "ok": true,
+   "ist": "0 s",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Warteraum",
    "was": "mac: eingelassen und drin geblieben",
    "soll": "eingelassen, 0 Aussetzer",
-   "ist": "eingelassen, 0 von 103 Proben draußen, Ende im Raum",
-   "ok": true,
+   "ist": "NICHT eingelassen, 11 von 11 Proben draußen, Ende im Raum",
+   "ok": false,
    "info": false
   },
   {
@@ -786,7 +702,7 @@
    "gruppe": "Tonhöhe",
    "was": "linux→Gastgeber, Gastgeber still (37 s)",
    "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
-   "ist": "-22.4 dBFS, 0 ct, 100 % in ±10 ct, SD 0.86 ct",
+   "ist": "-22.4 dBFS, 1.84 ct, 100 % in ±10 ct, SD 1.58 ct",
    "ok": true,
    "info": false
   },
@@ -794,7 +710,7 @@
    "gruppe": "Tonhöhe",
    "was": "Gastgeber→linux 440 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 98 % in ±10 ct, SD 4.18 ct (Sender selbst 4.25 ct), max 24.6 ct, 146 von 146 Fenstern gültig (0 mit Messlücke), 0 Sprünge/Knackser",
+   "ist": "0 ct, 98 % in ±10 ct, SD 4.18 ct (Sender selbst 4.36 ct), max 24.6 ct, 146 von 146 Fenstern gültig (0 mit Messlücke), 0 Sprünge/Knackser",
    "ok": true,
    "info": false
   },
@@ -802,7 +718,7 @@
    "gruppe": "Tonhöhe",
    "was": "linux→Gastgeber 550 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 99 % in ±10 ct, SD 3.66 ct (Sender selbst 0 ct), max 42.18 ct, 140 von 146 Fenstern gültig (6 mit Messlücke), 23 Sprünge/Knackser",
+   "ist": "0 ct, 99 % in ±10 ct, SD 3.63 ct (Sender selbst 0 ct), max 36.04 ct, 147 von 147 Fenstern gültig (0 mit Messlücke), 77 Sprünge/Knackser",
    "ok": true,
    "info": false
   },
@@ -810,7 +726,7 @@
    "gruppe": "Latenz",
    "was": "Rundlauf Gastgeber→linux→Gastgeber (Klick)",
    "soll": "≥ 10 Antworten (Wert informativ)",
-   "ist": "Median 460 ms (IQR 446–466), 22 von 22, Gast-Reaktion 189 ms abgezogen",
+   "ist": "Median 159 ms (IQR 145–175), 22 von 24, Gast-Reaktion 213 ms abgezogen",
    "ok": true,
    "info": false
   },
@@ -834,7 +750,7 @@
    "gruppe": "Tonhöhe",
    "was": "windows→Gastgeber, Gastgeber still (37 s)",
    "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
-   "ist": "-25.5 dBFS, 0 ct, 97 % in ±10 ct, SD 4.63 ct",
+   "ist": "-25.5 dBFS, -0.22 ct, 97 % in ±10 ct, SD 4.7 ct",
    "ok": true,
    "info": false
   },
@@ -842,7 +758,7 @@
    "gruppe": "Tonhöhe",
    "was": "Gastgeber→windows 440 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 97 % in ±10 ct, SD 5.14 ct (Sender selbst 4.25 ct), max 37.35 ct, 147 von 147 Fenstern gültig (0 mit Messlücke), 37 Sprünge/Knackser",
+   "ist": "0 ct, 97 % in ±10 ct, SD 4.51 ct (Sender selbst 4.36 ct), max 24.6 ct, 146 von 146 Fenstern gültig (0 mit Messlücke), 31 Sprünge/Knackser",
    "ok": true,
    "info": false
   },
@@ -850,7 +766,7 @@
    "gruppe": "Tonhöhe",
    "was": "windows→Gastgeber 660 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 97 % in ±10 ct, SD 4.42 ct (Sender selbst 4.17 ct), max 24.6 ct, 142 von 146 Fenstern gültig (4 mit Messlücke), 1 Sprünge/Knackser",
+   "ist": "-0.22 ct, 97 % in ±10 ct, SD 5.49 ct (Sender selbst 4.16 ct), max 45.3 ct, 147 von 147 Fenstern gültig (0 mit Messlücke), 0 Sprünge/Knackser",
    "ok": true,
    "info": false
   },
@@ -858,7 +774,7 @@
    "gruppe": "Latenz",
    "was": "Rundlauf Gastgeber→windows→Gastgeber (Klick)",
    "soll": "≥ 10 Antworten (Wert informativ)",
-   "ist": "Median 248 ms (IQR 240–256), 22 von 22, Gast-Reaktion 179 ms abgezogen",
+   "ist": "Median 224 ms (IQR 216–227), 22 von 24, Gast-Reaktion 170 ms abgezogen",
    "ok": true,
    "info": false
   },
@@ -866,31 +782,31 @@
    "gruppe": "Ton",
    "was": "mac hört Gastgeber (Pegel)",
    "soll": "> −40 dBFS",
-   "ist": "-25.3 dBFS",
-   "ok": true,
+   "ist": "kein Kanal",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Ton",
    "was": "Gastgeber hört mac (Pegel)",
    "soll": "> −40 dBFS",
-   "ist": "-22.6 dBFS",
-   "ok": true,
+   "ist": "kein Kanal",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Tonhöhe",
    "was": "mac→Gastgeber, Gastgeber still (37 s)",
    "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
-   "ist": "-22.6 dBFS, 0 ct, 100 % in ±10 ct, SD 0.09 ct",
-   "ok": true,
+   "ist": "keine Fenster",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Tonhöhe",
    "was": "Gastgeber→mac 440 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 78 % in ±10 ct, SD 25.73 ct (Sender selbst 4.25 ct), max 88.8 ct, 122 von 145 Fenstern gültig (23 mit Messlücke), 32 Sprünge/Knackser",
+   "ist": "keine Fenster",
    "ok": false,
    "info": false
   },
@@ -898,23 +814,23 @@
    "gruppe": "Tonhöhe",
    "was": "mac→Gastgeber 770 Hz über 150 s, beide spielen",
    "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
-   "ist": "0 ct, 99 % in ±10 ct, SD 48.55 ct (Sender selbst 0 ct), max 578.01 ct, 142 von 146 Fenstern gültig (4 mit Messlücke), 19 Sprünge/Knackser",
-   "ok": true,
+   "ist": "keine Fenster",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Latenz",
    "was": "Rundlauf Gastgeber→mac→Gastgeber (Klick)",
    "soll": "≥ 10 Antworten (Wert informativ)",
-   "ist": "Median 602 ms (IQR 565–688), 22 von 22, Gast-Reaktion 175 ms abgezogen",
-   "ok": true,
+   "ist": "0 von 24 Klicks beantwortet",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Audiotakt",
    "was": "host: AudioContext gegen performance.now (510 s, 44100 Hz)",
    "soll": "±0,3 %",
-   "ist": "-0.003 % (App-Kontexte 0 %)",
+   "ist": "0.000 % (App-Kontexte 0 %)",
    "ok": true,
    "info": false
   },
@@ -922,15 +838,15 @@
    "gruppe": "Audiotakt",
    "was": "linux: AudioContext gegen performance.now (510 s, 44100 Hz)",
    "soll": "±0,3 %",
-   "ist": "0.005 % (App-Kontexte 0 %)",
+   "ist": "0.002 % (App-Kontexte 0 %)",
    "ok": true,
    "info": false
   },
   {
    "gruppe": "Audiotakt",
-   "was": "mac: AudioContext gegen performance.now (509 s, 48000 Hz)",
+   "was": "mac: AudioContext gegen performance.now (48 s, 48000 Hz)",
    "soll": "±0,3 %",
-   "ist": "-0.594 % (App-Kontexte -0.59 %)",
+   "ist": "-0.605 % (App-Kontexte -0.6 %)",
    "ok": false,
    "info": false
   },
@@ -938,7 +854,7 @@
    "gruppe": "Audiotakt",
    "was": "windows: AudioContext gegen performance.now (510 s, 44100 Hz)",
    "soll": "±0,3 %",
-   "ist": "0.002 % (App-Kontexte 0 %)",
+   "ist": "0.001 % (App-Kontexte 0 %)",
    "ok": true,
    "info": false
   },
@@ -946,15 +862,15 @@
    "gruppe": "Echo",
    "was": "linux Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-150 dBFS (am Gast-Mikro -150 dBFS, Dämpfung 0 dB, Gastgeber sendet -23.2 dBFS, Gastmodus opus) – Schleife zu leise, ungültig",
-   "ok": false,
+   "ist": "-113.8 dBFS (am Gast-Mikro -23.3 dBFS, Dämpfung 90.5 dB, Gastgeber sendet -23.1 dBFS, Gastmodus opus)",
+   "ok": true,
    "info": false
   },
   {
    "gruppe": "Echo",
    "was": "windows Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-122 dBFS (am Gast-Mikro -22.7 dBFS, Dämpfung 99.3 dB, Gastgeber sendet -23.1 dBFS, Gastmodus opus)",
+   "ist": "-120.5 dBFS (am Gast-Mikro -22.6 dBFS, Dämpfung 97.9 dB, Gastgeber sendet -23.3 dBFS, Gastmodus opus)",
    "ok": true,
    "info": false
   },
@@ -962,23 +878,23 @@
    "gruppe": "Echo",
    "was": "mac Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-97.9 dBFS (am Gast-Mikro -22.7 dBFS, Dämpfung 75.2 dB, Gastgeber sendet -23.1 dBFS, Gastmodus opus)",
-   "ok": true,
+   "ist": "kein Kanal",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Echo",
    "was": "linux Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-150 dBFS (am Gast-Mikro -150 dBFS, Dämpfung 0 dB, Gastgeber sendet -23.1 dBFS, Gastmodus speech, Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war) – Schleife zu leise, ungültig",
-   "ok": false,
+   "ist": "-112.5 dBFS (am Gast-Mikro -22.4 dBFS, Dämpfung 90.1 dB, Gastgeber sendet -23.2 dBFS, Gastmodus speech)",
+   "ok": true,
    "info": false
   },
   {
    "gruppe": "Echo",
    "was": "windows Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-128.9 dBFS (am Gast-Mikro -22.4 dBFS, Dämpfung 106.5 dB, Gastgeber sendet -23 dBFS, Gastmodus speech)",
+   "ist": "-131 dBFS (am Gast-Mikro -22.3 dBFS, Dämpfung 108.7 dB, Gastgeber sendet -22.9 dBFS, Gastmodus speech)",
    "ok": true,
    "info": false
   },
@@ -986,16 +902,16 @@
    "gruppe": "Echo",
    "was": "mac Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
    "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
-   "ist": "-97.3 dBFS (am Gast-Mikro -22.3 dBFS, Dämpfung 75 dB, Gastgeber sendet -23.2 dBFS, Gastmodus speech)",
-   "ok": true,
+   "ist": "kein Kanal",
+   "ok": false,
    "info": false
   },
   {
    "gruppe": "Video",
    "was": "Gastgeber→linux Bild",
    "soll": "≥ 320 px breit, ≥ 10 fps",
-   "ist": "1280x720, 9.3 fps",
-   "ok": false,
+   "ist": "1280x720, 16.5 fps",
+   "ok": true,
    "info": false
   },
   {
@@ -1010,7 +926,7 @@
    "gruppe": "Video",
    "was": "Gastgeber→windows Bild",
    "soll": "≥ 320 px breit, ≥ 10 fps",
-   "ist": "1280x720, 23.4 fps",
+   "ist": "1280x720, 25 fps",
    "ok": true,
    "info": false
   },
@@ -1026,16 +942,16 @@
    "gruppe": "Video",
    "was": "Gastgeber→mac Bild",
    "soll": "≥ 320 px breit, ≥ 10 fps",
-   "ist": "1280x720, 23.5 fps",
-   "ok": true,
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
    "info": false
   },
   {
    "gruppe": "Video",
    "was": "mac→Gastgeber Bild",
    "soll": "≥ 320 px breit, ≥ 10 fps",
-   "ist": "962x722, 26.7 fps",
-   "ok": true,
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
    "info": false
   }
  ],

@@ -13,7 +13,8 @@ on:
     inputs:
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
-      lehrer: {default: "chrome"}  # chrome = Chrome auf Linux | app = echte Mac-App (Cloud-Mac) mit Bildschirmfreigabe
+      lehrer: {default: "chrome"}
+      macos_lehrer: {default: "macos-15"}  # Runner der Mac-App (arm64); unabhängig vom Safari-Gast (macos), damit beide bei knappen ARM-Macs getrennt ausweichen können  # chrome = Chrome auf Linux | app = echte Mac-App (Cloud-Mac) mit Bildschirmfreigabe
       app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
       freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
       android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
@@ -39,7 +40,7 @@ jobs:
           echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
-    runs-on: ${{ inputs.lehrer == 'app' && inputs.macos || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
