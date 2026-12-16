@@ -49,8 +49,29 @@ let base=0;if(DAW){setInterval(()=>{const r=osa(`tell application "System Events
    end try
   end repeat
  end repeat
+ try
+  tell process "REAPER"
+   repeat with w in windows
+    if name of w is "" then
+     try
+      click button "No" of w
+      set out to out & "REAPER-audio-question:No "
+     end try
+    else if name of w is "Error opening devices" then
+     set out to out & "REAPER-error-dialog " & ((name of buttons of w) as text) & " "
+     repeat with b in {"OK", "Close", "Ignore", "Cancel"}
+      try
+       click button (b as text) of w
+       set out to out & "clicked " & b & " "
+       exit repeat
+      end try
+     end repeat
+    end if
+   end repeat
+  end tell
+ end try
  return out
-end tell`);if(r&&!r.startsWith('OSAERR'))say('allowed prompt of',r);},6000).unref();base=+nTracks()||0;say('reaper before',base);let last=nTracks();setInterval(()=>{const n=nTracks();if(n!==last){say('REAPER tracks',last,'->',n);last=n;}},1000).unref();}
+end tell`);if(r&&!r.startsWith('OSAERR'))say('dialogs handled',r);},6000).unref();base=+nTracks()||0;say('reaper before',base);let last=nTracks();setInterval(()=>{const n=nTracks();if(n!==last){say('REAPER tracks',last,'->',n);last=n;}},1000).unref();}
 const start=()=>{if(DAW){try{execFileSync('open',['-a','/Applications/REAPER.app'],{timeout:10000});}catch(e){say('open REAPER',e.message);}setTimeout(()=>say('front',osa('tell application "System Events" to get name of first process whose frontmost is true'),'| REAPER windows',osa('tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window')),1500);return;}log=path.join(process.env.RUNNER_TEMP??'.',`input${++logN}.log`);target=spawn(path.join(here,'target-mac'),[log],{stdio:'ignore'});};
 const stopTarget=()=>{if(target)stopTarget();target=null;};
 const dump=()=>{if(fs.existsSync(log)){const t=fs.readFileSync(log,'utf8'),c=k=>t.split('\n').filter(l=>l.startsWith(k)).length;if(!passed)passed={down:c('down '),up:c('up '),keys:t.split('\n').filter(l=>l.startsWith('keydown')).map(l=>(l.match(/chars=(\S*)/)||[])[1]).join('')};say('COUNT down',c('down '),'up',c('up '),'first',t.split('\n')[0]);say('INPUTLOG\n'+t);}else say('no input log');};

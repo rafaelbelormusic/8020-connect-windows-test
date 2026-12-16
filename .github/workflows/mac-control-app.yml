@@ -108,13 +108,13 @@ jobs:
           click button "Allow" of w
           end try
           end repeat' || true; sleep 2; done
-          # an untitled REAPER dialog (seen at 382,129, 260x265) is modal and swallows Cmd+T: show what it is, then take its default button
+          # an untitled modal REAPER dialog asks to select an audio device: answer No (Yes opens Preferences and later 'Error opening devices'), else Cmd+T is swallowed
           for i in 1 2 3 4 5; do
             N=$(osascript -e 'tell application "System Events" to tell process "REAPER" to count (windows whose name is "")' 2>/dev/null || echo 0); [ "$N" = "0" ] && break
             echo "reaper untitled window $i: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, title, value, description} of every UI element of (first window whose name is "")' 2>&1 | tr '\n' ' ' | cut -c1-900)"
             osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name is "") to repeat with b in (buttons)
           set n to name of b
-          if n is in {"OK", "Allow", "Yes", "Continue", "Ignore", "Don’t Allow", "Don'"'"'t Allow"} then
+          if n is in {"No", "OK", "Allow", "Continue", "Ignore"} then
           click b
           return n
           end if
