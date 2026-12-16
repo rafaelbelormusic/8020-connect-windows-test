@@ -2,6 +2,8 @@ name: unterricht
 # Unterrichts-Gesamttest: Gastgeber (Chrome, Linux) + Gäste Linux (Firefox), Windows (Chrome), macOS (Safari) in einem Raum mit Warteraum.
 # Prüft Warteraum (Verlassen, ≥ 60 s Warten, Einlass, Bleiben), Ton beidseitig, Tonhöhe, Rundlauf, Audiotakt, Echo (opus/speech), Video beidseitig.
 # Start: gh workflow run unterricht.yml -R rafaelbelormusic/8020-connect-windows-test --ref unterricht-gesamt -f base=<URL>
+# Lehrer als echte Mac-App mit Bildschirmfreigabe (16.12.2026): -f lehrer=app (Freigabe „Ganzer Bildschirm“ ab der Tonphase, App-Protokoll
+#   als Artefakt; Hardware-H.264 der Freigabe). Android-Gast im Emulator: android in only aufnehmen (-f only=linux,windows,mac,android -f lead=480).
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 on:
   push:
@@ -10,7 +12,13 @@ on:
   workflow_dispatch:
     inputs:
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
-      only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste)
+      only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
+      lehrer: {default: "chrome"}
+      macos_lehrer: {default: "macos-15"}  # Runner der Mac-App (arm64); unabhängig vom Safari-Gast (macos), damit beide bei knappen ARM-Macs getrennt ausweichen können  # chrome = Chrome auf Linux | app = echte Mac-App (Cloud-Mac) mit Bildschirmfreigabe
+      app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
+      freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
+      android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
+      h264_screen: {default: ""}  # leer = Standard des Dienstes | on | off (Schalter 8020-h264-screen in der App)
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
@@ -21,7 +29,7 @@ jobs:
   plan:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}"}
+    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
     steps:
       - id: p
         env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}"}
@@ -29,17 +37,44 @@ jobs:
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
           echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+          echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}"}
+      - shell: bash
+        run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && { [ "${{ inputs.lehrer }}" = app ] || google-chrome --version; }
+      - name: Mac-App als Lehrer installieren (auf den Testdienst zeigen)
+        if: inputs.lehrer == 'app'
+        env: {BASE: "${{ inputs.base }}"}
+        run: |
+          set -e
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"
+          ditto -x -k c.zip /Applications && rm c.zip
+          A="/Applications/8020 Connect.app"; echo "APP $(defaults read "$A/Contents/Info" CFBundleShortVersionString)"
+          # the packaged app reads its service from Resources/service-endpoint.json; point it at BASE (origin only), then sign ad hoc
+          E="$A/Contents/Resources/service-endpoint.json"; O=$(node -e 'console.log(new URL(process.env.BASE).origin)'); cat "$E"; echo
+          node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin=process.argv[2];if(j.invitationOrigin!==undefined)j.invitationOrigin=process.argv[2];fs.writeFileSync(f,JSON.stringify(j));' "$E" "$O"; cat "$E"; echo
+          codesign --force --deep -s - "$A" && codesign -dv "$A" 2>&1 | grep -E "Signature|Identifier" || true
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - shell: bash
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
+      - name: App-Protokoll sichern
+        if: always() && inputs.lehrer == 'app'
+        run: |
+          mkdir -p out/app-log; cp -R "$HOME/Library/Application Support/8020-connect/Pruefberichte/." out/app-log/ 2>/dev/null || true; find out/app-log -name '*-Verlauf.jsonl' | head
+          screencapture -x out/app-screen.png || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
@@ -85,8 +120,39 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+  android:
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm init -y >/dev/null && (npm i playwright@1.65.1 >/dev/null || (sleep 15 && npm i playwright@1.65.1 >/dev/null))
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        with:
+          api-level: ${{ inputs.android_api }}
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          script: |
+            adb shell pm list packages | grep -i chrome || true; adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
+            adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 -E "avc|h264" || true
+            for i in $(seq 1 36); do adb shell ping -c1 -W2 connect.8020musicschool.com >/dev/null 2>&1 && { echo "Netz im Emulator nach $((i*5)) s"; break; }; sleep 5; done
+            test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   report:
-    needs: [host, guest]
+    needs: [host, guest, android]
     if: always() && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:

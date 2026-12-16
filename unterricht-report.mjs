@@ -4,7 +4,7 @@ import fs from 'node:fs';import path from 'node:path';
 const dir=process.argv[2]||'all',STRICT=process.argv[3]==='1';
 const files=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(/^ut-\w+\.json$/.test(f.name))files.push(p);}};walk(dir);
 const R={};for(const f of files){const j=JSON.parse(fs.readFileSync(f,'utf8'));R[j.role]=j;}
-const H=R.host,GUESTS=['linux','windows','mac'].filter(g=>R[g]);
+const H=R.host,GUESTS=['linux','windows','mac','android'].filter(g=>R[g]);
 if(!H){console.log('## Unterrichts-Gesamttest\n\nKein Ergebnis vom Gastgeber.');process.exit(1);}
 const S=H.sched,START=H.start,FREQ=H.freq,T=s=>START+s*1000;
 const med=a=>{const s=a.filter(x=>x!=null&&Number.isFinite(x)).sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
@@ -15,6 +15,9 @@ const rows=(ch,a,b)=>(ch?.rows||[]).filter(r=>r[0]>=T(a)&&r[0]<T(b));
 const who=ch=>{const f=med(rows(ch,S.ton[0],S.still?S.still[0]:S.ton[1]).filter(r=>r[2]).map(r=>r[2]));if(!f)return null;let best=null;for(const [k,v] of Object.entries(FREQ))if(Math.abs(f-v)<25&&(!best||Math.abs(f-v)<Math.abs(f-FREQ[best])))best=k;return best;};
 const chanOf=(J,peer)=>{const r=chanOf0(J,peer);if(r||J!==H)return r;const known=new Set(GUESTS.map(g=>chanOf0(H,g)?.key).filter(Boolean)),rest=Object.entries(H.chs||{}).filter(([k,c])=>c.info?.remote&&!known.has(k)&&rows(c,S.ton[0],S.ton[1]).length),miss=GUESTS.filter(g=>!chanOf0(H,g));return rest.length===1&&miss.length===1&&miss[0]===peer?{key:rest[0][0],ch:rest[0][1],geraten:true}:null;};
 const chanOf0=(J,peer)=>{let best=null;for(const [k,c] of Object.entries(J.chs||{}))if(c.info?.remote&&who(c)===peer){const n=rows(c,S.ton[0],S.ton[1]).length;if(!best||n>best[2])best=[k,c,n];}return best?{key:best[0],ch:best[1]}:null;};
+// Mac app as host on a 3-core cloud Mac (VM): about a quarter of its 1-s analysis windows have gaps (16.12.2026, runs 1-3, with and
+// without a screen share), so 100 valid windows of about 146 are asked there instead of 120
+const MINWIN=H.browser==='mac-app'?100:120;
 const checks=[],add=(gruppe,was,soll,ist,ok,info=false)=>checks.push({gruppe,was,soll,ist,ok:ok===null?null:!!ok,info});
 const out={build:H.build,base:H.base,start:new Date(START).toISOString(),sched:S,teilnehmer:{},ergebnisse:{}};
 for(const [k,J] of Object.entries(R))out.teilnehmer[k]={browser:J.browser,ua:J.ua,quelle:J.quelle,haken:J.hook,ende:J.ende,fehler:J.fehler?.slice(0,5)};
@@ -35,7 +38,7 @@ for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
   add('Tonhöhe',`${g}→Gastgeber, Gastgeber still (${S.still[1]-S.still[0]-3} s)`,'> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct',p3.n?`${r1(lv3)} dBFS, ${p3.median} ct, ${p3.innen10ct} % in ±10 ct, SD ${p3.sd} ct`:(lv3!=null?r1(lv3)+' dBFS, ':'')+'keine Fenster',lv3!=null&&lv3>-40&&p3.n>=20&&Math.abs(p3.median)<=10&&p3.innen10ct>=90);}
  out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2,bodenSenderHost:b1,bodenSenderGast:b2};
  for(const [lbl,p,nom,b] of [[`Gastgeber→${g}`,p1,FREQ.host,b1],[`${g}→Gastgeber`,p2,FREQ[g],b2]])
-  add('Tonhöhe',`${lbl} ${nom} Hz über ${(S.still?S.still[0]:S.ton[1])-S.ton[0]} s, beide spielen`,'|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster',p.n?`${p.median} ct, ${p.innen10ct} % in ±10 ct, SD ${p.sd} ct (Sender selbst ${b.sd??'—'} ct), max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=120&&Math.abs(p.median)<=10&&p.innen10ct>=90);
+  add('Tonhöhe',`${lbl} ${nom} Hz über ${(S.still?S.still[0]:S.ton[1])-S.ton[0]} s, beide spielen`,'|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ '+MINWIN+' Fenster',p.n?`${p.median} ct, ${p.innen10ct} % in ±10 ct, SD ${p.sd} ct (Sender selbst ${b.sd??'—'} ct), max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=MINWIN&&Math.abs(p.median)<=10&&p.innen10ct>=90);
  // round trip: host click (own channel) -> guest answers on hearing it -> answer on the guest's channel at the host
  const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
  // the guest's own reaction (host click heard -> answer in its own outgoing mix, same clock) is taken off
@@ -59,11 +62,39 @@ const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  for(const [lbl,J,c] of [[`Gastgeber→${g}`,G,hc],[`${g}→Gastgeber`,H,gc]]){const v=c?vid(J,c.ch.info.pc,S.ton[0],S.ton[1]):null;out.ergebnisse['video_'+lbl]=v;
   add('Video',`${lbl} Bild`,'≥ 320 px breit, ≥ 10 fps',v?`${v.res}, ${v.fps} fps`:'kein Bild/keine Zuordnung',v&&+v.res.split('x')[0]>=320&&v.fps>=10);}}
+// ---------- 5 screen share of the host (FREIGABE=1, Mac app since 16.12.2026): what each guest decodes, what the app encoded
+if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.freigabe={laeuft:F.laeuft,versuche:F.versuche,amEnde:F.amEnde};
+ add('Freigabe','Gastgeber teilt den ganzen Bildschirm','läuft ab der Tonphase bis zum Ende',`${F.laeuft?'läuft':'läuft nicht'} (ab ${F.ab}s; am Ende ${F.amEnde?'noch an':'aus'}; ${(F.versuche||[]).join(' / ').slice(0,80)})`,F.laeuft&&F.amEnde);
+ // the screen: every mid the host sends video on after the share began that it did not before (mids are per connection:
+ // 16.12.2026 '3' to one guest, '1' to another), at the size of the host's screen sender; at a guest a received track with
+ // one of those mids, at least half that width and the same aspect ratio (a guest camera on a guest-to-guest link can share a mid)
+ const before=new Set((F.midsVorher||[]).map(String)),hostRows=(H.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).flatMap(([,v])=>v.flatMap(x=>x.vo)).filter(r=>r[7]!=null&&!before.has(String(r[7])));
+ const SM=new Set(hostRows.map(r=>String(r[7]))),sw=Math.max(0,...hostRows.map(r=>r[0])),sr=hostRows.find(r=>r[0]===sw);const aspect=sr?sr[0]/sr[1]:null;
+ out.ergebnisse.freigabe.sender={mids:[...SM],groesse:sr?sr[0]+'x'+sr[1]:null,codecs:[...new Set(hostRows.map(r=>r[4]))],encoder:[...new Set(hostRows.map(r=>r[5]))]};
+ const isScreen=r=>SM.has(String(r[7]))&&aspect&&r[0]>=sw/2&&Math.abs(r[0]/r[1]-aspect)<.03*aspect;
+ const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(isScreen).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const hits=s.map(x=>big(x[1])).filter(Boolean),f=hits[0]??null,l=hits.at(-1)??null;if(!f||!l)return null;
+  return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
+ for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
+  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',!!v&&v.decoded>0);
+  if(v)add('Freigabe',`${g}: Codec der Freigabe`,'H.264 (Mac-App, Hardware), sonst ausgehandelter Codec',v.codec,null,true);}
+ // the app's own log (artifact app-log/*-Verlauf.jsonl): 1-s rows tx[] what=screen and video-codec events
+ const logs=[];const walk2=d=>{try{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk2(p);else if(/-Verlauf\.jsonl$/.test(f.name))logs.push(p);}}catch{}};walk2(dir);
+ const tx=[],codecEv=[];for(const f of logs)for(const line of fs.readFileSync(f,'utf8').split('\n')){if(!line.includes('"screen"')&&!line.includes('video-codec'))continue;let d;try{d=JSON.parse(line);}catch{continue;}
+  if(d.e==='video-codec')codecEv.push({slot:d.slot,mid:d.mid,action:d.action,reason:d.reason??d.decision??d.codec??null});for(const x of d.tx||[])if(x?.what==='screen')tx.push(x);}
+ if(logs.length){const by={};for(const x of tx){const k=(x.codec||'?')+'/'+(x.enc||'?');(by[k]??=[]).push(x.encMs);}const fb=codecEv.filter(e=>e.action==='fallback');
+  out.ergebnisse.freigabe_app={zeilen:tx.length,je:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,{n:v.length,encMsMed:r1(med(v)),encMsP95:v.filter(Number.isFinite).length?r1(q(v.filter(Number.isFinite),.95)):null}])),ereignisse:codecEv.slice(0,40)};
+  const uns=codecEv.filter(e=>e.action==='unsupported');
+  // a cloud Mac (VM) has no VideoToolbox: H.264 runs in software there, so hardware is shown, not required
+  add('Freigabe','App: Kodierer der Freigabe','H.264 wo ausgehandelt, kein Rückfall (Hardware nur auf echtem Mac)',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall')+(uns.length?` · H.264 abgelehnt (Slot:mid) ${uns.map(e=>e.slot+':'+e.mid+' '+e.reason).join(', ')}`:''),tx.some(x=>x.codec==='h264')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
+ else add('Freigabe','App: Kodierer der Freigabe','Protokoll der App vorhanden','kein App-Protokoll gefunden',null,true);}
+// Mac app as host: it sends its native microphone (a cloud Mac has none), not the page's test tone, so every check that needs the
+// host's tone (host heard, tone/pitch host→guest, round trip, echo of the host's sound, the host's audio clock) is shown, not judged.
+if(H.browser==='mac-app')for(const c of checks)if(c.ok!==null&&(/hört Gastgeber|^Gastgeber→.*Hz|Rundlauf|^host:/.test(c.was)||c.gruppe==='Echo')){c.ok=null;c.ist=String(c.ist)+' (Mac-App-Lehrer: nativer Ton, nicht gewertet)';}
 out.checks=checks;const bad=checks.filter(c=>c.ok===false);out.bestanden=bad.length===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
 const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+checks.length+' Prüfungen nicht erfüllt':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',
  '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
- 'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
+ (H.browser==='mac-app'?'Gastgeber: echte 8020-Connect-Mac-App auf einem Cloud-Mac (VM), über CDP bedient; Freigabe „Ganzer Bildschirm“ über das eigene Quellenmenü der App. ':'')+(R.android?'Android: Chrome im Android-Emulator (Cloud, x86_64, Software-/Emulator-Decoder). ':'')+'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
  'Simuliert/umgebaut: Das Mikrofon der App ist ein Mischer in der Seite (Chrome: Testgerät mit Ton-Datei → Mischer; Firefox/Safari: Oszillator), Einstellungen des echten Geräts gespiegelt. Pegel, Tonhöhe und Rundlauf werden an den empfangenen WebRTC-Spuren gemessen, nicht an der App-Ausgabe. Raum auf Opus, schneller Weg aus: HD (lossless) ist nicht geprüft.',
  'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = Uhr der Cloud-Maschine (macOS-Runner ohne echtes Audiogerät), kein echtes Interface.'];
 console.log(md.join('\n'));process.exit(STRICT&&bad.length?1:0);
