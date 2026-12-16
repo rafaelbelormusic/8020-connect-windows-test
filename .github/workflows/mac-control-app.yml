@@ -88,7 +88,7 @@ jobs:
           echo "reaper web: $(curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ')"
           curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK || { echo "::error::REAPER web API not reachable"; exit 1; }
           # the evaluation nag ("About REAPER") is modal: Cmd+T does nothing while it is open
-          for i in $(seq 1 15); do
+          for i in $(seq 1 40); do
             W=$(osascript -e 'tell application "System Events" to tell process "REAPER" to get name of every window' 2>&1); echo "reaper windows $i: $W"
             echo "$W" | grep -q "About REAPER" || break
             osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, enabled} of every UI element of (first window whose name starts with "About REAPER")' 2>&1 | cut -c1-700
@@ -98,7 +98,7 @@ jobs:
           if name of b contains "Still" or name of b contains "valuat" then click b
           end repeat
           end tell' 2>&1 | cut -c1-200
-            if [ $i -ge 6 ]; then open -a /Applications/REAPER.app; sleep 1; osascript -e 'tell application "System Events" to key code 53' || true; fi
+            echo "nag buttons: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, enabled} of every button of (first window whose name starts with "About REAPER")' 2>&1 | cut -c1-300)"
             sleep 4
           done
           B=$(osascript -e 'tell application "Finder" to get bounds of window of desktop' | tr ',' ' '); read -r X1 Y1 X2 Y2 <<<"$B"
@@ -119,8 +119,7 @@ jobs:
           return n
           end if
           end repeat' 2>&1 | cut -c1-200
-            sleep 1; open -a /Applications/REAPER.app; sleep 1; osascript -e 'tell application "System Events" to tell process "REAPER" to perform action "AXRaise" of (first window whose name is "")' >/dev/null 2>&1 || true
-            osascript -e 'tell application "System Events" to key code 36' || true; sleep 2
+            sleep 2
           done
           # local sanity: REAPER itself must take a real Cmd+T here (one track), otherwise the remote test cannot tell anything
           open -a /Applications/REAPER.app; sleep 2
