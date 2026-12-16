@@ -62,11 +62,17 @@ for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
 // ---------- 5 screen share of the host (FREIGABE=1, Mac app since 16.12.2026): what each guest decodes, what the app encoded
 if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.freigabe={laeuft:F.laeuft,versuche:F.versuche,amEnde:F.amEnde};
  add('Freigabe','Gastgeber teilt den ganzen Bildschirm','läuft ab der Tonphase bis zum Ende',`${F.laeuft?'läuft':'läuft nicht'} (ab ${F.ab}s; am Ende ${F.amEnde?'noch an':'aus'}; ${(F.versuche||[]).join(' / ').slice(0,80)})`,F.laeuft&&F.amEnde);
- // the screen is the largest received picture; first and last sample of the window
- const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const M=new Set((F.mids||[]).map(String));const big=x=>x.flatMap(v=>v.vi).filter(r=>M.size&&M.has(String(r[7]))&&r[0]>=320).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const f=s.length?big(s[0][1]):null,l=s.length?big(s.at(-1)[1]):null;if(!f||!l)return null;
+ // the screen: every mid the host sends video on after the share began that it did not before (mids are per connection:
+ // 16.12.2026 '3' to one guest, '1' to another), at the size of the host's screen sender; at a guest a received track with
+ // one of those mids, at least half that width and the same aspect ratio (a guest camera on a guest-to-guest link can share a mid)
+ const before=new Set((F.midsVorher||[]).map(String)),hostRows=(H.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).flatMap(([,v])=>v.flatMap(x=>x.vo)).filter(r=>r[7]!=null&&!before.has(String(r[7])));
+ const SM=new Set(hostRows.map(r=>String(r[7]))),sw=Math.max(0,...hostRows.map(r=>r[0])),sr=hostRows.find(r=>r[0]===sw);const aspect=sr?sr[0]/sr[1]:null;
+ out.ergebnisse.freigabe.sender={mids:[...SM],groesse:sr?sr[0]+'x'+sr[1]:null,codecs:[...new Set(hostRows.map(r=>r[4]))],encoder:[...new Set(hostRows.map(r=>r[5]))]};
+ const isScreen=r=>SM.has(String(r[7]))&&aspect&&r[0]>=sw/2&&Math.abs(r[0]/r[1]-aspect)<.03*aspect;
+ const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(isScreen).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const hits=s.map(x=>big(x[1])).filter(Boolean),f=hits[0]??null,l=hits.at(-1)??null;if(!f||!l)return null;
   return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
  for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
-  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',v&&v.decoded>0);
+  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',!!v&&v.decoded>0);
   if(v)add('Freigabe',`${g}: Codec der Freigabe`,'H.264 (Mac-App, Hardware), sonst ausgehandelter Codec',v.codec,null,true);}
  // the app's own log (artifact app-log/*-Verlauf.jsonl): 1-s rows tx[] what=screen and video-codec events
  const logs=[];const walk2=d=>{try{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk2(p);else if(/-Verlauf\.jsonl$/.test(f.name))logs.push(p);}}catch{}};walk2(dir);
@@ -74,7 +80,9 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
   if(d.e==='video-codec')codecEv.push({slot:d.slot,mid:d.mid,action:d.action,reason:d.reason??d.decision??d.codec??null});for(const x of d.tx||[])if(x?.what==='screen')tx.push(x);}
  if(logs.length){const by={};for(const x of tx){const k=(x.codec||'?')+'/'+(x.enc||'?');(by[k]??=[]).push(x.encMs);}const fb=codecEv.filter(e=>e.action==='fallback');
   out.ergebnisse.freigabe_app={zeilen:tx.length,je:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,{n:v.length,encMsMed:r1(med(v)),encMsP95:v.filter(Number.isFinite).length?r1(q(v.filter(Number.isFinite),.95)):null}])),ereignisse:codecEv.slice(0,40)};
-  add('Freigabe','App: Kodierer der Freigabe','H.264 in Hardware, kein Rückfall',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall'),tx.some(x=>x.codec==='h264'&&x.enc==='hardware')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
+  const uns=codecEv.filter(e=>e.action==='unsupported');
+  // a cloud Mac (VM) has no VideoToolbox: H.264 runs in software there, so hardware is shown, not required
+  add('Freigabe','App: Kodierer der Freigabe','H.264 wo ausgehandelt, kein Rückfall (Hardware nur auf echtem Mac)',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall')+(uns.length?` · H.264 abgelehnt (Slot:mid) ${uns.map(e=>e.slot+':'+e.mid+' '+e.reason).join(', ')}`:''),tx.some(x=>x.codec==='h264')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
  else add('Freigabe','App: Kodierer der Freigabe','Protokoll der App vorhanden','kein App-Protokoll gefunden',null,true);}
 // Mac app as host: it sends its native microphone (a cloud Mac has none), not the page's test tone, so every check that needs the
 // host's tone (host heard, tone/pitch host→guest, round trip, echo of the host's sound, the host's audio clock) is shown, not judged.

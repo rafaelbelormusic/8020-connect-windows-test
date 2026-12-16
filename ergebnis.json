@@ -1,0 +1,1357 @@
+{
+ "build": "fdca088d",
+ "base": "https://connect.8020musicschool.com:8443",
+ "start": "2026-12-16T19:50:42.000Z",
+ "sched": {
+  "join": 0,
+  "leave": 25,
+  "admit": 120,
+  "ton": [
+   150,
+   340
+  ],
+  "still": [
+   300,
+   340
+  ],
+  "lat": [
+   345,
+   390
+  ],
+  "echoOpus": {
+   "linux": [
+    395,
+    425
+   ],
+   "windows": [
+    425,
+    455
+   ],
+   "mac": [
+    455,
+    485
+   ],
+   "android": [
+    485,
+    515
+   ]
+  },
+  "speechAt": 520,
+  "echoSpeech": {
+   "linux": [
+    535,
+    565
+   ],
+   "windows": [
+    565,
+    595
+   ],
+   "mac": [
+    595,
+    625
+   ],
+   "android": [
+    625,
+    655
+   ]
+  },
+  "end": 660,
+  "close": 675
+ },
+ "teilnehmer": {
+  "android": {
+   "browser": "android",
+   "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+   "quelle": {
+    "ton": "Oszillator in der Seite (880 Hz), Gerätespur bleibt offen",
+    "kamera": "Safari-Testgerät unter WebDriver (Mock-Kamera)"
+   },
+   "haken": {
+    "gum": 3,
+    "spk": "empfangsspuren",
+    "mic": "Fake Default Audio Input",
+    "cam": "fake_device_0",
+    "camSettings": [
+     640,
+     480,
+     20
+    ],
+    "sr": 48000,
+    "responses": 0,
+    "clicksSent": 0,
+    "gaps": {
+     "eigen": 10380,
+     "schleife": 10395,
+     "pc0:f3854006": 9468,
+     "pc1:{41bdee4": 9494,
+     "pc2:1c2ec13c": 9513,
+     "pc3:8dc94793": 9495,
+     "pc4:d92277d8": 9253,
+     "pc5:3b9ccced": 9146,
+     "pc6:ced5d4e1": 9086,
+     "pc7:9acaffc2": 9058,
+     "pc8:b5221492": 8856,
+     "pc9:cdbad540": 8894,
+     "pc10:e93ddde0": 8897,
+     "pc11:d8b38ba1": 8822
+    }
+   },
+   "ende": "ok",
+   "fehler": []
+  },
+  "host": {
+   "browser": "mac-app",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+   "quelle": {
+    "ton": "Chrome-Testgerät spielt ton.wav (440 Hz) über den echten Aufnahmeweg",
+    "kamera": "Chrome-Testgerät, cam.y4m 1280x720@25"
+   },
+   "haken": {
+    "gum": 2,
+    "spk": "app-ausgabe",
+    "mic": "Fake Default Audio Input",
+    "cam": "Screen",
+    "camSettings": [
+     1024,
+     768,
+     30
+    ],
+    "sr": 48000,
+    "responses": 0,
+    "clicksSent": 22,
+    "gaps": {
+     "eigen": 6091,
+     "schleife": 6148,
+     "pc0:66606561": 6071,
+     "pc1:943698cd": 6067,
+     "pc2:c3e0cdd0": 6053,
+     "pc3:de8eeae5": 6065,
+     "pc4:c2786249": 5891,
+     "pc5:29b3e3ba": 5714,
+     "pc6:4e77d27e": 5601
+    }
+   },
+   "ende": "ok",
+   "fehler": []
+  },
+  "linux": {
+   "browser": "firefox",
+   "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+   "quelle": {
+    "ton": "Oszillator in der Seite (550 Hz), Gerätespur bleibt offen",
+    "kamera": "Firefox-Testgerät (media.navigator.streams.fake)"
+   },
+   "haken": {
+    "gum": 3,
+    "spk": "app-ausgabe",
+    "mic": "Default Audio Device",
+    "cam": "Default Video Device",
+    "camSettings": [
+     640,
+     480,
+     30
+    ],
+    "sr": 44100,
+    "responses": 0,
+    "clicksSent": 0,
+    "gaps": {
+     "eigen": 1,
+     "schleife": 1,
+     "pc0:{da214aa": 0,
+     "pc1:{f5c66ee": 0,
+     "pc2:{f5243a6": 0,
+     "pc3:{318ef92": 0,
+     "pc5:{a346a24": 1
+    }
+   },
+   "ende": "ok",
+   "fehler": []
+  },
+  "mac": {
+   "browser": "safari",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "quelle": {
+    "ton": "Oszillator in der Seite (770 Hz), Gerätespur bleibt offen",
+    "kamera": "Safari-Testgerät unter WebDriver (Mock-Kamera)"
+   },
+   "haken": {
+    "sr": 48000,
+    "gum": 3,
+    "camSettings": [
+     640,
+     480,
+     30
+    ],
+    "clicksSent": 0,
+    "mic": "Mock audio device 1",
+    "responses": 0,
+    "gaps": {
+     "pc0:adb0eaed": 74,
+     "pc1:72f8ae28": 76,
+     "pc2:8157fc6c": 78,
+     "eigen": 94,
+     "pc3:8e84da0d": 62,
+     "pc4:384a8767": 65,
+     "pc5:bbfe7e3d": 54,
+     "schleife": 99,
+     "pc6:bd41b0af": 59
+    },
+    "cam": "Mock video device 1",
+    "spk": "empfangsspuren"
+   },
+   "ende": "ok",
+   "fehler": []
+  },
+  "windows": {
+   "browser": "chrome",
+   "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "quelle": {
+    "ton": "Chrome-Testgerät spielt ton.wav (660 Hz) über den echten Aufnahmeweg",
+    "kamera": "Chrome-Testgerät, cam.y4m 1280x720@25"
+   },
+   "haken": {
+    "gum": 3,
+    "spk": "empfangsspuren",
+    "mic": "Fake Default Audio Input",
+    "cam": "D:\\a\\8020-connect-windows-test\\8020-connect-windows-test\\media/cam.y4m",
+    "camSettings": [
+     1280,
+     720,
+     25
+    ],
+    "sr": 44100,
+    "responses": 0,
+    "clicksSent": 0,
+    "gaps": {
+     "eigen": 0,
+     "schleife": 0,
+     "pc0:8e4ce651": 0,
+     "pc1:cdc7e425": 0,
+     "pc2:6b99548e": 2,
+     "pc3:2ba20be3": 0,
+     "pc5:1cb499bc": 2
+    }
+   },
+   "ende": "ok",
+   "fehler": []
+  }
+ },
+ "ergebnisse": {
+  "gastAllein_linux": {
+   "pegel": -22.4,
+   "tonhoehe": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 36,
+    "luecken": 36,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   }
+  },
+  "tonhoehe_linux": {
+   "hostZuGast": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "gastZuHost": {
+    "n": 3,
+    "innen10ct": 100,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 2,
+    "median": 0,
+    "sd": 0,
+    "maxAbs": 0
+   },
+   "bodenSenderHost": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "bodenSenderGast": {
+    "n": 146,
+    "innen10ct": 100,
+    "fenster": 146,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": 0,
+    "sd": 0,
+    "maxAbs": 0
+   }
+  },
+  "rundlauf_linux": {
+   "klicksGesendet": 15,
+   "antworten": 0,
+   "rohMs": [],
+   "gastReaktionMs": [],
+   "ms": []
+  },
+  "gastAllein_windows": {
+   "pegel": -25.5,
+   "tonhoehe": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 36,
+    "luecken": 36,
+    "spruenge": 84,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   }
+  },
+  "tonhoehe_windows": {
+   "hostZuGast": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "gastZuHost": {
+    "n": 3,
+    "innen10ct": 67,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 477,
+    "median": 0,
+    "sd": 14.14,
+    "maxAbs": 24.49
+   },
+   "bodenSenderHost": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "bodenSenderGast": {
+    "n": 147,
+    "innen10ct": 98,
+    "fenster": 147,
+    "luecken": 0,
+    "spruenge": 1,
+    "median": 0,
+    "sd": 4.19,
+    "maxAbs": 24.78
+   }
+  },
+  "rundlauf_windows": {
+   "klicksGesendet": 15,
+   "antworten": 0,
+   "rohMs": [],
+   "gastReaktionMs": [],
+   "ms": []
+  },
+  "gastAllein_mac": {
+   "pegel": -22.6,
+   "tonhoehe": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 36,
+    "luecken": 36,
+    "spruenge": 91,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   }
+  },
+  "tonhoehe_mac": {
+   "hostZuGast": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "gastZuHost": {
+    "n": 1,
+    "innen10ct": 100,
+    "fenster": 146,
+    "luecken": 145,
+    "spruenge": 465,
+    "median": 0,
+    "sd": null,
+    "maxAbs": 0
+   },
+   "bodenSenderHost": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "bodenSenderGast": {
+    "n": 125,
+    "innen10ct": 100,
+    "fenster": 138,
+    "luecken": 13,
+    "spruenge": 3,
+    "median": 0,
+    "sd": 0,
+    "maxAbs": 0
+   }
+  },
+  "rundlauf_mac": {
+   "klicksGesendet": 15,
+   "antworten": 0,
+   "rohMs": [],
+   "gastReaktionMs": [],
+   "ms": []
+  },
+  "gastAllein_android": {
+   "pegel": -25.8,
+   "tonhoehe": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 36,
+    "luecken": 36,
+    "spruenge": 2,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   }
+  },
+  "tonhoehe_android": {
+   "hostZuGast": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 0,
+    "luecken": 0,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "gastZuHost": {
+    "n": 2,
+    "innen10ct": 100,
+    "fenster": 124,
+    "luecken": 122,
+    "spruenge": 9,
+    "median": 0,
+    "sd": 0,
+    "maxAbs": 0
+   },
+   "bodenSenderHost": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 146,
+    "luecken": 143,
+    "spruenge": 0,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   },
+   "bodenSenderGast": {
+    "n": 0,
+    "innen10ct": null,
+    "fenster": 144,
+    "luecken": 144,
+    "spruenge": 23,
+    "median": null,
+    "sd": null,
+    "maxAbs": null
+   }
+  },
+  "rundlauf_android": {
+   "klicksGesendet": 15,
+   "antworten": 0,
+   "rohMs": [],
+   "gastReaktionMs": [],
+   "ms": []
+  },
+  "takt_android": {
+   "prozent": -0.531,
+   "appKontexte": [
+    -0.58
+   ],
+   "sekunden": 510,
+   "sr": 48000
+  },
+  "takt_host": {
+   "prozent": -0.975,
+   "appKontexte": [
+    -71.19,
+    -0.98
+   ],
+   "sekunden": 501,
+   "sr": 48000
+  },
+  "takt_linux": {
+   "prozent": 0.006,
+   "appKontexte": [
+    0.01
+   ],
+   "sekunden": 510,
+   "sr": 44100
+  },
+  "takt_mac": {
+   "prozent": -5.094,
+   "appKontexte": [
+    -5.09
+   ],
+   "sekunden": 510,
+   "sr": 48000
+  },
+  "takt_windows": {
+   "prozent": 0,
+   "appKontexte": [
+    0
+   ],
+   "sekunden": 510,
+   "sr": 44100
+  },
+  "echo_opus_linux": {
+   "zurueckBeimHost": -119.4,
+   "schleifeAmGastMikro": -28.3,
+   "gastgeberSendet": -23,
+   "daempfung": 91.1,
+   "gastModus": [
+    "opus"
+   ]
+  },
+  "echo_opus_windows": {
+   "zurueckBeimHost": -129.1,
+   "schleifeAmGastMikro": -32.9,
+   "gastgeberSendet": -23.4,
+   "daempfung": 96.2,
+   "gastModus": [
+    "opus"
+   ]
+  },
+  "echo_opus_mac": {
+   "zurueckBeimHost": -77.9,
+   "schleifeAmGastMikro": -24.2,
+   "gastgeberSendet": -22.7,
+   "daempfung": 53.7,
+   "gastModus": [
+    "opus"
+   ]
+  },
+  "echo_opus_android": {
+   "zurueckBeimHost": -93.1,
+   "schleifeAmGastMikro": -30.6,
+   "gastgeberSendet": -23.7,
+   "daempfung": 62.5,
+   "gastModus": [
+    "opus"
+   ]
+  },
+  "echo_speech_linux": {
+   "zurueckBeimHost": -120,
+   "schleifeAmGastMikro": -27.1,
+   "gastgeberSendet": -23.3,
+   "daempfung": 92.9,
+   "gastModus": [
+    "speech"
+   ]
+  },
+  "echo_speech_windows": {
+   "zurueckBeimHost": -150,
+   "schleifeAmGastMikro": -24.5,
+   "gastgeberSendet": -22.9,
+   "daempfung": 125.5,
+   "gastModus": [
+    "speech"
+   ]
+  },
+  "echo_speech_mac": {
+   "zurueckBeimHost": -99.7,
+   "schleifeAmGastMikro": -21.9,
+   "gastgeberSendet": -23.4,
+   "daempfung": 77.8,
+   "gastModus": [
+    "speech"
+   ]
+  },
+  "echo_speech_android": {
+   "zurueckBeimHost": -42.7,
+   "schleifeAmGastMikro": -24.1,
+   "gastgeberSendet": -23.1,
+   "daempfung": 18.6,
+   "gastModus": [
+    "speech"
+   ]
+  },
+  "video_Gastgeber→linux": null,
+  "video_linux→Gastgeber": {
+   "res": "640x480",
+   "fps": 12.7
+  },
+  "video_Gastgeber→windows": null,
+  "video_windows→Gastgeber": {
+   "res": "1280x720",
+   "fps": 8.5
+  },
+  "video_Gastgeber→mac": null,
+  "video_mac→Gastgeber": {
+   "res": "1924x1444",
+   "fps": 11.1
+  },
+  "video_Gastgeber→android": null,
+  "video_android→Gastgeber": {
+   "res": "1444x812",
+   "fps": 8.9
+  },
+  "freigabe": {
+   "laeuft": true,
+   "versuche": [
+    "klick Bildschirm teilen (unsichtbar)",
+    "… Entire screen"
+   ],
+   "amEnde": true,
+   "sender": {
+    "mids": [
+     "3",
+     "1"
+    ],
+    "groesse": "1024x768",
+    "codecs": [
+     "VP8",
+     "H264 4d001f"
+    ],
+    "encoder": [
+     "libvpx",
+     "OpenH264"
+    ]
+   }
+  },
+  "freigabe_linux": {
+   "res": "1024x768",
+   "decoded": 2484,
+   "fps": 4.97,
+   "codec": "VP8",
+   "decoder": "?",
+   "pli": 0
+  },
+  "freigabe_windows": {
+   "res": "1024x768",
+   "decoded": 1648,
+   "fps": 3.3,
+   "codec": "H264 4d001f",
+   "decoder": "FFmpeg",
+   "pli": 3
+  },
+  "freigabe_mac": {
+   "res": "1024x768",
+   "decoded": 163,
+   "fps": 0.33,
+   "codec": "VP8",
+   "decoder": "?",
+   "pli": 10
+  },
+  "freigabe_android": {
+   "res": "1024x768",
+   "decoded": 431,
+   "fps": 0.9,
+   "codec": "VP8",
+   "decoder": "ExternalDecoder (MediaCodecVideoDecoder)",
+   "pli": 35
+  },
+  "freigabe_app": {
+   "zeilen": 698,
+   "je": {
+    "vp8/software": {
+     "n": 519,
+     "encMsMed": 51.4,
+     "encMsP95": 175.3
+    },
+    "h264/software": {
+     "n": 175,
+     "encMsMed": 95.8,
+     "encMsP95": 201.5
+    },
+    "h264/unknown": {
+     "n": 3,
+     "encMsMed": null,
+     "encMsP95": null
+    },
+    "vp8/unknown": {
+     "n": 1,
+     "encMsMed": null,
+     "encMsP95": null
+    }
+   },
+   "ereignisse": [
+    {
+     "slot": 2,
+     "mid": "0",
+     "action": "switch",
+     "reason": null
+    },
+    {
+     "slot": 3,
+     "mid": "0",
+     "action": "probe",
+     "reason": "try"
+    },
+    {
+     "slot": 3,
+     "mid": "0",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 3,
+     "mid": "0",
+     "action": "negotiated",
+     "reason": "H264"
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "probe",
+     "reason": "try"
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "negotiated",
+     "reason": "H264"
+    },
+    {
+     "slot": 4,
+     "mid": "3",
+     "action": "probe",
+     "reason": "profile"
+    },
+    {
+     "slot": 3,
+     "mid": "3",
+     "action": "probe",
+     "reason": "try"
+    },
+    {
+     "slot": 3,
+     "mid": "3",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "1",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 3,
+     "mid": "3",
+     "action": "negotiated",
+     "reason": "H264"
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "1",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "h264",
+     "reason": null
+    },
+    {
+     "slot": 5,
+     "mid": "0",
+     "action": "negotiated",
+     "reason": "H264"
+    },
+    {
+     "slot": 5,
+     "mid": "1",
+     "action": "probe",
+     "reason": "try"
+    },
+    {
+     "slot": 5,
+     "mid": "1",
+     "action": "unsupported",
+     "reason": "rejected"
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "gruppe": "Warteraum",
+   "was": "linux: „Verlassen“ im Warteraum führt zu",
+   "soll": "Raumlink /room/<raum>",
+   "ist": "raumlink (/room/<raum>)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "linux: Wartezeit bis Einlass",
+   "soll": "≥ 60 s",
+   "ist": "89.3 s",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "linux: eingelassen und drin geblieben",
+   "soll": "eingelassen, 0 Aussetzer",
+   "ist": "eingelassen, 0 von 104 Proben draußen, Ende im Raum",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "windows: „Verlassen“ im Warteraum führt zu",
+   "soll": "Raumlink /room/<raum>",
+   "ist": "raumlink (/room/<raum>)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "windows: Wartezeit bis Einlass",
+   "soll": "≥ 60 s",
+   "ist": "89.2 s",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "windows: eingelassen und drin geblieben",
+   "soll": "eingelassen, 0 Aussetzer",
+   "ist": "eingelassen, 0 von 104 Proben draußen, Ende im Raum",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "mac: „Verlassen“ im Warteraum führt zu",
+   "soll": "Raumlink /room/<raum>",
+   "ist": "raumlink (/room/<raum>)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "mac: Wartezeit bis Einlass",
+   "soll": "≥ 60 s",
+   "ist": "92.9 s",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "mac: eingelassen und drin geblieben",
+   "soll": "eingelassen, 0 Aussetzer",
+   "ist": "eingelassen, 0 von 103 Proben draußen, Ende im Raum",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "android: „Verlassen“ im Warteraum führt zu",
+   "soll": "Raumlink /room/<raum>",
+   "ist": "raumlink (/room/<raum>)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "android: Wartezeit bis Einlass",
+   "soll": "≥ 60 s",
+   "ist": "87.4 s",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Warteraum",
+   "was": "android: eingelassen und drin geblieben",
+   "soll": "eingelassen, 0 Aussetzer",
+   "ist": "eingelassen, 0 von 103 Proben draußen, Ende im Raum",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "linux hört Gastgeber (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "kein Kanal (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "Gastgeber hört linux (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "-22.5 dBFS",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "linux→Gastgeber, Gastgeber still (37 s)",
+   "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
+   "ist": "-22.4 dBFS, keine Fenster",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "Gastgeber→linux 440 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "keine Fenster (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "linux→Gastgeber 550 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "0 ct, 100 % in ±10 ct, SD 0 ct (Sender selbst 0 ct), max 0 ct, 3 von 146 Fenstern gültig (143 mit Messlücke), 2 Sprünge/Knackser",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Latenz",
+   "was": "Rundlauf Gastgeber→linux→Gastgeber (Klick)",
+   "soll": "≥ 10 Antworten (Wert informativ)",
+   "ist": "0 von 15 Klicks beantwortet (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "windows hört Gastgeber (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "kein Kanal (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "Gastgeber hört windows (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "-25.5 dBFS",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "windows→Gastgeber, Gastgeber still (37 s)",
+   "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
+   "ist": "-25.5 dBFS, keine Fenster",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "Gastgeber→windows 440 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "keine Fenster (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "windows→Gastgeber 660 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "0 ct, 67 % in ±10 ct, SD 14.14 ct (Sender selbst 4.19 ct), max 24.49 ct, 3 von 146 Fenstern gültig (143 mit Messlücke), 477 Sprünge/Knackser",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Latenz",
+   "was": "Rundlauf Gastgeber→windows→Gastgeber (Klick)",
+   "soll": "≥ 10 Antworten (Wert informativ)",
+   "ist": "0 von 15 Klicks beantwortet (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "mac hört Gastgeber (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "kein Kanal (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "Gastgeber hört mac (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "-22.6 dBFS",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "mac→Gastgeber, Gastgeber still (37 s)",
+   "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
+   "ist": "-22.6 dBFS, keine Fenster",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "Gastgeber→mac 440 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "keine Fenster (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "mac→Gastgeber 770 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "0 ct, 100 % in ±10 ct, SD null ct (Sender selbst 0 ct), max 0 ct, 1 von 146 Fenstern gültig (145 mit Messlücke), 465 Sprünge/Knackser",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Latenz",
+   "was": "Rundlauf Gastgeber→mac→Gastgeber (Klick)",
+   "soll": "≥ 10 Antworten (Wert informativ)",
+   "ist": "0 von 15 Klicks beantwortet (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "android hört Gastgeber (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "kein Kanal (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Ton",
+   "was": "Gastgeber hört android (Pegel)",
+   "soll": "> −40 dBFS",
+   "ist": "-25.8 dBFS",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "android→Gastgeber, Gastgeber still (37 s)",
+   "soll": "> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct",
+   "ist": "-25.8 dBFS, keine Fenster",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "Gastgeber→android 440 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "keine Fenster (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Tonhöhe",
+   "was": "android→Gastgeber 880 Hz über 150 s, beide spielen",
+   "soll": "|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ 120 Fenster",
+   "ist": "0 ct, 100 % in ±10 ct, SD 0 ct (Sender selbst — ct), max 0 ct, 2 von 124 Fenstern gültig (122 mit Messlücke), 9 Sprünge/Knackser",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Latenz",
+   "was": "Rundlauf Gastgeber→android→Gastgeber (Klick)",
+   "soll": "≥ 10 Antworten (Wert informativ)",
+   "ist": "0 von 15 Klicks beantwortet (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Audiotakt",
+   "was": "android: AudioContext gegen performance.now (510 s, 48000 Hz)",
+   "soll": "±0,3 %",
+   "ist": "-0.531 % (App-Kontexte -0.58 %)",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Audiotakt",
+   "was": "host: AudioContext gegen performance.now (501 s, 48000 Hz)",
+   "soll": "±0,3 %",
+   "ist": "-0.975 % (App-Kontexte -71.19, -0.98 %) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Audiotakt",
+   "was": "linux: AudioContext gegen performance.now (510 s, 44100 Hz)",
+   "soll": "±0,3 %",
+   "ist": "0.006 % (App-Kontexte 0.01 %)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Audiotakt",
+   "was": "mac: AudioContext gegen performance.now (510 s, 48000 Hz)",
+   "soll": "±0,3 %",
+   "ist": "-5.094 % (App-Kontexte -5.09 %)",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Audiotakt",
+   "was": "windows: AudioContext gegen performance.now (510 s, 44100 Hz)",
+   "soll": "±0,3 %",
+   "ist": "0.000 % (App-Kontexte 0 %)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "linux Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-119.4 dBFS (am Gast-Mikro -28.3 dBFS, Dämpfung 91.1 dB, Gastgeber sendet -23 dBFS, Gastmodus opus) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "windows Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-129.1 dBFS (am Gast-Mikro -32.9 dBFS, Dämpfung 96.2 dB, Gastgeber sendet -23.4 dBFS, Gastmodus opus, Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war) – Schleife zu leise, ungültig (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "mac Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-77.9 dBFS (am Gast-Mikro -24.2 dBFS, Dämpfung 53.7 dB, Gastgeber sendet -22.7 dBFS, Gastmodus opus, Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "android Ungefiltert (opus): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-93.1 dBFS (am Gast-Mikro -30.6 dBFS, Dämpfung 62.5 dB, Gastgeber sendet -23.7 dBFS, Gastmodus opus) – Schleife zu leise, ungültig (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "linux Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-120 dBFS (am Gast-Mikro -27.1 dBFS, Dämpfung 92.9 dB, Gastgeber sendet -23.3 dBFS, Gastmodus speech) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "windows Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-150 dBFS (am Gast-Mikro -24.5 dBFS, Dämpfung 125.5 dB, Gastgeber sendet -22.9 dBFS, Gastmodus speech) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "mac Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-99.7 dBFS (am Gast-Mikro -21.9 dBFS, Dämpfung 77.8 dB, Gastgeber sendet -23.4 dBFS, Gastmodus speech) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Echo",
+   "was": "android Gefiltert (speech): eigene Stimme kommt beim Gastgeber zurück",
+   "soll": "< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)",
+   "ist": "-42.7 dBFS (am Gast-Mikro -24.1 dBFS, Dämpfung 18.6 dB, Gastgeber sendet -23.1 dBFS, Gastmodus speech, Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war) (Mac-App-Lehrer: nativer Ton, nicht gewertet)",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "Gastgeber→linux Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "linux→Gastgeber Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "640x480, 12.7 fps",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "Gastgeber→windows Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "windows→Gastgeber Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "1280x720, 8.5 fps",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "Gastgeber→mac Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "mac→Gastgeber Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "1924x1444, 11.1 fps",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "Gastgeber→android Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "kein Bild/keine Zuordnung",
+   "ok": null,
+   "info": false
+  },
+  {
+   "gruppe": "Video",
+   "was": "android→Gastgeber Bild",
+   "soll": "≥ 320 px breit, ≥ 10 fps",
+   "ist": "1444x812, 8.9 fps",
+   "ok": false,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "Gastgeber teilt den ganzen Bildschirm",
+   "soll": "läuft ab der Tonphase bis zum Ende",
+   "ist": "läuft (ab 150.9s; am Ende noch an; klick Bildschirm teilen (unsichtbar) / … Entire screen)",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "Gastgeber→linux Bildschirm",
+   "soll": "Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert",
+   "ist": "1024x768, 2484 Bilder (4.97/s), VP8, Decoder ?, PLI 0",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "linux: Codec der Freigabe",
+   "soll": "H.264 (Mac-App, Hardware), sonst ausgehandelter Codec",
+   "ist": "VP8",
+   "ok": null,
+   "info": true
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "Gastgeber→windows Bildschirm",
+   "soll": "Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert",
+   "ist": "1024x768, 1648 Bilder (3.3/s), H264 4d001f, Decoder FFmpeg, PLI 3",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "windows: Codec der Freigabe",
+   "soll": "H.264 (Mac-App, Hardware), sonst ausgehandelter Codec",
+   "ist": "H264 4d001f",
+   "ok": null,
+   "info": true
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "Gastgeber→mac Bildschirm",
+   "soll": "Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert",
+   "ist": "1024x768, 163 Bilder (0.33/s), VP8, Decoder ?, PLI 10",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "mac: Codec der Freigabe",
+   "soll": "H.264 (Mac-App, Hardware), sonst ausgehandelter Codec",
+   "ist": "VP8",
+   "ok": null,
+   "info": true
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "Gastgeber→android Bildschirm",
+   "soll": "Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert",
+   "ist": "1024x768, 431 Bilder (0.9/s), VP8, Decoder ExternalDecoder (MediaCodecVideoDecoder), PLI 35",
+   "ok": true,
+   "info": false
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "android: Codec der Freigabe",
+   "soll": "H.264 (Mac-App, Hardware), sonst ausgehandelter Codec",
+   "ist": "VP8",
+   "ok": null,
+   "info": true
+  },
+  {
+   "gruppe": "Freigabe",
+   "was": "App: Kodierer der Freigabe",
+   "soll": "H.264 wo ausgehandelt, kein Rückfall (Hardware nur auf echtem Mac)",
+   "ist": "vp8/software 519 Zeilen, 51.4 ms Median, p95 175.3; h264/software 175 Zeilen, 95.8 ms Median, p95 201.5; h264/unknown 3 Zeilen, null ms Median, p95 null; vp8/unknown 1 Zeilen, null ms Median, p95 null · kein Rückfall · H.264 abgelehnt (Slot:mid) 5:1 rejected",
+   "ok": true,
+   "info": false
+  }
+ ],
+ "bestanden": false
+}
