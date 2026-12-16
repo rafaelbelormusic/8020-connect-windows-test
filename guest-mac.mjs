@@ -38,15 +38,15 @@ say('sources',await ev("window.connectDesktop.screenSources().then(JSON.stringif
 if(NOSHARE){say('no share: camera only',await ev("(()=>{document.getElementById('start-camera')?.click();return !!document.getElementById('start-camera')})()"));await wait(6000);}else{await ev("document.getElementById('screen').click()");await wait(3000);
 for(let i=0;i<3;i++){say('pick',await ev("(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent??'none'})()"));await wait(5000);if(await ev("/beenden/i.test(document.getElementById('screen').textContent)"))break;}
 await until("/beenden/i.test(document.getElementById('screen').textContent)",'sharing',20000);say('sharing','dpr',await ev('devicePixelRatio+" "+screen.width+"x"+screen.height'));}
-const nTracks=()=>{try{return execFileSync('curl',['-s','http://127.0.0.1:8080/_/NTRACK'],{encoding:'utf8',timeout:5000}).trim();}catch{return 'ERR';}};
+const nTracks=()=>{try{const t=execFileSync('curl',['-s','http://127.0.0.1:8080/_/NTRACK'],{encoding:'utf8',timeout:5000});const m=t.match(/NTRACK\s+(\d+)/);return m?m[1]:'RAW '+JSON.stringify(t);}catch{return 'ERR';}};
 if(DAW){say('reaper before',nTracks());}
 const start=()=>{if(DAW){osa('tell application "REAPER" to activate');return;}log=path.join(process.env.RUNNER_TEMP??'.',`input${++logN}.log`);target=spawn(path.join(here,'target-mac'),[log],{stdio:'ignore'});};
 const stopTarget=()=>{if(target)stopTarget();target=null;};
 const dump=()=>{if(fs.existsSync(log)){const t=fs.readFileSync(log,'utf8'),c=k=>t.split('\n').filter(l=>l.startsWith(k)).length;if(!passed)passed={down:c('down '),up:c('up '),keys:t.split('\n').filter(l=>l.startsWith('keydown')).map(l=>(l.match(/chars=(\S*)/)||[])[1]).join('')};say('COUNT down',c('down '),'up',c('up '),'first',t.split('\n')[0]);say('INPUTLOG\n'+t);}else say('no input log');};
-say('popup 1:',await press('Ablehnen',90));
+say('before consent, sharing:',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));say('popup 1:',await press('Ablehnen',90));await wait(1500);say('after refusal, sharing:',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));
 await ev("window.__r=[];window.connectDesktop.onControl(v=>window.__r.push([Math.round(performance.now()),v.active,v.reason]))");
 const why=async()=>say('guest state',await ev("JSON.stringify({r:window.__r.splice(0),vis:document.visibilityState})"));
-say('popup 2:',await press('Kontrolle erlauben',90));start();say('sharing after grant',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));await wait(35000);await wait(22000);
+say('before 2nd consent, sharing:',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));say('popup 2:',await press('Kontrolle erlauben',90));start();say('sharing after grant',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));await wait(35000);await wait(22000);
 await why();dump();stopTarget();
 say('popup 3:',await press('Kontrolle erlauben',90));start();await wait(8000);
 {const t=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).find(p=>p.url.startsWith('data:'));if(t){const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);w.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:"document.getElementById('stop').click()",userGesture:true}}));say('guest pressed stop in indicator');}else say('FAIL no indicator');}await wait(3000);await why();dump();stopTarget();

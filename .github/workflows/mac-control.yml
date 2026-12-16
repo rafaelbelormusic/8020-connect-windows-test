@@ -56,7 +56,13 @@ jobs:
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           for s in kTCCServiceMicrophone kTCCServiceAccessibility; do sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','com.cockos.reaper',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true; done
           open -a /Applications/REAPER.app; sleep 15
-          echo "reaper tracks: $(curl -s http://127.0.0.1:8080/_/NTRACK)"; screencapture -x reaper-start.png || true
+          for b in "No" "Still Evaluating" "Allow"; do osascript -e "tell application \"System Events\" to tell process \"REAPER\" to repeat with w in windows
+          try
+          click button \"$b\" of w
+          end try
+          end repeat" || true; sleep 2; done
+          osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' || true
+          sleep 3; echo "reaper web: $(curl -s http://127.0.0.1:8080/_/NTRACK | od -c | head -3)"; screencapture -x reaper-start.png || true
           osascript -e 'tell application "System Events" to get name of every window of process "REAPER"' || true
       - run: swiftc -O -o target-mac target-mac.swift
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", MODE: "${{ inputs.mode }}", EXTRA: "${{ inputs.extra }}", BASE: "${{ inputs.local == 'true' && 'http://127.0.0.1:4478' || '' }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}", DAW: "${{ inputs.daw }}"}
