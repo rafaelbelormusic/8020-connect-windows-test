@@ -47,7 +47,9 @@ else if(HOST_APP){const pw=await import('playwright');const {spawn}=await import
 else if(BR==='android'){const {_android}=await import('playwright');let dev=null;for(let i=0;i<60&&!dev;i++){dev=(await _android.devices().catch(()=>[]))[0]||null;if(!dev)await sleep(2000);}
  if(!dev)throw Error('Kein Android-Gerät');res.geraet={modell:dev.model(),seriell:dev.serial()};await dev.shell('am force-stop com.android.chrome').catch(()=>{});
  const c=await dev.launchBrowser({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required'],permissions:['camera','microphone']});
- await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);const p=await c.newPage();
+ await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);
+ // newPage() fails on older Android Chrome (113: "reading '_page'"); launchBrowser already opened a tab
+ let p=c.pages()[0]||null;for(let i=0;i<20&&!p;i++){await sleep(500);p=c.pages()[0]||null;}if(!p)p=await c.newPage();res.geraet.chrome=await p.evaluate(()=>navigator.userAgent).catch(()=>null);
  p.on('pageerror',e=>res.fehler.length<30&&res.fehler.push(String(e.message).slice(0,160)));res.konsole=[];p.on('console',m=>{if(m.type()==='error'&&res.konsole.length<40)res.konsole.push(m.text().slice(0,200));});
  D={ev:(f,a)=>one(()=>p.evaluate(f,a)),raw:s=>one(()=>p.evaluate(s)),goto:u=>one(()=>p.goto(u)),click:sel=>one(()=>p.click(sel,{timeout:10000})),close:async()=>{await c.close().catch(()=>{});await dev.close().catch(()=>{});}};}
 else{const pw=await import('playwright');const eng=BR==='firefox'?pw.firefox:pw.chromium;

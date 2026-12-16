@@ -16,6 +16,7 @@ on:
       lehrer: {default: "chrome"}  # chrome = Chrome auf Linux | app = echte Mac-App (Cloud-Mac) mit Bildschirmfreigabe
       app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
       freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
+      android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
       h264_screen: {default: ""}  # leer = Standard des Dienstes | on | off (Schalter 8020-h264-screen in der App)
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
@@ -135,7 +136,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         with:
-          api-level: 34
+          api-level: ${{ inputs.android_api }}
           target: google_apis
           arch: x86_64
           ram-size: 4096M
@@ -143,7 +144,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             adb shell pm list packages | grep -i chrome || true; adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
-            test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media; adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 avc || true
+            adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 -E "avc|h264" || true
+            test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
