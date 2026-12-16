@@ -67,14 +67,19 @@ jobs:
           curl -sSfLo r.dmg "https://www.reaper.fm/$U" && yes | hdiutil attach -nobrowse r.dmg -mountpoint /Volumes/R >/dev/null; A=$(find /Volumes/R -maxdepth 3 -name "*.app" -prune | head -1); cp -R "$A" /Applications/REAPER.app && hdiutil detach -quiet /Volumes/R
           mkdir -p "$HOME/Library/Application Support/REAPER"
           printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
-          open -a /Applications/REAPER.app; sleep 15
-          for b in "No" "Still Evaluating"; do osascript -e "tell application \"System Events\" to tell process \"REAPER\" to repeat with w in windows
+          open -a /Applications/REAPER.app
+          for i in $(seq 1 24); do sleep 5
+            curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK && break
+            echo "reaper $i: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, (name of buttons)} of every window' 2>&1 | cut -c1-300)"
+            for b in "No" "Still Evaluating" "OK" "Ignore" "Cancel"; do osascript -e "tell application \"System Events\" to tell process \"REAPER\" to repeat with w in windows
           try
           click button \"$b\" of w
           end try
-          end repeat" || true; sleep 2; done
-          osascript -e 'tell application "REAPER" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
-          echo "reaper web: $(curl -s http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ')"
+          end repeat" >/dev/null 2>&1 || true; done
+            osascript -e 'tell application "System Events" to tell process "REAPER" to key code 36' >/dev/null 2>&1 || true
+          done
+          echo "reaper web: $(curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ')"
+          curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK || { echo "::error::REAPER web API not reachable"; exit 1; }
       - run: swiftc -O -o target-mac target-mac.swift
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}
         run: node guest-mac.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-app-$ROOM_KEY-${{ github.run_id }}"
