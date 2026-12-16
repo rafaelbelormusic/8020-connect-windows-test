@@ -49,7 +49,7 @@ setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==
 function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  M.out=c.createMediaStreamDestination();M.sum=c.createGain();M.sum.connect(M.out);
  M.tone=c.createGain();M.tone.connect(M.sum);M.dev=c.createGain();M.dev.connect(M.tone);
- M.osc=c.createOscillator();M.osc.frequency.value=CFG.freq||440;const og=c.createGain();og.gain.value=CFG.source==='osc'?.3:0;M.osc.connect(og);og.connect(M.tone);M.osc.start();
+ M.osc=c.createOscillator();M.osc.frequency.value=CFG.freq||440;const og=M.og=c.createGain();og.gain.value=CFG.source==='osc'?.3:0;M.osc.connect(og);og.connect(M.tone);M.osc.start();
  M.echo=c.createGain();M.echo.gain.value=0;M.dl=c.createDelay(1);M.dl.delayTime.value=.015;M.dl.connect(M.echo);M.echo.connect(M.sum);
  M.musicG=c.createGain();M.musicG.gain.value=0;M.musicG.connect(M.sum);
  if(CFG.music){const raw=atob(CFG.music),n=raw.length>>1,b=c.createBuffer(1,n,48000),d=b.getChannelData(0);for(let i=0;i<n;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);d[i]=((hi<<24>>16)|lo)/32768;}const src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(M.musicG);src.start();}
@@ -81,6 +81,8 @@ md.getUserMedia=async c=>{const s=await G(c);camInfo(s);if(!c||!c.audio)return s
 // ---------- controls for the runner
 U.mute=on=>{if(U.mix)U.mix.tone.gain.value=on?0:1;return !!U.mix;};
 U.loop=on=>{if(!U.mix)return 'kein mixer';if(on&&U.spk==='keine')U.spkFallback();U.mix.echo.gain.value=on?2:0;return U.spk;};
+// own tone from the oscillator at hz (same level as ton.wav: sine 0.3), device tone off; null restores the configured source
+U.tone=hz=>{const M=U.mix;if(!M)return false;const osc=hz!=null||CFG.source==='osc';M.osc.frequency.value=hz??(CFG.freq||440);M.og.gain.value=osc?.3:0;M.dev.gain.value=hz!=null?0:1;return M.osc.frequency.value+' Hz '+(osc?'osc':'device');};
 U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.gain.value=on?0:1;return true;};
 U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
 // guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)

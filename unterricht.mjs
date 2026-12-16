@@ -3,11 +3,16 @@
 // Writes out/ut-<role>.json (room name masked); unterricht-report.mjs evaluates all of them. Measurement hook: unterricht-hook.js.
 import fs from 'node:fs';import path from 'node:path';
 const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
-const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus';
+const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus',NAH=+(process.env.NAH||494);
 const FREQ={host:440,linux:550,windows:660,mac:770},GUESTS=['linux','windows','mac'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac'};
 // schedule in seconds after START (the report reads it from the JSON)
-const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
- return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
+// near tone ("Nahton"): after the echo slots of each room mode, one guest at a time plays NAH Hz (default 494, a whole tone above the
+// host) while the host plays 440 Hz; the other guests are silent, so the far end at the guest is the host alone
+const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={},nah={hz:NAH,slot:30,settle:5,opus:{},speech:{}};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}
+ for(const g of GUESTS){nah.opus[g]=[t,t+nah.slot];t+=nah.slot;}const speechAt=t+10;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
+ for(const g of GUESTS){nah.speech[g]=[t,t+nah.slot];t+=nah.slot;}
+ return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,nah,end:t+5,close:t+20};})();
+const nahSpan=m=>[Math.min(...Object.values(S.nah[m]).map(x=>x[0])),Math.max(...Object.values(S.nah[m]).map(x=>x[1]))];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
@@ -66,7 +71,10 @@ if(ROLE==='host'){
  if(TON_MODE!=='opus'){await at(S.ton[1]+1);await policy({audioMode:'opus'});}
  await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));await D.ev(()=>__ut.mute(false));
  await at(S.lat[1]+3);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
+ // near tone: the host plays its 440 Hz tone instead of the music while the guests take turns
+ await at(nahSpan('opus')[0]);say('NAHTON opus, Gastgeber 440 Hz',await D.ev(()=>__ut.music(false)));await at(nahSpan('opus')[1]);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
  await at(S.speechAt);await policy({audioMode:'speech'});
+ await at(nahSpan('speech')[0]);say('NAHTON speech, Gastgeber 440 Hz',await D.ev(()=>__ut.music(false)));
  await at(S.end);await D.ev(()=>__ut.music(false));await clock('ende');await poll();await hookInfo();
  await at(S.close);const ended=await D.ev(async()=>{document.getElementById('leave')?.click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('dialog button')].find(x=>/Für alle beenden/.test(x.textContent));if(b){b.click();return 'für alle beendet';}return 'kein Knopf';}).catch(e=>'fehler');res.raumEnde=ended;say('RAUM',ended);
 }else{
@@ -94,7 +102,10 @@ if(ROLE==='host'){
  (async()=>{await at(S.speechAt-5);await D.ev(()=>__ut.mute(false)).catch(()=>{});await at(S.speechAt+10);await D.ev(()=>__ut.mute(true)).catch(()=>{});})();
  for(const [label,slots] of [['opus',S.echoOpus],['speech',S.echoSpeech]]){const [a,b]=slots[ROLE];await at(a);say('SCHLEIFE AN',label,await D.ev(()=>__ut.loop(true)),'Modus',(await st())?.mode);
   // the app's own output can stay silent in a browser (seen: Firefox); then the received tracks are the speaker, noted in the result
-  await sleep(4000);const lv=await D.ev(()=>__ut.loopLevel()).catch(()=>null);if(lv!=null&&lv<-60){const w=await D.ev(()=>__ut.spkFallback(true));(res.lautsprecherWechsel??=[]).push([label,lv,w]);say('LAUTSPRECHER STUMM',lv,'-> ',w);}await at(b);await D.ev(()=>__ut.loop(false));}
+  await sleep(4000);const lv=await D.ev(()=>__ut.loopLevel()).catch(()=>null);if(lv!=null&&lv<-60){const w=await D.ev(()=>__ut.spkFallback(true));(res.lautsprecherWechsel??=[]).push([label,lv,w]);say('LAUTSPRECHER STUMM',lv,'-> ',w);}await at(b);await D.ev(()=>__ut.loop(false));
+  // near tone slot of this guest: own tone NAH Hz from the oscillator (also in Chrome, whose test device can only play ton.wav), then silent again
+  const [na,nb]=S.nah[label][ROLE];await at(na);say('NAHTON AN',label,await D.ev(hz=>__ut.tone(hz),S.nah.hz),await D.ev(()=>__ut.mute(false)),'Modus',(await st())?.mode);
+  await at(nb);await D.ev(()=>__ut.mute(true));say('NAHTON AUS',label,await D.ev(()=>__ut.tone(null)));}
  await at(S.end);await D.ev(()=>__ut.mute(false));await clock('ende');await poll();await hookInfo();res.ende_zustand=await st();
  await at(S.close+5);
 }

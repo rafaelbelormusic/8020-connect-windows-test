@@ -1,6 +1,7 @@
 name: unterricht
 # Unterrichts-Gesamttest: Gastgeber (Chrome, Linux) + Gäste Linux (Firefox), Windows (Chrome), macOS (Safari) in einem Raum mit Warteraum.
-# Prüft Warteraum (Verlassen, ≥ 60 s Warten, Einlass, Bleiben), Ton beidseitig, Tonhöhe, Rundlauf, Audiotakt, Echo (opus/speech), Video beidseitig.
+# Prüft Warteraum (Verlassen, ≥ 60 s Warten, Einlass, Bleiben), Ton beidseitig, Tonhöhe, Rundlauf, Audiotakt, Echo (opus/speech), Video beidseitig,
+# Nahton (Pflicht): jeder Gast spielt nacheinander einen Ton nahe am Gastgeberton (Standard 494 Hz neben 440 Hz), in opus und in speech.
 # Start: gh workflow run unterricht.yml -R rafaelbelormusic/8020-connect-windows-test --ref unterricht-gesamt -f base=<URL>
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 on:
@@ -14,6 +15,7 @@ on:
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
+      nahton: {default: "494"}  # Hz, die jeder Gast in seiner Nahton-Phase neben den 440 Hz des Gastgebers spielt (z. B. 466)
       macos: {default: "macos-15"}  # Mac-Runner (Ausweich: macos-14, macos-15-intel), wenn macos-15 keinen Platz hat
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
@@ -38,7 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", NAH: "${{ inputs.nahton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
@@ -80,7 +82,7 @@ jobs:
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", NAH: "${{ inputs.nahton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
