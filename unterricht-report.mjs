@@ -4,7 +4,7 @@ import fs from 'node:fs';import path from 'node:path';
 const dir=process.argv[2]||'all',STRICT=process.argv[3]==='1';
 const files=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(/^ut-\w+\.json$/.test(f.name))files.push(p);}};walk(dir);
 const R={};for(const f of files){const j=JSON.parse(fs.readFileSync(f,'utf8'));R[j.role]=j;}
-const H=R.host,GUESTS=['linux','windows','mac'].filter(g=>R[g]);
+const H=R.host,GUESTS=['linux','windows','mac','android'].filter(g=>R[g]);
 if(!H){console.log('## Unterrichts-Gesamttest\n\nKein Ergebnis vom Gastgeber.');process.exit(1);}
 const S=H.sched,START=H.start,FREQ=H.freq,T=s=>START+s*1000;
 const med=a=>{const s=a.filter(x=>x!=null&&Number.isFinite(x)).sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
@@ -59,11 +59,28 @@ const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  for(const [lbl,J,c] of [[`Gastgeber→${g}`,G,hc],[`${g}→Gastgeber`,H,gc]]){const v=c?vid(J,c.ch.info.pc,S.ton[0],S.ton[1]):null;out.ergebnisse['video_'+lbl]=v;
   add('Video',`${lbl} Bild`,'≥ 320 px breit, ≥ 10 fps',v?`${v.res}, ${v.fps} fps`:'kein Bild/keine Zuordnung',v&&+v.res.split('x')[0]>=320&&v.fps>=10);}}
+// ---------- 5 screen share of the host (FREIGABE=1, Mac app since 16.12.2026): what each guest decodes, what the app encoded
+if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.freigabe={laeuft:F.laeuft,versuche:F.versuche,amEnde:F.amEnde};
+ add('Freigabe','Gastgeber teilt den ganzen Bildschirm','läuft ab der Tonphase bis zum Ende',`${F.laeuft?'läuft':'läuft nicht'} (ab ${F.ab}s; am Ende ${F.amEnde?'noch an':'aus'}; ${(F.versuche||[]).join(' / ').slice(0,80)})`,F.laeuft&&F.amEnde);
+ // the screen is the largest received picture; first and last sample of the window
+ const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(r=>r[0]>=1000).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const f=s.length?big(s[0][1]):null,l=s.length?big(s.at(-1)[1]):null;if(!f||!l)return null;
+  return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
+ for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
+  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bild ≥ 1000 px breit, wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',v&&v.decoded>0);
+  if(v)add('Freigabe',`${g}: Codec der Freigabe`,'H.264 (Mac-App, Hardware), sonst ausgehandelter Codec',v.codec,null,true);}
+ // the app's own log (artifact app-log/*-Verlauf.jsonl): 1-s rows tx[] what=screen and video-codec events
+ const logs=[];const walk2=d=>{try{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk2(p);else if(/-Verlauf\.jsonl$/.test(f.name))logs.push(p);}}catch{}};walk2(dir);
+ const tx=[],codecEv=[];for(const f of logs)for(const line of fs.readFileSync(f,'utf8').split('\n')){if(!line.includes('"screen"')&&!line.includes('video-codec'))continue;let d;try{d=JSON.parse(line);}catch{continue;}
+  if(d.e==='video-codec')codecEv.push({slot:d.slot,mid:d.mid,action:d.action,reason:d.reason??d.decision??d.codec??null});for(const x of d.tx||[])if(x?.what==='screen')tx.push(x);}
+ if(logs.length){const by={};for(const x of tx){const k=(x.codec||'?')+'/'+(x.enc||'?');(by[k]??=[]).push(x.encMs);}const fb=codecEv.filter(e=>e.action==='fallback');
+  out.ergebnisse.freigabe_app={zeilen:tx.length,je:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,{n:v.length,encMsMed:r1(med(v)),encMsP95:v.filter(Number.isFinite).length?r1(q(v.filter(Number.isFinite),.95)):null}])),ereignisse:codecEv.slice(0,40)};
+  add('Freigabe','App: Kodierer der Freigabe','H.264 in Hardware, kein Rückfall',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall'),tx.some(x=>x.codec==='h264'&&x.enc==='hardware')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
+ else add('Freigabe','App: Kodierer der Freigabe','Protokoll der App vorhanden','kein App-Protokoll gefunden',null,true);}
 out.checks=checks;const bad=checks.filter(c=>c.ok===false);out.bestanden=bad.length===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
 const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+checks.length+' Prüfungen nicht erfüllt':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',
  '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
- 'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
+ (H.browser==='mac-app'?'Gastgeber: echte 8020-Connect-Mac-App auf einem Cloud-Mac (VM), über CDP bedient; Freigabe „Ganzer Bildschirm“ über das eigene Quellenmenü der App. ':'')+(R.android?'Android: Chrome im Android-Emulator (Cloud, x86_64, Software-/Emulator-Decoder). ':'')+'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
  'Simuliert/umgebaut: Das Mikrofon der App ist ein Mischer in der Seite (Chrome: Testgerät mit Ton-Datei → Mischer; Firefox/Safari: Oszillator), Einstellungen des echten Geräts gespiegelt. Pegel, Tonhöhe und Rundlauf werden an den empfangenen WebRTC-Spuren gemessen, nicht an der App-Ausgabe. Raum auf Opus, schneller Weg aus: HD (lossless) ist nicht geprüft.',
  'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = Uhr der Cloud-Maschine (macOS-Runner ohne echtes Audiogerät), kein echtes Interface.'];
 console.log(md.join('\n'));process.exit(STRICT&&bad.length?1:0);
