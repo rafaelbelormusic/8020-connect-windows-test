@@ -146,6 +146,7 @@ jobs:
           script: |
             adb shell pm list packages | grep -i chrome || true; adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
             adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 -E "avc|h264" || true
+            for i in $(seq 1 36); do adb shell ping -c1 -W2 connect.8020musicschool.com >/dev/null 2>&1 && { echo "Netz im Emulator nach $((i*5)) s"; break; }; sleep 5; done
             test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
