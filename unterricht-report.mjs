@@ -63,10 +63,10 @@ for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
 if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.freigabe={laeuft:F.laeuft,versuche:F.versuche,amEnde:F.amEnde};
  add('Freigabe','Gastgeber teilt den ganzen Bildschirm','läuft ab der Tonphase bis zum Ende',`${F.laeuft?'läuft':'läuft nicht'} (ab ${F.ab}s; am Ende ${F.amEnde?'noch an':'aus'}; ${(F.versuche||[]).join(' / ').slice(0,80)})`,F.laeuft&&F.amEnde);
  // the screen is the largest received picture; first and last sample of the window
- const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(r=>r[0]>=1000).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const f=s.length?big(s[0][1]):null,l=s.length?big(s.at(-1)[1]):null;if(!f||!l)return null;
+ const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const M=new Set((F.mids||[]).map(String));const big=x=>x.flatMap(v=>v.vi).filter(r=>M.size&&M.has(String(r[7]))&&r[0]>=320).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const f=s.length?big(s[0][1]):null,l=s.length?big(s.at(-1)[1]):null;if(!f||!l)return null;
   return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
  for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
-  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bild ≥ 1000 px breit, wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',v&&v.decoded>0);
+  add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',v&&v.decoded>0);
   if(v)add('Freigabe',`${g}: Codec der Freigabe`,'H.264 (Mac-App, Hardware), sonst ausgehandelter Codec',v.codec,null,true);}
  // the app's own log (artifact app-log/*-Verlauf.jsonl): 1-s rows tx[] what=screen and video-codec events
  const logs=[];const walk2=d=>{try{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk2(p);else if(/-Verlauf\.jsonl$/.test(f.name))logs.push(p);}}catch{}};walk2(dir);
@@ -76,6 +76,9 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
   out.ergebnisse.freigabe_app={zeilen:tx.length,je:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,{n:v.length,encMsMed:r1(med(v)),encMsP95:v.filter(Number.isFinite).length?r1(q(v.filter(Number.isFinite),.95)):null}])),ereignisse:codecEv.slice(0,40)};
   add('Freigabe','App: Kodierer der Freigabe','H.264 in Hardware, kein Rückfall',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall'),tx.some(x=>x.codec==='h264'&&x.enc==='hardware')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
  else add('Freigabe','App: Kodierer der Freigabe','Protokoll der App vorhanden','kein App-Protokoll gefunden',null,true);}
+// Mac app as host: it sends its native microphone (a cloud Mac has none), not the page's test tone, so every check that needs the
+// host's tone (host heard, tone/pitch host→guest, round trip, echo of the host's sound, the host's audio clock) is shown, not judged.
+if(H.browser==='mac-app')for(const c of checks)if(c.ok!==null&&(/hört Gastgeber|^Gastgeber→.*Hz|Rundlauf|^host:/.test(c.was)||c.gruppe==='Echo')){c.ok=null;c.ist=String(c.ist)+' (Mac-App-Lehrer: nativer Ton, nicht gewertet)';}
 out.checks=checks;const bad=checks.filter(c=>c.ok===false);out.bestanden=bad.length===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
 const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+checks.length+' Prüfungen nicht erfüllt':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',

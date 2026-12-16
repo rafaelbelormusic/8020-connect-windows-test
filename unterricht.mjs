@@ -90,9 +90,13 @@ if(ROLE==='host'){
  startPoll();
  // screen share (FREIGABE=1): the real button and the app's own source menu, "Ganzer Bildschirm"
  const sharing=()=>D.ev(()=>/beenden/i.test(document.getElementById('screen')?.textContent||'')).catch(()=>false);
- if(FREIGABE){await at(S.ton[0]-20);res.freigabe={start:Date.now(),versuche:[]};await D.click('#screen').catch(e=>res.freigabe.versuche.push('klick '+String(e.message).slice(0,80)));await sleep(3000);
+ // outbound video mids before the share: the new ones afterwards are the screen (the report finds the screen by them at the guests)
+ const outMids=async()=>{const v=await D.ev(()=>window.__ut?.video()).catch(()=>null);return [...new Set((v||[]).flatMap(x=>x.vo.map(r=>r[7])).filter(m=>m!=null))];};
+ if(FREIGABE){await at(S.ton[0]-20);const before=await outMids();res.freigabe={start:Date.now(),versuche:[]};
+  // the app's share button can sit outside Playwright's actionability (first run 16.12.: click timeout): a DOM click like guest-mac.mjs
+  res.freigabe.versuche.push(await D.ev(()=>{const b=document.getElementById('screen');if(!b)return 'kein #screen';b.click();return 'klick '+b.textContent.trim().slice(0,30)+(b.hidden||b.offsetParent===null?' (unsichtbar)':'');}).catch(e=>'klick '+String(e.message).slice(0,80)));await sleep(3000);
   for(let i=0;i<4&&!await sharing();i++){res.freigabe.versuche.push(await D.ev(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent?.trim()??'kein Eintrag';}).catch(e=>'fehler '+String(e.message).slice(0,80)));await sleep(5000);}
-  res.freigabe.laeuft=await sharing();res.freigabe.ab=+rel();say('FREIGABE',res.freigabe);}
+  res.freigabe.laeuft=await sharing();res.freigabe.ab=+rel();await sleep(8000);const after=await outMids();res.freigabe.mids=after.filter(m=>!before.includes(m));res.freigabe.midsVorher=before;say('FREIGABE',res.freigabe);}
  await at(S.ton[0]);await clock('ton');
  await at(S.ton[1]-40);say('GASTGEBER STILL',await D.ev(()=>__ut.mute(true)));
  if(TON_MODE!=='opus'){await at(S.ton[1]+1);await policy({audioMode:'opus'});}
