@@ -42,8 +42,9 @@ if(process.env.DAW){// a real audio workstation at the guest: click into it, add
 else for(let i=0;i<3;i++){await key('keyDown','MetaLeft','Meta',4);await wait(40);await key('keyDown','KeyT','t',4);await wait(60);await key('keyUp','KeyT','t',4);await wait(40);await key('keyUp','MetaLeft','Meta');await wait(900);}
  await key('keyDown','Space',' ');await wait(40);await key('keyUp','Space',' ');await wait(2500);await key('keyDown','Space',' ');await wait(40);await key('keyUp','Space',' ');await wait(800);
  await call('Input.dispatchMouseEvent',{type:'mouseWheel',x:at(.5,.5)[0],y:at(.5,.5)[1],deltaX:0,deltaY:240});await wait(500);
- say('DAW actions sent, control',await ev(on));await shot('daw.png');}
+ say('DAW actions sent, control',await ev(on));await shot('daw.png');if(!await ev(on)){say('FAIL control lost during DAW actions');bye(1);}}
 
+if(!process.env.DAW){// generic pointer/keyboard checks; with a DAW they would edit the project and blur the track count
 for(const [x,y] of [[.25,.25],[.5,.4],[.75,.6],[.1,.7]]){await mouse('mouseMoved',at(x,y));await wait(150);await mouse('mousePressed',at(x,y));await wait(60);await mouse('mouseReleased',at(x,y));await wait(400);}say('trace',await ev('JSON.stringify(window.__b.splice(0))'));say('clicked .25/.25 .5/.4 .75/.6 .1/.7');
 await mouse('mousePressed',at(.5,.5));await mouse('mouseReleased',at(.5,.5));say('before double',await ev(on));await wait(60);await mouse('mousePressed',at(.5,.5),{clickCount:2});await mouse('mouseReleased',at(.5,.5),{clickCount:2});
 await wait(500);await call('Input.dispatchMouseEvent',{type:'mouseWheel',x:at(.5,.5)[0],y:at(.5,.5)[1],deltaX:0,deltaY:120});
@@ -55,7 +56,7 @@ if(process.env.EXTRA==='true'){const c=at(.5,.5);await mouse('mousePressed',c,{b
  for(const [code,k] of [['F5','F5'],['IntlBackslash','<'],['Numpad7','7']]){await key('keyDown',code,k);await wait(40);await key('keyUp',code,k);await wait(120);}
  await key('keyDown','MetaLeft','Meta',4);await wait(40);await key('keyDown','KeyC','c',4);await wait(80);await key('keyUp','MetaLeft','Meta');await wait(200);
  await key('keyDown','Escape','Escape');await wait(40);await key('keyUp','Escape','Escape');await wait(400);say('extra keys sent, control still',await ev(on));
- await key('keyDown','KeyX','x');await wait(40);await key('keyUp','KeyX','x');await wait(300);}
+ await key('keyDown','KeyX','x');await wait(40);await key('keyUp','KeyX','x');await wait(300);}}
 await key('keyDown','ShiftLeft','Shift',8);say('shift held');await wait(20000);say('still',await ev(on));await press();await wait(1500);say('host stop, control',await ev(on));
 await wait(22000);await press();await until(on,'granted 2',95000);say('granted 2');await key('keyDown','ShiftLeft','Shift',8);const y=Date.now()+45000;while(Date.now()<y&&await ev(on))await wait(300);say('guest ended, control',await ev(on),await status());await key('keyUp','ShiftLeft','Shift');
 await wait(8000);await press();await until(on,'granted 3',95000);await wait(5000);await key('keyDown','ShiftLeft','Shift',8);await wait(3000);say('killing host with shift held, control',await ev(on));await shot('w5.png');bye(0);

@@ -80,6 +80,23 @@ jobs:
           done
           echo "reaper web: $(curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ')"
           curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK || { echo "::error::REAPER web API not reachable"; exit 1; }
+          # the evaluation nag ("About REAPER") is modal: Cmd+T does nothing while it is open
+          for i in $(seq 1 15); do
+            W=$(osascript -e 'tell application "System Events" to tell process "REAPER" to get name of every window' 2>&1); echo "reaper windows $i: $W"
+            echo "$W" | grep -q "About REAPER" || break
+            osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, enabled} of every UI element of (first window whose name starts with "About REAPER")' 2>&1 | cut -c1-700
+            osascript -e 'tell application "System Events" to tell process "REAPER"
+          set w to first window whose name starts with "About REAPER"
+          repeat with b in (buttons of w)
+          if name of b contains "Still" or name of b contains "valuat" then click b
+          end repeat
+          end tell' 2>&1 | cut -c1-200
+            if [ $i -ge 6 ]; then open -a /Applications/REAPER.app; sleep 1; osascript -e 'tell application "System Events" to key code 53' || true; fi
+            sleep 4
+          done
+          B=$(osascript -e 'tell application "Finder" to get bounds of window of desktop' | tr ',' ' '); read -r X1 Y1 X2 Y2 <<<"$B"
+          osascript -e "tell application \"System Events\" to tell process \"REAPER\" to tell (first window whose name starts with \"REAPER v\") to set {position, size} to {{0, 25}, {$X2, $((Y2-25))}}" 2>&1 | cut -c1-200 || true
+          echo "reaper final: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window' 2>&1 | cut -c1-400) screen $B"
       - run: swiftc -O -o target-mac target-mac.swift
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}
         run: node guest-mac.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-app-$ROOM_KEY-${{ github.run_id }}"
