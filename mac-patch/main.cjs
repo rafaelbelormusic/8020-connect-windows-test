@@ -99,11 +99,20 @@ if(primaryInstance)app.whenReady().then(async () => {
   const trusted=event=>event.sender===window?.webContents && event.senderFrame===window.webContents.mainFrame && sameOrigin(event.senderFrame.url);
   const notify=value=>{
     if(window && !window.isDestroyed())window.webContents.send('connect:control-state',value);
-    if(!value.active){const previous=indicator;indicator=null;previous?.close();return;}
-    indicator=new BrowserWindow({width:390,height:150,resizable:false,alwaysOnTop:true,skipTaskbar:true,title:'Steuerung aktiv',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,preload:path.join(__dirname,'indicator.cjs')}});
-    const name=String(value.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    indicator.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><body style="background:#121921;color:#fff;font:16px system-ui;padding:12px"><strong>'+name+' steuert diesen Computer</strong><p>Beenden: Ctrl + Alt + Escape</p><button id="stop">Steuerung sofort beenden</button></body></html>')).catch(()=>control.revoke('Steuerungsanzeige konnte nicht geladen werden'));
-    const statusWindow=indicator;statusWindow.on('closed',()=>{if(indicator===statusWindow){indicator=null;control.revoke('Steuerungsanzeige geschlossen');}});
+    if(!value.active){const previous=indicator;indicator=null;if(previous&&!previous.isDestroyed())previous.destroy();return;}
+    // A pause only updates the state; the window with its stop button stays as it is.
+    if(!indicator)showIndicator(value.name);
+  };
+  // The notice stays while the consent lasts, paused or not: only its button (or Ctrl + Alt + Escape) ends the control,
+  // closing the window does not (Rafael, 16.12.2026). Should it go anyway, it comes back.
+  const showIndicator=rawName=>{
+    indicator=new BrowserWindow({width:390,height:170,resizable:false,minimizable:true,alwaysOnTop:true,skipTaskbar:true,title:'Steuerung aktiv',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,preload:path.join(__dirname,'indicator.cjs')}});
+    const name=String(rawName).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Without a visible notice nobody may steer this computer: a notice that cannot be shown ends the control.
+    indicator.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><body style="background:#121921;color:#fff;font:16px system-ui;padding:12px"><strong>'+name+' steuert diesen Computer</strong><p>Läuft, bis du oder '+name+' sie beendet. Sofort beenden: Knopf unten oder Ctrl + Alt + Escape</p><button id="stop">Steuerung sofort beenden</button></body></html>')).catch(()=>control.revoke('Steuerungsanzeige konnte nicht geladen werden'));
+    const statusWindow=indicator;
+    statusWindow.on('close',event=>{if(control.grant)event.preventDefault();});
+    statusWindow.on('closed',()=>{if(indicator!==statusWindow)return;indicator=null;if(control.grant)showIndicator(control.grant.name);});
   };
   const adapter=nativeAdapter(nativePath);
   // One consent question. Asked before any sharing when the teacher asks while nothing is shared: only after
@@ -112,7 +121,7 @@ if(primaryInstance)app.whenReady().then(async () => {
   const askConsent=async(peer,where,signal)=>{
     // The guest usually works in another app while sharing: bring the question to the front.
     if(window.isMinimized())window.restore();window.show();app.focus({steal:true});window.flashFrame?.(true);
-    const result=await dialog.showMessageBox(window,{signal,type:'warning',title:'Bildschirmkontrolle erlauben?',message:`${peer.name} möchte diesen Computer bedienen.`,detail:`${where} Tastatureingaben bedienen die aktive Anwendung des Computers und sind nicht auf diesen Bildschirm isoliert. Nur für diesen Teilnehmer und diese laufende Freigabe. Sofort beenden mit Ctrl + Alt + Escape.`,buttons:['Ablehnen','Kontrolle erlauben'],defaultId:0,cancelId:0});window.flashFrame?.(false);return result.response===1;
+    const result=await dialog.showMessageBox(window,{signal,type:'warning',title:'Bildschirmkontrolle erlauben?',message:`${peer.name} möchte diesen Computer bedienen.`,detail:`${where} Tastatureingaben bedienen die aktive Anwendung des Computers und sind nicht auf diesen Bildschirm isoliert. Nur für diesen Teilnehmer. Die Steuerung läuft, bis du oder ${peer.name} sie mit dem Knopf beendet; bei gesperrtem Bildschirm oder ohne geteilten Bildschirm pausiert sie nur. Sofort beenden mit Ctrl + Alt + Escape.`,buttons:['Ablehnen','Kontrolle erlauben'],defaultId:0,cancelId:0});window.flashFrame?.(false);return result.response===1;
   };
   control=new ControlAuthority({adapter,notify,unavailable:()=>{if(process.platform==='darwin')void adapter.requestPermission().catch(()=>{});},confirm:async(peer,share,signal)=>{
     const given=preconfirmed;preconfirmed=null;if(given&&given.peer===peer.id&&Date.now()<given.until)return true;
@@ -211,12 +220,13 @@ if(primaryInstance)app.whenReady().then(async () => {
   ipcMain.on('connect:control-input',(event,peer,packet)=>{if(trusted(event))control.receive(peer,packet);});
   ipcMain.on('connect:indicator-stop',event=>{if(event.sender===indicator?.webContents)control.revoke();});
   const emergencyShortcut=globalShortcut.register('Control+Alt+Escape',()=>control.revoke('Lokal beendet'));
-  powerMonitor.on('lock-screen',()=>control.revoke('Bildschirm gesperrt'));powerMonitor.on('suspend',()=>control.revoke('Computer im Ruhezustand'));
+  // Locked or asleep: control pauses and goes on by itself afterwards (16.12.2026: only a stop button ends it).
+  powerMonitor.on('lock-screen',()=>control.block('lock',true));powerMonitor.on('unlock-screen',()=>control.block('lock',false));
+  powerMonitor.on('suspend',()=>control.block('suspend',true));powerMonitor.on('resume',()=>control.block('suspend',false));
   screen.on('display-removed',resetShare);screen.on('display-metrics-changed',(_event,display,changed)=>{
    // Only the work area (Dock, menu bar, an app going full screen) leaves the shared picture as it was: control goes on.
-   // New size, scale or rotation of the shared display: new coordinates. A running control ends, but the share stays
-   // controllable, so the teacher can ask again without the student sharing anew (15.12.2026; before, any change
-   // ended both and a DAW in full screen locked the teacher out until the student shared again).
+   // New size, scale or rotation of the shared display: new coordinates. A running control continues with them
+   // (16.12.2026; before, it ended and the teacher had to ask again).
    if(!selectedShare?.bounds||display?.id!==selectedShare.displayId||!(changed??[]).some(k=>k==='bounds'||k==='scaleFactor'||k==='rotation'))return;
    let bounds=null;try{bounds=controlBounds(display,screen,process.platform);}catch{}
    if(!bounds){resetShare();return;}
@@ -224,9 +234,10 @@ if(primaryInstance)app.whenReady().then(async () => {
   });
   const watchdog=setInterval(()=>control.tick(),250);watchdog.unref();
 
-  const places=windowState({file:path.join(app.getPath('userData'),'window-state.json'),displays:()=>screen.getAllDisplays()}),startPlace=places.get('start');browserPlaces=places;let windowMode='start';app.on('before-quit',()=>places.flush());
-  window = new BrowserWindow({ width: 1000, height: 1040, ...(startPlace?.bounds??{}), minWidth: 400, minHeight: 560, title: '80/20 Connect', ...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:12,y:9}}:{}), webPreferences: { preload:path.join(__dirname,'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, backgroundThrottling: true } });
-  const placed=places.track(window,()=>windowMode);if(startPlace?.maximized)window.maximize();if(startPlace?.fullScreen)window.setFullScreen(true);
+  const places=windowState({file:path.join(app.getPath('userData'),'window-state.json'),displays:()=>screen.getAllDisplays()});browserPlaces=places;let windowMode='start';app.on('before-quit',()=>places.flush());
+  window = new BrowserWindow({ width: 1000, height: 1040, minWidth: 400, minHeight: 560, title: '80/20 Connect', ...(process.platform==='darwin'?{titleBarStyle:'hidden',trafficLightPosition:{x:12,y:9}}:{}), webPreferences: { preload:path.join(__dirname,'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, backgroundThrottling: true } });
+  // Only the call window is remembered; the start window always opens compact and fits its content.
+  const placed=places.track(window,()=>windowMode==='call'?'call':null);
   const captureRecovery=registerScreenRecovery({guarded,app,powerMonitor,systemPreferences,remembered:rememberedScreens,window});
   if(silentNativeTest||virtualNativeTest)window.webContents.setAudioMuted(true);
 

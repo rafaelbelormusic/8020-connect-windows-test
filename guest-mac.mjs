@@ -41,7 +41,7 @@ await until("/beenden/i.test(document.getElementById('screen').textContent)",'sh
 const nTracks=()=>{try{const t=execFileSync('curl',['-s','http://127.0.0.1:8080/_/NTRACK'],{encoding:'utf8',timeout:5000});const m=t.match(/NTRACK\s+(\d+)/);return m?m[1]:'RAW '+JSON.stringify(t);}catch{return 'ERR';}};
 if(DAW){say('reaper before',nTracks());}
 const start=()=>{if(DAW){osa('tell application "REAPER" to activate');return;}log=path.join(process.env.RUNNER_TEMP??'.',`input${++logN}.log`);target=spawn(path.join(here,'target-mac'),[log],{stdio:'ignore'});};
-const stopTarget=()=>{if(target)stopTarget();target=null;};
+const stopTarget=()=>{if(target)target.kill();target=null;};
 const dump=()=>{if(fs.existsSync(log)){const t=fs.readFileSync(log,'utf8'),c=k=>t.split('\n').filter(l=>l.startsWith(k)).length;if(!passed)passed={down:c('down '),up:c('up '),keys:t.split('\n').filter(l=>l.startsWith('keydown')).map(l=>(l.match(/chars=(\S*)/)||[])[1]).join('')};say('COUNT down',c('down '),'up',c('up '),'first',t.split('\n')[0]);say('INPUTLOG\n'+t);}else say('no input log');};
 say('before consent, sharing:',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));say('popup 1:',await press('Ablehnen',90));await wait(1500);say('after refusal, sharing:',await ev("/beenden/i.test(document.getElementById('screen').textContent)"));
 await ev("window.__r=[];window.connectDesktop.onControl(v=>window.__r.push([Math.round(performance.now()),v.active,v.reason]))");

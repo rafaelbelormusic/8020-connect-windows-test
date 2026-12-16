@@ -508,7 +508,15 @@ if(mobileClient){const releaseOrientation=mountOrientationReset();window.addEven
 const screenMemory=new ScreenMemory({native,media:navigator.mediaDevices});
 const participantControls=new ParticipantControlRequests({current:()=>closed?null:session,peer:id=>peers.get(id),post:input=>roomPost('/api/participant-control',input)});
 const peerMediaRequests=new PeerMediaRequests({current:()=>closed?null:session,peer:id=>peers.get(id),perform:performPeerMediaRequest,send:(id,value)=>{const peer=peers.get(id);if(peer?.pc.connectionState!=='connected'||peer.removing||peer.control?.readyState!=='open'||peer.control.bufferedAmount>4096)return false;peer.control.send(JSON.stringify(value));return true;}});
-const remoteControl=new ScreenControl({native,shareForControl:peer=>shareWholeScreenForControl(peer),unshareForControl:()=>unshareWholeScreenForControl(),send:(id,value)=>{
+// The teacher's running screen controls per room and guest, so a reload or restart continues them without a new
+// request. Only the grant id is kept; the guest checks it against the control it still runs (16.12.2026).
+const controlMemory={
+ key:peer=>session?.room?'8020-control:'+session.room+':'+peer:null,
+ get(peer){const key=this.key(peer);try{const id=key&&localStorage.getItem(key);return /^[a-f0-9]{32}$/.test(id??'')?id:null;}catch{return null;}},
+ set(peer,id){const key=this.key(peer);try{if(key)localStorage.setItem(key,id);}catch{}},
+ delete(peer){const key=this.key(peer);try{if(key)localStorage.removeItem(key);}catch{}}
+};
+const remoteControl=new ScreenControl({native,memory:controlMemory,shareForControl:peer=>shareWholeScreenForControl(peer),unshareForControl:()=>unshareWholeScreenForControl(),send:(id,value)=>{
   const peer=peers.get(id),channel=peer?.control;
   if(peer?.pc.connectionState!=='connected'||peer.removing)return false;
   if(channel?.readyState!=='open' || channel.bufferedAmount>4096)return false;
@@ -516,11 +524,18 @@ const remoteControl=new ScreenControl({native,shareForControl:peer=>shareWholeSc
 },onState:value=>{
   /* While steering, Cmd+Q/W/H/M and other menu shortcuts go to the guest, not to this app (desktop host, 15.12.2026). */
   void native?.controlShortcuts?.(value.kind==='controller')?.catch?.(()=>{});
-  const status=$('control-status');status.textContent=value.kind==='owner'?`${value.name} steuert diesen Computer. Lokaler Notstopp: Ctrl + Alt + Escape.`:value.kind==='controller'?`Du steuerst ${value.name}. Bild anklicken. Escape geht an den Gast; Shift + Escape, „Kontrolle beenden“ oder Fensterwechsel beendet die Steuerung.`:value.kind==='requesting'?'Bildschirmkontrolle angefragt · Der Gast sieht jetzt ein Fenster zum Erlauben oder Ablehnen':value.kind==='denied'?value.reason:value.reason??'Steuerung beendet.';
+  const status=$('control-status');status.textContent=value.kind==='owner'?`${value.name} steuert diesen Computer, bis einer von euch sie beendet. Lokaler Notstopp: Ctrl + Alt + Escape.`:value.kind==='controller'?`${value.resumed?'Steuerung fortgesetzt. ':''}Du steuerst ${value.name}. Bild anklicken. Escape geht an den Gast; nur Shift + Escape oder „Kontrolle beenden“ beendet die Steuerung.`:value.kind==='paused'?`Steuerung von ${value.name} pausiert: ${value.reason}. Sie geht von selbst weiter.`:value.kind==='resuming'?`Laufende Steuerung von ${peers.get(value.peer)?.member?.name??'Gast'} wird fortgesetzt …`:value.kind==='requesting'?'Bildschirmkontrolle angefragt · Der Gast sieht jetzt ein Fenster zum Erlauben oder Ablehnen':value.kind==='denied'?value.reason:value.reason??'Steuerung beendet.';
   $('stop-control').hidden=!remoteControl.owner&&!remoteControl.remote.size&&!remoteControl.requested;
   for(const peer of peers.values())for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);
   if(session)renderParticipants();
 }});
+// A participant who left (Wi-Fi gone for longer than the room's 15 s, page reloaded) and is back within two minutes
+// continues the screen control; otherwise nobody is left to steer or be steered and it ends (16.12.2026).
+const controlLeaving=new Map();
+function controlLeft(id){
+ remoteControl.withdraw(id);remoteControl.interrupted(id);clearTimeout(controlLeaving.get(id));
+ controlLeaving.set(id,setTimeout(()=>{controlLeaving.delete(id);if(closed||!peers.has(id))remoteControl.disconnected(id);},120000));
+}
 function announceControl(){for(const peer of peers.values())if(peer.control?.readyState==='open')peer.control.send(JSON.stringify(controlShare()));}
 // Name the shared screen: an extra window or screen must never receive clicks meant for this display.
 function controlShare(){const source=screenControllable?screenMemory.trackId(screenStream?.getVideoTracks()[0]):null;return{type:'control-share',active:screenControllable,...(source?{source}:{})};}
@@ -534,20 +549,23 @@ function enableScreenInput(peer,id,view){
   const active=remoteControl.remote.has(peer.id)&&controlTarget(peer,view);
   element.tabIndex=active?0:-1;element.classList.toggle('controlled-screen',active);
   if(!active || element.dataset.controlBound)return;
-  element.dataset.controlBound='1';let lastMove=0,wheelAt=0,wheelX=0,wheelY=0;const held=new Set(),clamp=v=>Math.max(0,Math.min(1,v));
+  element.dataset.controlBound='1';let lastMove=0,wheelAt=0,wheelX=0,wheelY=0,last={x:.5,y:.5},pausedAt=0;const held=new Set(),keys=new Set(),clamp=v=>Math.max(0,Math.min(1,v));
   const point=event=>normalizedPoint(element.getBoundingClientRect(),element.videoWidth,element.videoHeight,event.clientX,event.clientY);
   const enabled=()=>remoteControl.remote.has(peer.id)&&controlTarget(peer,view);
-  // A short network gap drops movement only. A lost release could leave a
-  // button or key held at the guest, so that still ends the control.
-  const emit=value=>{if(!enabled()||remoteControl.input(peer.id,value))return true;if(value.action==='up'||value.down===false||remoteControl.stalled(peer.id)){remoteControl.stopRemote(peer.id);notice('Steuerung unterbrochen. Bitte erneut anfragen.');}return false;};
+  // A network gap or a pause at the guest drops input, never the control (16.12.2026). A release that cannot be sent
+  // is kept and sent with the next lease; the guest lets go of everything after one quiet second anyway.
+  const emit=value=>{if(!enabled())return true;if(value.kind==='pointer')last={x:value.x,y:value.y};if(remoteControl.input(peer.id,value))return true;
+   if(remoteControl.stalled(peer.id)&&performance.now()-pausedAt>5000){pausedAt=performance.now();notice('Steuerung pausiert, bis die Verbindung zum Gast wieder steht. Sie geht von selbst weiter.');}return false;};
+  // Lets go of everything this side holds, without ending the control (window change, canceled pointer).
+  const letGo=()=>{for(const button of [...held]){held.delete(button);emit({kind:'pointer',action:'up',button,...last});}for(const code of [...keys]){keys.delete(code);emit({kind:'key',code,down:false});}};
   // While controlling, the picture is the guest's desktop, not a tile to drag or open.
   for(const type of ['click','dblclick'])element.addEventListener(type,event=>{if(enabled()){event.preventDefault();event.stopPropagation();}});
   element.addEventListener('pointerdown',event=>{if(!enabled())return;const p=point(event);if(!p)return;event.preventDefault();event.stopPropagation();element.focus();if(event.button>2)return;element.setPointerCapture(event.pointerId);if(emit({kind:'pointer',action:'down',button:event.button,...p}))held.add(event.button);});
   element.addEventListener('pointermove',event=>{if(!enabled()||performance.now()-lastMove<30)return;const p=point(event);if(!p)return;lastMove=performance.now();emit({kind:'pointer',action:'move',button:0,...p});});
   // Releasing just outside the picture (dragging to an edge) ends the drag at that edge.
   const edge=event=>{const r=element.getBoundingClientRect(),w=element.videoWidth,h=element.videoHeight;if(!w||!h||!r.width||!r.height)return null;const s=Math.min(r.width/w,r.height/h);return{x:clamp((event.clientX-r.left-(r.width-w*s)/2)/(w*s)),y:clamp((event.clientY-r.top-(r.height-h*s)/2)/(h*s))};};
-  element.addEventListener('pointerup',event=>{if(!enabled()){held.clear();return;}event.stopPropagation();if(!held.delete(event.button))return;const p=point(event)??edge(event);if(!p){remoteControl.stopRemote(peer.id);return;}emit({kind:'pointer',action:'up',button:event.button,...p});});
-  element.addEventListener('pointercancel',()=>remoteControl.stopRemote(peer.id));
+  element.addEventListener('pointerup',event=>{if(!enabled()){held.clear();return;}event.stopPropagation();if(!held.delete(event.button))return;const p=point(event)??edge(event)??last;emit({kind:'pointer',action:'up',button:event.button,...p});});
+  element.addEventListener('pointercancel',()=>{if(enabled())letGo();});
   element.addEventListener('contextmenu',event=>{if(enabled())event.preventDefault();});
   element.addEventListener('wheel',event=>{if(!enabled())return;event.preventDefault();event.stopPropagation();wheelX+=event.deltaX;wheelY+=event.deltaY;if(performance.now()-wheelAt<30)return;wheelAt=performance.now();const dx=Math.max(-100,Math.min(100,wheelX)),dy=Math.max(-100,Math.min(100,wheelY));wheelX=wheelY=0;emit({kind:'wheel',dx,dy});},{passive:false});
   // Escape belongs to the guest's programs (cancel a dialog); Shift+Escape ends the control.
@@ -556,9 +574,11 @@ function enableScreenInput(peer,id,view){
   for(const type of ['keydown','keyup'])element.addEventListener(type,event=>{if(!enabled())return;event.preventDefault();event.stopPropagation();
    if(event.code==='Escape'&&event.shiftKey){if(type==='keydown')remoteControl.stopRemote(peer.id);return;}
    if(type==='keyup'&&released.delete(event.code))return;
+   if(type==='keydown')keys.add(event.code);else keys.delete(event.code);
    if(!emit({kind:'key',code:event.code,down:type==='keydown'}))return;
-   if(type==='keydown'&&event.metaKey&&!modifier.test(event.code)){released.add(event.code);emit({kind:'key',code:event.code,down:false});}});
-  element.addEventListener('blur',()=>{if(enabled())remoteControl.stopRemote(peer.id);});
+   if(type==='keydown'&&event.metaKey&&!modifier.test(event.code)){released.add(event.code);keys.delete(event.code);emit({kind:'key',code:event.code,down:false});}});
+  // Switching windows lets go of held keys and buttons; the control itself goes on (16.12.2026).
+  element.addEventListener('blur',()=>{if(enabled())letGo();});
 }
 $('stop-control').onclick=async()=>{for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);if(remoteControl.requested)remoteControl.stopRemote(remoteControl.requested);await remoteControl.revoke();$('stop-control').hidden=true;};
 if(native){native.onControl(value=>{remoteControl.nativeState(value);if(value.reason)notice(value.reason);});native.capabilities().catch(reportError);}
@@ -691,8 +711,9 @@ const controlPulse=setInterval(()=>{void remoteControl.pulse();if(closed)return;
  refreshMediaStatus();},500);
 // Browser history restoration resumes this same interval. Clearing it on
 // pagehide permanently disabled media health checks after a cached return.
-window.addEventListener('pagehide',()=>{void nativeAudioInputs.setMediaActive(false).catch(()=>{});void remoteControl.revoke();for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);});
-window.addEventListener('blur',()=>{for(const id of [...remoteControl.remote.keys()])remoteControl.stopRemote(id);});
+// Reload, closing the page or switching windows is no active stop: the screen control pauses and is picked up again
+// after the reload (controlMemory); held keys are let go by the guest after one quiet second (16.12.2026).
+window.addEventListener('pagehide',()=>{void nativeAudioInputs.setMediaActive(false).catch(()=>{});});
 const deviceConstraints = (deviceId,requestedMode=mode) => captureAudioConstraints(deviceId,requestedMode,navigator.mediaDevices.getSupportedConstraints?.()??{});
 async function audioContext(){
   const ticket=mediaScope.ticket();
@@ -1343,11 +1364,11 @@ function attachChannel(peer, channel) {
   } else if (channel.label === 'control-v1') {
     peer.control = channel;
     const current=()=>peers.get(peer.id)===peer&&!peer.removing&&peer.control===channel;
-    const announce=()=>{if(!current())return;channel.send(JSON.stringify({type:'capabilities',videoLimit:effectiveVideoLimit(),channelProbe:1,pcmRepair:1,mediaRequests:1,videoRepair:1,opusRecovery:1,mobile:mobileClient,screenShare:!mobileClient&&typeof navigator.mediaDevices.getDisplayMedia==='function',nativeControl:!!native,nativeOpus:nativeRtpReceiveEnabled?2:0,nativeDirectOpus:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?1:0,nativeDirectOpusChannels:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?[1,2]:[]}));channel.send(JSON.stringify(controlShare()));hqWishes.resend(peer);audioControlOpened(peer);refreshMediaStatus();void refreshVideoSenders(peer);};
+    const announce=()=>{if(!current())return;channel.send(JSON.stringify({type:'capabilities',videoLimit:effectiveVideoLimit(),channelProbe:1,pcmRepair:1,mediaRequests:1,videoRepair:1,opusRecovery:1,mobile:mobileClient,screenShare:!mobileClient&&typeof navigator.mediaDevices.getDisplayMedia==='function',nativeControl:!!native,nativeOpus:nativeRtpReceiveEnabled?2:0,nativeDirectOpus:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?1:0,nativeDirectOpusChannels:nativeDirectReceiveEnabled&&typeof AudioDecoder==='function'&&crossOriginIsolated?[1,2]:[]}));channel.send(JSON.stringify(controlShare()));remoteControl.resume(peer.id);hqWishes.resend(peer);audioControlOpened(peer);refreshMediaStatus();void refreshVideoSenders(peer);};
     channel.onclose=()=>{
       if(!current())return;
       nativeOpusReceive.remove(peer);if(peer.nativeOpusSupported)void nativeOpusSend.disconnect(peer).catch(reportError);nativeSourceRoutes.remove(peer);peer.nativeOpusSupported=false;peer.nativeDirectOpusSupported=false;
-      remoteControl.disconnected(peer.id);peerMediaRequests.disconnected(peer.id);participantControls.disconnected(peer.id);peer.receiver.clear();peer.pcm?.close();
+      remoteControl.interrupted(peer.id);peerMediaRequests.disconnected(peer.id);participantControls.disconnected(peer.id);peer.receiver.clear();peer.pcm?.close();
       for(const key of [...players.keys()])if(key.startsWith(peer.id+':'))clearPlayer(key);
       peer.controlRecovery.closed();
     };
@@ -1360,7 +1381,7 @@ function attachChannel(peer, channel) {
         if(value.type==='opus-repair-v1'&&peer.opusRecoverySupported===true){void opusSourceRepair.request(peer,value.stream);}else if(value.type==='opus-counter-v1'){opusRecovery.receive(peer,value);}else if(value.type==='audio-sources')acceptSourceCatalog(peer,value);
         else if(['source-state','source-ack'].includes(value.type))receiveAudioControl(peer,data);
         else if(value.type?.startsWith('control-') && value.type!=='control-share'){if(peer.pc.connectionState==='connected'||value.type==='control-revoke')void remoteControl.receive(peer.member,value).catch(reportError);}
-        else if(value.type==='control-share' && typeof value.active==='boolean'){peer.controllable=value.active;peer.controlSource=value.active&&typeof value.source==='string'&&value.source.length<=200?value.source:null;if(!value.active)remoteControl.stopRemote(peer.id);for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);renderParticipants();}
+        else if(value.type==='control-share' && typeof value.active==='boolean'){peer.controllable=value.active;peer.controlSource=value.active&&typeof value.source==='string'&&value.source.length<=200?value.source:null;for(const [id,view] of peer.videoViews)enableScreenInput(peer,id,view);renderParticipants();}
         else if(['host-media-request','host-media-result','host-media-cancel'].includes(value.type)){if(value.type!=='host-media-request'||peer.pc.connectionState==='connected')peerMediaRequests.receive(peer,value);}
         else if(value.type==='hd-receive-empty-v1'){if(session?.role==='host'&&peer.member?.role==='guest')hdReceiveReports.receive(peer.id,value);}
         else if(value.type==='sync-receive-v1'){if(typeof readSyncReceive==='function')peer.syncRemote=readSyncReceive(value);}
@@ -1462,7 +1483,8 @@ function createPeer(member,link='initial') {
     if(peers.get(member.id)!==peer||peer.removing)return;
     refreshMediaStatus(); if(pc.connectionState==='connected'){peer.connectedAt??=Date.now();void refreshVideoSenders(peer);if(typeof measureStart==='function')measureStart(peer);}
     renderParticipants();
-    if (['disconnected','failed','closed'].includes(pc.connectionState))remoteControl.disconnected(member.id);
+    // A broken link pauses a given screen control; only leaving the call ends it (16.12.2026).
+    if (['disconnected','failed','closed'].includes(pc.connectionState))remoteControl.interrupted(member.id);
     // Fresh TURN access: restart at once as before. Old access: fetch it first, then restart through the coordinator,
     // whose 2 s coalescing absorbs the restart the renewal itself already issued.
     if (pc.connectionState === 'failed') freshIceRestart(peer,refreshed=>{if(!refreshed||!iceRestarts.restart(peer))pc.restartIce();});
@@ -1478,7 +1500,11 @@ function removePeer(id,reason) {
   // Log only: why and after how long a participant's link ends. 'gone' = the room service reported the departure: removed (we asked for it in the last 15 s), lost (link was already down) or left.
   const existing=peers.get(id);if(existing)try{globalThis.connectSessionLog?.event('guest-left',{slot:audioTimeline.slot(id),...leftRow(existing,reason==='gone'?(Date.now()-existing.removeAskedAt<15000?'removed':['disconnected','failed'].includes(existing.pc?.connectionState)?'lost':'left'):reason)});}catch{}
   if(existing){nativeOpusReceive.remove(existing);void nativeOpusSend.disconnect(existing).catch(reportError);nativeSourceRoutes.remove(existing);opusPackets.forget(existing);if(typeof audioJitterTarget==='object')audioJitterTarget.forget(existing);existing.removing=true;existing.controlRecovery?.dispose();existing.videoRecovery?.close();existing.videoPlaybackRecovery?.close();}
-  remoteControl.disconnected(id);peerMediaRequests.disconnected(id);participantControls.disconnected(id);existing?.speech.close();health.forget(id);
+  // We leave the call: screen control ends. Rebuilt connection, lost room link, rejoin (resync, replaced page): it
+  // pauses. The room reports a participant as gone after 15 s without a link or at once on a page reload, so a gone
+  // participant ends it only when not back within two minutes (controlLeft).
+  if(reason==='session-end')remoteControl.disconnected(id);else if(reason==='gone')controlLeft(id);else remoteControl.interrupted(id);
+  peerMediaRequests.disconnected(id);participantControls.disconnected(id);existing?.speech.close();health.forget(id);
   const peer=peers.get(id); packets+=peer?.workerReceived??0; waitingOutput+=peer?.workerWaiting??0; prerollDiscarded+=peer?.workerPreroll??0; if(peer?.background) peer.pcm.close();
   peer?.repairTx?.clear();peer?.protocol?.clear();peer?.probe?.close(); peer?.videoState.clear(); peer?.receiver.clear(); peer?.pc.close(); peers.delete(id);remoteMix.forget(id);renderRemoteSources();
   channelBridge?.setFallbackNeeded([...peers.values()].some(p=>p.pcm && !p.background),true);
@@ -1563,6 +1589,7 @@ function connect() {
       const firstAccess=!mediaScope.active;mediaScope.authorize(session.id);mediaRecovery.begin(session.id);if(firstAccess&&typeof autoOpus==='object'){autoOpus?.reset();hdDegrade.reset();hdDegradeLogged.clear();hdReceiveReports.reset();hdReceiveSender.reset();hdOverload.reset();}if(firstAccess){const access=session,version=guestPolicy.state.version,setup=guestSetup.begin(session,guestPolicy);setSessionEnabled(true);const devicesReady=sessionAudioMode.reconcile().then(()=>queueSelectedDevices()).then(()=>{if(setup)showGuestSetup();}),screensReady=adoptPrejoinScreen();void Promise.allSettled([devicesReady,screensReady]).then(()=>reconcileRestoredStage({policy:guestPolicy,access,version,tracks:[cameraStream,screenStream,...(extraCameras?.streams()??[]),...(extraScreens?.streams()??[])].filter(Boolean).flatMap(stream=>stream.getVideoTracks()).map(track=>({id:screenMemory.trackId(track)})),save:savePolicy,current:()=>closed?null:session,changed:()=>{applyGuestPolicy();for(const peer of peers.values())void refreshVideoSenders(peer);}})).catch(reportError);}
       if(mediaRecovery.snapshot().lastReason)notice('Raumzugang erneut bestätigt. Ton und Bild am Empfang prüfen.');
       reconcilePeerMembership(peers,data.peers,data.resumed===true,{remove:id=>removePeer(id,'resync'),create:createPeer});
+      if(Array.isArray(data.peers))remoteControl.members(data.peers.map(peer=>peer?.id),controlLeft);
       opusPackets.resume();
       for(const peer of peers.values())if(['failed','closed'].includes(peer.pc?.connectionState)||peer.control?.readyState==='closed'||peer.pcm?.readyState==='closed')peerRecovery.request(peer.id,'channel-closed');
       refreshMediaStatus();renderParticipants();$('recording-panel').hidden=false;$('record-start').disabled=!may('recording');applyGuestPolicy();guestVideoControls?.refresh();renderRecordingState(data.recordings??[]);void roomRecordingHistory.refresh();void recordingAccess.connect({retained:data.resumed===true&&(data.recordings??[]).some(value=>value.id===session.id)}).catch(error=>{if(roomRecorder.active)$('record-status').textContent='Aufnahme läuft nur lokal: Erneute Aufnahmemeldung fehlgeschlagen. '+error.message;});
