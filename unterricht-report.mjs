@@ -71,11 +71,13 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
  const before=new Set((F.midsVorher||[]).map(String)),hostRows=(H.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).flatMap(([,v])=>v.flatMap(x=>x.vo)).filter(r=>r[7]!=null&&!before.has(String(r[7])));
  const SM=new Set(hostRows.map(r=>String(r[7]))),sw=Math.max(0,...hostRows.map(r=>r[0])),sr=hostRows.find(r=>r[0]===sw);const aspect=sr?sr[0]/sr[1]:null;
  out.ergebnisse.freigabe.sender={mids:[...SM],groesse:sr?sr[0]+'x'+sr[1]:null,codecs:[...new Set(hostRows.map(r=>r[4]))],encoder:[...new Set(hostRows.map(r=>r[5]))]};
- const isScreen=r=>SM.has(String(r[7]))&&aspect&&r[0]>=sw/2&&Math.abs(r[0]/r[1]-aspect)<.03*aspect;
+ // no minimum size: a sender that shrank the screen must show up as such (16.12.2026, Intel cloud Mac: H.264 in software sent 1920x1080 as 480x270)
+ const isScreen=r=>SM.has(String(r[7]))&&aspect&&r[0]>=64&&Math.abs(r[0]/r[1]-aspect)<.03*aspect;
  const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(isScreen).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const hits=s.map(x=>big(x[1])).filter(Boolean),f=hits[0]??null,l=hits.at(-1)??null;if(!f||!l)return null;
   return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
  for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
   add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',!!v&&v.decoded>0);
+  if(v)add('Freigabe',`${g}: Größe der Freigabe`,`≥ halbe Bildschirmbreite (${sw} px)`,`${v.res} (${Math.round(100*+v.res.split('x')[0]/sw)} %), ${v.codec}`,+v.res.split('x')[0]>=sw/2);
   if(v)add('Freigabe',`${g}: Codec der Freigabe`,'H.264 (Mac-App, Hardware), sonst ausgehandelter Codec',v.codec,null,true);}
  // the app's own log (artifact app-log/*-Verlauf.jsonl): 1-s rows tx[] what=screen and video-codec events
  const logs=[];const walk2=d=>{try{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk2(p);else if(/-Verlauf\.jsonl$/.test(f.name))logs.push(p);}}catch{}};walk2(dir);
