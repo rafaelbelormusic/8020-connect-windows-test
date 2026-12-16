@@ -19,7 +19,7 @@ const press=async(label,secs)=>{const z=Date.now()+secs*1000;for(;;){const r=osa
  end repeat
 end tell
 return "none"`);if(r.startsWith('clicked')||Date.now()>z)return r+' | '+windows();await wait(1000);}};
-{const z=Date.now()+8*60000;for(;;){try{if((await(await fetch(B+'/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}say('room open, starting app');await wait(15000);}
+{const z=Date.now()+20*60000;for(;;){try{if((await(await fetch(B+'/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}say('room open, starting app');await wait(15000);}
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream'],{stdio:['ignore','pipe','pipe']});let out=0;for(const st of [app.stdout,app.stderr])st.on('data',d=>{if(out<60){out++;say('APP',String(d).trim().slice(0,300));}});app.on('exit',c=>{say('app exit',c);if(c)process.exit(1);});
 setTimeout(()=>{say('TIMEOUT');process.exit(1);},14*60000);
 await wait(8000);say('windows at start',windows());for(const b of ['Abbrechen','Cancel','Später','Nicht jetzt'])say('first-run',b,await press(b,1));

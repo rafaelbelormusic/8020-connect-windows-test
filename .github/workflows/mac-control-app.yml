@@ -7,10 +7,12 @@ on:
       app_asset: {description: 'zip name in release test-build (wins over app_url)', default: ''}
       daw: {default: 'reaper'}
       noshare: {default: 'true'}
+      host_macos: {description: 'runner of the teacher (macos-15 or macos-15-intel)', default: 'macos-15'}
+      guest_macos: {description: 'runner of the student (macos-15-intel when arm64 has no capacity)', default: 'macos-15'}
 permissions: {contents: read}
 jobs:
   host:
-    runs-on: macos-15
+    runs-on: ${{ inputs.host_macos }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +39,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: host, path: out/*.png, if-no-files-found: ignore}
   guest:
-    runs-on: macos-15
+    runs-on: ${{ inputs.guest_macos }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
