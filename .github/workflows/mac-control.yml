@@ -9,7 +9,6 @@ on:
       noshare: {default: 'false'} # true: guest shares nothing; teacher asks from the camera tile
       daw: {default: ''}          # reaper: control a real REAPER instead of the input logger
 permissions: {contents: read}
-concurrency: {group: "mac-control-${{ inputs.daw }}-${{ inputs.noshare }}"}
 jobs:
   mac:
     runs-on: macos-15
@@ -61,6 +60,7 @@ jobs:
           click button \"$b\" of w
           end try
           end repeat" || true; sleep 2; done
+          osascript -e 'tell application "REAPER" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true
           osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' || true
           sleep 3; echo "reaper web: $(curl -s http://127.0.0.1:8080/_/NTRACK | od -c | head -3)"; screencapture -x reaper-start.png || true
           osascript -e 'tell application "System Events" to get name of every window of process "REAPER"' || true
