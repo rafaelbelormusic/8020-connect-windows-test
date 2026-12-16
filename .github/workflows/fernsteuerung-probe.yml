@@ -4,15 +4,17 @@ name: fernsteuerung-probe
 on:
   workflow_dispatch:
     inputs:
-      room: {required: true}
-      minutes: {default: '45'}
+      room: {default: ''}              # empty: the teacher's room from the secret PROBE_ROOM (kept out of the public log)
+      minutes: {default: '45'}         # counted from admission
+      waitmin: {default: '60'}         # how long the student may wait for admission
       version: {default: '0.2.98'}
+      share: {default: 'camera'}       # camera: the app shares the screen itself on grant (0.2.98); screen: share first
       selfhost: {default: 'false'}   # true: headless Chrome on the runner plays the teacher (dry run)
 permissions: {contents: read}
 jobs:
   mac:
     runs-on: macos-15
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,10 +35,10 @@ jobs:
           done
           echo "helper probe: $("$H" --probe)"
       - run: swiftc -O -o probe-target-mac probe-target-mac.swift
-      - env: {MIN: "${{ inputs.minutes }}", OUT: out}
+      - env: {MIN: "${{ inputs.minutes }}", WAITMIN: "${{ inputs.waitmin }}", OUT: out, SHARE: "${{ inputs.share }}", EXTRA: "true", ROOM: "${{ inputs.room || secrets.PROBE_ROOM }}"}
         run: |
-          if [ "${{ inputs.selfhost }}" = true ]; then mkdir -p out; CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node host.mjs "${{ inputs.room }}" out > out/host.log 2>&1 & fi
-          node guest-probe.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "${{ inputs.room }}"
+          if [ "${{ inputs.selfhost }}" = true ]; then mkdir -p out; CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node host.mjs "$ROOM" out > out/host.log 2>&1 & fi
+          node guest-probe.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "$ROOM"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
