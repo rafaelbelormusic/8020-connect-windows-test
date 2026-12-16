@@ -96,6 +96,16 @@ jobs:
           done
           B=$(osascript -e 'tell application "Finder" to get bounds of window of desktop' | tr ',' ' '); read -r X1 Y1 X2 Y2 <<<"$B"
           osascript -e "tell application \"System Events\" to tell process \"REAPER\" to tell (first window whose name starts with \"REAPER v\") to set {position, size} to {{0, 25}, {$X2, $((Y2-25))}}" 2>&1 | cut -c1-200 || true
+          for i in 1 2 3; do osascript -e 'tell application "System Events" to tell process "REAPER" to repeat with w in windows
+          try
+          click button "Allow" of w
+          end try
+          end repeat' || true; sleep 2; done
+          # local sanity: REAPER itself must take a real Cmd+T here (one track), otherwise the remote test cannot tell anything
+          open -a /Applications/REAPER.app; sleep 2
+          osascript -e 'tell application "System Events" to keystroke "t" using command down' || true; sleep 2
+          echo "reaper local Cmd+T: $(curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | tr '\t\n' '  ') front: $(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
+          curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -qE "NTRACK.[1-9]" || echo "::warning::local Cmd+T did not add a REAPER track"
           echo "reaper final: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window' 2>&1 | cut -c1-400) screen $B"
       - run: swiftc -O -o target-mac target-mac.swift
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", DAW: "${{ inputs.daw }}", NOSHARE: "${{ inputs.noshare == 'true' && '1' || '' }}"}

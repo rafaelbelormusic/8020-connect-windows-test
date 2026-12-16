@@ -39,7 +39,18 @@ if(NOSHARE){say('no share: camera only',await ev("(()=>{document.getElementById(
 for(let i=0;i<3;i++){say('pick',await ev("(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent??'none'})()"));await wait(5000);if(await ev("/beenden/i.test(document.getElementById('screen').textContent)"))break;}
 await until("/beenden/i.test(document.getElementById('screen').textContent)",'sharing',20000);say('sharing','dpr',await ev('devicePixelRatio+" "+screen.width+"x"+screen.height'));}
 const nTracks=()=>{try{const t=execFileSync('curl',['-s','http://127.0.0.1:8080/_/NTRACK'],{encoding:'utf8',timeout:5000});const m=t.match(/NTRACK\s+(\d+)/);return m?m[1]:'RAW '+JSON.stringify(t);}catch{return 'ERR';}};
-if(DAW){say('reaper before',nTracks());let last=nTracks();setInterval(()=>{const n=nTracks();if(n!==last){say('REAPER tracks',last,'->',n);last=n;}},1000).unref();}
+let base=0;if(DAW){setInterval(()=>{const r=osa(`tell application "System Events"
+ set out to ""
+ repeat with p in (every process whose background only is false)
+  repeat with w in (windows of p)
+   try
+    click button "Allow" of w
+    set out to out & (name of p) & " "
+   end try
+  end repeat
+ end repeat
+ return out
+end tell`);if(r&&!r.startsWith('OSAERR'))say('allowed prompt of',r);},6000).unref();base=+nTracks()||0;say('reaper before',base);let last=nTracks();setInterval(()=>{const n=nTracks();if(n!==last){say('REAPER tracks',last,'->',n);last=n;}},1000).unref();}
 const start=()=>{if(DAW){osa('tell application "REAPER" to activate');setTimeout(()=>say('front',osa('tell application "System Events" to get name of first process whose frontmost is true'),'| REAPER windows',osa('tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window')),1500);return;}log=path.join(process.env.RUNNER_TEMP??'.',`input${++logN}.log`);target=spawn(path.join(here,'target-mac'),[log],{stdio:'ignore'});};
 const stopTarget=()=>{if(target)stopTarget();target=null;};
 const dump=()=>{if(fs.existsSync(log)){const t=fs.readFileSync(log,'utf8'),c=k=>t.split('\n').filter(l=>l.startsWith(k)).length;if(!passed)passed={down:c('down '),up:c('up '),keys:t.split('\n').filter(l=>l.startsWith('keydown')).map(l=>(l.match(/chars=(\S*)/)||[])[1]).join('')};say('COUNT down',c('down '),'up',c('up '),'first',t.split('\n')[0]);say('INPUTLOG\n'+t);}else say('no input log');};
@@ -52,4 +63,4 @@ say('popup 3:',await press('Kontrolle erlauben',90));start();await wait(8000);
 {const t=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).find(p=>p.url.startsWith('data:'));if(t){const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);w.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:"document.getElementById('stop').click()",userGesture:true}}));say('guest pressed stop in indicator');}else say('FAIL no indicator');}await wait(3000);await why();dump();stopTarget();
 say('popup 4:',await press('Kontrolle erlauben',90));start();await wait(22000);await why();dump();stopTarget();
 const tracks=DAW?nTracks():'';if(DAW)say('reaper after',tracks);
-const ok=DAW?/^\d+$/.test(tracks)&&+tracks>=3:passed&&passed.down>=60&&passed.up>=60&&/hallo/.test(passed.keys);say('DONE',ok?'PASS':'FAIL',JSON.stringify(passed));app.kill();process.exit(ok?0:1);
+const ok=DAW?/^\d+$/.test(tracks)&&+tracks-base>=3:passed&&passed.down>=60&&passed.up>=60&&/hallo/.test(passed.keys);say('DONE',ok?'PASS':'FAIL',JSON.stringify(passed));app.kill();process.exit(ok?0:1);
