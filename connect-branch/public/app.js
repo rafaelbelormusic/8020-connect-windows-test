@@ -508,7 +508,7 @@ if(mobileClient){const releaseOrientation=mountOrientationReset();window.addEven
 const screenMemory=new ScreenMemory({native,media:navigator.mediaDevices});
 const participantControls=new ParticipantControlRequests({current:()=>closed?null:session,peer:id=>peers.get(id),post:input=>roomPost('/api/participant-control',input)});
 const peerMediaRequests=new PeerMediaRequests({current:()=>closed?null:session,peer:id=>peers.get(id),perform:performPeerMediaRequest,send:(id,value)=>{const peer=peers.get(id);if(peer?.pc.connectionState!=='connected'||peer.removing||peer.control?.readyState!=='open'||peer.control.bufferedAmount>4096)return false;peer.control.send(JSON.stringify(value));return true;}});
-const remoteControl=new ScreenControl({native,shareForControl:()=>shareWholeScreenForControl(),unshareForControl:()=>unshareWholeScreenForControl(),send:(id,value)=>{
+const remoteControl=new ScreenControl({native,shareForControl:peer=>shareWholeScreenForControl(peer),unshareForControl:()=>unshareWholeScreenForControl(),send:(id,value)=>{
   const peer=peers.get(id),channel=peer?.control;
   if(peer?.pc.connectionState!=='connected'||peer.removing)return false;
   if(channel?.readyState!=='open' || channel.bufferedAmount>4096)return false;
@@ -2208,7 +2208,7 @@ async function shareBrowserWindow(sourceId){
 }
 // Teacher asks for control while nothing or a window is shared: share the main display (16.12.2026).
 let controlShareStream=null;
-async function shareWholeScreenForControl(){
+async function shareWholeScreenForControl(teacher){
  if(!native?.screenSources||mobileClient)throw Error('Bildschirmfreigabe wird auf diesem Gerät nicht angeboten.');
  if(!may('screenShare'))throw Error('Bildschirmfreigabe ist in diesem Raum gesperrt.');
  const capability=await native.capabilities();if(!capability.screen){await native.permissions?.();throw Error('Beim Gast fehlt noch die Freigabe „Bildschirmaufnahme“. Die Einrichtung ist dort jetzt offen; danach bitte erneut anfragen.');}
@@ -2216,6 +2216,9 @@ async function shareWholeScreenForControl(){
  if(screenStream&&!screenControllable)await stopPrimaryScreen();
  const stream=await shareBrowserWindow(sources[0].id);controlShareStream=stream;
  for(let i=0;i<40&&!remoteControl.share;i++)await new Promise(r=>setTimeout(r,100));
+ // Starting a share rebuilds the connection to the teacher: grant only once it has settled (open control channel for 2 s),
+ // or the grant and its leases would travel on the closing connection.
+ let steady=0;for(let i=0;i<150&&steady<20;i++){await new Promise(r=>setTimeout(r,100));const peer=peers.get(teacher);steady=peer?.pc?.connectionState==='connected'&&peer.control?.readyState==='open'?steady+1:0;}
  return true;
 }
 async function unshareWholeScreenForControl(){const stream=controlShareStream;controlShareStream=null;if(stream&&stream.getVideoTracks()[0]?.readyState==='live')await unshareBrowserWindow(stream);}

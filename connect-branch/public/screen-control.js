@@ -14,7 +14,7 @@ export class ScreenControl {
     // Consent first: the teacher sees nothing of this screen unless the student allows it.
     let consent=false;try{consent=typeof this.native.askControl==='function'&&!!await this.native.askControl({id:peer.id,name:peer.name});}catch{}
     if(!consent||preparing.cancelled){if(this.preparing===preparing)this.preparing=null;if(!preparing.cancelled)this.send(peer.id,{type:'control-denied',reason:typeof this.native.askControl==='function'?'Der Gast hat die Bildschirmkontrolle abgelehnt.':'Steuerung setzt eine freigegebene Desktop-App und einen ganzen Bildschirm voraus.'});return;}
-    try{shared=!!await this.shareForControl?.();}catch(error){this.send(peer.id,{type:'control-denied',reason:String(error?.message??'Bildschirm konnte nicht geteilt werden.').slice(0,200)});return;}
+    try{shared=!!await this.shareForControl?.(peer.id);}catch(error){this.send(peer.id,{type:'control-denied',reason:String(error?.message??'Bildschirm konnte nicht geteilt werden.').slice(0,200)});return;}
     finally{if(this.preparing===preparing)this.preparing=null;}
     if(preparing.cancelled||!this.share){if(shared)void this.unshareForControl?.();if(!preparing.cancelled)this.send(peer.id,{type:'control-denied',reason:'Steuerung setzt eine freigegebene Desktop-App und einen ganzen Bildschirm voraus.'});return;}}
    const request=Symbol();this.pending.set(peer.id,request);
@@ -50,7 +50,9 @@ export class ScreenControl {
  }
  async revoke(){this.epoch++;const owner=this.owner;this.owner=null;this.pending.clear();await this.native?.revoke();if(owner){this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer});}}
  stopRemote(peer){if(this.remote.delete(peer)){this.send(peer,{type:'control-revoke'});this.onState({kind:'ended',peer});}if(this.requested===peer){this.requested=null;this.send(peer,{type:'control-revoke'});this.onState({kind:'ended',peer});}}
- disconnected(peer){if(this.pending.has(peer))void this.native?.revoke();this.pending.delete(peer);this.stopRemote(peer);if(this.owner?.peer===peer)void this.revoke();}
+ // A request still waiting for its answer survives a rebuilt connection (the guest's app starting a screen share
+ // reconnects); it expires after 60 s like any unanswered request (16.12.2026).
+ disconnected(peer){if(this.pending.has(peer))void this.native?.revoke();this.pending.delete(peer);if(this.remote.delete(peer))this.onState({kind:'ended',peer});if(this.owner?.peer===peer)void this.revoke();}
  nativeState(value){if(!value.active && this.owner){const owner=this.owner;this.owner=null;this.send(owner.peer,{type:'control-revoke'});this.onState({kind:'ended',peer:owner.peer,reason:value.reason});}}
 }
 export function normalizedPoint(rect,width,height,clientX,clientY){

@@ -50,7 +50,7 @@ jobs:
         if: inputs.daw == 'reaper'
         run: |
           U=$(curl -s https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_universal\.dmg' | head -1)
-          curl -sSfLo r.dmg "https://www.reaper.fm/$U" && hdiutil attach -nobrowse -quiet r.dmg -mountpoint /Volumes/R && cp -R /Volumes/R/REAPER.app /Applications/ && hdiutil detach -quiet /Volumes/R
+          curl -sSfLo r.dmg "https://www.reaper.fm/$U" && yes | hdiutil attach -nobrowse r.dmg -mountpoint /Volumes/R >/dev/null; ls -la /Volumes/R; A=$(find /Volumes/R -maxdepth 3 -name "*.app" -prune | head -1); echo "app: $A"; cp -R "$A" /Applications/REAPER.app && hdiutil detach -quiet /Volumes/R
           mkdir -p "$HOME/Library/Application Support/REAPER"
           printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
