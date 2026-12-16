@@ -30,6 +30,8 @@ end tell
 return "none"`);
 const grant=(services,clients)=>{const T=Math.floor(Date.now()/1000);for(const db of ['/Library/Application Support/com.apple.TCC/TCC.db',process.env.HOME+'/Library/Application Support/com.apple.TCC/TCC.db'])for(const [c,t] of clients)for(const s of services)
  say('tcc',db.startsWith('/Lib')?'sys':'user',s,c,sh(db.startsWith('/Lib')?'sudo':'sqlite3',[...(db.startsWith('/Lib')?['sqlite3']:[]),db,`INSERT OR REPLACE INTO access VALUES('${s}','${c}',${t},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,${T},NULL,NULL,'UNUSED',${T});`]));};
+// Runner-only system alerts (e.g. local network access for the CI agent) must not cover the guide windows.
+const dismissForeign=()=>jxa(`const se=Application("System Events");const r=[];for(const p of se.processes()){let n;try{n=p.name();}catch(e){continue;}if(n==="8020 Connect")continue;let ws=[];try{ws=p.windows();}catch(e){}for(const w of ws){let bs=[];try{bs=w.buttons();}catch(e){}for(const b of bs){let t="";try{t=b.name()||b.title()||"";}catch(e){}if(/^(Allow|Erlauben|OK)$/.test(t)){try{b.click();r.push(n+":"+t);}catch(e){}}}}}JSON.stringify(r)`);
 const HELPER='/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos';
 
 // 1) Installer (German), then the real install on the command line.
@@ -102,8 +104,9 @@ await g.ev("document.getElementById('screen').click()");await wait(3000);
 for(let i=0;i<3;i++){say('pick',await g.ev("(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent??'none'})()"));await wait(5000);if(await g.ev("/beenden/i.test(document.getElementById('screen').textContent)"))break;}
 say('mask',await mask());win('sharing','8020 Connect');fs.writeFileSync('guest-sharing','1');
 // The host now asks for control: the native question appears as a sheet on the main window.
-for(let i=0;i<60;i++){const r=osa('tell application "System Events" to tell process "8020 Connect" to get name of every button of sheet 1 of window 1');if(/Kontrolle erlauben/.test(r)){say('dialog',r);break;}await wait(2000);}
+for(let i=0;i<60;i++){say('dismiss',dismissForeign());const r=osa('tell application "System Events" to tell process "8020 Connect" to get name of every button of sheet 1 of window 1');if(/Kontrolle erlauben/.test(r)){say('dialog',r);break;}await wait(2000);}
+for(let i=0;i<3;i++){say('dismiss',dismissForeign());await wait(1000);}
 await wait(1500);win('control-request','8020 Connect');full('control-request');
-say('allow',click('8020 Connect','Kontrolle erlauben'));await wait(5000);say('windows',JSON.stringify(wins('8020 Connect')));
+say('allow',click('8020 Connect','Kontrolle erlauben'));await wait(5000);say('dismiss',dismissForeign());await wait(1500);say('windows',JSON.stringify(wins('8020 Connect')));
 win('control-active','8020 Connect','Steuerung aktiv');full('control-active');
 await wait(3000);say('DONE');app.kill();process.exit(0);
