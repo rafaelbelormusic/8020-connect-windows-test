@@ -15,7 +15,16 @@ jobs:
         run: |
           python3 -m pip install -q --break-system-packages pyobjc-framework-Quartz 2>&1 | tail -1 || true
           swiftc -O -o typekeys probe-daw/typekeys.swift
-          PW='Probe-1812-x'; sudo dscl . -passwd /Users/$USER "$PW" && echo "password set"
+          echo "user $USER uid $(id -u) admin: $(dsmemberutil checkmembership -U $USER -G admin)"
+          echo "securetoken: $(sysadminctl -secureTokenStatus $USER 2>&1)"
+          echo "autologin: $(sudo defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>&1)"
+          for c in runner admin vagrant password '' "$USER"; do dscl . -authonly "$USER" "$c" >/dev/null 2>&1 && echo "OLD PASSWORD candidate works: '$c'" ; done
+          PW='Probe-1812-x'; OK=0
+          for c in runner admin vagrant password ''; do dscl . -passwd /Users/$USER "$c" "$PW" >/dev/null 2>&1 && { echo "password set via dscl old='$c'"; OK=1; break; }; done
+          [ $OK = 1 ] || { sudo sysadminctl -resetPasswordFor "$USER" -newPassword "$PW" 2>&1 | tail -2; }
+          [ $OK = 1 ] || { sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
+          [ $OK = 1 ] || { sudo dscl . -create /Users/$USER Password '*' ; sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
+          dscl . -authonly "$USER" "$PW" && echo "PASSWORD NOW VALID" || echo "PASSWORD NOT VALID"
           sudo defaults write /Library/Preferences/com.apple.screensaver askForPassword -int 1; sudo defaults write /Library/Preferences/com.apple.screensaver askForPasswordDelay -int 0
           defaults -currentHost write com.apple.screensaver askForPassword -int 1; defaults -currentHost write com.apple.screensaver askForPasswordDelay -int 0
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
@@ -27,22 +36,27 @@ jobs:
       - name: lock and unlock
         run: |
           PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
+          locked(){ python3 probe-daw/lockstate.py | grep -qE "locked=(1|True)"; }
           shot(){ screencapture -x "$1.png" 2>/dev/null || true; }
-          try_lock(){ st "before $1"; eval "$2"; sleep 5; st "after $1"; shot "lock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=1"; }
-          try_unlock(){ eval "$2"; sleep 6; st "after unlock $1"; shot "unlock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=0"; }
-          L=none
-          try_lock ctrlcmdq "osascript -e 'tell application \"System Events\" to keystroke \"q\" using {control down, command down}'" && L=ctrlcmdq || \
-          try_lock pmset "pmset displaysleepnow" && L=pmset || \
-          try_lock cgsession "/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend" && L=cgsession || true
+          L=none; st before
+          osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "after ctrlcmdq"; shot lock-ctrlcmdq; locked && L=ctrlcmdq
+          if [ $L = none ]; then pmset displaysleepnow; sleep 5; st "after pmset"; locked && L=pmset; fi
           echo "LOCK METHOD: $L"
           U=none
           if [ "$L" != none ]; then
-            try_unlock typekeys "./typekeys --wake; sleep 2; ./typekeys '$PW' return" && U=typekeys || \
-            try_unlock sudo-typekeys "sudo ./typekeys --wake; sleep 2; sudo ./typekeys '$PW' return" && U=sudo-typekeys || \
-            try_unlock osascript "osascript -e 'tell application \"System Events\" to keystroke \"$PW\"' -e 'tell application \"System Events\" to key code 36'" && U=osascript || \
-            try_unlock caffeinate "caffeinate -u -t 2; sleep 2; sudo ./typekeys '$PW' return" && U=caffeinate || true
+            sleep 10; st "still locked after 10s"
+            for m in typekeys osascript sudo-typekeys; do
+              case $m in
+                typekeys) ./typekeys --wake; sleep 2; ./typekeys "$PW" return;;
+                osascript) osascript -e "tell application \"System Events\" to keystroke \"$PW\"" -e 'tell application "System Events" to key code 36';;
+                sudo-typekeys) sudo ./typekeys --wake; sleep 2; sudo ./typekeys "$PW" return;;
+              esac
+              sleep 8; st "after unlock $m"; shot "unlock-$m"; locked || { U=$m; break; }
+            done
           fi
           echo "UNLOCK METHOD: $U"
+          # second cycle with the method that worked: repeatable?
+          if [ "$U" != none ]; then osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "relock"; ./typekeys --wake; sleep 2; ./typekeys "$PW" return; sleep 8; st "re-unlock"; fi
           echo "### lock: $L · unlock: $U" >> $GITHUB_STEP_SUMMARY
       - if: always()
         uses: actions/upload-artifact@v4
