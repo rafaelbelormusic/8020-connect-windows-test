@@ -1,16 +1,20 @@
 name: glare
-# Isolated check in one Chrome: does received sound survive two simultaneous WebRTC offers? Modules come from the test address.
+# Isolated check: does received sound survive a taken-back WebRTC offer in Firefox and Safari? Modules come from the test address.
 on: {push: {branches: [glare-probe]}}
 permissions: {contents: read}
 jobs:
   run:
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-latest, br: firefox}, {os: macos-15, br: safari}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: |
           mkdir pub && for f in bundled-extmaps audio-redundancy opus-stereo opus-packet-time; do curl -fsS "https://connect.8020musicschool.com:8443/$f.js" -o "pub/$f.js"; done
-          grep -hoE "from '\./[^']+'" pub/*.js | sort -u
-          CHROME=$(command -v google-chrome) node run.mjs "$PWD/pub" "$PWD/glare.html"
+          npm init -y >/dev/null
+          if [ ${{ matrix.br }} = firefox ]; then npm i playwright@1.65.1 >/dev/null; npx playwright install --with-deps firefox >/dev/null
+            sudo apt-get install -y -qq pulseaudio >/dev/null && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=spk >/dev/null && pactl set-default-sink spk
+          else npm i selenium-webdriver@4 >/dev/null; sudo safaridriver --enable; fi
+          node andere.mjs ${{ matrix.br }} "$PWD/pub" "$PWD/glare.html"

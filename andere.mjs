@@ -1,0 +1,8 @@
+// Firefox (Playwright) or Safari (safaridriver) on the same page. usage: node andere.mjs firefox|safari <pub> <page>
+import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {join,normalize} from 'node:path';
+const [br,pub,page]=process.argv.slice(2),type={js:'text/javascript',html:'text/html'};let done;const fin=new Promise(r=>done=r);
+const server=createServer(async(q,s)=>{if(q.method==='POST'){let b='';for await(const c of q)b+=c;s.end();if(q.url==='/log')console.log(b);else done(b);return;}const p=q.url.split('?')[0],f=p==='/'?page:join(pub,normalize(p));try{const b=await readFile(f);s.writeHead(200,{'Content-Type':type[f.split('.').pop()]??'application/octet-stream'}).end(b);}catch{s.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://localhost:'+server.address().port+'/#klick';setTimeout(()=>done('ZEIT'),200000);let quit;
+if(br==='firefox'){const {firefox}=await import('playwright');const b=await firefox.launch({firefoxUserPrefs:{'media.navigator.streams.fake':true,'media.navigator.permission.disabled':true,'media.autoplay.default':0,'media.autoplay.block-webaudio':false,'media.peerconnection.ice.loopback':true}});const g=await b.newPage();await g.goto(url);await g.click('#go');quit=()=>b.close();}
+else{const {Builder,By}=await import('selenium-webdriver');const safari=(await import('selenium-webdriver/safari.js')).default;const o=new safari.Options();o.set('webkit:WebRTC',{DisableInsecureMediaCapture:true,DisableICECandidateFiltering:true});const d=await new Builder().forBrowser('safari').setSafariOptions(o).build();await d.get(url);await d.findElement(By.id('go')).click();quit=()=>d.quit();}
+console.log(await fin);await quit();process.exit(0);
