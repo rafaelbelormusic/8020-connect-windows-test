@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       app_url: {description: 'Connect Mac zip (default: public stable)', default: ''}
-      host_macos: {default: 'macos-15'}
-      guest_macos: {default: 'macos-15-intel'}
+      host_macos: {default: 'macos-15-intel'}
+      guest_macos: {description: 'student: macos-15 (REAPER does not start on the intel runner)', default: 'macos-15'}
       song_min: {description: 'max minutes of the song phase at the student', default: '22'}
 permissions: {contents: read}
 jobs:
@@ -37,6 +37,7 @@ jobs:
           screencapture -x hout/host-end.png || true
           if command -v ffmpeg >/dev/null; then ffmpeg -loglevel error -framerate 2 -pattern_type glob -i 'hout/h*.jpg' -vf "scale=1280:-2" -pix_fmt yuv420p hout/lehrer-bildschirm.mp4 && rm hout/h0*.jpg; fi
           ls -la hout | tail -5; cat hout/host-results.json || true
+          { echo "### Lehrer-Ergebnisse"; python3 -c "import json;[print('- **%s**: %s · %s'%(k,v['v'],v.get('why') or '')) for k,v in json.load(open('hout/host-results.json')).items()]" || true; } >> $GITHUB_STEP_SUMMARY
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: lehrer, path: hout, if-no-files-found: ignore}
@@ -65,7 +66,7 @@ jobs:
           # the student's login password (autologin user), for unlocking the screen like the student would
           P=$(sudo python3 -c "
           d=open('/etc/kcpassword','rb').read();k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F];o=bytes(b^k[i%len(k)] for i,b in enumerate(d));print(o.split(b'\\0')[0].decode())")
-          echo "::add-mask::$P"; dscl . -authonly "$USER" "$P" && echo "login password known" && echo "UNLOCK_PW=$P" >> $GITHUB_ENV || echo "::warning::login password unknown, unlock not possible"
+          echo "::add-mask::$P"; dscl . -passwd /Users/$USER "$P" 'Probe-1812-x' && dscl . -authonly "$USER" 'Probe-1812-x' && echo "login password set" && echo "UNLOCK_PW=Probe-1812-x" >> $GITHUB_ENV || echo "::warning::login password unknown, unlock not possible"
           sudo defaults write /Library/Preferences/com.apple.screensaver askForPassword -int 1; sudo defaults write /Library/Preferences/com.apple.screensaver askForPasswordDelay -int 0
       - name: audio device (BlackHole)
         run: |
@@ -108,20 +109,39 @@ jobs:
             echo "reaper untitled window $i: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, title, value, description} of every UI element of (first window whose name is "")' 2>&1 | tr '\n' ' ' | cut -c1-900)"
             osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name is "") to repeat with b in (buttons)
           set n to name of b
-          if n is in {"No", "OK", "Allow", "Continue", "Ignore"} then
+          if n is in {"Yes", "OK", "Allow", "Continue", "Ignore"} then
           click b
           return n
           end if
           end repeat' 2>&1 | cut -c1-200
             sleep 2
           done
+          # „Yes“ opened the audio device preferences: with BlackHole as the only device, confirm them so REAPER can play/record
+          for i in 1 2 3; do
+            W=$(osascript -e 'tell application "System Events" to tell process "REAPER" to get name of every window' 2>&1); echo "reaper windows (audio) $i: $W"
+            if echo "$W" | grep -q "Preferences"; then
+              echo "prefs: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {role, name, value} of every UI element of (first window whose name contains "Preferences")' 2>&1 | tr '\n' ' ' | cut -c1-1500)"
+              screencapture -x reaper-prefs.png || true
+              osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name contains "Preferences")
+          try
+          click button "Apply"
+          end try
+          delay 1
+          click button "OK"
+          end tell' 2>&1 | cut -c1-200
+            fi
+            if echo "$W" | grep -q "Error"; then echo "error dialog: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, value} of every UI element of (first window whose name contains "Error")' 2>&1 | tr '\n' ' ' | cut -c1-600)"; osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name contains "Error") to click button 1' >/dev/null 2>&1 || true; fi
+            sleep 2
+          done
+          # audio running? play 2 s and see whether the position moves
+          curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null; sleep 2; echo "transport while playing: $(curl -s -m 3 'http://127.0.0.1:8080/_/TRANSPORT' | tr '\t\n' '  ')"; curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null; sleep 1; curl -s -m 3 http://127.0.0.1:8080/_/40042 >/dev/null
           echo "reaper final: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window' 2>&1 | cut -c1-400) screen $B; web $(curl -s -m 3 'http://127.0.0.1:8080/_/NTRACK;TRANSPORT' | tr '\t\n' '  ')"
           screencapture -x reaper-ready.png || true
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", OUT: gout, SONG_MIN: "${{ inputs.song_min }}"}
         run: node guest-daw.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-daw-$ROOM_KEY-${{ github.run_id }}"
       - if: always()
         run: |
-          mv reaper-ready.png gout/ 2>/dev/null || true; screencapture -x gout/student-end.png || true
+          mv reaper-ready.png reaper-prefs.png gout/ 2>/dev/null || true; screencapture -x gout/student-end.png || true
           if command -v ffmpeg >/dev/null; then ffmpeg -loglevel error -framerate 2 -pattern_type glob -i 'gout/g*.jpg' -vf "scale=1280:-2" -pix_fmt yuv420p gout/schueler-bildschirm.mp4 && rm gout/g0*.jpg; fi
           for f in gout/*.wav; do [ -f "$f" ] && afconvert -f m4af -d aac "$f" "${f%.wav}.m4a" || true; done
           ls -la gout | tail -12; cat gout/guest-results.json || true

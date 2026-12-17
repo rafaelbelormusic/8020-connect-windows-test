@@ -6,7 +6,9 @@ const room=process.argv[2],S=path.resolve(process.argv[3]),B=process.env.BASE||'
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
 const R={};const result=(k,v,why)=>{R[k]={v,why};say('RESULT',k,v,why??'');fs.writeFileSync(path.join(S,'host-results.json'),JSON.stringify(R,null,1));};
 const osa=src=>{try{return execFileSync('osascript',['-e',src],{encoding:'utf8',timeout:20000}).trim();}catch(e){return 'OSAERR '+String(e.stderr??e.message).slice(0,160);}};
-const hid=(...t)=>{try{execFileSync(HID,t.map(String),{timeout:120000});}catch(e){say('hidkey error',String(e.stderr??e.message).slice(0,200));}};
+let hidOk=true;const hid=(...t)=>{if(!hidOk)return osaKeys(t);try{execFileSync(HID,t.map(String),{timeout:120000});}catch(e){say('hidkey error',String(e.stderr??e.message).slice(0,200));}};
+const MOD={cmd:'command down',shift:'shift down',alt:'option down',ctrl:'control down'};
+const osaKeys=t=>{for(const x of t){const p=x.split(':');if(p[0]==='w')execFileSync('sleep',[String(+p[1]/1000)]);else if(p[0]==='p'){const m=(p[2]||'').split('+').filter(Boolean).map(v=>MOD[v]);osa(`tell application "System Events" to key code ${p[1]}${m.length?' using {'+m.join(', ')+'}':''}`);}else if(p[0]==='c')say('no OS click without hidkey');}};
 const KC={a:0,s:1,d:2,f:3,h:4,g:5,z:6,x:7,c:8,v:9,b:11,q:12,w:13,e:14,r:15,y:16,t:17,'1':18,'2':19,'3':20,'4':21,'6':22,'5':23,'9':25,'7':26,'8':28,'0':29,o:31,u:32,i:34,p:35,l:37,j:38,k:40,n:45,m:46,' ':49,'.':47,',':43,'/':44,'-':27};
 const type=(s,gap=90)=>hid(...[...s].flatMap(ch=>['p:'+KC[ch],'w:'+gap]));
 const key=(code,mods='',hold=60)=>hid(`p:${code}:${mods}:${hold}`);
@@ -18,8 +20,9 @@ await wait(10000);osa('tell application "System Events" to tell process "8020 Co
 for(let i=0;i<60;i++){try{if((await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).some(p=>p.type==='page'&&p.url.startsWith(B)))break;}catch{}await wait(1000);}
 const targets=async()=>JSON.stringify((await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).map(p=>p.type+':'+p.url.slice(0,50)));
 const t=(await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(p=>p.type==='page'&&p.url.startsWith(B)),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const pend=new Map();
-ws.onmessage=m=>{const d=JSON.parse(m.data);pend.get(d.id)?.(d.result);if(d.method==='Runtime.exceptionThrown')say('EXC',d.params.exceptionDetails.exception?.description?.slice(0,300));if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId)say('PAGE NAVIGATED (reload?)',d.params.frame.url.slice(0,80));};
-const call=(method,params={})=>new Promise(r=>{pend.set(++id,r);ws.send(JSON.stringify({id,method,params}));});await call('Page.enable');await call('Runtime.enable');
+ws.onmessage=m=>{const d=JSON.parse(m.data);if(pend.has(d.id)){pend.get(d.id)(d.result);pend.delete(d.id);}if(d.method==='Runtime.exceptionThrown')say('EXC',d.params.exceptionDetails.exception?.description?.slice(0,300));if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId)say('PAGE NAVIGATED (reload?)',d.params.frame.url.slice(0,80));};
+ws.onclose=()=>{say('TEACHER PAGE CLOSED (window closed or reloaded?)');result('lehrer-fenster','nicht bestanden','Seite/Fenster der Lehrer-App geschlossen');bye(1);};
+const call=(method,params={})=>new Promise(r=>{const n=++id;pend.set(n,r);setTimeout(()=>{if(pend.has(n)){pend.delete(n);r({});}},15000);ws.send(JSON.stringify({id:n,method,params}));});await call('Page.enable');await call('Runtime.enable');
 const ev=async e=>{const r=await call('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true});return r.result?.value??r.exceptionDetails?.exception?.description;};
 const until=async(e,l,ms=60000)=>{const z=Date.now()+ms;for(;;){const v=await ev(e);if(v)return v;if(Date.now()>z){say('FAIL',l,await ev("document.body.innerText.slice(0,400)"));return null;}await wait(400);}};
 const mouse=(type,[x,y],extra={})=>call('Input.dispatchMouseEvent',{type,x,y,button:type==='mouseMoved'?'none':'left',clickCount:1,...extra});
@@ -44,11 +47,14 @@ const raise=async()=>{osa('tell application "8020 Connect" to activate');await w
 const click=async(fx,fy)=>{const b=await box();if(!b)return say('no picture to click');const x=Math.round(b.x+b.w*fx),y=Math.round(b.y+b.h*fy);hid(`c:${x}:${y}`);return [x,y];};
 const front=()=>osa('tell application "System Events" to get {name of first process whose frontmost is true, name of every window of process "8020 Connect"}');
 await ev("window.__k=[];document.addEventListener('keydown',e=>{window.__k.push([e.code,e.metaKey,e.shiftKey,e.isTrusted,(e.target.className||e.target.tagName||'').slice(0,24)]);},true);1");
+await ev("window.__p=[];document.addEventListener('pointerdown',e=>window.__p.push([Math.round(e.clientX),Math.round(e.clientY),e.isTrusted,(e.target.className||e.target.tagName||'').slice(0,30)]),true);1");
+{osa('tell application "8020 Connect" to activate');await wait(800);hid('p:7');await wait(800);const k=await ev('JSON.stringify(window.__k.splice(0))');say('hidkey self-check (x into the teacher page):',k);
+ if(!/KeyX",false,false,true/.test(k)){say('hidkey NOT delivered: falling back to System Events keystrokes');hidOk=false;}}
 // ===== A1: request, clicks, typing, Escape, Cmd+T, Cmd+W =====
 if(!await getControl('A1 request')){result('A0-anfragen','nicht bestanden',await DIAG());bye(1);}
 result('A0-anfragen','bestanden','Knopf gedrückt, Schüler erlaubt: '+await status());await wait(6000);
 await raise();say('picture',JSON.stringify(await box()),'front',front());
-const pts=[];for(const [x,y] of [[.25,.25],[.5,.4],[.75,.6],[.1,.7]]){pts.push(await click(x,y));await wait(500);}say('OS clicks at screen',JSON.stringify(pts),'(guest logs where they landed)');
+const pts=[];for(const [x,y] of [[.25,.25],[.5,.4],[.75,.6],[.1,.7]]){pts.push(await click(x,y));await wait(500);}say('OS clicks at screen',JSON.stringify(pts),'teacher page saw pointerdown',await ev('JSON.stringify(window.__p.splice(0))'));
 await raise();type('hallo');await wait(800);key(53);await wait(800);
 const before={front:front(),targets:await targets()};
 key(17,'cmd');await wait(1500);key(13,'cmd');await wait(2500);
@@ -68,7 +74,8 @@ type('lock');const t4=Date.now();say('A4 lock typed');lastD='';while(Date.now()-
 await raise();type('zu');say('A4 typed zu while locked',await DIAG());
 while(Date.now()-t4<75000){const d=await DIAG();if(d!==lastD){say('A4',Math.round((Date.now()-t4)/1000)+'s',d);lastD=d;}await wait(700);}
 const lockOn=await ev(on);say('A4 control after unlock without new request:',lockOn);if(!lockOn)await getControl('A4 re-request');
-result('A4-lehrer',lockOn?'bestanden':'nur mit neuer Anfrage',await DIAG());await raise();await click(.5,.5);await wait(600);type('offen');await wait(2000);type('offen');await wait(3000);
+result('A4-lehrer',lockOn?'bestanden':'nur mit neuer Anfrage',await DIAG());
+for(let i=0;i<15;i++){if(!await ev(on))await getControl('A4 re-request '+i);await raise();await click(.5,.5);await wait(600);type('offen');say('A4 offen',i,await DIAG());await wait(9000);}
 // ===== A5: Shift+Escape ends the control =====
 await raise();key(53,'shift');await wait(3000);const endOff=!await ev(on);result('A5-shift-escape',endOff?'bestanden':'nicht bestanden',await DIAG());
 // ===== B: REAPER song over the remote control =====

@@ -77,9 +77,8 @@ async function phaseA(){
  await wait(2000);say('LOCK before',lockState());osa('tell application "System Events" to keystroke "q" using {control down, command down}');await wait(4000);const lk=isLocked();say('LOCK after Ctrl+Cmd+Q',lockState());
  if(!lk){result('A4-sperren','nicht prüfbar','Bildschirm ließ sich nicht sperren');}
  for(let i=0;i<8;i++){await wait(4000);say('locked phase',lockState(),await ev(GDIAG));}
- // the student types the login password (System Events keystroke reaches the lock screen; lock-probe 18.12.)
- const pw=process.env.UNLOCK_PW;let un=false;const unlock=async()=>{sh(path.join(here,'typekeys'),['--wake']);await wait(2500);say('unlock typing',osa('tell application "System Events"\nkeystroke (system attribute "UNLOCK_PW")\ndelay 0.3\nkey code 36\nend tell'));await wait(7000);return !isLocked();};
- if(lk&&pw){for(let i=0;i<3&&!un;i++){un=await unlock();say('UNLOCK by student password, try',i+1,un,lockState());}}
+ // the student types the login password (sequence proven in lock-probe: probe-daw/unlock.sh)
+ let un=false;if(lk&&process.env.UNLOCK_PW){for(let i=0;i<3&&!un;i++){say('unlock',sh('bash',[path.join(here,'probe-daw/unlock.sh')],30000));await wait(7000);un=!isLocked();say('UNLOCK by student password, try',i+1,un,lockState());}}
  const tUn=Date.now()/1000;const zu=word('zu',tL);say('typed while locked arrived?',!!zu);
  const tO=await waitWord('offen',tUn-1,4*60000);
  if(lk&&un)result('A4-sperren',tO?'bestanden':'nicht bestanden',`gesperrt (CGSession locked) ~35 s, entsperrt per Passwort; „offen“ ${tO?Math.round(tO-tUn)+' s nach dem Entsperren angekommen':'nicht angekommen'}; während der Sperre getipptes „zu“ ${zu?'kam an':'kam nicht an'}; Grants ${grants}`);
@@ -95,7 +94,7 @@ async function phaseB(){
   const wavs=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -5']);if(wavs&&!wavs.startsWith('ERR')&&stable>40){say('render found',wavs);break;}
   if(Date.now()-t0>(+process.env.SONG_MIN||22)*60000){say('song phase time over');break;}}
  rec.kill('SIGINT');await wait(4000);
- const rpp=sh('/bin/bash',['-c','find ~ -name "*.rpp" -newer '+log+' -not -path "*/Library/*" 2>/dev/null | head -3']);const wav=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -3']);
+ const rpp=sh('/bin/bash',['-c','find ~ -iname "*.rpp" -newer '+log+' -not -path "*/Library/*" 2>/dev/null | head -3']);const wav=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -3']);
  say('RPP',rpp,'| RENDER',wav);for(const f of [...rpp.split('\n'),...wav.split('\n')].filter(x=>x&&!x.startsWith('ERR')))try{fs.copyFileSync(f,path.join(OUT,path.basename(f)));}catch(e){say('copy',e.message);}
  if(rpp&&!rpp.startsWith('ERR')){const t=fs.readFileSync(rpp.split('\n')[0],'utf8');const tempo=(t.match(/\n\s*TEMPO (\S+)/)||[])[1],tracks=(t.match(/<TRACK/g)||[]).length,synth=(t.match(/reasynth/gi)||[]).length,notes=(t.match(/\n\s*[Ee] \d+ 9\d /g)||[]).length,items=(t.match(/<ITEM/g)||[]).length;
   result('B-song',notes>0&&synth>0?'bestanden':'teilweise',`rpp: Tempo ${tempo}, Spuren ${tracks}, ReaSynth ${synth}, Items ${items}, Note-ons ${notes}; Render: ${wav||'keins'}`);}
