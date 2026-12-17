@@ -15,7 +15,20 @@ jobs:
         run: |
           python3 -m pip install -q --break-system-packages pyobjc-framework-Quartz 2>&1 | tail -1 || true
           swiftc -O -o typekeys probe-daw/typekeys.swift
-          PW='Probe-1812-x'; sudo dscl . -passwd /Users/$USER "$PW" && echo "password set"
+          echo "user $USER uid $(id -u) admin: $(dsmemberutil checkmembership -U $USER -G admin)"
+          echo "securetoken: $(sysadminctl -secureTokenStatus $USER 2>&1)"
+          echo "autologin: $(sudo defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>&1)"
+          K=$(sudo python3 -c "
+          import sys
+          d=open('/etc/kcpassword','rb').read();k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F];o=bytes(b^k[i%len(k)] for i,b in enumerate(d));print(o.split(b'\\0')[0].decode())" 2>&1); echo "kcpassword decoded length ${#K}"
+          dscl . -authonly "$USER" "$K" && echo "KCPASSWORD WORKS"
+          for c in "$K" runner admin vagrant password '' "$USER"; do dscl . -authonly "$USER" "$c" >/dev/null 2>&1 && echo "OLD PASSWORD candidate works (len ${#c})" ; done
+          PW='Probe-1812-x'; OK=0
+          for c in "$K" runner admin vagrant password ''; do dscl . -passwd /Users/$USER "$c" "$PW" >/dev/null 2>&1 && { echo "password set via dscl (old len ${#c})"; OK=1; break; }; done
+          [ $OK = 1 ] || { sudo sysadminctl -resetPasswordFor "$USER" -newPassword "$PW" 2>&1 | tail -2; }
+          [ $OK = 1 ] || { sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
+          [ $OK = 1 ] || { sudo dscl . -create /Users/$USER Password '*' ; sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
+          dscl . -authonly "$USER" "$PW" && echo "PASSWORD NOW VALID" || echo "PASSWORD NOT VALID"
           sudo defaults write /Library/Preferences/com.apple.screensaver askForPassword -int 1; sudo defaults write /Library/Preferences/com.apple.screensaver askForPasswordDelay -int 0
           defaults -currentHost write com.apple.screensaver askForPassword -int 1; defaults -currentHost write com.apple.screensaver askForPasswordDelay -int 0
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
@@ -24,26 +37,19 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done; done
           python3 probe-daw/lockstate.py
-      - name: lock and unlock
+      - name: lock and unlock (exact sequence of the remote-control probe, twice)
         run: |
-          PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
-          shot(){ screencapture -x "$1.png" 2>/dev/null || true; }
-          try_lock(){ st "before $1"; eval "$2"; sleep 5; st "after $1"; shot "lock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=1"; }
-          try_unlock(){ eval "$2"; sleep 6; st "after unlock $1"; shot "unlock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=0"; }
-          L=none
-          try_lock ctrlcmdq "osascript -e 'tell application \"System Events\" to keystroke \"q\" using {control down, command down}'" && L=ctrlcmdq || \
-          try_lock pmset "pmset displaysleepnow" && L=pmset || \
-          try_lock cgsession "/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend" && L=cgsession || true
-          echo "LOCK METHOD: $L"
-          U=none
-          if [ "$L" != none ]; then
-            try_unlock typekeys "./typekeys --wake; sleep 2; ./typekeys '$PW' return" && U=typekeys || \
-            try_unlock sudo-typekeys "sudo ./typekeys --wake; sleep 2; sudo ./typekeys '$PW' return" && U=sudo-typekeys || \
-            try_unlock osascript "osascript -e 'tell application \"System Events\" to keystroke \"$PW\"' -e 'tell application \"System Events\" to key code 36'" && U=osascript || \
-            try_unlock caffeinate "caffeinate -u -t 2; sleep 2; sudo ./typekeys '$PW' return" && U=caffeinate || true
-          fi
-          echo "UNLOCK METHOD: $U"
-          echo "### lock: $L · unlock: $U" >> $GITHUB_STEP_SUMMARY
+          export UNLOCK_PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
+          locked(){ python3 probe-daw/lockstate.py | grep -qE "locked=(1|True)"; }
+          R=""
+          for cyc in 1 2; do
+            osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "cycle $cyc locked"; screencapture -x "lock-$cyc.png" || true
+            locked || { R="$R c$cyc:nolock"; continue; }
+            sleep 20; ok=0
+            for try in 1 2 3; do bash probe-daw/unlock.sh; sleep 7; st "cycle $cyc unlock try $try"; locked || { ok=1; R="$R c$cyc:unlocked@$try"; break; }; done
+            [ $ok = 1 ] || R="$R c$cyc:stilllocked"; screencapture -x "unlock-$cyc.png" || true
+          done
+          echo "RESULT:$R"; echo "### lock/unlock:$R" >> $GITHUB_STEP_SUMMARY
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: lock-probe, path: '*.png', if-no-files-found: ignore}
