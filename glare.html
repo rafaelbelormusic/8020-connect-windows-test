@@ -1,11 +1,11 @@
 <!doctype html><meta charset=utf-8><script type=module>
-import {setCompatibleLocalDescription as sld} from '/bundled-extmaps.js';
+import {setCompatibleLocalDescription as sldConnect} from '/bundled-extmaps.js';
 const log=x=>fetch('/log',{method:'POST',body:typeof x==='string'?x:JSON.stringify(x)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ctx=new AudioContext({sampleRate:48000});await ctx.resume();
 function tone(hz){const o=ctx.createOscillator(),g=ctx.createGain(),d=ctx.createMediaStreamDestination();o.frequency.value=hz;g.gain.value=.3;o.connect(g).connect(d);o.start();return d.stream;}
 function cam(){const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='hsl('+Date.now()/10%360+' 80% 50%)';x.fillRect(0,0,320,180);},40);return c.captureStream(25);}
-const opt=ms=>({opusStereo:true,opusPacketMs:ms,audioRedundancy:true});
-async function pair(){
+const sld=sldConnect;const opt=ms=>({opusStereo:true,opusPacketMs:ms,audioRedundancy:true});
+async function pair(bare=false){const sld=bare?(async pc=>{await pc.setLocalDescription();}):sldConnect;
  const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
  const send=(from,to)=>{from.pc.onicecandidate=async e=>{if(!e.candidate)return;while(!to.pc.remoteDescription)await wait(20);to.pc.addIceCandidate(e.candidate).catch(x=>log('Kandidat '+x.message));};};send(A,B);send(B,A);
  for(const [s,hz] of [[A,440],[B,660]]){s.ended=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([e.track]);v.play();s.v=v;return;}s.tracks=(s.tracks??0)+1;s.track=e.track;e.track.onended=()=>s.ended++;e.track.onmute=()=>s.mutes=(s.mutes??0)+1;const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([e.track])).connect(a);s.an=a;const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
@@ -21,19 +21,20 @@ async function glare(p,ms,explicit){await Promise.all([sld(p.A.pc,opt(ms)),sld(p
 try{
  log(navigator.userAgent);
 
- const plain=async pc=>{await pc.setLocalDescription();},close=p=>{p.A.pc.close();p.B.pc.close();};
- const rows=p=>'A '+level(p.A)+' dB · B '+level(p.B)+' dB';
- async function glareWith(p,la,lb,answer){await Promise.all([la(p.A.pc),lb(p.B.pc)]);const offer=p.A.pc.localDescription;await p.B.pc.setRemoteDescription(offer);await answer(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);}
- const L=ms=>pc=>sld(pc,opt(ms));
- async function many(name,n,run){const out=[];for(let i=0;i<n;i++){const p=await pair();await run(p);await wait(1800);out.push(rows(p));close(p);}log(name+'\n     '+out.join('\n     '));}
- await many('a) beide 10 ms gleichzeitig',4,p=>glareWith(p,L('10'),L('10'),L('10')));
- await many('b) nur Browser-Standard ohne Connect-Anpassung',4,p=>glareWith(p,plain,plain,plain));
- await many('c) Connect-Beschreibung unverändert 20 ms',4,p=>glareWith(p,L('20'),L('20'),L('20')));
- await many('d) ohne Gleichzeitigkeit: A bietet an, B antwortet mit 10 ms',4,async p=>{await sld(p.A.pc,opt('20'));await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await sld(p.B.pc,opt('10'));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);});
- await many('e) B bietet an und nimmt zurück, sonst nichts',3,async p=>{await sld(p.B.pc,opt('10'));await p.B.pc.setLocalDescription({type:'rollback'});});
- await many('f) Reparatur: Richtung des Tons kurz aus und an',3,async p=>{await glareWith(p,L('10'),L('10'),L('10'));await wait(500);const t=p.B.pc.getTransceivers().find(t=>t.receiver.track.kind==='audio');for(const d of ['sendonly','sendrecv']){t.direction=d;await sld(p.B.pc,opt('10'));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);await sld(p.A.pc,opt('10'));await p.B.pc.setRemoteDescription(p.A.pc.localDescription);}});
- await many('g) Reparatur: Spur neu an die Tonausgabe hängen',3,async p=>{await glareWith(p,L('10'),L('10'),L('10'));await wait(500);const a=ctx.createAnalyser();a.fftSize=2048;const tr=p.B.pc.getReceivers().find(r=>r.track.kind==='audio').track;ctx.createMediaStreamSource(new MediaStream([tr])).connect(a);p.B.an=a;});
- {const p=await pair();await glareWith(p,L('10'),L('10'),L('10'));await wait(1500);const r=p.B.pc.getReceivers().find(r=>r.track.kind==='audio');log('h) Empfänger selbst meldet Pegel '+JSON.stringify(r.getSynchronizationSources().map(x=>x.audioLevel))+' · Spur '+rows(p));const c=p.B.el.captureStream?.();if(c){const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(c).connect(a);await wait(600);log('   normales Audio-Element '+level({an:a})+' dB');}close(p);}
+ const plain=async pc=>{await pc.setLocalDescription();},close=p=>{p.A.pc.close();p.B.pc.close();},L=ms=>pc=>sld(pc,opt(ms));
+ async function num(s){let i,m;for(const r of (await s.pc.getStats()).values()){if(r.type==='inbound-rtp'&&r.kind==='audio')i=r;if(r.type==='media-source'&&r.kind==='audio')m=r;}return{e:i?.totalAudioEnergy??0,p:i?.packetsReceived??0,m:m?.audioLevel};}
+ async function rows(p){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);const f=(s,x,y)=>s.n[0]+' Abgriff '+level(s)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+', eigene Quelle '+(y.m??0).toFixed(2);return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1);}
+ async function many(name,n,bare,run){const out=[];for(let i=0;i<n;i++){const p=await pair(bare);await run(p);await wait(1800);out.push(await rows(p));close(p);}log(name+'\n     '+out.join('\n     '));}
+ const back=async(p,l)=>{await l(p.B.pc);await p.B.pc.setLocalDescription({type:'rollback'});};
+ const glare=async(p,l)=>{await Promise.all([l(p.A.pc),l(p.B.pc)]);const o=p.A.pc.localDescription;await p.B.pc.setRemoteDescription(o);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
+ const normal=async(p,l)=>{await l(p.A.pc);await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
+ await many('0) reiner Browser, nichts weiter',2,true,async()=>{});
+ await many('1) reiner Browser: B bietet an und nimmt zurück',3,true,p=>back(p,plain));
+ await many('2) reiner Browser: gleichzeitig',3,true,p=>glare(p,plain));
+ await many('3) reiner Browser: ein normales weiteres Angebot',2,true,p=>normal(p,plain));
+ await many('4) Connect: B bietet an und nimmt zurück',3,false,p=>back(p,L('20')));
+ await many('5) Connect: gleichzeitig 10 ms',3,false,p=>glare(p,L('10')));
+ await many('6) Connect: ein normales weiteres Angebot 10 ms',2,false,p=>normal(p,L('10')));
  fetch('/done',{method:'POST',body:'FERTIG'});
 }catch(e){fetch('/done',{method:'POST',body:'FEHLER '+e.stack});}
 </script>
