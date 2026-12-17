@@ -57,7 +57,7 @@ const typed=()=>{const l=lines().filter(x=>/ keydown /.test(x)).map(x=>{const m=
 const plain=k=>(k.mods&(0x100000|0x40000))===0;
 const word=(w,after=0)=>{const k=typed().filter(x=>x.t>after&&plain(x));const s=k.map(x=>x.ch).join('');const i=s.indexOf(w);return i<0?null:k[i+w.length-1].t;};
 const waitWord=async(w,after,ms)=>{const z=Date.now()+ms;for(;;){const t=word(w,after);if(t)return t;if(Date.now()>z)return null;await wait(500);}};
-let shareStop=0;
+let rec=null,shareStop=0,songAt=0,foundWav=0;
 async function phaseA(){
  const tH=await waitWord('hallo',0,25*60000);if(!tH){result('A1-tippen','nicht prüfbar','kein „hallo“ angekommen');return;}
  const L=lines(),clicks=L.filter(x=>/ down Left /.test(x)&&+x.split(' ')[0]<tH);result('A1-klicks',clicks.length>=4?'bestanden':'nicht bestanden',clicks.length+' Klicks: '+clicks.map(x=>x.split(' ').slice(3,5).join('/')).join(' '));
@@ -85,21 +85,38 @@ async function phaseA(){
  else if(lk)result('A4-sperren','nicht prüfbar','gesperrt, aber Entsperren gelang nicht');
 }
 async function phaseB(){
- const tS=await waitWord('song',0,45*60000);if(!tS){result('B-song','nicht prüfbar','kein „song“');return;}
+ const tS=await waitWord('song',0,45*60000);if(!tS){result('B-song','nicht prüfbar','kein „song“');return;}songAt=tS;
  say('SONG: student closes the target window, REAPER in front');target?.kill();target=null;await wait(1500);
  try{execFileSync('open',['-a','/Applications/REAPER.app'],{timeout:10000});}catch(e){say('open REAPER',e.message);}
- const rec=spawn('screencapture',['-v','-x','-V','900',path.join(OUT,'student-screen.mov')],{stdio:'ignore'});say('screen recording started');
+ rec=spawn('screencapture',['-v','-x','-V','900',path.join(OUT,'student-screen.mov')],{stdio:'ignore'});say('screen recording started');
  const reaperWins=()=>osa('tell application "System Events" to tell process "REAPER" to get name of every window');let last='',stable=0;const t0=Date.now();
  for(;;){await wait(2000);const s=nTracks()+' | front '+front()+' | windows '+reaperWins();if(s!==last){say('REAPER',s);last=s;stable=0;}else stable+=2;
-  const wavs=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -5']);if(wavs&&!wavs.startsWith('ERR')&&stable>40){say('render found',wavs);break;}
-  if(Date.now()-t0>(+process.env.SONG_MIN||22)*60000){say('song phase time over');break;}}
- rec.kill('SIGINT');await wait(4000);
+  const wavs=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -5']);if(wavs&&!wavs.startsWith('ERR')&&!foundWav){foundWav=1;say('render found',wavs);}
+  if(Date.now()/1000>tS+7.5*60){say('song phase time over (schedule: BeepBox from song+8 min)');break;}}
  const rpp=sh('/bin/bash',['-c','find ~ -iname "*.rpp" -newer '+log+' -not -path "*/Library/*" 2>/dev/null | head -3']);const wav=sh('/bin/bash',['-c','find ~/Documents ~/Desktop ~/Music -newer '+log+' \\( -name "*.wav" -o -name "*.mp3" \\) 2>/dev/null | head -3']);
  say('RPP',rpp,'| RENDER',wav);for(const f of [...rpp.split('\n'),...wav.split('\n')].filter(x=>x&&!x.startsWith('ERR')))try{fs.copyFileSync(f,path.join(OUT,path.basename(f)));}catch(e){say('copy',e.message);}
  if(rpp&&!rpp.startsWith('ERR')){const t=fs.readFileSync(rpp.split('\n')[0],'utf8');const tempo=(t.match(/\n\s*TEMPO (\S+)/)||[])[1],tracks=(t.match(/<TRACK/g)||[]).length,synth=(t.match(/reasynth/gi)||[]).length,notes=(t.match(/\n\s*[Ee] \d+ 9\d /g)||[]).length,items=(t.match(/<ITEM/g)||[]).length;
   result('B-song',notes>0&&synth>0?'bestanden':'teilweise',`rpp: Tempo ${tempo}, Spuren ${tracks}, ReaSynth ${synth}, Items ${items}, Note-ons ${notes}; Render: ${wav||'keins'}`);}
  else result('B-song','nicht bestanden','kein gespeichertes .rpp gefunden; '+nTracks());
 }
-const phase=phaseA().catch(e=>say('phaseA error',e.message));await phase;await phaseB().catch(e=>say('phaseB error',e.message));
+// C: BeepBox (browser DAW without account) at the student, steered by the teacher from song+8 min (fixed schedule)
+async function phaseC(){
+ if(!songAt)return;while(Date.now()/1000<songAt+8*60)await wait(1000);
+ const prof=path.join(process.env.RUNNER_TEMP??'/tmp','bb');say('BEEPBOX: student opens beepbox.co in Chrome (kiosk)');
+ const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--kiosk','--no-first-run','--no-default-browser-check','--user-data-dir='+prof,'--remote-debugging-port=9555','--autoplay-policy=no-user-gesture-required','https://www.beepbox.co/'],{stdio:'ignore'});
+ await wait(15000);let bb=null;try{bb=(await(await fetch('http://127.0.0.1:9555/json/list')).json()).find(p=>p.type==='page'&&/beepbox/.test(p.url));}catch(e){say('beepbox cdp',e.message);}
+ let bev=async()=>null;if(bb){const w=new WebSocket(bb.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);let n=0;const pd=new Map();w.onmessage=m=>{const d=JSON.parse(m.data);pd.get(d.id)?.(d.result);};
+  bev=e=>new Promise(r=>{pd.set(++n,v=>r(v?.result?.value));w.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:e,returnByValue:true}}));});}
+ const geo="JSON.stringify({vw:innerWidth,vh:innerHeight,pe:(()=>{const s=[...document.querySelectorAll('svg')].find(s=>s.getBoundingClientRect().height>200);const b=s?.getBoundingClientRect();return b&&[b.x,b.y,b.width,b.height].map(Math.round)})(),hash:location.hash.length,screen:[screen.width,screen.height]})";
+ say('BEEPBOX layout',await bev(geo));const h0=await bev('location.hash');
+ for(let i=0;i<14;i++){await wait(15000);say('BEEPBOX state',await bev("JSON.stringify({hash:location.hash.slice(0,80),tempo:document.querySelector('input[type=number]')?.value,prompt:!!document.querySelector('.promptContainer:not([style*=none])')})"));}
+ const h1=await bev('location.hash');await wait(10000);
+ const dl=sh('/bin/bash',['-c','find ~/Downloads -newer '+log+' -type f 2>/dev/null | head -5']);say('BEEPBOX downloads',dl);
+ for(const f of dl.split('\n').filter(x=>x&&!x.startsWith('ERR')))try{fs.copyFileSync(f,path.join(OUT,'beepbox-'+path.basename(f)));}catch{}
+ try{fs.writeFileSync(path.join(OUT,'beepbox-song-url.txt'),'https://www.beepbox.co/'+(h1??''));}catch{}
+ result('C-beepbox',h1&&h1!==h0?(dl&&!dl.startsWith('ERR')?'bestanden':'teilweise'):'nicht bestanden',`Song-URL ${h1&&h1!==h0?'durch Fernsteuerung geändert':'unverändert'}; Export: ${dl||'keiner'}`);
+ await bev("document.body.innerText.length");try{execFileSync('screencapture',['-x',path.join(OUT,'beepbox-end.png')]);}catch{}ch.kill();
+}
+const phase=phaseA().catch(e=>say('phaseA error',e.message));await phase;await phaseB().catch(e=>say('phaseB error',e.message));await phaseC().catch(e=>say('phaseC error',e.message));rec?.kill('SIGINT');await wait(5000);
 finish();
 function finish(){say('FINAL',JSON.stringify(R));try{fs.copyFileSync(log,path.join(OUT,'input.log'));}catch{}clearInterval(consent);target?.kill();app.kill();setTimeout(()=>process.exit(0),1500);}

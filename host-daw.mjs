@@ -80,7 +80,7 @@ for(let i=0;i<15;i++){if(!await ev(on))await getControl('A4 re-request '+i);awai
 await raise();key(53,'shift');await wait(3000);const endOff=!await ev(on);result('A5-shift-escape',endOff?'bestanden':'nicht bestanden',await DIAG());
 // ===== B: REAPER song over the remote control =====
 await wait(5000);if(!await getControl('B request')){result('B-lehrer','nicht prüfbar','keine Steuerung');bye(0);}
-await raise();await click(.5,.5);await wait(500);type('song');say('B song typed, REAPER comes to the front');await wait(9000);
+await raise();await click(.5,.5);await wait(500);type('song');const songT=Date.now();say('B song typed, REAPER comes to the front');await wait(9000);
 const step=async(l,fn,after=1500)=>{await raise();say('B step',l);await fn();await wait(after);say('B after',l,await DIAG());};
 await step('escape stray dialogs',()=>{key(53);key(53);});
 await step('tempo 100 via project settings (Opt+Return)',async()=>{key(36,'alt');await wait(2000);key(0,'cmd');type('100');await wait(400);key(36);},2500);
@@ -97,6 +97,14 @@ await step('play the song from the start',async()=>{key(115);await wait(400);key
 await step('save (Cmd+S) as probesong',async()=>{key(1,'cmd');await wait(2500);key(0,'cmd');type('probesong');await wait(600);key(36);},4000);
 await step('render (Cmd+Opt+R), Return',async()=>{key(15,'cmd+alt');await wait(3500);key(36);},20000);
 await step('close render window',()=>key(53),2000);
-say('B done, holding control 120 s for the student to collect');for(let i=0;i<12;i++){await wait(10000);if(!await ev(on)){say('control lost',await DIAG());break;}}
 result('B-lehrer',(await ev(on))?'Ablauf gesendet':'Steuerung verloren',await DIAG());
+// ===== C: BeepBox in Chrome at the student (opens at song+8 min), notes by real clicks into the picture =====
+while(Date.now()<songT+9*60000){await wait(5000);if(!await ev(on)){say('control lost before BeepBox',await DIAG());await getControl('C request');}}
+{const b=await box();say('C picture',JSON.stringify(b));const W=b?.vw??1024,ed=(W-710)/2,H=b?.vh??768;
+ const at=async(px,py)=>{await raise();const bb=await box();const x=Math.round(bb.x+bb.w*(px/W)),y=Math.round(bb.y+bb.h*(py/H));hid(`c:${x}:${y}`);await wait(700);};
+ const pitch=[473.6,447.6,421.6,382.6,356.6,382.6,421.6,473.6];for(let i=0;i<8;i++)await at(ed+64*i+10,pitch[i]);say('C 8 notes clicked','teacher pointerdowns',await ev('JSON.stringify(window.__p.splice(0).length)'));
+ await at(ed+687,271);key(0,'cmd');type('100');key(36);await wait(1000);say('C tempo 100 typed');
+ await at(ed+565,38);await wait(6000);await at(ed+565,38);say('C played 6 s');
+ await raise();key(1,'ctrl');await wait(2000);await at(ed+410,447);say('C export clicked',await DIAG());}
+while(Date.now()<songT+13*60000)await wait(5000);result('C-lehrer',(await ev(on))?'Ablauf gesendet':'Steuerung verloren',await DIAG());
 await raise();key(53,'shift');await wait(2000);bye(0);
