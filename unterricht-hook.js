@@ -16,7 +16,10 @@ const EV=(...a)=>{if(U.ev.length<300)U.ev.push([Date.now(),...a]);};
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);EV('pc',U.pcs.length-1);}return f.apply(this,a);};}
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);EV('pc',U.pcs.length-1);}
+  // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)
+  if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);}
+  return f.apply(this,a);};}
 const AC=window.AudioContext||window.webkitAudioContext;
 const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
