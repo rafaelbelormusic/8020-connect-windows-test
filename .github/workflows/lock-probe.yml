@@ -1,0 +1,49 @@
+name: lock-probe
+# Can a hosted macOS runner be screen-locked and unlocked by script? (rehearsal for remote control across a lock)
+on:
+  workflow_dispatch:
+    inputs:
+      macos: {default: 'macos-15'}
+permissions: {contents: read}
+jobs:
+  lock:
+    runs-on: ${{ inputs.macos }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: prepare
+        run: |
+          python3 -m pip install -q --break-system-packages pyobjc-framework-Quartz 2>&1 | tail -1 || true
+          swiftc -O -o typekeys probe-daw/typekeys.swift
+          PW='Probe-1812-x'; sudo dscl . -passwd /Users/$USER "$PW" && echo "password set"
+          sudo defaults write /Library/Preferences/com.apple.screensaver askForPassword -int 1; sudo defaults write /Library/Preferences/com.apple.screensaver askForPasswordDelay -int 0
+          defaults -currentHost write com.apple.screensaver askForPassword -int 1; defaults -currentHost write com.apple.screensaver askForPasswordDelay -int 0
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in "/usr/bin/osascript:1" "/bin/bash:1" "$PWD/typekeys:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceListenEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done; done
+          python3 probe-daw/lockstate.py
+      - name: lock and unlock
+        run: |
+          PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
+          shot(){ screencapture -x "$1.png" 2>/dev/null || true; }
+          try_lock(){ st "before $1"; eval "$2"; sleep 5; st "after $1"; shot "lock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=1"; }
+          try_unlock(){ eval "$2"; sleep 6; st "after unlock $1"; shot "unlock-$1"; python3 probe-daw/lockstate.py | grep -q "locked=0"; }
+          L=none
+          try_lock ctrlcmdq "osascript -e 'tell application \"System Events\" to keystroke \"q\" using {control down, command down}'" && L=ctrlcmdq || \
+          try_lock pmset "pmset displaysleepnow" && L=pmset || \
+          try_lock cgsession "/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend" && L=cgsession || true
+          echo "LOCK METHOD: $L"
+          U=none
+          if [ "$L" != none ]; then
+            try_unlock typekeys "./typekeys --wake; sleep 2; ./typekeys '$PW' return" && U=typekeys || \
+            try_unlock sudo-typekeys "sudo ./typekeys --wake; sleep 2; sudo ./typekeys '$PW' return" && U=sudo-typekeys || \
+            try_unlock osascript "osascript -e 'tell application \"System Events\" to keystroke \"$PW\"' -e 'tell application \"System Events\" to key code 36'" && U=osascript || \
+            try_unlock caffeinate "caffeinate -u -t 2; sleep 2; sudo ./typekeys '$PW' return" && U=caffeinate || true
+          fi
+          echo "UNLOCK METHOD: $U"
+          echo "### lock: $L · unlock: $U" >> $GITHUB_STEP_SUMMARY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: lock-probe, path: '*.png', if-no-files-found: ignore}
