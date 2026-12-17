@@ -49,11 +49,19 @@ for(const [k,J] of Object.entries(R)){const a=J.clock?.find(c=>c.label==='ton'),
  add('Audiotakt',`${k}: AudioContext gegen performance.now (${Math.round(dt)} s, ${a.sr} Hz)`,'±0,3 %',`${d.toFixed(3)} %`+(app.length?` (App-Kontexte ${app.join(', ')} %)`:''),Math.abs(d)<=.3&&app.every(x=>x==null||Math.abs(x)<=.3));}
 // ---------- 3 echo: the guest plays what it receives into its own microphone (simulated speaker, -6 dB, 15 ms)
 const ownH=Object.values(H.chs).find(c=>c.info?.own);
-for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech',S.echoSpeech,'Gefiltert (speech)']])for(const g of GUESTS){const [a,b]=slots[g],G=R[g],gc=chanOf(H,g),loop=Object.values(G.chs).find(c=>c.info?.loop);
+// 16.12.2026: the switch to speech builds new connections, so the channel found in the tone phase can be dead in the speech echo
+// slots (-150 dBFS) and the check passed without measuring anything (run 49685092955). The guest's channel in a mode is the
+// loudest received channel at the host while this guest plays its near tone in speech (same rule as the near-tone check; opus keeps the
+// tone-phase channel, no mode switch lies between them);
+// without a near-tone block (older schedule) the tone-phase channel stays and the speech result is marked as not verified.
+const echoChan=(mode,g)=>{if(mode==='opus')return {c:chanOf(H,g),geprueft:true};const sl=S.nah?.[mode]?.[g];if(!sl)return {c:chanOf(H,g),geprueft:false};const a=sl[0]+S.nah.settle,b=sl[1]-1;let best=null;
+ for(const [k,c] of Object.entries(H.chs||{}))if(c.info?.remote){const lv=med(rows(c,a,b).map(r=>r[1]));if(lv!=null&&(!best||lv>best.lv))best={k,c,lv};}
+ return best&&best.lv>-60?{c:{key:best.k,ch:best.c},geprueft:true}:{c:null,geprueft:false};};
+for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech',S.echoSpeech,'Gefiltert (speech)']])for(const g of GUESTS){const [a,b]=slots[g],G=R[g],tc=chanOf(H,g),ec=echoChan(mode,g),gc=ec.c,loop=Object.values(G.chs).find(c=>c.info?.loop);
  const back=med(rows(gc?.ch,a+10,b-1).map(r=>r[1])),mic=med(rows(loop,a+10,b-1).map(r=>r[1])),send=med(rows(ownH,a+10,b-1).map(r=>r[1])),gm=(G.states||[]).filter(s=>s[0]>=a&&s[0]<b).map(s=>s[3]);
- out.ergebnisse[`echo_${mode}_${g}`]={zurueckBeimHost:r1(back),schleifeAmGastMikro:r1(mic),gastgeberSendet:r1(send),daempfung:back!=null&&mic!=null?r1(mic-back):null,gastModus:[...new Set(gm)]};
- const valid=mic!=null&&mic>-30;
- add('Echo',`${g} ${lbl}: eigene Stimme kommt beim Gastgeber zurück`,'< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)',back==null?'kein Kanal':`${r1(back)} dBFS (am Gast-Mikro ${r1(mic)} dBFS, Dämpfung ${back!=null&&mic!=null?r1(mic-back):'—'} dB, Gastgeber sendet ${r1(send)} dBFS, Gastmodus ${[...new Set(gm)].join('/')}${(G.lautsprecherWechsel||[]).some(w=>w[0]===mode)?', Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war':''})`+(valid?'':' – Schleife zu leise, ungültig'),valid&&back<-35&&mic-back>=20);}
+ out.ergebnisse[`echo_${mode}_${g}`]={zurueckBeimHost:r1(back),schleifeAmGastMikro:r1(mic),gastgeberSendet:r1(send),daempfung:back!=null&&mic!=null?r1(mic-back):null,gastModus:[...new Set(gm)],kanal:gc?.key??null,kanalNeuNachWechsel:!!(gc&&tc&&gc.key!==tc.key),kanalGeprueft:ec.geprueft};
+ const valid=mic!=null&&mic>-30&&ec.geprueft&&back!=null;
+ add('Echo',`${g} ${lbl}: eigene Stimme kommt beim Gastgeber zurück`,'< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)',back==null?'kein Kanal':`${r1(back)} dBFS (am Gast-Mikro ${r1(mic)} dBFS, Dämpfung ${back!=null&&mic!=null?r1(mic-back):'—'} dB, Gastgeber sendet ${r1(send)} dBFS, Gastmodus ${[...new Set(gm)].join('/')}${(G.lautsprecherWechsel||[]).some(w=>w[0]===mode)?', Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war':''})`+(gc&&tc&&gc.key!==tc.key?', Kanal nach Moduswechsel neu':'')+(valid?'':!ec.geprueft?' – ungültig: Kanal des Gastes in diesem Modus nicht belegt (kein Nahton-Slot mit Pegel)':' – Schleife zu leise, ungültig'),valid&&back<-35&&mic-back>=20);}
 // ---------- 5 near tone (PFLICHT): a guest plays close to the host's tone (494 Hz next to 440 Hz) while the host plays.
 // An echo filter with coarse bands takes the guest's own tone for the host's echo and cuts it (seen 15.12. with 550/494 Hz).
 // One guest per slot, the others silent. The guest's channel at the host is the loudest received channel in its slot: a change of
