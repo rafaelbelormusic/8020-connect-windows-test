@@ -82,14 +82,27 @@ if(S.nah){const N=S.nah,tEnd=S.still?S.still[0]:S.ton[1],ownOf=J=>Object.values(
   add('Nahton',`PFLICHT ${g}→Gastgeber ${N.hz} Hz neben Gastgeber ${FREQ.host} Hz (${mode}, ${N.slot - N.settle - 1} s)`,'≥ 90 % der 1-s-Fenster in ±10 ct, Pegeleinbuße ≤ 6 dB gegenüber der weiten Tonphase, ≥ 15 Fenster',
    !best?'kein Kanal':`${pct??'—'} % in ±10 ct (Median ${mc??'—'} ct, ${w.length} Fenster), ${r1(best.lv)} dBFS, Einbuße ${drop!=null?r1(drop)+' dB':'—'} (weite Tonphase ${r1(refLv)} dBFS${Math.abs(corr)>=.5?', Sendepegel '+(corr>0?'+':'')+r1(corr)+' dB berücksichtigt':''})${neu?', Kanal nach Moduswechsel neu':''}`+(why.length?' – ungültig: '+why.join('; '):''),ok);}}
 // ---------- 4 video both ways
-const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const f=pick(s[0]),l=pick(s.at(-1));if(!f||!l)return null;return {res:l[0]+'x'+l[1],fps:r1((l[2]-f[2])/((l[3]-f[3])/1000))};};
+// framesDecoded starts again at 0 when a room-mode change builds a new receiver (17.12.2026: run 49936231320 counted ~750 frames per
+// 30 s = 25 fps and restarted at ~150 s and ~295 s; first-to-last gave 6.8 fps). So the frames are added up per sampling interval and an
+// interval across a restart (counter going back, or another mid) is left out; fps = frames / time over the valid intervals.
+const fpsOf=pts=>{let fr=0,ms=0,neu=0;const iv=[];for(let i=1;i<pts.length;i++){const p=pts[i-1],c=pts[i],d=c[2]-p[2],dt=c[3]-p[3];if(!(dt>0))continue;
+ if(d<0||(p[7]!=null&&c[7]!=null&&String(p[7])!==String(c[7]))){neu++;continue;}fr+=d;ms+=dt;iv.push(d/(dt/1000));}
+ return {fps:ms?r1(fr/(ms/1000)):null,fpsMedian:r1(med(iv)),bilder:fr,intervalle:iv.length,neustarts:neu};};
+const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const pts=s.map(pick).filter(Boolean),l=pts.at(-1);if(pts.length<2)return null;const r=fpsOf(pts);if(r.fps==null)return null;return {res:l[0]+'x'+l[1],...r};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  for(const [lbl,J,c] of [[`Gastgeber→${g}`,G,hc],[`${g}→Gastgeber`,H,gc]]){const v=c?vid(J,c.ch.info.pc,S.ton[0],S.ton[1]):null;out.ergebnisse['video_'+lbl]=v;
   add('Video',`${lbl} Bild`,'≥ 320 px breit, ≥ 10 fps',v?`${v.res}, ${v.fps} fps`:'kein Bild/keine Zuordnung',v&&+v.res.split('x')[0]>=320&&v.fps>=10);}}
+// Runner clock: a runner whose AudioContext runs more than 0.3 % off performance.now (macos-15-intel was seen at -5...-24 %) cannot judge
+// picture or pitch; failed Video/Tonhöhe/Nahton checks of that runner (receiver or sender; the host only when it is a browser) are shown
+// as "ungültig (Runner-Takt)", not as red. They stay ok:false so a release script repeats the run instead of passing it.
+const skewed=Object.fromEntries(Object.entries(out.ergebnisse).filter(([k])=>k.startsWith('takt_')).map(([k,v])=>[k.slice(5),Math.abs(v?.prozent??0)>.3?v.prozent:null]).filter(([,v])=>v!=null));
+for(const c of checks){if(c.ok!==false||!['Video','Tonhöhe','Nahton'].includes(c.gruppe))continue;
+ const who=GUESTS.filter(g=>new RegExp('(^|PFLICHT |→)'+g+'(→| |$)').test(c.was)).concat(H.browser==='mac-app'?[]:['host']),hit=who.filter(k=>k in skewed);
+ if(hit.length){c.ungueltig=true;c.ist=`ungültig (Runner-Takt ${hit.map(k=>k+' '+skewed[k]+' %').join(', ')}): `+c.ist;}}
 out.checks=checks;const bad=checks.filter(c=>c.ok===false);out.bestanden=bad.length===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
 const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+checks.length+' Prüfungen nicht erfüllt':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',
- '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
+ '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':c.ungueltig?'⚠️':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
  'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
  'Simuliert/umgebaut: Das Mikrofon der App ist ein Mischer in der Seite (Chrome: Testgerät mit Ton-Datei → Mischer; Firefox/Safari: Oszillator), Einstellungen des echten Geräts gespiegelt. Pegel, Tonhöhe und Rundlauf werden an den empfangenen WebRTC-Spuren gemessen, nicht an der App-Ausgabe. Raum auf Opus, schneller Weg aus: HD (lossless) ist nicht geprüft.',
  'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = Uhr der Cloud-Maschine (macOS-Runner ohne echtes Audiogerät), kein echtes Interface.'];
