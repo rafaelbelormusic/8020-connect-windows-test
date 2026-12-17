@@ -4,9 +4,9 @@ on: {push: {branches: [glare-probe]}}
 permissions: {contents: read}
 jobs:
   run:
-    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-latest, br: firefox}, {os: macos-15, br: safari}]}}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15, br: safari}, {os: macos-14, br: safari}]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,5 +16,5 @@ jobs:
           npm init -y >/dev/null
           if [ ${{ matrix.br }} = firefox ]; then npm i playwright@1.65.1 >/dev/null; npx playwright install --with-deps firefox >/dev/null
             sudo apt-get install -y -qq pulseaudio >/dev/null && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=spk >/dev/null && pactl set-default-sink spk
-          else npm i selenium-webdriver@4 >/dev/null; sudo safaridriver --enable; fi
+          else npm i selenium-webdriver@4 >/dev/null; sudo mdutil -a -i off >/dev/null 2>&1 || true; sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true; sudo safaridriver --enable; fi
           node andere.mjs ${{ matrix.br }} "$PWD/pub" "$PWD/glare.html"
