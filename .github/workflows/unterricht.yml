@@ -23,8 +23,9 @@ on:
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
       macos: {default: "macos-15"}  # Mac-Runner (Ausweich: macos-14, macos-15-intel), wenn macos-15 keinen Platz hat
+      macos_ausweich: {default: "macos-15-intel"}  # bekommt der Safari-Gast bis 7 min vor dem Start keinen Runner, läuft er hier (leer = aus)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
-permissions: {contents: read}
+permissions: {contents: read, actions: read}  # actions: Mac-Wache liest den Job-Zustand des eigenen Laufs
 jobs:
   plan:
     if: github.event_name == 'workflow_dispatch'
@@ -86,6 +87,18 @@ jobs:
     runs-on: ${{ matrix.g.os }}
     timeout-minutes: 50
     steps:
+      - if: matrix.g.role == 'mac' && inputs.macos_ausweich != '' && inputs.macos != inputs.macos_ausweich
+        name: Mac-Ausweich prüfen (spät gestarteter Mac tritt zurück)
+        shell: bash
+        env: {GH_TOKEN: "${{ github.token }}", START: "${{ needs.plan.outputs.start }}"}
+        run: |
+          set +e; DL=$(( START / 1000 - 420 ))
+          for i in $(seq 1 12); do
+            J=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100")
+            W=$(jq -r '[.jobs[]|select(.name=="macwacht")][0]|(.status//"-")+" "+([.steps[]?|select(.name|startswith("Ausweichen"))|.conclusion//"-"][0]//"-")' <<<"$J")
+            echo "macwacht: $W"; case "$W" in completed\ success) echo "MAC_WEICHT=1" >> "$GITHUB_ENV"; echo "::notice::Ersatz-Mac läuft schon – dieser Mac tritt zurück"; exit 0;; completed*|-*) exit 0;; esac
+            [ $(date +%s) -lt $(( DL - 60 )) ] && exit 0; sleep 10
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
@@ -116,10 +129,59 @@ jobs:
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
         env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        if: env.MAC_WEICHT != '1'
+        run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
+      - if: always() && env.MAC_WEICHT != '1'
+        uses: actions/upload-artifact@v4
+        with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+  # Mac-Wache (18.12.2026): hat der Safari-Gast 7 min vor dem gemeinsamen Start noch keinen Runner (16.12.: macos-15 ohne Platz,
+  # Job nach 20 min „cancelled“, Lauf ohne Safari), startet derselbe Gast auf macos_ausweich. Ein später doch noch gestarteter
+  # erster Mac tritt dann zurück (Schritt „Mac-Ausweich prüfen“), damit nur ein Mac im Raum ist. Läufe mit falschem Audiotakt
+  # (macos-15-intel oft −5…−24 %) wertet der Report als „ungültig (Runner-Takt)“.
+  macwacht:
+    needs: plan
+    if: contains(format(',{0},', inputs.only), ',mac,') && inputs.macos_ausweich != '' && inputs.macos != inputs.macos_ausweich
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs: {aus: "${{ steps.w.outputs.aus }}"}
+    steps:
+      - id: w
+        env: {GH_TOKEN: "${{ github.token }}", START: "${{ needs.plan.outputs.start }}"}
+        run: |
+          DL=$(( START / 1000 - 420 ))
+          [ $DL -gt $(( $(date +%s) + 120 )) ] || { echo "Vorlauf zu kurz für einen Ersatz-Mac"; echo "aus=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          while :; do
+            S=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100" -q '[.jobs[]|select(.name|startswith("guest (mac,"))][0].status' 2>/dev/null)
+            case "$S" in in_progress|completed) echo "Mac-Gast: $S"; echo "aus=false" >> "$GITHUB_OUTPUT"; exit 0;; esac
+            [ $(date +%s) -ge $DL ] && { echo "Mac-Gast ${S:-?} ohne Runner bis 7 min vor dem Start"; echo "aus=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep 20
+          done
+      - name: Ausweichen auf ${{ inputs.macos_ausweich }}
+        if: steps.w.outputs.aus == 'true'
+        run: echo "Safari-Gast läuft auf ${{ inputs.macos_ausweich }}"
+  guest-mac-ausweich:
+    name: guest (mac, ${{ inputs.macos_ausweich }}, safari)
+    needs: [plan, macwacht]
+    if: needs.macwacht.outputs.aus == 'true'
+    runs-on: ${{ inputs.macos_ausweich }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm init -y >/dev/null && (npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null || (sleep 15 && npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null))
+      - run: |
+          set +e
+          sudo mdutil -a -i off >/dev/null 2>&1
+          sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null
+          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null
+          sudo safaridriver --enable && safaridriver --version && echo "SAFARI $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"; exit 0
+      - shell: bash
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: mac, BROWSER: safari, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+        with: {name: "ut-mac-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   android:
     needs: plan
     if: needs.plan.outputs.android == 'true'
@@ -152,7 +214,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   report:
-    needs: [host, guest, android]
+    needs: [host, guest, android, macwacht, guest-mac-ausweich]
     if: always() && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
