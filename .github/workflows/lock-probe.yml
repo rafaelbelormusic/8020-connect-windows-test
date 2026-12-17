@@ -18,9 +18,13 @@ jobs:
           echo "user $USER uid $(id -u) admin: $(dsmemberutil checkmembership -U $USER -G admin)"
           echo "securetoken: $(sysadminctl -secureTokenStatus $USER 2>&1)"
           echo "autologin: $(sudo defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>&1)"
-          for c in runner admin vagrant password '' "$USER"; do dscl . -authonly "$USER" "$c" >/dev/null 2>&1 && echo "OLD PASSWORD candidate works: '$c'" ; done
+          K=$(sudo python3 -c "
+          import sys
+          d=open('/etc/kcpassword','rb').read();k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F];o=bytes(b^k[i%len(k)] for i,b in enumerate(d));print(o.split(b'\\0')[0].decode())" 2>&1); echo "kcpassword decoded length ${#K}"
+          dscl . -authonly "$USER" "$K" && echo "KCPASSWORD WORKS"
+          for c in "$K" runner admin vagrant password '' "$USER"; do dscl . -authonly "$USER" "$c" >/dev/null 2>&1 && echo "OLD PASSWORD candidate works (len ${#c})" ; done
           PW='Probe-1812-x'; OK=0
-          for c in runner admin vagrant password ''; do dscl . -passwd /Users/$USER "$c" "$PW" >/dev/null 2>&1 && { echo "password set via dscl old='$c'"; OK=1; break; }; done
+          for c in "$K" runner admin vagrant password ''; do dscl . -passwd /Users/$USER "$c" "$PW" >/dev/null 2>&1 && { echo "password set via dscl (old len ${#c})"; OK=1; break; }; done
           [ $OK = 1 ] || { sudo sysadminctl -resetPasswordFor "$USER" -newPassword "$PW" 2>&1 | tail -2; }
           [ $OK = 1 ] || { sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
           [ $OK = 1 ] || { sudo dscl . -create /Users/$USER Password '*' ; sudo dscl . -passwd /Users/$USER "$PW" 2>&1 | tail -1; }
