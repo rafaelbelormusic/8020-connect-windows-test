@@ -37,31 +37,19 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done; done
           python3 probe-daw/lockstate.py
-      - name: lock and unlock
+      - name: lock and unlock (exact sequence of the remote-control probe, twice)
         run: |
-          PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
+          export UNLOCK_PW='Probe-1812-x'; st(){ echo "$1: $(python3 probe-daw/lockstate.py)"; }
           locked(){ python3 probe-daw/lockstate.py | grep -qE "locked=(1|True)"; }
-          shot(){ screencapture -x "$1.png" 2>/dev/null || true; }
-          L=none; st before
-          osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "after ctrlcmdq"; shot lock-ctrlcmdq; locked && L=ctrlcmdq
-          if [ $L = none ]; then pmset displaysleepnow; sleep 5; st "after pmset"; locked && L=pmset; fi
-          echo "LOCK METHOD: $L"
-          U=none
-          if [ "$L" != none ]; then
-            sleep 10; st "still locked after 10s"
-            for m in typekeys osascript sudo-typekeys; do
-              case $m in
-                typekeys) ./typekeys --wake; sleep 2; ./typekeys "$PW" return;;
-                osascript) osascript -e "tell application \"System Events\" to keystroke \"$PW\"" -e 'tell application "System Events" to key code 36';;
-                sudo-typekeys) sudo ./typekeys --wake; sleep 2; sudo ./typekeys "$PW" return;;
-              esac
-              sleep 8; st "after unlock $m"; shot "unlock-$m"; locked || { U=$m; break; }
-            done
-          fi
-          echo "UNLOCK METHOD: $U"
-          # second cycle with the method that worked: repeatable?
-          if [ "$U" != none ]; then osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "relock"; ./typekeys --wake; sleep 2; ./typekeys "$PW" return; sleep 8; st "re-unlock"; fi
-          echo "### lock: $L · unlock: $U" >> $GITHUB_STEP_SUMMARY
+          R=""
+          for cyc in 1 2; do
+            osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'; sleep 5; st "cycle $cyc locked"; screencapture -x "lock-$cyc.png" || true
+            locked || { R="$R c$cyc:nolock"; continue; }
+            sleep 20; ok=0
+            for try in 1 2 3; do bash probe-daw/unlock.sh; sleep 7; st "cycle $cyc unlock try $try"; locked || { ok=1; R="$R c$cyc:unlocked@$try"; break; }; done
+            [ $ok = 1 ] || R="$R c$cyc:stilllocked"; screencapture -x "unlock-$cyc.png" || true
+          done
+          echo "RESULT:$R"; echo "### lock/unlock:$R" >> $GITHUB_STEP_SUMMARY
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: lock-probe, path: '*.png', if-no-files-found: ignore}
