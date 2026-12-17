@@ -58,7 +58,13 @@ for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech
  const valid=mic!=null&&mic>-30;
  add('Echo',`${g} ${lbl}: eigene Stimme kommt beim Gastgeber zurück`,'< −35 dBFS und ≥ 20 dB unter der Schleife am Gast-Mikro (Erwartung nach Fix)',back==null?'kein Kanal':`${r1(back)} dBFS (am Gast-Mikro ${r1(mic)} dBFS, Dämpfung ${back!=null&&mic!=null?r1(mic-back):'—'} dB, Gastgeber sendet ${r1(send)} dBFS, Gastmodus ${[...new Set(gm)].join('/')}${(G.lautsprecherWechsel||[]).some(w=>w[0]===mode)?', Lautsprecher = Empfangsspuren, weil die App-Ausgabe stumm war':''})`+(valid?'':' – Schleife zu leise, ungültig'),valid&&back<-35&&mic-back>=20);}
 // ---------- 4 video both ways
-const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const f=pick(s[0]),l=pick(s.at(-1));if(!f||!l)return null;return {res:l[0]+'x'+l[1],fps:r1((l[2]-f[2])/((l[3]-f[3])/1000))};};
+// framesDecoded starts again at 0 when a room-mode change builds a new receiver (17.12.2026: run 49936231320 counted ~750 frames per
+// 30 s = 25 fps and restarted at ~150 s and ~295 s; first-to-last gave 6.8 fps). So the frames are added up per sampling interval and an
+// interval across a restart (counter going back, or another mid) is left out; fps = frames / time over the valid intervals.
+const fpsOf=pts=>{let fr=0,ms=0,neu=0;const iv=[];for(let i=1;i<pts.length;i++){const p=pts[i-1],c=pts[i],d=c[2]-p[2],dt=c[3]-p[3];if(!(dt>0))continue;
+ if(d<0||(p[7]!=null&&c[7]!=null&&String(p[7])!==String(c[7]))){neu++;continue;}fr+=d;ms+=dt;iv.push(d/(dt/1000));}
+ return {fps:ms?r1(fr/(ms/1000)):null,fpsMedian:r1(med(iv)),bilder:fr,intervalle:iv.length,neustarts:neu};};
+const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const pts=s.map(pick).filter(Boolean),l=pts.at(-1);if(pts.length<2)return null;const r=fpsOf(pts);if(r.fps==null)return null;return {res:l[0]+'x'+l[1],...r};};
 for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
  for(const [lbl,J,c] of [[`Gastgeber→${g}`,G,hc],[`${g}→Gastgeber`,H,gc]]){const v=c?vid(J,c.ch.info.pc,S.ton[0],S.ton[1]):null;out.ergebnisse['video_'+lbl]=v;
   add('Video',`${lbl} Bild`,'≥ 320 px breit, ≥ 10 fps',v?`${v.res}, ${v.fps} fps`:'kein Bild/keine Zuordnung',v&&+v.res.split('x')[0]>=320&&v.fps>=10);}}
@@ -74,7 +80,7 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
  // no minimum size: a sender that shrank the screen must show up as such (16.12.2026, Intel cloud Mac: H.264 in software sent 1920x1080 as 480x270)
  const isScreen=r=>SM.has(String(r[7]))&&aspect&&r[0]>=64&&Math.abs(r[0]/r[1]-aspect)<.03*aspect;
  const screenIn=J=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b));const big=x=>x.flatMap(v=>v.vi).filter(isScreen).sort((p,q)=>q[0]*q[1]-p[0]*p[1])[0];const hits=s.map(x=>big(x[1])).filter(Boolean),f=hits[0]??null,l=hits.at(-1)??null;if(!f||!l)return null;
-  return {res:l[0]+'x'+l[1],decoded:l[2]-f[2],fps:r2((l[2]-f[2])/Math.max(1,(l[3]-f[3])/1000)),codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
+  const fr=fpsOf(hits);return {res:l[0]+'x'+l[1],decoded:fr.bilder,fps:fr.fps??0,neustarts:fr.neustarts,codec:l[4]??'?',decoder:l[5]??'?',pli:l[6]??null};};
  for(const g of GUESTS){const v=screenIn(R[g]);out.ergebnisse['freigabe_'+g]=v;
   add('Freigabe',`Gastgeber→${g} Bildschirm`,'Bildschirm-Spur (neue mid der Freigabe), wird laufend dekodiert',v?`${v.res}, ${v.decoded} Bilder (${v.fps}/s), ${v.codec}, Decoder ${v.decoder}, PLI ${v.pli}`:'kein Bildschirmbild',!!v&&v.decoded>0);
   if(v)add('Freigabe',`${g}: Größe der Freigabe`,`≥ halbe Bildschirmbreite (${sw} px)`,`${v.res} (${Math.round(100*+v.res.split('x')[0]/sw)} %), ${v.codec}`,+v.res.split('x')[0]>=sw/2);
@@ -89,13 +95,20 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
   // a cloud Mac (VM) has no VideoToolbox: H.264 runs in software there, so hardware is shown, not required
   add('Freigabe','App: Kodierer der Freigabe','H.264 wo ausgehandelt, kein Rückfall (Hardware nur auf echtem Mac)',Object.entries(out.ergebnisse.freigabe_app.je).map(([k,v])=>`${k} ${v.n} Zeilen, ${v.encMsMed} ms Median, p95 ${v.encMsP95}`).join('; ')+(fb.length?` · Rückfall ${fb.map(e=>e.mid+':'+e.reason).join(',')}`:' · kein Rückfall')+(uns.length?` · H.264 abgelehnt (Slot:mid) ${uns.map(e=>e.slot+':'+e.mid+' '+e.reason).join(', ')}`:''),tx.some(x=>x.codec==='h264')&&!fb.some(e=>tx.some(x=>x.mid===e.mid)));}
  else add('Freigabe','App: Kodierer der Freigabe','Protokoll der App vorhanden','kein App-Protokoll gefunden',null,true);}
+// Runner clock: a runner whose AudioContext runs more than 0.3 % off performance.now (macos-15-intel was seen at -5...-24 %) cannot judge
+// picture or pitch; failed Video/Tonhöhe/Nahton checks of that runner (receiver or sender; the host only when it is a browser) are shown
+// as "ungültig (Runner-Takt)", not as red. They stay ok:false so a release script repeats the run instead of passing it.
+const skewed=Object.fromEntries(Object.entries(out.ergebnisse).filter(([k])=>k.startsWith('takt_')).map(([k,v])=>[k.slice(5),Math.abs(v?.prozent??0)>.3?v.prozent:null]).filter(([,v])=>v!=null));
+for(const c of checks){if(c.ok!==false||!['Video','Tonhöhe','Nahton'].includes(c.gruppe))continue;
+ const who=GUESTS.filter(g=>new RegExp('(^|PFLICHT |→)'+g+'(→| |$)').test(c.was)).concat(H.browser==='mac-app'?[]:['host']),hit=who.filter(k=>k in skewed);
+ if(hit.length){c.ungueltig=true;c.ist=`ungültig (Runner-Takt ${hit.map(k=>k+' '+skewed[k]+' %').join(', ')}): `+c.ist;}}
 // Mac app as host: it sends its native microphone (a cloud Mac has none), not the page's test tone, so every check that needs the
 // host's tone (host heard, tone/pitch host→guest, round trip, echo of the host's sound, the host's audio clock) is shown, not judged.
 if(H.browser==='mac-app')for(const c of checks)if(c.ok!==null&&(/hört Gastgeber|^Gastgeber→.*Hz|Rundlauf|^host:/.test(c.was)||c.gruppe==='Echo')){c.ok=null;c.ist=String(c.ist)+' (Mac-App-Lehrer: nativer Ton, nicht gewertet)';}
 out.checks=checks;const bad=checks.filter(c=>c.ok===false);out.bestanden=bad.length===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
 const md=[`## Unterrichts-Gesamttest ${bad.length?'· '+bad.length+' von '+checks.length+' Prüfungen nicht erfüllt':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',
- '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
+ '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':c.ungueltig?'⚠️':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
  (H.browser==='mac-app'?'Gastgeber: echte 8020-Connect-Mac-App auf einem Cloud-Mac (VM), über CDP bedient; Freigabe „Ganzer Bildschirm“ über das eigene Quellenmenü der App. ':'')+(R.android?'Android: Chrome im Android-Emulator (Cloud, x86_64, Software-/Emulator-Decoder). ':'')+'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
  'Simuliert/umgebaut: Das Mikrofon der App ist ein Mischer in der Seite (Chrome: Testgerät mit Ton-Datei → Mischer; Firefox/Safari: Oszillator), Einstellungen des echten Geräts gespiegelt. Pegel, Tonhöhe und Rundlauf werden an den empfangenen WebRTC-Spuren gemessen, nicht an der App-Ausgabe. Raum auf Opus, schneller Weg aus: HD (lossless) ist nicht geprüft.',
  'Simuliert: Lautsprecher→Mikrofon als digitale Schleife (15 ms, +6 dB, ohne Raum und ohne Browser-Echounterdrückung); Firefox/Safari-Ton aus einem Oszillator der Seite; Audiotakt = Uhr der Cloud-Maschine (macOS-Runner ohne echtes Audiogerät), kein echtes Interface.'];
