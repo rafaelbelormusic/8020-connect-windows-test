@@ -5,4 +5,4 @@ const server=createServer(async(q,s)=>{if(q.method==='POST'){let b='';for await(
  const p=q.url.split('?')[0],f=p==='/'?page:join(pub,normalize(p));try{const b=await readFile(f);s.writeHead(200,{'Content-Type':type[f.split('.').pop()]??'application/octet-stream'}).end(b);}catch{s.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const dir=await mkdtemp(join(tmpdir(),'glare-'));
 const c=spawn(process.env.CHROME,['--headless=new','--no-sandbox','--mute-audio','--no-first-run','--allow-loopback-in-peer-connection','--user-data-dir='+dir,'--autoplay-policy=no-user-gesture-required','--disable-features=WebRtcHideLocalIpsWithMdns','http://127.0.0.1:'+server.address().port+'/'],{stdio:'ignore'});
-const t=setTimeout(()=>done('ZEIT'),90000);console.log(await finished);clearTimeout(t);c.kill();await new Promise(r=>c.once('exit',r));server.close();await rm(dir,{recursive:true,force:true}).catch(()=>{});process.exit(0);
+const t=setTimeout(()=>done('ZEIT'),240000);console.log(await finished);clearTimeout(t);c.kill();await new Promise(r=>c.once('exit',r));server.close();await rm(dir,{recursive:true,force:true}).catch(()=>{});process.exit(0);

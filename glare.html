@@ -20,10 +20,20 @@ async function single(p,ms){await sld(p.A.pc,opt(ms));await p.B.pc.setRemoteDesc
 async function glare(p,ms,explicit){await Promise.all([sld(p.A.pc,opt(ms)),sld(p.B.pc,opt(ms))]);const offer=p.A.pc.localDescription;if(explicit)await p.B.pc.setLocalDescription({type:'rollback'});await p.B.pc.setRemoteDescription(offer);await sld(p.B.pc,opt(ms));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);}
 try{
  log(navigator.userAgent);
- let p=await pair();await show('1 vorher',p);await single(p,'10');await wait(3000);await show('1 einzelnes Angebot 10 ms',p);
- p=await pair();await show('2 vorher',p);await glare(p,'10');await wait(3000);await show('2 gleichzeitige Angebote, stille Rücknahme',p);await wait(4000);await show('2 noch 4 s später',p);await single(p,'20');await wait(2500);await show('2 danach ein weiteres Angebot',p);
- p=await pair();await glare(p,'10',true);await wait(3000);await show('3 gleichzeitige Angebote, ausdrückliche Rücknahme',p);
- p=await pair();await glare(p,'20');await wait(3000);await show('4 gleichzeitige Angebote ohne Änderung der Paketlänge',p);
+
+ const plain=async pc=>{await pc.setLocalDescription();},close=p=>{p.A.pc.close();p.B.pc.close();};
+ const rows=p=>'A '+level(p.A)+' dB · B '+level(p.B)+' dB';
+ async function glareWith(p,la,lb,answer){await Promise.all([la(p.A.pc),lb(p.B.pc)]);const offer=p.A.pc.localDescription;await p.B.pc.setRemoteDescription(offer);await answer(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);}
+ const L=ms=>pc=>sld(pc,opt(ms));
+ async function many(name,n,run){const out=[];for(let i=0;i<n;i++){const p=await pair();await run(p);await wait(1800);out.push(rows(p));close(p);}log(name+'\n     '+out.join('\n     '));}
+ await many('a) beide 10 ms gleichzeitig',4,p=>glareWith(p,L('10'),L('10'),L('10')));
+ await many('b) nur Browser-Standard ohne Connect-Anpassung',4,p=>glareWith(p,plain,plain,plain));
+ await many('c) Connect-Beschreibung unverändert 20 ms',4,p=>glareWith(p,L('20'),L('20'),L('20')));
+ await many('d) ohne Gleichzeitigkeit: A bietet an, B antwortet mit 10 ms',4,async p=>{await sld(p.A.pc,opt('20'));await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await sld(p.B.pc,opt('10'));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);});
+ await many('e) B bietet an und nimmt zurück, sonst nichts',3,async p=>{await sld(p.B.pc,opt('10'));await p.B.pc.setLocalDescription({type:'rollback'});});
+ await many('f) Reparatur: Richtung des Tons kurz aus und an',3,async p=>{await glareWith(p,L('10'),L('10'),L('10'));await wait(500);const t=p.B.pc.getTransceivers().find(t=>t.receiver.track.kind==='audio');for(const d of ['sendonly','sendrecv']){t.direction=d;await sld(p.B.pc,opt('10'));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);await sld(p.A.pc,opt('10'));await p.B.pc.setRemoteDescription(p.A.pc.localDescription);}});
+ await many('g) Reparatur: Spur neu an die Tonausgabe hängen',3,async p=>{await glareWith(p,L('10'),L('10'),L('10'));await wait(500);const a=ctx.createAnalyser();a.fftSize=2048;const tr=p.B.pc.getReceivers().find(r=>r.track.kind==='audio').track;ctx.createMediaStreamSource(new MediaStream([tr])).connect(a);p.B.an=a;});
+ {const p=await pair();await glareWith(p,L('10'),L('10'),L('10'));await wait(1500);const r=p.B.pc.getReceivers().find(r=>r.track.kind==='audio');log('h) Empfänger selbst meldet Pegel '+JSON.stringify(r.getSynchronizationSources().map(x=>x.audioLevel))+' · Spur '+rows(p));const c=p.B.el.captureStream?.();if(c){const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(c).connect(a);await wait(600);log('   normales Audio-Element '+level({an:a})+' dB');}close(p);}
  fetch('/done',{method:'POST',body:'FERTIG'});
 }catch(e){fetch('/done',{method:'POST',body:'FEHLER '+e.stack});}
 </script>
