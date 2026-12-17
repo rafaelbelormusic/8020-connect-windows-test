@@ -67,6 +67,8 @@ if(ROLE==='host'){
  while(Date.now()<START+(S.ton[0]-10)*1000){const n=await D.ev(()=>{let n=0;for(const b of document.querySelectorAll('#waiting-dialog button'))if(/^Hereinlassen/.test(b.textContent)){b.click();n++;}return n;}).catch(()=>0);if(n){admitted+=n;say('hereingelassen',n);res.warteraum.verlauf.push([+rel(),-n]);}await sleep(3000);}
  res.warteraum.hereingelassen=admitted;say('MIKROFON-HAKEN',await D.ev(()=>({gum:__ut.gum,mix:!!__ut.mix,spk:__ut.spk})));
  startPoll();await at(S.ton[0]);await clock('ton');
+ // Blitz switched during the tone phase (the server tells everyone at the same moment; each side then renews its packets)
+ if(process.env.BLITZ==='1')for(const [s,on] of [[200,true],[235,false],[270,true]]){await at(s);await policy({audioPriority:on});}
  await at(S.ton[1]-40);say('GASTGEBER STILL',await D.ev(()=>__ut.mute(true)));
  if(TON_MODE!=='opus'){await at(S.ton[1]+1);await policy({audioMode:'opus'});}
  await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));await D.ev(()=>__ut.mute(false));

@@ -17,6 +17,7 @@ on:
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
       nahton: {default: "494"}  # Hz, die jeder Gast in seiner Nahton-Phase neben den 440 Hz des Gastgebers spielt (z. B. 466)
       macos: {default: "macos-15"}  # Mac-Runner (Ausweich: macos-14, macos-15-intel), wenn macos-15 keinen Platz hat
+      blitz: {default: "0"}  # 1 = Gastgeber schaltet Blitz in der Tonphase an (200 s), aus (235 s), an (270 s)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
@@ -40,7 +41,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && google-chrome --version
-      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", NAH: "${{ inputs.nahton }}"}
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BLITZ: "${{ inputs.blitz }}", BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", NAH: "${{ inputs.nahton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
