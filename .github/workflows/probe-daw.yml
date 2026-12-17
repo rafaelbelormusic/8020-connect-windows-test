@@ -73,6 +73,7 @@ jobs:
           brew install --cask blackhole-2ch 2>&1 | tail -2 || true; sudo killall coreaudiod || true; sleep 4
           system_profiler SPAudioDataType | grep -E "^\s{8}\S|Default" | head -12
       - name: REAPER
+        continue-on-error: true
         run: |
           U=$(curl -s https://www.reaper.fm/download.php | grep -oE 'files/[0-9.x]+/reaper[0-9]+_universal\.dmg' | head -1)
           curl -sSfLo r.dmg "https://www.reaper.fm/$U" && yes | hdiutil attach -nobrowse r.dmg -mountpoint /Volumes/R >/dev/null; A=$(find /Volumes/R -maxdepth 3 -name "*.app" -prune | head -1); cp -R "$A" /Applications/REAPER.app && hdiutil detach -quiet /Volumes/R
@@ -133,15 +134,34 @@ jobs:
             if echo "$W" | grep -q "Error"; then echo "error dialog: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, value} of every UI element of (first window whose name contains "Error")' 2>&1 | tr '\n' ' ' | cut -c1-600)"; osascript -e 'tell application "System Events" to tell process "REAPER" to tell (first window whose name contains "Error") to click button 1' >/dev/null 2>&1 || true; fi
             sleep 2
           done
+          # opening the device can take a while: wait for the web API, else start REAPER again without an audio device
+          up=0; for i in $(seq 1 30); do curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK && { up=1; break; }; echo "reaper after audio OK $i: windows $(osascript -e 'tell application "System Events" to tell process "REAPER" to get name of every window' 2>&1 | cut -c1-200) ps $(pgrep -x REAPER || echo none)"; [ $i = 3 ] && screencapture -x reaper-hang.png; sleep 3; done
+          echo "reaper.ini audio keys: $(grep -iE 'audio|core|dev' "$HOME/Library/Application Support/REAPER/reaper.ini" | tr '\n' ' ' | cut -c1-600)"
+          if [ $up = 0 ]; then
+            echo "::warning::REAPER hangs with the BlackHole device: restarting without audio device (no recording possible)"
+            pkill -9 -x REAPER || true; sleep 2
+            printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
+            open -a /Applications/REAPER.app
+            for i in $(seq 1 30); do sleep 4
+              for b in "No" "Still Evaluating"; do osascript -e "tell application \"System Events\" to tell process \"REAPER\" to repeat with w in windows
+          try
+          click button \"$b\" of w
+          end try
+          end repeat" >/dev/null 2>&1 || true; done
+              W=$(osascript -e 'tell application "System Events" to tell process "REAPER" to get name of every window' 2>&1); echo "reaper restart $i: $W"
+              curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK && ! echo "$W" | grep -qE "About|^, |, ,|^$" && break
+            done
+            osascript -e "tell application \"System Events\" to tell process \"REAPER\" to tell (first window whose name starts with \"REAPER v\") to set {position, size} to {{0, 25}, {$X2, $((Y2-25))}}" 2>&1 | cut -c1-200 || true
+          fi
           # audio running? play 2 s and see whether the position moves
-          curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null; sleep 2; echo "transport while playing: $(curl -s -m 3 'http://127.0.0.1:8080/_/TRANSPORT' | tr '\t\n' '  ')"; curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null; sleep 1; curl -s -m 3 http://127.0.0.1:8080/_/40042 >/dev/null
+          curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null || true; sleep 2; echo "transport while playing: $(curl -s -m 3 'http://127.0.0.1:8080/_/TRANSPORT' | tr '\t\n' '  ')"; curl -s -m 3 http://127.0.0.1:8080/_/40044 >/dev/null || true; sleep 1; curl -s -m 3 http://127.0.0.1:8080/_/40042 >/dev/null || true
           echo "reaper final: $(osascript -e 'tell application "System Events" to tell process "REAPER" to get {name, position, size} of every window' 2>&1 | cut -c1-400) screen $B; web $(curl -s -m 3 'http://127.0.0.1:8080/_/NTRACK;TRANSPORT' | tr '\t\n' '  ')"
           screencapture -x reaper-ready.png || true
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", OUT: gout, SONG_MIN: "${{ inputs.song_min }}"}
         run: node guest-daw.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" "qa-daw-$ROOM_KEY-${{ github.run_id }}"
       - if: always()
         run: |
-          mv reaper-ready.png reaper-prefs.png gout/ 2>/dev/null || true; screencapture -x gout/student-end.png || true
+          mv reaper-ready.png reaper-prefs.png reaper-hang.png gout/ 2>/dev/null || true; screencapture -x gout/student-end.png || true
           if command -v ffmpeg >/dev/null; then ffmpeg -loglevel error -framerate 2 -pattern_type glob -i 'gout/g*.jpg' -vf "scale=1280:-2" -pix_fmt yuv420p gout/schueler-bildschirm.mp4 && rm gout/g0*.jpg; fi
           for f in gout/*.wav; do [ -f "$f" ] && afconvert -f m4af -d aac "$f" "${f%.wav}.m4a" || true; done
           ls -la gout | tail -12; cat gout/guest-results.json || true
