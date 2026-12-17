@@ -99,7 +99,8 @@ if(H.freigabe){const F=H.freigabe,a=(F.ab??S.ton[0])+5,b=S.end;out.ergebnisse.fr
 // picture or pitch; failed Video/Tonhöhe/Nahton checks of that runner (receiver or sender; the host only when it is a browser) are shown
 // as "ungültig (Runner-Takt)", not as red. They stay ok:false so a release script repeats the run instead of passing it.
 const skewed=Object.fromEntries(Object.entries(out.ergebnisse).filter(([k])=>k.startsWith('takt_')).map(([k,v])=>[k.slice(5),Math.abs(v?.prozent??0)>.3?v.prozent:null]).filter(([,v])=>v!=null));
-for(const c of checks){if(c.ok!==false||!['Video','Tonhöhe','Nahton'].includes(c.gruppe))continue;
+// no picture / no channel is not a clock artefact: it stays red (and a Pflicht check for the release scripts)
+for(const c of checks){if(c.ok!==false||!['Video','Tonhöhe','Nahton'].includes(c.gruppe)||/^kein/.test(String(c.ist)))continue;
  const who=GUESTS.filter(g=>new RegExp('(^|PFLICHT |→)'+g+'(→| |$)').test(c.was)).concat(H.browser==='mac-app'?[]:['host']),hit=who.filter(k=>k in skewed);
  if(hit.length){c.ungueltig=true;c.ist=`ungültig (Runner-Takt ${hit.map(k=>k+' '+skewed[k]+' %').join(', ')}): `+c.ist;}}
 // Mac app as host: it sends its native microphone (a cloud Mac has none), not the page's test tone, so every check that needs the
