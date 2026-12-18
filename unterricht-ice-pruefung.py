@@ -132,21 +132,24 @@ else:
             ev = [(t, e) for t, e in ICE[r] if e[0] in ('sc', 'uf') and e[1] == pc]
             for i, (t, e) in enumerate(ev):
                 if e[0] != 'sc' or t > END: continue
-                vor = [x for tt, x in ev[:i] if x[0] == 'uf' and t - tt <= 1.5]
+                # K1 ruft setConfiguration vor setRemoteDescription auf: Das fremde Neustart-Angebot steht dann NACH dem Aufruf im
+                # Protokoll. Es gilt deshalb jedes fremde Angebot mit neuem ice-ufrag binnen 1,5 s davor oder danach.
+                fremd = [tt for tt, x in ev if x[0] == 'uf' and x[2] == 'R' and x[3] == 'offer' and x[4] is True and abs(tt - t) <= 1.5]
                 nach = [(tt, x) for tt, x in ev[i + 1:] if x[0] == 'uf' and tt - t <= 2.5]
                 o = (PEER[r].get(pc) or ('?',))[0]
-                if vor and vor[-1][2] == 'R' and vor[-1][3] == 'offer' and vor[-1][4] is True:      # antwortende Seite
+                if fremd:      # antwortende Seite
                     summe[(r, 'antwortend')] += 1
-                    ans = [x for tt, x in nach if x[2] == 'L' and x[3] == 'answer']
-                    if not ans or ans[0][4] is not True:
-                        fehl.append(f'{t:.1f} s {r}→{o}: setConfiguration vor der Antwort, aber die Antwort trägt kein neues ice-ufrag'); continue
+                    ans = [(tt, x) for tt, x in ev if x[0] == 'uf' and x[2] == 'L' and x[3] == 'answer' and fremd[0] - 0.01 <= tt <= fremd[0] + 2.5]
+                    if not ans or ans[0][1][4] is not True:
+                        fehl.append(f'{t:.1f} s {r}→{o}: setConfiguration zur Antwort, aber die Antwort trägt kein neues ice-ufrag'); continue
                     summe[(r, 'antwortend, Antwort mit neuem ice-ufrag')] += 1
-                    spaeter = [(tt, x) for tt, x in ev[i + 1:] if x[0] == 'uf' and x[2] == 'L' and x[3] == 'offer']
+                    spaeter = [(tt, x) for tt, x in ev if x[0] == 'uf' and x[2] == 'L' and x[3] == 'offer' and tt > ans[0][0]]
                     if not spaeter: summe[(r, 'danach kein eigenes Angebot mehr')] += 1
-                    elif spaeter[0][1][4] is True and not (in_gap(spaeter[0][0]) or down_before(r, pc, spaeter[0][0])):
-                        fehl.append(f'{spaeter[0][0]:.1f} s {r}→{o}: das nächste eigene Angebot nach der Antwort von {t:.1f} s trägt ein neues ice-ufrag (versteckter Neustart)')
+                    elif spaeter[0][1][4] is True and not (in_gap(spaeter[0][0]) or down_before(r, pc, spaeter[0][0]) or any(x[0] == 'sc' and 0 <= spaeter[0][0] - tt <= 2.5 and tt > ans[0][0] for tt, x in ev)):
+                        fehl.append(f'{spaeter[0][0]:.1f} s {r}→{o}: das nächste eigene Angebot nach der Antwort von {ans[0][0]:.1f} s trägt ein neues ice-ufrag (versteckter Neustart)')
+                    elif spaeter[0][1][4] is True: summe[(r, 'nächstes eigenes Angebot war ein eigener, erlaubter Neustart')] += 1
                     else: summe[(r, 'nächstes eigenes Angebot mit demselben ice-ufrag')] += 1
-                elif nach and nach[0][1][2] == 'L' and nach[0][1][3] == 'offer' and nach[0][1][4] is True:
+                elif nach and any(x[2] == 'L' and x[3] == 'offer' and x[4] is True for tt, x in nach):
                     summe[(r, 'vor eigenem Neustart')] += 1
                 else:
                     summe[(r, 'ohne Neustart')] += 1
@@ -201,8 +204,10 @@ for r, von, bis, an, aus, art in GAPS:
             else:
                 f = [t for t, d in fl[aus:] if d is not None and d > 0]
                 back[lab] = round(f[0] - bis, 1) if f else None
+        # Alter der Zugangsdaten dieser Verbindung: seit dem Abruf, dessen Daten sie zuletzt bekam (beim Aufbau oder beim letzten setConfiguration davor)
         age = None
-        c0 = [t for t, e in ICE[r] if e[0] == 'cfg' and len(e) > 1 and e[1] == 200 and t <= BORN[r][pc] + 1]
+        gesetzt = max([BORN[r][pc]] + [t for t, e in ICE[r] if e[0] == 'sc' and e[1] == pc and t < von])
+        c0 = [t for t, e in ICE[r] if e[0] == 'cfg' and len(e) > 1 and e[1] == 200 and t <= gesetzt + 1]
         if c0: age = round(von - c0[-1])
         who = offers[0][1] if offers else None
         if who and 'linux' in (r, o): seiten['Firefox bietet an' if who == 'linux' else 'Firefox antwortet'] += 1
