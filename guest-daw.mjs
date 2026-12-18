@@ -110,7 +110,7 @@ const BBJS=`(()=>{const SW=screen.width,SH=screen.height,top=window.screenY+(win
   playing:vis(pause),prompt,exp,blank,hash:location.hash.length,focus:document.activeElement?.tagName,win:[window.screenX,window.screenY,outerWidth,outerHeight,innerWidth,innerHeight]};})()`;
 let bev=async()=>null;
 async function sendState(){if(!['M','B','C','A'].includes(phase))return;stateN++;const s={type:'qa-state',n:stateN,ph:phase,res:lastRes,front:await aosa('tell application "System Events" to get name of first process whose frontmost is true'),scr:SCREEN};
- if(phase==='B')s.rp=rp=await reaperState();
+ if(phase==='B'){s.rp=rp=await reaperState();if(s.front!=='REAPER'){try{s.pick=JSON.parse(await run('python3',[path.join(here,'probe-daw/pick.py'),'REAPER'],5000)||'null');}catch{}}}
  if(phase==='C'){bb=await bev(BBJS);s.bb=bb?{...bb,dl:bbDl}:null;}
  if(phase==='M')s.m=mInfo;
  let j=JSON.stringify(s);if(j.length>3900){if(s.rp){s.rp.wins=s.rp.wins.slice(0,5).map(x=>x.slice(0,50));s.rp.tracks=s.rp.tracks.slice(0,4);}if(s.bb)s.bb.exp=s.bb.exp?.slice(0,3);if(s.res&&JSON.stringify(s).length>3900)s.res={rid:s.res.rid,what:s.res.what,data:JSON.parse(JSON.stringify(s.res.data??null)?.slice?.(0,0)||'null'),cut:1};j=JSON.stringify(s);}

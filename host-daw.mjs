@@ -110,7 +110,7 @@ const waitWin=(re,ms=6000)=>fresh(s=>winOf(s).some(w=>re.test(w)),ms,1);
 const summ=s=>s?.rp?`nt=${s.rp.nt} ps=${s.rp.ps} pos=${s.rp.pos} wins=${winOf(s).join(' / ').slice(0,220)} loud=${JSON.stringify(s.rp.loud)} files=${JSON.stringify(s.rp.files)} front=${s.front}`:'no state '+JSON.stringify(s??{}).slice(0,200);
 const axClick=async(win,re,proc='REAPER')=>{const l=await ask('ax',{win,proc});const e=(l||[]).find(x=>(x.r==='Button'||x.r==='CheckBox')&&(re.test(x.n)||re.test(x.v)));say('ax',win,JSON.stringify(l??[]).slice(0,600),'->',e?.n);if(e){await raise();await click(e.f[0],e.f[1]);return e;}return null;};
 async function clean(label){for(let i=0;i<6;i++){const s=await fresh(()=>true,6000,1);if(!s?.rp)return false;const x=extra(s);
- if(s.front!=='REAPER'){say('clean',label,'front is',s.front);await raise();await click(.5,.6);await wait(900);continue;}
+ if(s.front!=='REAPER'){say('clean',label,'front is',s.front,'REAPER visible at',JSON.stringify(s.pick));await raise();if(s.pick){await click(s.pick[0],s.pick[1]);}else{key(48,'cmd');}await wait(1200);continue;}
  if(!x.length)return true;say('clean',label,x.join(' / '));await raise();
  if(x.some(w=>/Select files to save/i.test(w))){if(!await axClick('Select files',/save all/i))key(36);}
  else if(x.some(w=>/Virtual MIDI Keyboard/.test(w))&&x.length===1)key(11,'alt');
@@ -181,7 +181,7 @@ async function part(name,notes,hold){
  await clean(name+' after');return !!stop;}
 async function phaseB(){
  const s=await phaseTo('B',s=>s.rp&&s.front==='REAPER',120000);if(!s){result('B-lehrer','nicht prüfbar','REAPER beim Schüler nicht bereit');return;}
- await gate('B');await raise();await click(.5,.6);await wait(800);await clean('start');
+ await gate('B');await clean('start');
  const bpm=await tempo();result('B-tempo',bpm!=null&&Math.abs(bpm-100)<0.6?'bestanden':'nicht bestanden',`Tempo laut REAPER-Web-API ${bpm}`);
  await part('melodie','zxcvbbnnnnbnnnnbvvvvccxxxxz',330);
  await stepB('alle Spuren entschärfen',async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';type('unarm all tracks for recording',45);await wait(1300);key(36);await wait(800);key(53);return 'gesendet';},s=>s.rp.tracks.length>0&&s.rp.tracks.every(t=>!(t.flags&64)));
