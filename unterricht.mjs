@@ -10,6 +10,9 @@ const ICE_REFRESH=+(process.env.ICE_REFRESH||0)>0?Math.min(3600,+process.env.ICE
 // HALTEN=<s> (workflow input halten): everybody stays that much longer in the room before the end (host plays its music, the measurement runs on).
 // For run P: do relay links outlive the 600 s of their TURN access? Empty or 0 = the schedule as it always was.
 const HOLD=Math.max(0,Math.min(1500,Math.round(+(process.env.HALTEN||0)||0)));
+// TURN_NUR=udp (workflow input turn_nur): the hook cuts the TURN list of /api/config down to the one UDP address on 3478 (run N4: is the
+// relay's allocation quota what makes the Firefox guest fail in the room of four?). Empty = the list as the service gives it.
+const TURN_NUR=process.env.TURN_NUR==='udp'?'udp':'';
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).
@@ -20,12 +23,12 @@ const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,t
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
-const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[],ice:[],iceTest:{refreshS:ICE_REFRESH||null,relay:RELAY}};
+const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[],ice:[],iceTest:{refreshS:ICE_REFRESH||null,relay:RELAY,...(HOLD?{halten:HOLD}:{}),...(TURN_NUR?{turnNur:TURN_NUR}:{})}};
 try{res.build=(await (await fetch(BASE+'/build-commit.txt')).text()).trim().slice(0,40);}catch(e){res.build='?';}
 const HOOK=fs.readFileSync(new URL('./unterricht-hook.js',import.meta.url),'utf8');
 const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salamander.wav',import.meta.url));let o=12;while(o<b.length-8&&b.toString('ascii',o,o+4)!=='data')o+=8+b.readUInt32LE(o+4);return b.subarray(o+8,o+8+b.readUInt32LE(o+4)).toString('base64');})():null;
 const source=BR==='chrome'?'device':'osc';// Android: oscillator like Firefox// Chrome: fake device plays ton.wav; Firefox/Safari: tone from an oscillator in the page
-const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music,...(ICE_REFRESH?{iceRefreshMs:Math.round(ICE_REFRESH*1000)}:{}),...(RELAY?{relay:true}:{})})};\n`+HOOK;
+const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music,...(ICE_REFRESH?{iceRefreshMs:Math.round(ICE_REFRESH*1000)}:{}),...(RELAY?{relay:true}:{}),...(TURN_NUR?{turnOnly:TURN_NUR}:{})})};\n`+HOOK;
 res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
 const {startLoad}=await import('./load.mjs');const LOAD=startLoad(()=>{},5000);res.last=[];
 let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();

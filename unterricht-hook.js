@@ -5,9 +5,11 @@
 //   iceRefreshMs:<ms>  the answer of /api/config gets this iceRefreshAfterMs, so the app renews its TURN access that often
 //                      (longer than the run = no renewal at all: do relay allocations outlive their TURN access? run P, 18.12.2026)
 //   relay:true         the answer of /api/config gets iceTransportPolicy 'relay'
-// The TURN access itself stays the server's. Without these two keys fetch is not touched.
+//   turnOnly:'udp'     the TURN list of that answer is cut down to its one UDP address on port 3478 (STUN stays): one relay
+//                      allocation per connection instead of four, so nobody gets near the relay's quota of 12 per participant (run N4)
+// The TURN access itself stays the server's. Without these keys fetch is not touched.
 // ICE diagnosis (always on, passive): U.ice = [time, kind, ...]; kinds: 'st' pc ice|conn|gath state · 'cerr' pc code kind-of-address server-kind
-// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers ms-until-expiry (never the content)
+// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers ms-until-expiry [turn addresses before, after] (never the content)
 // · 'cand' pc type protocol relay-protocol server-kind for every local candidate gathered ('ende' = gathering finished).
 //
 // Microphone: getUserMedia is wrapped. The real device track (Chrome: fake device playing a WAV tone; Safari/Firefox:
@@ -44,15 +46,20 @@ function watchIce(pc,i){try{ICE('st',i,'ice',pc.iceConnectionState);ICE('st',i,'
   const t=c.type||/ typ (\w+)/.exec(c.candidate)?.[1]||'?',pr=(c.protocol||/^candidate:\S+ \d+ (\w+)/i.exec(c.candidate)?.[1]||'?').toLowerCase();
   ICE('cand',i,t,pr,c.relayProtocol??null,c.url?srvKind(c.url):null);}catch{}});}catch{}}
 // workflow inputs ice_refresh_* / relay: change two fields in the answer of /api/config, nothing else
-if((CFG.iceRefreshMs>0||CFG.relay)&&typeof window.fetch==='function'){const F0=window.fetch;window.fetch=async function(...a){const r=await F0.apply(this,a);
+if((CFG.iceRefreshMs>0||CFG.relay||CFG.turnOnly)&&typeof window.fetch==='function'){const F0=window.fetch;window.fetch=async function(...a){const r=await F0.apply(this,a);
  try{const u=new URL(typeof a[0]==='string'?a[0]:a[0]?.url??String(a[0]),location.href);if(u.pathname!=='/api/config')return r;if(!r.ok){ICE('cfg',r.status);return r;}
   const j=await r.clone().json(),old=j.iceRefreshAfterMs;
   // only where the server gives a refresh time (validateRoomConfig wants it together with iceExpiresAt); at most the 3 600 000 ms it accepts.
   // The value may be later than the server's: then the access runs out while the links stand (that is the question of run P).
   if(CFG.iceRefreshMs>0&&Number.isInteger(old))j.iceRefreshAfterMs=Math.max(1000,Math.min(3600000,Math.round(CFG.iceRefreshMs)));
   if(CFG.relay)j.iceTransportPolicy='relay';
+  // run N4: keep only turn:<host>:3478 over UDP (no transport parameter = UDP). User name and credential stay untouched.
+  // If the list has no such address it is left as it is and the count in the log shows it.
+  let tn=null;if(CFG.turnOnly==='udp'&&Array.isArray(j.iceServers)){const isTurn=u=>/^turns?:/i.test(u),keep=u=>/^turn:/i.test(u)&&!/transport=tcp/i.test(u)&&(/:3478(\?|$)/.test(u)||!/:\d+(\?|$)/.test(u));let before=0,after=0;
+   const list=j.iceServers.map(sv=>{const urls=typeof sv?.urls==='string'?[sv.urls]:Array.isArray(sv?.urls)?sv.urls:[];if(!urls.some(isTurn))return sv;const k=urls.filter(u=>!isTurn(u)||keep(u));before+=urls.filter(isTurn).length;after+=k.filter(isTurn).length;return k.length?{...sv,urls:k}:null;}).filter(Boolean);
+   if(after>0)j.iceServers=list;tn=[before,after>0?after:before];}
   // last field: milliseconds until the TURN access of this answer runs out (the server's iceExpiresAt against this page's clock)
-  ICE('cfg',r.status,Number.isInteger(old)?old:null,j.iceRefreshAfterMs??null,j.iceTransportPolicy??null,Array.isArray(j.iceServers)?j.iceServers.length:null,Number.isSafeInteger(j.iceExpiresAt)?j.iceExpiresAt-Date.now():null);
+  ICE('cfg',r.status,Number.isInteger(old)?old:null,j.iceRefreshAfterMs??null,j.iceTransportPolicy??null,Array.isArray(j.iceServers)?j.iceServers.length:null,Number.isSafeInteger(j.iceExpiresAt)?j.iceExpiresAt-Date.now():null,tn);
   const h=new Headers(r.headers);h.delete('content-length');h.delete('content-encoding');
   return new Response(JSON.stringify(j),{status:r.status,statusText:r.statusText,headers:h});}catch(e){ICE('cfg-fehler',String(e?.name||e).slice(0,40));return r;}};}
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));

@@ -7,6 +7,8 @@ name: unterricht
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 # ICE-Nachstellung (Zweig unterricht-ice): --ref unterricht-ice -f ice_refresh_host=47 -f ice_refresh_gast=40 -f relay=1
 #   Der Messhaken ändert dafür nur zwei Felder in der Antwort von /api/config; die Zugangsdaten bleiben die des Dienstes.
+# Lauf N4 (liegt es im Vierer-Raum am Zuteilungskontingent des Relais?): wie die ICE-Nachstellung, dazu -f turn_nur=udp
+#   (eine Zuteilung je Verbindung statt vier).
 # Lauf P (überleben Relais-Verbindungen den Ablauf ihrer Zugangsdaten nach 600 s?): -f only=linux -f relay=1 -f ice_refresh_host=3600
 #   -f ice_refresh_gast=3600 -f halten=1020 (keine Erneuerung im Lauf, 26 Minuten im Raum, Ende bei 1680 s; Zeitlimit der Jobs 50 Minuten).
 #   Rohdaten je Rolle zusätzlich: ice[] (Zustandswechsel, icecandidateerror, ice-ufrag je Angebot, /api/config-Abrufe), video[].pair (gewählter Weg).
@@ -34,6 +36,7 @@ on:
       ice_refresh_gast: {default: ""}  # Sekunden: dasselbe für jeden Gast (zählt ab Einlass)
       relay: {default: "0"}  # 1 = alle Teilnehmer nur über das Relais (iceTransportPolicy relay)
       halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 1500; leer = Ablauf wie immer, Ende bei 660 s)
+      turn_nur: {default: ""}  # udp = der Messhaken kürzt die TURN-Liste auf die eine UDP-Adresse (3478), STUN bleibt; leer = Liste des Dienstes
 permissions: {contents: read}
 jobs:
   plan:
@@ -78,7 +81,7 @@ jobs:
             done
           done
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'
@@ -125,7 +128,7 @@ jobs:
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
@@ -145,7 +148,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
         with:
           api-level: ${{ inputs.android_api }}
           target: google_apis
