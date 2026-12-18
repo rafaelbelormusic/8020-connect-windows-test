@@ -13,6 +13,7 @@ const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,t
  for(const g of GUESTS){nah.speech[g]=[t,t+nah.slot];t+=nah.slot;}
  return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,nah,end:t+5,close:t+20};})();
 const nahSpan=m=>[Math.min(...Object.values(S.nah[m]).map(x=>x[0])),Math.max(...Object.values(S.nah[m]).map(x=>x[1]))];
+const KURZ=process.env.KURZ==='1',LETZTER=process.env.LETZTER||'';class Kurz extends Error{}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
@@ -67,7 +68,7 @@ if(ROLE==='host'){
  res.warteraum.vorEinlass=await waiting();let admitted=0;
  while(Date.now()<START+(S.ton[0]-10)*1000){const n=await D.ev(()=>{let n=0;for(const b of document.querySelectorAll('#waiting-dialog button'))if(/^Hereinlassen/.test(b.textContent)){b.click();n++;}return n;}).catch(()=>0);if(n){admitted+=n;say('hereingelassen',n);res.warteraum.verlauf.push([+rel(),-n]);}await sleep(3000);}
  res.warteraum.hereingelassen=admitted;say('MIKROFON-HAKEN',await D.ev(()=>({gum:__ut.gum,mix:!!__ut.mix,spk:__ut.spk})));
- startPoll();await at(S.ton[0]);await clock('ton');
+ startPoll();await at(S.ton[0]);await clock('ton');if(KURZ){await at(S.ton[0]+35);await clock('ende');await poll();await hookInfo();res.ende_zustand=await st();throw new Kurz();}
  // Blitz switched during the tone phase (the server tells everyone at the same moment; each side then renews its packets)
  if(process.env.BLITZ==='1')for(const [s,on] of [[200,true],[235,false],[270,true]]){await at(s);await policy({audioPriority:on});}
  await at(S.ton[1]-40);say('GASTGEBER STILL',await D.ev(()=>__ut.mute(true)));
@@ -93,10 +94,11 @@ if(ROLE==='host'){
  await sleep(2500);const p=await D.ev(()=>location.pathname).catch(()=>'?');
  W.verlassen={klick:how,dialog:dlg,neueSeite:neu,pfad:mask(p),ziel:p==='/room/'+ROOM?'raumlink':p==='/'||p===''?'startseite':'anderes',eigenerRaum:await D.ev(()=>{try{return JSON.parse(sessionStorage.getItem('8020-session')||'{}').role||null;}catch{return null;}}).catch(()=>null)};say('VERLASSEN',W.verlassen);
  if(W.verlassen.ziel!=='raumlink')await D.goto(link);
+ if(LETZTER===ROLE)await sleep(9000);
  await join('anklopfen2');const since=Date.now();
  let s=null;for(;Date.now()<START+(S.ton[0]+60)*1000;){s=await st();if(s?.inCall&&!s.waiting)break;await sleep(1000);}
  W.eingelassen=!!(s?.inCall&&!s.waiting);W.gewartetS=+((Date.now()-since)/1000).toFixed(1);say('EINLASS',W.eingelassen,'gewartet',W.gewartetS,'s');await kick();
- startPoll();await at(S.ton[0]);await clock('ton');
+ startPoll();await at(S.ton[0]);await clock('ton');if(KURZ){await at(S.ton[0]+35);await clock('ende');await poll();await hookInfo();res.ende_zustand=await st();throw new Kurz();}
  // round trip: answer the clicks on the host's channel (the received channel nearest to 440 Hz in the tone phase)
  await at(S.lat[0]-3);await poll();const hk=Object.entries(res.chs).filter(([,c])=>c.info?.remote).map(([k,c])=>[k,median(c.rows.filter(r=>r[0]>=START+S.ton[0]*1000&&r[2]).map(r=>r[2]))]).filter(([,f])=>f).sort((a,b)=>Math.abs(a[1]-440)-Math.abs(b[1]-440))[0];
  res.hostKanal=hk||null;say('HOST-KANAL',hk,'antwortet',hk?await D.ev(k=>__ut.respond(k),hk[0]):false);
@@ -113,4 +115,4 @@ if(ROLE==='host'){
  await at(S.close+5);
 }
 await finish('ok');process.exit(0);
-}catch(e){say('FEHLER',e.stack?.slice(0,400));res.fehler.push(String(e.message).slice(0,300));await finish('fehler');process.exit(1);}
+}catch(e){if(e instanceof Kurz){if(ROLE==='host'){await sleep(6000);}await finish('kurz');process.exit(0);}say('FEHLER',e.stack?.slice(0,400));res.fehler.push(String(e.message).slice(0,300));await finish('fehler');process.exit(1);}
