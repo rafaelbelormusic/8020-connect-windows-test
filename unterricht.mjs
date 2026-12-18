@@ -7,13 +7,16 @@ const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.en
 // ICE test (workflow inputs ice_refresh_host / ice_refresh_gast / relay; 18.12.2026: Firefox guest deaf after the TURN refresh):
 // ICE_REFRESH=<s> the app renews its TURN access that often (0 or empty = the server's time), RELAY=1 forces the relay. Both act in the hook.
 const ICE_REFRESH=+(process.env.ICE_REFRESH||0)>0?Math.min(3600,+process.env.ICE_REFRESH):0,RELAY=process.env.RELAY==='1';
+// HALTEN=<s> (workflow input halten): everybody stays that much longer in the room before the end (host plays its music, the measurement runs on).
+// For run P: do relay links outlive the 600 s of their TURN access? Empty or 0 = the schedule as it always was.
+const HOLD=Math.max(0,Math.min(1500,Math.round(+(process.env.HALTEN||0)||0)));
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).
 const HOST_APP=ROLE==='host'?process.env.HOST_APP||'':'',FREIGABE=ROLE==='host'&&process.env.FREIGABE==='1';
 // schedule in seconds after START (the report reads it from the JSON)
 const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,ton[1]+50],echoOpus={},echoSpeech={};let t=lat[1]+5;for(const g of GUESTS){echoOpus[g]=[t,t+30];t+=30;}const speechAt=t+5;t=speechAt+15;for(const g of GUESTS){echoSpeech[g]=[t,t+30];t+=30;}
- return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,end:t+5,close:t+20};})();
+ return {join:0,leave:25,admit:120,ton,still,lat,echoOpus,speechAt,echoSpeech,end:t+5+HOLD,close:t+20+HOLD,...(HOLD?{halten:HOLD}:{})};})();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
