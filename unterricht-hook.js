@@ -6,7 +6,8 @@
 //   relay:true         the answer of /api/config gets iceTransportPolicy 'relay'
 // The TURN access itself stays the server's. Without these two keys fetch is not touched.
 // ICE diagnosis (always on, passive): U.ice = [time, kind, ...]; kinds: 'st' pc ice|conn|gath state · 'cerr' pc code kind-of-address server-kind
-// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers (never the content).
+// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers (never the content)
+// · 'cand' pc type protocol relay-protocol server-kind for every local candidate gathered ('ende' = gathering finished).
 //
 // Microphone: getUserMedia is wrapped. The real device track (Chrome: fake device playing a WAV tone; Safari/Firefox:
 // their test devices) still opens with the app's constraints; the app gets a track from a small mixer instead:
@@ -33,8 +34,14 @@ function watchIce(pc,i){try{ICE('st',i,'ice',pc.iceConnectionState);ICE('st',i,'
  pc.addEventListener('iceconnectionstatechange',()=>ICE('st',i,'ice',pc.iceConnectionState));
  pc.addEventListener('connectionstatechange',()=>ICE('st',i,'conn',pc.connectionState));
  pc.addEventListener('icegatheringstatechange',()=>ICE('st',i,'gath',pc.iceGatheringState));
- // error code, kind of the local address and kind of the server only; every single one counted, the first 60 per connection with their time
- let n=0;pc.addEventListener('icecandidateerror',e=>{try{const a=adrKind(e.address),s=srvKind(e.url),k=i+'|'+e.errorCode+'|'+a+'|'+s;U.cerr[k]=(U.cerr[k]||0)+1;if(n++<60)ICE('cerr',i,e.errorCode,a,s);}catch{}});}catch{}}
+ // error code, kind of the local address and kind of the server only; every single one counted, the first 400 per connection with their time
+ // (60 until 18.12.: a connection that lives through every round of a short refresh has more, and each round needs its own count)
+ let n=0;pc.addEventListener('icecandidateerror',e=>{try{const a=adrKind(e.address),s=srvKind(e.url),k=i+'|'+e.errorCode+'|'+a+'|'+s;U.cerr[k]=(U.cerr[k]||0)+1;if(n++<400)ICE('cerr',i,e.errorCode,a,s);}catch{}});
+ // every local candidate the browser gathers: type, protocol, relay protocol and kind of the server, never the address. A relay candidate
+ // is one granted TURN allocation, so their number per gathering round is the number of allocations this connection got.
+ let m=0;pc.addEventListener('icecandidate',e=>{try{const c=e.candidate;if(m++>=600)return;if(!c||!c.candidate){ICE('cand',i,'ende');return;}
+  const t=c.type||/ typ (\w+)/.exec(c.candidate)?.[1]||'?',pr=(c.protocol||/^candidate:\S+ \d+ (\w+)/i.exec(c.candidate)?.[1]||'?').toLowerCase();
+  ICE('cand',i,t,pr,c.relayProtocol??null,c.url?srvKind(c.url):null);}catch{}});}catch{}}
 // workflow inputs ice_refresh_* / relay: change two fields in the answer of /api/config, nothing else
 if((CFG.iceRefreshMs>0||CFG.relay)&&typeof window.fetch==='function'){const F0=window.fetch;window.fetch=async function(...a){const r=await F0.apply(this,a);
  try{const u=new URL(typeof a[0]==='string'?a[0]:a[0]?.url??String(a[0]),location.href);if(u.pathname!=='/api/config')return r;if(!r.ok){ICE('cfg',r.status);return r;}
@@ -147,6 +154,8 @@ U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connec
   // bytes sent, dtls role, pair state] - types only, never an address. Firefox has no transport row with selectedCandidatePairId:
   // there the pair marked 'selected', else the first nominated pair that succeeded
   try{let tr=null,sel=null,nom=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)tr=r;else if(r.type==='candidate-pair'){if(r.selected)sel=r;else if(r.nominated&&r.state==='succeeded'&&!nom)nom=r;}});
+   // local candidates the statistics still list: [relay, all] (do old relay candidates pile up after an ICE restart?)
+   let lr=0,la=0;st.forEach(r=>{if(r.type==='local-candidate'){la++;if(r.candidateType==='relay')lr++;}});o.lc=[lr,la];
    const p=(tr&&st.get(tr.selectedCandidatePairId))||sel||nom;if(p){const l=st.get(p.localCandidateId)||{},rm=st.get(p.remoteCandidateId)||{};
     o.pair=[l.candidateType??null,rm.candidateType??null,l.protocol??null,l.relayProtocol??null,p.currentRoundTripTime!=null?Math.round(p.currentRoundTripTime*1000):null,p.bytesReceived??null,p.bytesSent??null,tr?.dtlsRole??null,p.state??null];}}catch{}
   }catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
