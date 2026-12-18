@@ -52,28 +52,8 @@ const ctrlStats=async()=>ev("(async()=>{try{const f=window.connectDesktop?.contr
 const phaseMark=async p=>{const t=await pageNow();const c=await ctrlStats()??null;QA.phases.push([t,p]);QA.ctrlStats.push([t,p,c]);say('PHASE',p,'controlStats',JSON.stringify(c).slice(0,300));};
 // macOS asks „Allow “hosted-compute-…” to find devices on local networks?“ in the middle of the screen (it swallowed
 // an A1 click in run 50243085762): the student answers „Don't Allow“ before the lesson starts and whenever it shows up.
-const LAN=`tell application "System Events"
- set out to ""
- repeat with p in (every process whose name is not "8020 Connect")
-  try
-   repeat with w in (windows of p)
-    try
-     set t to (value of static texts of w) as text
-     if t contains "local network" or t contains "lokalen Netzwerk" then
-      repeat with b in (buttons of w)
-       if (name of b) starts with "Don" or (name of b) is "Nicht erlauben" then
-        click b
-        set out to out & (name of p) & ": " & t & " | "
-       end if
-      end repeat
-     end if
-    end try
-   end repeat
-  end try
- end repeat
- return out
-end tell`;
-QA.lan=[];const lanCheck=async()=>{let r=await aosa(LAN);if(!r){const q=await run('python3',[path.join(here,'probe-daw/lan.py'),'--click'],8000);if(q){r='Quartz: '+q.replace(/\n/g,' ');await wait(1000);}}if(r){QA.lan.push([Date.now()/1000,r.slice(0,200)]);say('LAN-DIALOG weggeklickt:',r.slice(0,200));}return r;};
+// (Quartz window list + real click: System Events polling over all processes was slow and stalled the student page)
+QA.lan=[];let lanBusy=false;const lanCheck=async()=>{if(lanBusy)return '';lanBusy=true;let r='';try{const q=await run('python3',[path.join(here,'probe-daw/lan.py'),'--click'],8000);if(q){r='Quartz: '+q.replace(/\n/g,' ');await wait(1000);}}finally{lanBusy=false;}if(r){QA.lan.push([Date.now()/1000,r.slice(0,200)]);say('LAN-DIALOG weggeklickt:',r.slice(0,200));}return r;};
 for(let i=0;i<3;i++){await lanCheck();await wait(1000);}setInterval(()=>void lanCheck(),5000).unref();
 // the student answers every consent popup with „Kontrolle erlauben“ (logged with time)
 let grants=0;const consent=setInterval(()=>{const r=osa(`tell application "System Events" to tell process "8020 Connect"

@@ -125,7 +125,7 @@ async function stepB(label,act,ok,{tries=3,ms=9000,pre=clean}={}){let first=null
  return null;}
 // ===== M: measurement (round trip, input loss, pointer moves, video stats) =====
 async function phaseM(){
- if(!await phaseTo('M',s=>s.m?.ready,90000)){result('M-messung','nicht prüfbar','Zielfenster beim Schüler nicht bereit');return;}
+ if(!await phaseTo('M',s=>s.m?.ready,180000)){result('M-messung','nicht prüfbar','Zielfenster beim Schüler nicht bereit');return;}
  await gate('M');await raise();const b0=await box();HQA.window=b0;say('M picture',JSON.stringify(b0));
  // a) click round trip: the teacher's own pointerdown until the colour flip shows in the received picture
  for(let i=0;i<24;i++){await gate('M-rtt');const fx=0.1+0.3*((i*7)%10)/10,fy=0.15+0.7*((i*3)%10)/10;
