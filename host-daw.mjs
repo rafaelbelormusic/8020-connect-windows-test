@@ -33,7 +33,7 @@ say('close permissions window',osa('tell application "System Events" to tell pro
 const admit=setInterval(()=>ev("document.getElementById('admit-all')?.click(),fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),3000);
 const GC="(()=>{const me=document.getElementById('local-camera')?.dataset.member;return[...document.querySelectorAll('.video-card')].filter(c=>c.isConnected&&!c.hidden&&!c.id.startsWith('local')&&c.dataset.member&&c.dataset.member!==me)})()";
 const V="document.querySelector('.video-card:not([id^=local]) > .screen-control-button')";
-const MENU=go=>`(async()=>{const cards=${GC};for(const c of cards){const find=()=>[...c.querySelectorAll('.participant-video-controls button')].find(b=>/Bildschirmsteuerung|Steuerung anfragen/.test(b.ariaLabel||b.textContent||''));if(!c.classList.contains('controls-visible')){c.click();await new Promise(r=>setTimeout(r,700));}const b=find();if(b){const l=b.ariaLabel||b.textContent;if(b.disabled)return 'menu disabled '+l;${go?"b.click();return 'menu clicked '+l;":"return 'menu '+l;"}}}return 'menu none: '+cards.map(c=>c.id.slice(0,40)+' ['+[...c.querySelectorAll('.participant-video-controls button')].map(b=>b.ariaLabel).join(',')+']').join(' ; ');})()`;
+const MENU=go=>`(async()=>{const cards=${GC};for(const c of cards){const find=()=>[...c.querySelectorAll('.participant-video-controls button')].find(b=>/anfragen|angefragt/.test(b.ariaLabel||b.textContent||''));if(!c.classList.contains('controls-visible')){c.click();await new Promise(r=>setTimeout(r,700));}const b=find();if(b){const l=b.ariaLabel||b.textContent;if(b.disabled)return 'menu disabled '+l;${go?"b.click();return 'menu clicked '+l;":"return 'menu '+l;"}}}return 'menu none: '+cards.map(c=>c.id.slice(0,40)+' ['+[...c.querySelectorAll('.participant-video-controls button')].map(b=>b.ariaLabel).join(',')+']').join(' ; ');})()`;
 const status=()=>ev("document.getElementById('control-status')?.textContent");const on="!!document.querySelector('video.controlled-screen')";
 const DIAG=async()=>`on=${await ev(on)} status=${await status()} notice=${await ev("document.querySelector('#notice')?.textContent?.slice(0,140)")} tile=${await ev(`${V}?.ariaLabel??''`)}`;
 {const z=Date.now()+25*60000;let n=0;while(!await ev(`${GC}.length>0`)){if(Date.now()>z){say('FAIL no guest');bye(1);}if(n++%60===0)say('waiting for guest');await wait(500);}}
@@ -59,7 +59,7 @@ await ev("window.__p=[];document.addEventListener('pointerdown',e=>window.__p.pu
 if(!await getControl('A1 request')){result('A0-anfragen','nicht bestanden',await DIAG());bye(1);}
 result('A0-anfragen','bestanden','Knopf gedrückt, Schüler erlaubt: '+await status());await wait(6000);
 await raise();say('picture',JSON.stringify(await box()),'front',front());
-const pts=[];for(const [x,y] of [[.25,.25],[.5,.4],[.75,.6],[.1,.7]]){pts.push(await click(x,y));await wait(500);}say('OS clicks at screen',JSON.stringify(pts),'teacher page saw pointerdown',await ev('JSON.stringify(window.__p.splice(0))'));
+const pts=[];await click(.15,.35);await wait(600);for(const [x,y] of [[.25,.25],[.5,.4],[.75,.6],[.1,.7]]){pts.push(await click(x,y));await wait(500);}say('OS clicks at screen',JSON.stringify(pts),'teacher page saw pointerdown',await ev('JSON.stringify(window.__p.splice(0))'));
 await raise();type('hallo');await wait(800);key(53);await wait(800);
 const before={front:front(),targets:await targets()};
 key(17,'cmd');await wait(1500);key(13,'cmd');await wait(2500);
@@ -73,19 +73,20 @@ const idleOn=await ev(on);result('A2-60s-lehrer',idleOn?'bestanden':'nicht besta
 type('share');say('A3 share typed');const t3=Date.now();let lastD='';while(Date.now()-t3<50000){const d=await DIAG();if(d!==lastD){say('A3',Math.round((Date.now()-t3)/1000)+'s',d);lastD=d;}await wait(700);}
 const auto=await ev(on);say('A3 control after re-share without new request:',auto);if(!auto)await getControl('A3 re-request');
 result('A3-lehrer',auto?'bestanden':'nur mit neuer Anfrage',`Steuerung nach Neu-Teilen ${auto?'lief von selbst weiter':'war beendet, neu angefragt'}: ${await DIAG()}`);
-await raise();await click(.5,.5);await wait(600);type('weiter');await wait(3000);
+await raise();await click(.15,.35);await wait(600);type('weiter');await wait(3000);
 // ===== A4: lock and unlock at the student =====
 type('lock');const t4=Date.now();say('A4 lock typed');lastD='';while(Date.now()-t4<20000){const d=await DIAG();if(d!==lastD){say('A4 locked',Math.round((Date.now()-t4)/1000)+'s',d);lastD=d;}await wait(700);}
 await raise();type('zu');say('A4 typed zu while locked',await DIAG());
-while(Date.now()-t4<75000){const d=await DIAG();if(d!==lastD){say('A4',Math.round((Date.now()-t4)/1000)+'s',d);lastD=d;}await wait(700);}
-const lockOn=await ev(on);say('A4 control after unlock without new request:',lockOn);if(!lockOn)await getControl('A4 re-request');
+// wait (without touching anything) until the control runs again after the student unlocked, at most 4 min
+let wasOff=false,lockOn=false;while(Date.now()-t4<240000){const d=await DIAG();if(d!==lastD){say('A4',Math.round((Date.now()-t4)/1000)+'s',d);lastD=d;}const o=await ev(on);if(!o)wasOff=true;if(wasOff&&o&&Date.now()-t4>40000){lockOn=true;break;}await wait(700);}
+say('A4 control after unlock without new request:',lockOn,'was paused',wasOff);if(!lockOn)await getControl('A4 re-request');
 result('A4-lehrer',lockOn?'bestanden':'nur mit neuer Anfrage',await DIAG());
-for(let i=0;i<15;i++){if(!await ev(on))await getControl('A4 re-request '+i);await raise();await click(.5,.5);await wait(600);type('offen');say('A4 offen',i,await DIAG());await wait(9000);}
+for(let i=0;i<8;i++){if(!await ev(on))await getControl('A4 re-request '+i);await raise();await click(.15,.35);await wait(600);type('offen');say('A4 offen',i,await DIAG());await wait(9000);}
 // ===== A5: Shift+Escape ends the control =====
 await raise();key(53,'shift');await wait(3000);const endOff=!await ev(on);result('A5-shift-escape',endOff?'bestanden':'nicht bestanden',await DIAG());
 // ===== B: REAPER song over the remote control =====
 await wait(5000);if(!await getControl('B request')){result('B-lehrer','nicht prüfbar','keine Steuerung');bye(0);}
-await raise();await click(.5,.5);await wait(500);type('song');const songT=Date.now();say('B song typed, REAPER comes to the front');await wait(9000);
+await raise();await click(.15,.35);await wait(500);type('song');const songT=Date.now();say('B song typed, REAPER comes to the front');await wait(9000);
 const step=async(l,fn,after=1500)=>{await raise();say('B step',l);await fn();await wait(after);say('B after',l,await DIAG());};
 await step('escape stray dialogs',()=>{key(53);key(53);});
 await step('tempo 100 via project settings (Opt+Return)',async()=>{key(36,'alt');await wait(2000);key(0,'cmd');type('100');await wait(400);key(36);},2500);

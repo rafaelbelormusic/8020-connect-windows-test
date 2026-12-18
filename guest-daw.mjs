@@ -76,7 +76,7 @@ async function phaseA(){
  const tL=await waitWord('lock',tW??tS,4*60000);if(!tL){result('A4-sperren','nicht prüfbar','kein „lock“');return;}
  await wait(2000);say('LOCK before',lockState());osa('tell application "System Events" to keystroke "q" using {control down, command down}');await wait(4000);const lk=isLocked();say('LOCK after Ctrl+Cmd+Q',lockState());
  if(!lk){result('A4-sperren','nicht prüfbar','Bildschirm ließ sich nicht sperren');}
- for(let i=0;i<8;i++){await wait(4000);say('locked phase',lockState(),await ev(GDIAG));}
+ {const z=Date.now()+30000;while(Date.now()<z){await wait(5000);say('locked phase',lockState(),await ev(GDIAG));}}
  // the student types the login password (sequence proven in lock-probe: probe-daw/unlock.sh)
  let un=false;if(lk&&process.env.UNLOCK_PW){for(let i=0;i<3&&!un;i++){say('unlock',sh('bash',[path.join(here,'probe-daw/unlock.sh')],30000));await wait(7000);un=!isLocked();say('UNLOCK by student password, try',i+1,un,lockState());}}
  const tUn=Date.now()/1000;const zu=word('zu',tL);say('typed while locked arrived?',!!zu);
