@@ -106,7 +106,7 @@ const ask=async(what,extra={},ms=25000)=>{const r=++rid;let sent=await qsend({ty
  for(;;){const s=await st();if(s?.res?.rid===r)return s.res.data;if(Date.now()>z){say('ask timeout',what,sent);return null;}if(Date.now()>again){again=Date.now()+15000;sent=await qsend({type:'qa-req',what,rid:r,...extra});}await wait(300);}};
 const phaseTo=async(p,pred=()=>true,ms=120000)=>{await mark(p);const z=Date.now()+ms;let next=0;for(;;){if(Date.now()>next){next=Date.now()+8000;await qsend({type:'qa-phase',p});}const s=await st();if(s?.ph===p&&pred(s))return s;if(Date.now()>z){say('phase',p,'not confirmed',JSON.stringify(s??{}).slice(0,400));return null;}await wait(500);}};
 const winOf=s=>s?.rp?.wins??[];const isMain=w=>/REAPER v\d/.test(w);const extra=s=>winOf(s).filter(w=>!isMain(w));
-const waitWin=(re,ms=6000)=>fresh(s=>winOf(s).some(w=>re.test(w)),ms,1);
+const waitWin=(re,ms=9000)=>fresh(s=>winOf(s).some(w=>re.test(w)),ms,1);
 const summ=s=>s?.rp?`nt=${s.rp.nt} ps=${s.rp.ps} pos=${s.rp.pos} wins=${winOf(s).join(' / ').slice(0,220)} loud=${JSON.stringify(s.rp.loud)} files=${JSON.stringify(s.rp.files)} front=${s.front}`:'no state '+JSON.stringify(s??{}).slice(0,200);
 const axClick=async(win,re,proc='REAPER')=>{const l=await ask('ax',{win,proc});const e=(l||[]).find(x=>(x.r==='Button'||x.r==='CheckBox')&&(re.test(x.n)||re.test(x.v)));say('ax',win,JSON.stringify(l??[]).slice(0,600),'->',e?.n);if(e){await raise();await click(e.f[0],e.f[1]);return e;}return null;};
 async function clean(label){for(let i=0;i<6;i++){const s=await fresh(()=>true,6000,1);if(!s?.rp)return false;const x=extra(s);
@@ -167,7 +167,8 @@ async function tempo(){let b=(await ask('bpm'))?.bpm;say('bpm before',b);let n=0
 const vkbOpen=s=>winOf(s).some(w=>/Virtual MIDI Keyboard/.test(w));
 async function part(name,notes,hold){
  const add=await stepB(`${name}: Spur mit ReaSynth`,async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';type('insert virtual instrument on new track',45);await wait(1300);key(36);
-   if(!await waitWin(/Insert Virtual Instrument|FX Browser|Add FX/i,6000))return 'kein FX-Fenster';type('reasynth',60);await wait(1600);key(36);return 'gesendet';},(s,s0)=>s.rp.nt>=(s0.rp?.nt??0)+1,{ms:10000});
+   // the first FX browser of a fresh REAPER scans the plug-ins: give it time
+   if(!await waitWin(/Insert Virtual Instrument|FX Browser|Add FX/i,15000))return 'kein FX-Fenster';await wait(2500);type('reasynth',60);await wait(2500);key(36);return 'gesendet';},(s,s0)=>s.rp.nt>=(s0.rp?.nt??0)+1,{ms:15000,tries:4});
  if(!add)return false;const tr=add.rp.nt;
  const rec=await stepB(`${name}: Aufnahme (Home, Opt+B, Cmd+R)`,async()=>{const c=await st();key(115);await wait(500);if(!vkbOpen(c)){key(11,'alt');if(!await waitWin(/Virtual MIDI Keyboard/,5000))return 'keine Tastatur';}if((await st())?.rp?.ps!==5)key(15,'cmd');return 'gesendet';},
   s=>s.rp.ps===5&&vkbOpen(s),{ms:6000,pre:async l=>{const s=await st();if(s?.rp?.ps!==5)await clean(l);}});
