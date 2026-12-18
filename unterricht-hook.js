@@ -10,7 +10,7 @@
 //                      one relay allocation per connection instead of four (run N4), or a relay path of one chosen kind (run P-TCP)
 // The TURN access itself stays the server's. Without these keys fetch is not touched.
 // ICE diagnosis (always on, passive): U.ice = [time, kind, ...]; kinds: 'st' pc ice|conn|gath state · 'cerr' pc code kind-of-address server-kind
-// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers ms-until-expiry [turn addresses before, after] (never the content)
+// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers ms-until-expiry [turn addresses before, after] (never the content) · 'sc' pc signalling-state = setConfiguration
 // · 'cand' pc type protocol relay-protocol server-kind for every local candidate gathered ('ende' = gathering finished).
 //
 // Microphone: getUserMedia is wrapped. The real device track (Chrome: fake device playing a WAV tone; Safari/Firefox:
@@ -74,8 +74,10 @@ addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
 {let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
 // peer connections (prototype patch also catches connections made after a late install)
-for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
+for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer','setConfiguration']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
  RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}watchIce(this,i);}
+  // every setConfiguration of the app, with the signalling state it met (K1: only right before a real restart, or before the answer to one)
+  if(m==='setConfiguration')ICE('sc',U.pcs.indexOf(this),this.signalingState);
   // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
   if(m==='addTrack'||m==='addTransceiver'||m==='removeTrack'){const x=a[0],k=typeof x==='string'?x:x?.kind??x?.track?.kind??'?';EV('spur',U.pcs.indexOf(this),m,k,this.signalingState);}
   // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)

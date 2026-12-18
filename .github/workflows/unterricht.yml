@@ -40,8 +40,9 @@ on:
       halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 1500; leer = Ablauf wie immer, Ende bei 660 s)
       turn_nur: {default: ""}  # udp | tcp | tls443 | tls5349 = der Messhaken kürzt die TURN-Liste auf die eine Adresse dieser Art, STUN bleibt; leer = Liste des Dienstes
       turn_nur_host: {default: ""}  # dasselbe nur für den Gastgeber (leer = wie turn_nur)
-      luecke_host: {default: ""}  # Netzlücke am Gastgeber-Runner: <Sekunde nach Start>:<Dauer s>[,…] – so lange fällt dort alles UDP außer DNS weg (iptables); leer = keine
+      luecke_host: {default: ""}  # Netzlücke am Gastgeber-Runner: <Sekunde nach Start>:<Dauer s>[:ein|beide][,…] – so lange fällt dort ankommendes UDP außer DNS weg (iptables; "beide" auch abgehendes); leer = keine
       luecke_gast: {default: ""}  # dasselbe am Runner des Linux-Gasts (Firefox); andere Gäste ignorieren es
+      kamera_bei: {default: ""}  # Sekunden nach Start, mit Komma: jeder Teilnehmer schaltet dann seine Kamera aus und 8 s später wieder ein (eigenes Angebot ohne Neustart)
       ice_pruefung: {default: ""}  # 1 = unterricht-ice-pruefung.py im Bericht ausführen (rot bei Neustart auf stehender Verbindung oder misslungener Netzlücke)
 permissions: {contents: read}
 jobs:
@@ -87,7 +88,7 @@ jobs:
             done
           done
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur_host || inputs.turn_nur }}", LUECKE: "${{ inputs.luecke_host }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", KAMERA_BEI: "${{ inputs.kamera_bei }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur_host || inputs.turn_nur }}", LUECKE: "${{ inputs.luecke_host }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'
@@ -134,7 +135,7 @@ jobs:
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}", LUECKE: "${{ matrix.g.role == 'linux' && inputs.luecke_gast || '' }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", KAMERA_BEI: "${{ inputs.kamera_bei }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}", LUECKE: "${{ matrix.g.role == 'linux' && inputs.luecke_gast || '' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
@@ -154,7 +155,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", KAMERA_BEI: "${{ inputs.kamera_bei }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
         with:
           api-level: ${{ inputs.android_api }}
           target: google_apis
