@@ -11,6 +11,7 @@ name: unterricht
 #   (eine Zuteilung je Verbindung statt vier).
 # Lauf P (überleben Relais-Verbindungen den Ablauf ihrer Zugangsdaten nach 600 s?): -f only=linux -f relay=1 -f ice_refresh_host=3600
 #   -f ice_refresh_gast=3600 -f halten=1020 (keine Erneuerung im Lauf, 26 Minuten im Raum, Ende bei 1680 s; Zeitlimit der Jobs 50 Minuten).
+# Lauf P-TCP (dasselbe über TCP und TLS zum Relais): wie P, aber -f only=windows -f turn_nur_host=tcp -f turn_nur=tls443
 #   Rohdaten je Rolle zusätzlich: ice[] (Zustandswechsel, icecandidateerror, ice-ufrag je Angebot, /api/config-Abrufe), video[].pair (gewählter Weg).
 on:
   push:
@@ -36,7 +37,8 @@ on:
       ice_refresh_gast: {default: ""}  # Sekunden: dasselbe für jeden Gast (zählt ab Einlass)
       relay: {default: "0"}  # 1 = alle Teilnehmer nur über das Relais (iceTransportPolicy relay)
       halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 1500; leer = Ablauf wie immer, Ende bei 660 s)
-      turn_nur: {default: ""}  # udp = der Messhaken kürzt die TURN-Liste auf die eine UDP-Adresse (3478), STUN bleibt; leer = Liste des Dienstes
+      turn_nur: {default: ""}  # udp | tcp | tls443 | tls5349 = der Messhaken kürzt die TURN-Liste auf die eine Adresse dieser Art, STUN bleibt; leer = Liste des Dienstes
+      turn_nur_host: {default: ""}  # dasselbe nur für den Gastgeber (leer = wie turn_nur)
 permissions: {contents: read}
 jobs:
   plan:
@@ -81,7 +83,7 @@ jobs:
             done
           done
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur_host || inputs.turn_nur }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'

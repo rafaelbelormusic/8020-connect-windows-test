@@ -10,9 +10,10 @@ const ICE_REFRESH=+(process.env.ICE_REFRESH||0)>0?Math.min(3600,+process.env.ICE
 // HALTEN=<s> (workflow input halten): everybody stays that much longer in the room before the end (host plays its music, the measurement runs on).
 // For run P: do relay links outlive the 600 s of their TURN access? Empty or 0 = the schedule as it always was.
 const HOLD=Math.max(0,Math.min(1500,Math.round(+(process.env.HALTEN||0)||0)));
-// TURN_NUR=udp (workflow input turn_nur): the hook cuts the TURN list of /api/config down to the one UDP address on 3478 (run N4: is the
-// relay's allocation quota what makes the Firefox guest fail in the room of four?). Empty = the list as the service gives it.
-const TURN_NUR=process.env.TURN_NUR==='udp'?'udp':'';
+// TURN_NUR=udp|tcp|tls443|tls5349 (workflow inputs turn_nur for the guests, turn_nur_host for the host): the hook cuts the TURN list of
+// /api/config down to the one address of that kind (run N4: one allocation per connection; run P-TCP: relay over TCP or TLS).
+// Empty = the list as the service gives it.
+const TURN_NUR=['udp','tcp','tls443','tls5349'].includes(process.env.TURN_NUR)?process.env.TURN_NUR:'';
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).

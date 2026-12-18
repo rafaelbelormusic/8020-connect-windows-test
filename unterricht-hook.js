@@ -5,8 +5,8 @@
 //   iceRefreshMs:<ms>  the answer of /api/config gets this iceRefreshAfterMs, so the app renews its TURN access that often
 //                      (longer than the run = no renewal at all: do relay allocations outlive their TURN access? run P, 18.12.2026)
 //   relay:true         the answer of /api/config gets iceTransportPolicy 'relay'
-//   turnOnly:'udp'     the TURN list of that answer is cut down to its one UDP address on port 3478 (STUN stays): one relay
-//                      allocation per connection instead of four, so nobody gets near the relay's quota of 12 per participant (run N4)
+//   turnOnly:'udp'|'tcp'|'tls443'|'tls5349'  the TURN list of that answer is cut down to its one address of that kind (STUN stays):
+//                      one relay allocation per connection instead of four (run N4), or a relay path of one chosen kind (run P-TCP)
 // The TURN access itself stays the server's. Without these keys fetch is not touched.
 // ICE diagnosis (always on, passive): U.ice = [time, kind, ...]; kinds: 'st' pc ice|conn|gath state · 'cerr' pc code kind-of-address server-kind
 // (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers ms-until-expiry [turn addresses before, after] (never the content)
@@ -53,11 +53,14 @@ if((CFG.iceRefreshMs>0||CFG.relay||CFG.turnOnly)&&typeof window.fetch==='functio
   // The value may be later than the server's: then the access runs out while the links stand (that is the question of run P).
   if(CFG.iceRefreshMs>0&&Number.isInteger(old))j.iceRefreshAfterMs=Math.max(1000,Math.min(3600000,Math.round(CFG.iceRefreshMs)));
   if(CFG.relay)j.iceTransportPolicy='relay';
-  // run N4: keep only turn:<host>:3478 over UDP (no transport parameter = UDP). User name and credential stay untouched.
+  // runs N4 and P-TCP: keep only one kind of TURN address. udp = turn:<host>:3478 (no transport parameter = UDP), tcp = the same with
+  // transport=tcp, tls443 = turns:<host>:443, tls5349 = turns:<host>:5349. User name and credential stay untouched.
   // If the list has no such address it is left as it is and the count in the log shows it.
-  let tn=null;if(CFG.turnOnly==='udp'&&Array.isArray(j.iceServers)){const isTurn=u=>/^turns?:/i.test(u),keep=u=>/^turn:/i.test(u)&&!/transport=tcp/i.test(u)&&(/:3478(\?|$)/.test(u)||!/:\d+(\?|$)/.test(u));let before=0,after=0;
-   const list=j.iceServers.map(sv=>{const urls=typeof sv?.urls==='string'?[sv.urls]:Array.isArray(sv?.urls)?sv.urls:[];if(!urls.some(isTurn))return sv;const k=urls.filter(u=>!isTurn(u)||keep(u));before+=urls.filter(isTurn).length;after+=k.filter(isTurn).length;return k.length?{...sv,urls:k}:null;}).filter(Boolean);
-   if(after>0)j.iceServers=list;tn=[before,after>0?after:before];}
+  let tn=null;if(CFG.turnOnly&&Array.isArray(j.iceServers)){const isTurn=u=>/^turns?:/i.test(u),port=u=>/:(\d{1,5})(?:\?|$)/.exec(u)?.[1]??null,
+   KEEP={udp:u=>/^turn:/i.test(u)&&!/transport=tcp/i.test(u)&&(port(u)===null||port(u)==='3478'),tcp:u=>/^turn:/i.test(u)&&/transport=tcp/i.test(u)&&(port(u)===null||port(u)==='3478'),
+    tls443:u=>/^turns:/i.test(u)&&port(u)==='443',tls5349:u=>/^turns:/i.test(u)&&(port(u)===null||port(u)==='5349')},keep=KEEP[CFG.turnOnly];
+   if(keep){let before=0,after=0;const list=j.iceServers.map(sv=>{const urls=typeof sv?.urls==='string'?[sv.urls]:Array.isArray(sv?.urls)?sv.urls:[];if(!urls.some(isTurn))return sv;const k=urls.filter(u=>!isTurn(u)||keep(u));before+=urls.filter(isTurn).length;after+=k.filter(isTurn).length;return k.length?{...sv,urls:k}:null;}).filter(Boolean);
+    if(after>0)j.iceServers=list;tn=[before,after>0?after:before];}}
   // last field: milliseconds until the TURN access of this answer runs out (the server's iceExpiresAt against this page's clock)
   ICE('cfg',r.status,Number.isInteger(old)?old:null,j.iceRefreshAfterMs??null,j.iceTransportPolicy??null,Array.isArray(j.iceServers)?j.iceServers.length:null,Number.isSafeInteger(j.iceExpiresAt)?j.iceExpiresAt-Date.now():null,tn);
   const h=new Headers(r.headers);h.delete('content-length');h.delete('content-encoding');
