@@ -154,10 +154,10 @@ async function phaseM(){
  await snapshot(false);}
 // ===== B: REAPER song, every step confirmed through the student's REAPER web API =====
 async function tempo(){let b=(await ask('bpm'))?.bpm;say('bpm before',b);let n=0;
- while(b&&b>100.5&&n<4){n++;if(!await gate('tempo'))break;await clean('tempo');await raise();key(44,'shift');
+ while(b&&b>100.5&&n<6){n++;if(!await gate('tempo'))break;await clean('tempo');await raise();key(44,'shift');
   if(!await waitWin(/^Actions/,6000)){say('tempo: no Actions window');HQA.steps.push({label:'Tempo -10 (Aktionsliste)',try:n,ok:false,note:'keine Aktionsliste'});continue;}
-  type('decrease current project tempo 10 bpm',45);await wait(1300);key(36);await wait(1500);await clean('tempo after');
-  const nb=(await ask('bpm'))?.bpm;say('bpm',b,'->',nb);HQA.steps.push({label:'Tempo -10 (Aktionsliste)',try:n,ok:nb!=null&&nb<b-5,note:`${b} -> ${nb}`});if(nb===b&&n>=2)break;if(nb!=null)b=nb;}
+  key(0,'cmd');await wait(250);type('decrease current project tempo 10 bpm',45);await wait(1300);key(36);await wait(1500);await clean('tempo after');
+  const nb=(await ask('bpm'))?.bpm;say('bpm',b,'->',nb);HQA.steps.push({label:'Tempo -10 (Aktionsliste)',try:n,ok:nb!=null&&nb<b-5,note:`${b} -> ${nb}`});if(nb!=null)b=nb;}
  for(let i=0;b&&Math.abs(b-100)>0.5&&i<3;i++){if(!await gate('tempo ps'))break;await clean('tempo ps');await raise();key(36,'alt');if(!await waitWin(/Project Settings/,6000)){HQA.steps.push({label:'Tempo (Projekteinstellungen)',try:i+1,ok:false,note:'Fenster fehlt'});continue;}
   const l=await ask('ax',{win:'Project Settings'});say('PS fields',JSON.stringify(l??[]).slice(0,900));
   const f=(l||[]).find(x=>x.r==='TextField'&&Math.abs(+x.v-b)<0.6)??(l||[]).find(x=>x.r==='TextField'&&/^\d{2,3}(\.\d+)?$/.test(x.v));
@@ -166,7 +166,7 @@ async function tempo(){let b=(await ask('bpm'))?.bpm;say('bpm before',b);let n=0
  return b;}
 const vkbOpen=s=>winOf(s).some(w=>/Virtual MIDI Keyboard/.test(w));
 async function part(name,notes,hold){
- const add=await stepB(`${name}: Spur mit ReaSynth`,async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';type('insert virtual instrument on new track',45);await wait(1300);key(36);
+ const add=await stepB(`${name}: Spur mit ReaSynth`,async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';key(0,'cmd');await wait(250);type('insert virtual instrument on new track',45);await wait(1300);key(36);
    // the first FX browser of a fresh REAPER scans the plug-ins: give it time
    if(!await waitWin(/Insert Virtual Instrument|FX Browser|Add FX/i,15000))return 'kein FX-Fenster';await wait(2500);type('reasynth',60);await wait(2500);key(36);return 'gesendet';},(s,s0)=>s.rp.nt>=(s0.rp?.nt??0)+1,{ms:15000,tries:4});
  if(!add)return false;const tr=add.rp.nt;
@@ -185,7 +185,7 @@ async function phaseB(){
  await gate('B');await clean('start');
  const bpm=await tempo();result('B-tempo',bpm!=null&&Math.abs(bpm-100)<0.6?'bestanden':'nicht bestanden',`Tempo laut REAPER-Web-API ${bpm}`);
  await part('melodie','zxcvbbnnnnbnnnnbvvvvccxxxxz',330);
- await stepB('alle Spuren entschärfen',async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';type('unarm all tracks for recording',45);await wait(1300);key(36);await wait(800);key(53);return 'gesendet';},s=>s.rp.tracks.length>0&&s.rp.tracks.every(t=>!(t.flags&64)));
+ await stepB('alle Spuren entschärfen',async()=>{key(44,'shift');if(!await waitWin(/^Actions/,6000))return 'keine Aktionsliste';key(0,'cmd');await wait(250);type('unarm all tracks for recording',45);await wait(1300);key(36);await wait(800);key(53);return 'gesendet';},s=>s.rp.tracks.length>0&&s.rp.tracks.every(t=>!(t.flags&64)));
  await part('bass','zzbbvvzz',700);
  const lm=(await st())?.rp?.loud?.m??0;
  await stepB('Song abspielen (Home, Leertaste)',async()=>{key(115);await wait(400);key(49);return 'gesendet';},s=>s.rp.ps===1,{ms:5000});await wait(10000);
