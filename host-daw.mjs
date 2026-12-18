@@ -28,7 +28,8 @@ const until=async(e,l,ms=60000)=>{const z=Date.now()+ms;for(;;){const v=await ev
 const mouse=(type,[x,y],extra={})=>call('Input.dispatchMouseEvent',{type,x,y,button:type==='mouseMoved'?'none':'left',clickCount:1,...extra});
 await call('Page.addScriptToEvaluateOnNewDocument',{source:trace});await until("!!document.getElementById('room-form')?.onsubmit",'load');await wait(2500);
 for(let i=0;i<6&&!await ev("document.body.classList.contains('in-call')");i++){await ev(`(()=>{for(const [k,v] of [['name','QA-Lehrer'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);await wait(12000);}
-if(!await until("document.body.classList.contains('in-call')",'host in call'))bye(1);say('host in call',await targets());
+if(!await until("document.body.classList.contains('in-call')",'host in call'))bye(1);
+say('close permissions window',osa('tell application "System Events" to tell process "8020 Connect"\ntry\nclick (first button of (first window whose name contains "Berechtigungen") whose subrole is "AXCloseButton")\nreturn "closed"\non error e\nreturn e\nend try\nend tell'));say('host in call',await targets());
 const admit=setInterval(()=>ev("document.getElementById('admit-all')?.click(),fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)"),3000);
 const GC="(()=>{const me=document.getElementById('local-camera')?.dataset.member;return[...document.querySelectorAll('.video-card')].filter(c=>c.isConnected&&!c.hidden&&!c.id.startsWith('local')&&c.dataset.member&&c.dataset.member!==me)})()";
 const V="document.querySelector('.video-card:not([id^=local]) > .screen-control-button')";
@@ -44,7 +45,11 @@ const getControl=async(label)=>{for(let i=0;i<5;i++){if(await ev(on))return true
 // screen point of a fraction of the guest picture, for real OS clicks
 const box=async()=>JSON.parse(await ev("JSON.stringify((()=>{const v=document.querySelector('video.controlled-screen');if(!v)return null;const r=v.getBoundingClientRect(),s=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s,top=window.screenY+(window.outerHeight-window.innerHeight);return{x:window.screenX+r.x+(r.width-w)/2,y:top+r.y+(r.height-h)/2,w,h,vw:v.videoWidth,vh:v.videoHeight}})())"));
 const raise=async()=>{osa('tell application "8020 Connect" to activate');await wait(500);osa('tell application "System Events" to tell process "8020 Connect"\nset frontmost to true\ntry\nperform action "AXRaise" of (first window whose name is "80/20 Connect")\nend try\nend tell');await wait(400);await ev("document.querySelector('video.controlled-screen')?.focus()");};
-const click=async(fx,fy)=>{const b=await box();if(!b)return say('no picture to click');const x=Math.round(b.x+b.w*fx),y=Math.round(b.y+b.h*fy);hid(`c:${x}:${y}`);return [x,y];};
+// real OS click when hidkey works, else a trusted renderer click (CDP) at the same picture point
+const click=async(fx,fy)=>{const b=await box();if(!b)return say('no picture to click');
+ if(hidOk){const x=Math.round(b.x+b.w*fx),y=Math.round(b.y+b.h*fy);hid(`c:${x}:${y}`);return [x,y];}
+ const top=await ev('window.screenY+(window.outerHeight-window.innerHeight)'),left=await ev('window.screenX');const p=[b.x-left+b.w*fx,b.y-top+b.h*fy];
+ await mouse('mouseMoved',p);await wait(60);await mouse('mousePressed',p);await wait(70);await mouse('mouseReleased',p);return p.map(Math.round);};
 const front=()=>osa('tell application "System Events" to get {name of first process whose frontmost is true, name of every window of process "8020 Connect"}');
 await ev("window.__k=[];document.addEventListener('keydown',e=>{window.__k.push([e.code,e.metaKey,e.shiftKey,e.isTrusted,(e.target.className||e.target.tagName||'').slice(0,24)]);},true);1");
 await ev("window.__p=[];document.addEventListener('pointerdown',e=>window.__p.push([Math.round(e.clientX),Math.round(e.clientY),e.isTrusted,(e.target.className||e.target.tagName||'').slice(0,30)]),true);1");
@@ -101,7 +106,7 @@ result('B-lehrer',(await ev(on))?'Ablauf gesendet':'Steuerung verloren',await DI
 // ===== C: BeepBox in Chrome at the student (opens at song+8 min), notes by real clicks into the picture =====
 while(Date.now()<songT+9*60000){await wait(5000);if(!await ev(on)){say('control lost before BeepBox',await DIAG());await getControl('C request');}}
 {const b=await box();say('C picture',JSON.stringify(b));const W=b?.vw??1024,ed=(W-710)/2,H=b?.vh??768;
- const at=async(px,py)=>{await raise();const bb=await box();const x=Math.round(bb.x+bb.w*(px/W)),y=Math.round(bb.y+bb.h*(py/H));hid(`c:${x}:${y}`);await wait(700);};
+ const at=async(px,py)=>{await raise();await click(px/W,py/H);await wait(700);};
  const pitch=[473.6,447.6,421.6,382.6,356.6,382.6,421.6,473.6];for(let i=0;i<8;i++)await at(ed+64*i+10,pitch[i]);say('C 8 notes clicked','teacher pointerdowns',await ev('JSON.stringify(window.__p.splice(0).length)'));
  await at(ed+687,271);key(0,'cmd');type('100');key(36);await wait(1000);say('C tempo 100 typed');
  await at(ed+565,38);await wait(6000);await at(ed+565,38);say('C played 6 s');

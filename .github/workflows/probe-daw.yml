@@ -80,6 +80,22 @@ jobs:
           echo "REAPER $U"
           mkdir -p "$HOME/Library/Application Support/REAPER"
           printf "[REAPER]\ncsurf_cnt=1\ncsurf_0=HTTP 0 8080 '' 'index.html' 100 ''\nsplashshow=0\n" > "$HOME/Library/Application Support/REAPER/reaper.ini"
+          # microphone is a per-user permission: without it REAPER blocks on the macOS question when it opens the audio device
+          T=$(date +%s); for D in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do sudo sqlite3 "$D" "INSERT OR REPLACE INTO access VALUES('kTCCServiceMicrophone','com.cockos.reaper',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" && echo "mic ok in $D" || echo "mic insert failed in $D"; done
+          ( for i in $(seq 1 120); do R=$(osascript -e 'tell application "System Events"
+          set out to ""
+          repeat with p in (every process whose name is not "8020 Connect")
+          try
+          repeat with w in (windows of p)
+          try
+          click button "Allow" of w
+          set out to out & (name of p) & " "
+          end try
+          end repeat
+          end try
+          end repeat
+          return out
+          end tell' 2>/dev/null); [ -n "$R" ] && echo "clicked Allow in: $R"; sleep 3; done ) &
           open -a /Applications/REAPER.app
           for i in $(seq 1 24); do sleep 5
             curl -s -m 3 http://127.0.0.1:8080/_/NTRACK | grep -q NTRACK && break
