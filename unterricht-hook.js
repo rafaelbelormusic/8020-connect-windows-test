@@ -1,6 +1,12 @@
 // Page hook of the lesson test (unterricht.mjs). Works in Chrome, Firefox and Safari; installed before the app
 // loads (Playwright) or right after every page load before the join click (Safari over WebDriver).
 // Config in window.__utCfg: {role, freq, source:'device'|'osc', music:<base64 s16 48 kHz mono>|null}
+// ICE test (branch unterricht-ice, 18.12.2026: a Firefox guest stops receiving the host after the TURN refresh), both optional:
+//   iceRefreshMs:<ms>  the answer of /api/config gets this (shorter) iceRefreshAfterMs, so the app renews its TURN access that often
+//   relay:true         the answer of /api/config gets iceTransportPolicy 'relay'
+// The TURN access itself stays the server's. Without these two keys fetch is not touched.
+// ICE diagnosis (always on, passive): U.ice = [time, kind, ...]; kinds: 'st' pc ice|conn|gath state · 'cerr' pc code kind-of-address server-kind
+// (never an address) · 'uf' pc L|R offer|answer new-ufrag? hash · 'cfg' status old-ms new-ms policy servers (never the content).
 //
 // Microphone: getUserMedia is wrapped. The real device track (Chrome: fake device playing a WAV tone; Safari/Firefox:
 // their test devices) still opens with the app's constraints; the app gets a track from a small mixer instead:
@@ -11,19 +17,49 @@
 // Analysis: every received audio track, the own outgoing mix and the loop are measured in 1 s windows
 // (level dBFS, frequency by interpolated zero crossings, clicks) on one AudioContext clock.
 (()=>{if(window.__ut)return;
-const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,keep:[],ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0};
-const EV=(...a)=>{if(U.ev.length<1500)U.ev.push([Date.now(),...a]);};
+const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,keep:[],ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0,ice:[],iceTaken:0,cerr:{}};
+// 6000 (was 1500): with a short TURN refresh every round adds offers and answers; the late 'pc'/'spur' rows must not fall off the end
+const EV=(...a)=>{if(U.ev.length<6000)U.ev.push([Date.now(),...a]);};
+// ---------- ICE diagnosis: own list, fetched by the runner with every poll (survives a page that goes away)
+const ICE=(...a)=>{if(U.ice.length<8000)U.ice.push([Date.now(),...a]);};
+U.takeIce=()=>{const r=U.ice.slice(U.iceTaken);U.iceTaken=U.ice.length;return r;};
+// a short one-way mark of an ice-ufrag: both ends of one connection carry the same mark, the ufrag itself is not written
+const mark=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>8).toString(16).padStart(6,'0');};
+const adrKind=a=>!a?'keine':/\.local$/i.test(a)?'mdns':a.includes(':')?'ipv6':/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.)/.test(a)?'ipv4-privat':/^\d+\.\d+\.\d+\.\d+$/.test(a)?'ipv4':'name';
+const srvKind=u=>{const m=/^(stuns?|turns?):/i.exec(u||'');if(!m)return '?';const port=/:(\d{1,5})(?:\?|$)/.exec(u)?.[1];return m[1].toLowerCase()+(/transport=tcp/i.test(u)?'/tcp':/transport=udp/i.test(u)?'/udp':'')+(port?':'+port:'');};
+const ufrags=new WeakMap();
+const noteUfrag=(pc,i,local,type,sdp)=>{try{const u=/^a=ice-ufrag:(\S+)/m.exec(sdp||'')?.[1];if(!u)return;let M=ufrags.get(pc);if(!M){M={};ufrags.set(pc,M);}const k=local?'l':'r',neu=M[k]===undefined?null:M[k]!==u;M[k]=u;ICE('uf',i,local?'L':'R',type,neu,mark(u));}catch{}};
+function watchIce(pc,i){try{ICE('st',i,'ice',pc.iceConnectionState);ICE('st',i,'conn',pc.connectionState);
+ pc.addEventListener('iceconnectionstatechange',()=>ICE('st',i,'ice',pc.iceConnectionState));
+ pc.addEventListener('connectionstatechange',()=>ICE('st',i,'conn',pc.connectionState));
+ pc.addEventListener('icegatheringstatechange',()=>ICE('st',i,'gath',pc.iceGatheringState));
+ // error code, kind of the local address and kind of the server only; every single one counted, the first 60 per connection with their time
+ let n=0;pc.addEventListener('icecandidateerror',e=>{try{const a=adrKind(e.address),s=srvKind(e.url),k=i+'|'+e.errorCode+'|'+a+'|'+s;U.cerr[k]=(U.cerr[k]||0)+1;if(n++<60)ICE('cerr',i,e.errorCode,a,s);}catch{}});}catch{}}
+// workflow inputs ice_refresh_* / relay: change two fields in the answer of /api/config, nothing else
+if((CFG.iceRefreshMs>0||CFG.relay)&&typeof window.fetch==='function'){const F0=window.fetch;window.fetch=async function(...a){const r=await F0.apply(this,a);
+ try{const u=new URL(typeof a[0]==='string'?a[0]:a[0]?.url??String(a[0]),location.href);if(u.pathname!=='/api/config')return r;if(!r.ok){ICE('cfg',r.status);return r;}
+  const j=await r.clone().json(),old=j.iceRefreshAfterMs;
+  // only where the server gives a refresh time (validateRoomConfig wants it together with iceExpiresAt), and never later than the server's
+  if(CFG.iceRefreshMs>0&&Number.isInteger(old))j.iceRefreshAfterMs=Math.max(1000,Math.min(old,Math.round(CFG.iceRefreshMs)));
+  if(CFG.relay)j.iceTransportPolicy='relay';
+  ICE('cfg',r.status,Number.isInteger(old)?old:null,j.iceRefreshAfterMs??null,j.iceTransportPolicy??null,Array.isArray(j.iceServers)?j.iceServers.length:null);
+  const h=new Headers(r.headers);h.delete('content-length');h.delete('content-encoding');
+  return new Response(JSON.stringify(j),{status:r.status,statusText:r.statusText,headers:h});}catch(e){ICE('cfg-fehler',String(e?.name||e).slice(0,40));return r;}};}
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message??e.reason).slice(0,200)));
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
 {let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}}
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}watchIce(this,i);}
   // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
   if(m==='addTrack'||m==='addTransceiver'||m==='removeTrack'){const x=a[0],k=typeof x==='string'?x:x?.kind??x?.track?.kind??'?';EV('spur',U.pcs.indexOf(this),m,k,this.signalingState);}
   // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)
-  if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);}
+  if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);
+   // does this offer/answer carry a new ice-ufrag (= an ICE restart)? Without an argument the description exists only after the call;
+   // it is read on a side branch, the app gets the original promise
+   if(t!=='rollback'){const pc=this,i=U.pcs.indexOf(this),loc=m==='setLocalDescription';if(a[0]?.sdp)noteUfrag(pc,i,loc,t,a[0].sdp);
+    else if(loc){const p=f.apply(this,a);try{p?.then?.(()=>{const d=pc.pendingLocalDescription||pc.currentLocalDescription||pc.localDescription;noteUfrag(pc,i,true,d?.type??t,d?.sdp);},()=>{});}catch{}return p;}}}
   return f.apply(this,a);};}
 try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
 // state of every connection: signalling, directions per media line, own track per sender, audio packets sent
@@ -106,7 +142,14 @@ U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connec
   const cod=r=>{const c=st.get(r.codecId)||{};const m=String(c.mimeType||'').replace(/^video\//i,'');const prof=/profile-level-id=([0-9a-f]{6})/i.exec(c.sdpFmtpLine||'')?.[1];return m?(prof?m+' '+prof.toLowerCase():m):null;};
   st.forEach(r=>{const k=r.kind||r.mediaType;if(r.type==='inbound-rtp'&&k==='video')o.vi.push([r.frameWidth||0,r.frameHeight||0,r.framesDecoded||0,r.timestamp,cod(r),r.decoderImplementation||null,r.pliCount||0,r.mid??null]);
   else if(r.type==='outbound-rtp'&&k==='video'&&r.frameWidth)o.vo.push([r.frameWidth,r.frameHeight,r.framesEncoded||0,r.timestamp,cod(r),r.encoderImplementation||null,r.totalEncodeTime||0,r.mid??null]);
-  else if(r.type==='inbound-rtp'&&k==='audio'){o.ai+=r.packetsReceived||0;o.codec=(st.get(r.codecId)||{}).mimeType||o.codec;}});}catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
+  else if(r.type==='inbound-rtp'&&k==='audio'){o.ai+=r.packetsReceived||0;o.codec=(st.get(r.codecId)||{}).mimeType||o.codec;}});
+  // chosen candidate pair (new field, older reports ignore it): [local type, remote type, protocol, relay protocol, rtt ms, bytes received,
+  // bytes sent, dtls role, pair state] - types only, never an address. Firefox has no transport row with selectedCandidatePairId:
+  // there the pair marked 'selected', else the first nominated pair that succeeded
+  try{let tr=null,sel=null,nom=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)tr=r;else if(r.type==='candidate-pair'){if(r.selected)sel=r;else if(r.nominated&&r.state==='succeeded'&&!nom)nom=r;}});
+   const p=(tr&&st.get(tr.selectedCandidatePairId))||sel||nom;if(p){const l=st.get(p.localCandidateId)||{},rm=st.get(p.remoteCandidateId)||{};
+    o.pair=[l.candidateType??null,rm.candidateType??null,l.protocol??null,l.relayProtocol??null,p.currentRoundTripTime!=null?Math.round(p.currentRoundTripTime*1000):null,p.bytesReceived??null,p.bytesSent??null,tr?.dtlsRole??null,p.state??null];}}catch{}
+  }catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
 U.state=()=>{let ss={};try{ss=JSON.parse(sessionStorage.getItem('8020-session')||'{}');}catch{}return {inCall:document.body.classList.contains('in-call'),waiting:ss.waiting===true,role:ss.role||null,mode:document.getElementById('mode')?.value??null,path:location.pathname,tap:!!document.querySelector('.tap-to-start-button')&&document.querySelector('.tap-to-start')?.hidden===false,status:(document.getElementById('app-status-message')?.textContent||'').slice(0,160),notice:[...document.querySelectorAll('#notice,[role=alert]')].map(n=>n.textContent.trim()).filter(Boolean).join(' | ').slice(0,200),ctx:U.ctx?.state||null};};
 // a real click target that (re)starts the audio contexts where the browser needs a gesture (Safari)
 const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>U.kick();document.body.append(b);};

@@ -4,6 +4,9 @@
 import fs from 'node:fs';import path from 'node:path';
 const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
 const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus';
+// ICE test (workflow inputs ice_refresh_host / ice_refresh_gast / relay; 18.12.2026: Firefox guest deaf after the TURN refresh):
+// ICE_REFRESH=<s> the app renews its TURN access that often (0 or empty = the server's time), RELAY=1 forces the relay. Both act in the hook.
+const ICE_REFRESH=+(process.env.ICE_REFRESH||0)>0?Math.min(3600,+process.env.ICE_REFRESH):0,RELAY=process.env.RELAY==='1';
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).
@@ -14,12 +17,12 @@ const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,t
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
-const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[]};
+const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[],ice:[],iceTest:{refreshS:ICE_REFRESH||null,relay:RELAY}};
 try{res.build=(await (await fetch(BASE+'/build-commit.txt')).text()).trim().slice(0,40);}catch(e){res.build='?';}
 const HOOK=fs.readFileSync(new URL('./unterricht-hook.js',import.meta.url),'utf8');
 const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salamander.wav',import.meta.url));let o=12;while(o<b.length-8&&b.toString('ascii',o,o+4)!=='data')o+=8+b.readUInt32LE(o+4);return b.subarray(o+8,o+8+b.readUInt32LE(o+4)).toString('base64');})():null;
 const source=BR==='chrome'?'device':'osc';// Android: oscillator like Firefox// Chrome: fake device plays ton.wav; Firefox/Safari: tone from an oscillator in the page
-const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music})};\n`+HOOK;
+const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music,...(ICE_REFRESH?{iceRefreshMs:Math.round(ICE_REFRESH*1000)}:{}),...(RELAY?{relay:true}:{})})};\n`+HOOK;
 res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
 const {startLoad}=await import('./load.mjs');const LOAD=startLoad(()=>{},5000);res.last=[];
 let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();
@@ -69,12 +72,14 @@ const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getEle
 let pollN=0;const dump=async()=>{try{const v=await D.ev(()=>window.__ut?.dump());if(v)(res.dump??=[]).push([+rel(),v]);}catch{}};
 async function poll(){pollN++;if([2,5,12,30].includes(pollN)||pollN%45===0)await dump();try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
  try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
+ // ICE diagnosis of the hook (state changes, candidate errors, ufrag changes, /api/config fetches): fetched with every poll
+ try{const x=await D.ev(()=>window.__ut?.takeIce?.());if(x?.length)res.ice.push(...x);}catch{}
 try{const k=await D.ev(()=>window.__ut?.clock());if(k?.ctx!=null)res.last.push([+rel(),LOAD.recent(),+k.ctx.toFixed(3),Math.round(k.perf)]);}catch{}
  const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100),s.notice]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
 const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.clock.push({label,t:Date.now(),...c});}catch{}};
 let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
 // hook state is read while the call still runs (after leaving, the page is a new document)
-const hookInfo=async()=>{try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length,gaps:Object.fromEntries([...__ut.chs].map(([k,c])=>[k,c.gaps]))}));}catch{}};
+const hookInfo=async()=>{try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length,gaps:Object.fromEntries([...__ut.chs].map(([k,c])=>[k,c.gaps])),cerr:__ut.cerr}));}catch{}};
 async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}await dump();if(!res.hook)await hookInfo();
  res.cpu=LOAD.summary();LOAD.stop();fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
