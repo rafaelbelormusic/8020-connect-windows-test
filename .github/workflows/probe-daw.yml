@@ -27,10 +27,9 @@ jobs:
           ditto -x -k c.zip /Applications && rm c.zip
           echo "Connect $(defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString)" | tee -a $GITHUB_STEP_SUMMARY
           swiftc -O -o hidkey probe-daw/hidkey.swift
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ffmpeg >/dev/null 2>&1 || echo "::warning::ffmpeg install failed"; FF=$(command -v ffmpeg && readlink -f "$(command -v ffmpeg)")
-          echo "ffmpeg: $FF"
+          python3 -m pip install -q --break-system-packages imageio-ffmpeg 2>&1 | tail -1 || true; echo "ffmpeg (encoder for the screen video): $(python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())' 2>&1)"
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
-          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "$PWD/hidkey:1" "$(which node):1" "/usr/sbin/screencapture:1" $(for f in $FF; do echo "$f:1"; done) "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "$PWD/hidkey:1" "$(which node):1" "/usr/sbin/screencapture:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
             for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceListenEvent kTCCServiceMicrophone kTCCServiceCamera; do
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
@@ -62,11 +61,10 @@ jobs:
           defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleShortVersionString
           python3 -m pip install -q --break-system-packages pyobjc-framework-Quartz 2>&1 | tail -1 || true
           swiftc -O -o target-log probe-daw/target-log.swift && swiftc -O -o typekeys probe-daw/typekeys.swift
-          HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ffmpeg >/dev/null 2>&1 || echo "::warning::ffmpeg install failed"; FF=$(command -v ffmpeg && readlink -f "$(command -v ffmpeg)")
-          echo "ffmpeg: $FF"
+          python3 -m pip install -q --break-system-packages imageio-ffmpeg 2>&1 | tail -1 || true; echo "ffmpeg (encoder for the screen video): $(python3 -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())' 2>&1)"
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           H="/Applications/8020 Connect.app/Contents/Resources/native/connect-control-macos"
-          for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "$PWD/typekeys:1" "$PWD/target-log:1" "$(which node):1" "/usr/sbin/screencapture:1" $(for f in $FF; do echo "$f:1"; done) "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0" "com.cockos.reaper:0"; do
+          for c in "com.paparafa.connect:0" "$H:1" "/usr/bin/osascript:1" "/bin/bash:1" "$PWD/typekeys:1" "$PWD/target-log:1" "$(which node):1" "/usr/sbin/screencapture:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0" "com.cockos.reaper:0"; do
             for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceListenEvent kTCCServiceMicrophone kTCCServiceCamera; do
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
