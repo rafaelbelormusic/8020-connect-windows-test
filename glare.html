@@ -1,17 +1,17 @@
 <!doctype html><meta charset=utf-8><script type=module>
 import {setCompatibleLocalDescription as sldConnect} from '/bundled-extmaps.js';
 const log=x=>fetch('/log',{method:'POST',body:typeof x==='string'?x:JSON.stringify(x)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ctx=new AudioContext({sampleRate:48000});document.body.innerHTML='<button id=go style="font-size:40px">Start</button>';if(location.hash==='#klick'){await new Promise(r=>document.getElementById('go').onclick=()=>{ctx.resume();r();});}await ctx.resume();try{await navigator.mediaDevices.getUserMedia({audio:true,video:true});}catch(e){log('ohne Aufnahme: '+e.name);}
+const ctx=new AudioContext({sampleRate:48000});await ctx.resume();
 function tone(hz){const o=ctx.createOscillator(),g=ctx.createGain(),d=ctx.createMediaStreamDestination();o.frequency.value=hz;g.gain.value=.3;o.connect(g).connect(d);o.start();return d.stream;}
 function cam(){const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='hsl('+Date.now()/10%360+' 80% 50%)';x.fillRect(0,0,320,180);},40);return c.captureStream(25);}
 const sld=sldConnect;const opt=ms=>({opusStereo:true,opusPacketMs:ms,audioRedundancy:true});
-async function pair(bare=false){const sld=bare?(async pc=>{await pc.setLocalDescription();}):sldConnect;
+async function pair(bare=false,settle=3500){const sld=bare?(async pc=>{await pc.setLocalDescription();}):sldConnect;
  const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
  const send=(from,to)=>{from.pc.onicecandidate=async e=>{if(!e.candidate)return;while(!to.pc.remoteDescription)await wait(20);to.pc.addIceCandidate(e.candidate).catch(x=>log('Kandidat '+x.message));};};send(A,B);send(B,A);
  for(const [s,hz] of [[A,440],[B,660]]){s.ended=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([e.track]);v.play();s.v=v;return;}s.tracks=(s.tracks??0)+1;s.track=e.track;e.track.onended=()=>s.ended++;e.track.onmute=()=>s.mutes=(s.mutes??0)+1;const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([e.track])).connect(a);s.an=a;const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
  for(const [s,hz] of [[A,440],[B,660]]){const t=tone(hz);s.pc.addTrack(t.getAudioTracks()[0],t);const v=cam();s.pc.addTrack(v.getVideoTracks()[0],v);}
  await sld(A.pc,opt('20'));await B.pc.setRemoteDescription(A.pc.localDescription);await sld(B.pc,opt('20'));await A.pc.setRemoteDescription(B.pc.localDescription);
- await wait(3500);return{A,B};
+ if(settle)await wait(settle);return{A,B};
 }
 const level=s=>{const b=new Float32Array(2048);s.an.getFloatTimeDomainData(b);return Math.round(20*Math.log10(Math.sqrt(b.reduce((n,x)=>n+x*x,0)/2048)+1e-8));};
 async function state(s){const o={n:s.n,ice:s.pc.connectionState,sig:s.pc.signalingState,dB:level(s),track:s.track.readyState+(s.track.muted?' stumm':''),ontrack:s.tracks,ended:s.ended,mutes:s.mutes??0};for(const r of (await s.pc.getStats()).values())if(r.type==='inbound-rtp')o[r.kind]=r.kind==='audio'?{pakete:r.packetsReceived,energie:+(r.totalAudioEnergy??0).toFixed(3)}:{bilder:r.framesDecoded};return o;}
@@ -29,11 +29,27 @@ try{
  const glare=async(p,l)=>{await Promise.all([l(p.A.pc),l(p.B.pc)]);const o=p.A.pc.localDescription;await p.B.pc.setRemoteDescription(o);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
  const normal=async(p,l)=>{await l(p.A.pc);await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
 
- await many('0) reiner Browser, nichts weiter',2,true,async()=>{});
- await many('1) reiner Browser: B bietet an und nimmt zurück',3,true,p=>back(p,plain));
- await many('2) reiner Browser: gekreuzt',3,true,p=>glare(p,plain));
- await many('3) Connect: gekreuzt 20 ms',3,false,p=>glare(p,L('20')));
- await many('4) Connect: gekreuzt 10 ms',3,false,p=>glare(p,L('10')));
+ // Versuch 6 (18.12.2026): schadet eine Rücknahme nur, wenn auf der Verbindung schon Ton zum Empfang ausgehandelt ist?
+ const mk=()=>{const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
+  const send=(from,to)=>{from.pc.onicecandidate=async e=>{if(!e.candidate)return;while(!to.pc.remoteDescription)await wait(20);to.pc.addIceCandidate(e.candidate).catch(x=>log('Kandidat '+x.message));};};send(A,B);send(B,A);
+  for(const s of [A,B]){s.ended=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([e.track]);v.play();s.v=v;return;}s.tracks=(s.tracks??0)+1;s.track=e.track;const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([e.track])).connect(a);s.an=a;const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
+  return{A,B};};
+ const ton=(s,hz)=>{const t=tone(hz);s.pc.addTrack(t.getAudioTracks()[0],t);},bild=s=>{const v=cam();s.pc.addTrack(v.getVideoTracks()[0],v);};
+ const ex=async(from,to,l)=>{await l(from.pc);await to.pc.setRemoteDescription(from.pc.localDescription);await l(to.pc);await from.pc.setRemoteDescription(to.pc.localDescription);};
+ const audio=s=>s.pc.getTransceivers().filter(t=>t.receiver.track.kind==='audio').map(t=>t.currentDirection+'/'+t.direction).join(',')||'kein Ton';
+ const lv=s=>s.an?level(s):-999;
+ async function zeile(p){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);const f=(s,x,y)=>s.n[0]+' hört '+lv(s)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+' ['+audio(s)+']';return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1);}
+ async function fall(name,n,run){const out=[];for(let i=0;i<n;i++){const p=mk();let vor='';try{vor=await run(p);await wait(2500);out.push('vor der Rücknahme bei B: '+vor+' → '+await zeile(p));}catch(e){out.push('FEHLER '+e.message);}close(p);}log(name+'\n     '+out.join('\n     '));}
+ for(const [nm,l] of [['reiner Browser',plain],['Connect',L('20')]]){
+  // J1: Beitrittsmuster. A (neu) hat anfangs nur Bild, B Ton und Bild. Erst danach kommt As Ton; beide bieten zugleich an, B nimmt zurück.
+  for(const ms of [0,1500])await fall('J1 '+nm+': vor dem Kreuzen kein Ton ausgehandelt, '+ms+' ms nach der ersten Antwort',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);if(ms)await wait(ms);ton(p.A,440);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
+  // J3: B empfängt As Ton schon (A hatte Ton im ersten Angebot), B selbst sendet noch keinen. Dann Kreuzen.
+  await fall('J3 '+nm+': B empfängt schon Ton (recvonly), dann Kreuzen',3,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(1500);ton(p.B,660);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
+  // J4: B sendet schon Ton, empfängt aber noch keinen (sendonly). Dann kommt As Ton und beide bieten zugleich an.
+  await fall('J4 '+nm+': B sendet schon Ton, empfängt noch keinen, dann Kreuzen',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await ex(p.B,p.A,l);await wait(1500);ton(p.A,440);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
+ }
+ // Kontrolle: Ton in beide Richtungen ausgehandelt, dann Kreuzen (bekannter Fehler)
+ await fall('J2 Kontrolle Connect: Ton beidseitig ausgehandelt, dann Kreuzen',2,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,L('20'));await wait(1500);const vor=audio(p.B);await glare(p,L('20'));return vor;});
  fetch('/done',{method:'POST',body:'FERTIG'});
 }catch(e){fetch('/done',{method:'POST',body:'FEHLER '+e.stack});}
 </script>
