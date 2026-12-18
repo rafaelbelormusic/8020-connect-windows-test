@@ -102,8 +102,8 @@ const gate=async(label,ms=150000)=>{const t0=Date.now();let logged=Date.now();fo
 const st=()=>ev('__qa.state');
 const fresh=async(pred,ms=8000,minN=2)=>{const n0=(await st())?.n??0;const z=Date.now()+ms;for(;;){const s=await st();if(s&&s.n>=n0+minN){try{if(pred(s))return s;}catch{}}if(Date.now()>z)return null;await wait(300);}};
 let rid=0;const qsend=o=>ev(`__qa.send(${JSON.stringify(o)})`);
-const ask=async(what,extra={},ms=25000)=>{const r=++rid;let sent=await qsend({type:'qa-req',what,rid:r,...extra});const z=Date.now()+ms;let again=Date.now()+8000;
- for(;;){const s=await st();if(s?.res?.rid===r)return s.res.data;if(Date.now()>z){say('ask timeout',what,sent);return null;}if(Date.now()>again){again=Date.now()+8000;sent=await qsend({type:'qa-req',what,rid:r,...extra});}await wait(300);}};
+const ask=async(what,extra={},ms=25000)=>{const r=++rid;let sent=await qsend({type:'qa-req',what,rid:r,...extra});const z=Date.now()+ms;let again=Date.now()+15000;
+ for(;;){const s=await st();if(s?.res?.rid===r)return s.res.data;if(Date.now()>z){say('ask timeout',what,sent);return null;}if(Date.now()>again){again=Date.now()+15000;sent=await qsend({type:'qa-req',what,rid:r,...extra});}await wait(300);}};
 const phaseTo=async(p,pred=()=>true,ms=120000)=>{await mark(p);const z=Date.now()+ms;let next=0;for(;;){if(Date.now()>next){next=Date.now()+8000;await qsend({type:'qa-phase',p});}const s=await st();if(s?.ph===p&&pred(s))return s;if(Date.now()>z){say('phase',p,'not confirmed',JSON.stringify(s??{}).slice(0,400));return null;}await wait(500);}};
 const winOf=s=>s?.rp?.wins??[];const isMain=w=>/REAPER v\d/.test(w);const extra=s=>winOf(s).filter(w=>!isMain(w));
 const waitWin=(re,ms=6000)=>fresh(s=>winOf(s).some(w=>re.test(w)),ms,1);
@@ -207,7 +207,7 @@ async function phaseC(){
  await cfm('BeepBox Tempo 100',async b=>{await raise();await click(b.tempo.r[0]+b.tempo.r[2]*0.6,b.tempo.r[1]+b.tempo.r[3]/2);await wait(400);for(let k=0;k<4;k++)key(124);for(let k=0;k<5;k++)key(51);type('100');await wait(300);key(36);await wait(800);},b=>b?.tempo?.v==='100');
  await cfm('BeepBox abspielen',async b=>{await raise();await click(b.play[0]+b.play[2]/2,b.play[1]+b.play[3]/2);},b=>b?.playing);await wait(6000);
  await cfm('BeepBox anhalten',async b=>{if(b.pause){await raise();await click(b.pause[0]+b.pause[2]/2,b.pause[1]+b.pause[3]/2);}},b=>!b?.playing);
- await cfm('BeepBox Export-Dialog (Cmd+S)',async b=>{await raise();if(b.blank){await click(b.blank[0]+b.blank[2]/2,b.blank[1]+b.blank[3]/2);await wait(400);}key(1,'cmd');},b=>b?.prompt&&b.exp?.some(e=>/^Export$/i.test(e.t)));
+ await cfm('BeepBox Export-Dialog (Ctrl+S; Cmd+S nimmt Chrome für „Seite speichern“)',async b=>{await raise();if(b.blank){await click(b.blank[0]+b.blank[2]/2,b.blank[1]+b.blank[3]/2);await wait(400);}key(1,'ctrl');},b=>b?.prompt&&b.exp?.some(e=>/^Export$/i.test(e.t)));
  await cfm('BeepBox exportieren (.wav)',async b=>{const e=b.exp?.find(e=>/^(Export|Save File)$/i.test(e.t));if(e){await raise();await click(e.r[0]+e.r[2]/2,e.r[1]+e.r[3]/2);}},b=>b?.dl?.length>0,3,20000);
  const f=await st();result('C-lehrer',f?.bb?.dl?.length?'Ablauf bestätigt':'teilweise',`Noten ${f?.bb?.notes}, Tempo ${f?.bb?.tempo?.v}, Download ${JSON.stringify(f?.bb?.dl??[])}; `+HQA.steps.filter(x=>/BeepBox/.test(x.label)).map(x=>`${x.label}${x.try>1?' ('+x.try+')':''}: ${x.ok?'ok':'NEIN'}`).join(' | '));}
 function summarizeHost(v){

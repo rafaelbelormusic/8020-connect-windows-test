@@ -149,7 +149,7 @@ async function bpm(){let o=parseReaper(await reaper('TRANSPORT;BEATPOS'));if(o.b
 async function handle(m){const [t,v]=m;
  if(v.type==='qa-phase'){say('qa-phase',v.p);wantPhase=v.p;return;}
  if(v.type==='qa-mark'){QA.marks.push([t,v.name]);return;}
- if(v.type==='qa-req'){let data=null;try{
+ if(v.type==='qa-req'){if(lastRes?.rid===v.rid){await sendState();return;}let data=null;try{
   if(v.what==='bpm')data=await bpm();
   else if(v.what==='ax')data=await axList(v.proc||'REAPER',v.win);
   else if(v.what==='animate'){if(target){process.kill(target.pid,'SIGUSR1');data={ok:true};}else data={ok:false};}
