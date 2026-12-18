@@ -66,7 +66,8 @@ const kick=()=>D.click('#ut-kick').catch(()=>D.ev(()=>window.__ut?.kick()).catch
 const policy=async body=>{const r=await D.ev(async b=>{const t=JSON.parse(sessionStorage.getItem('8020-session')).token;let last='';for(let v=0;v<30;v++){const r=await fetch('/api/policy',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({version:v,...b})});if(r.ok)return 'ok';last=r.status;}return 'nein '+last;},body).catch(e=>'fehler '+String(e.message).slice(0,80));res.policy.push([+rel(),body,r]);say('Raumregel',body,r);return r;};
 const ready=async()=>{for(let i=0;i<80;i++){if(await D.ev(()=>{const b=document.getElementById('enter-room'),f=document.getElementById('room-form');return !!b&&!b.disabled&&typeof(f&&f.onsubmit)==='function';}).catch(()=>false))return true;await sleep(500);}return false;};
 const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getElementById(k);if(e&&v!=null){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));}};set('name',n);if(r)set('room',r);return true;},[name,room||null]);
-async function poll(){try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
+let pollN=0;const dump=async()=>{try{const v=await D.ev(()=>window.__ut?.dump());if(v)(res.dump??=[]).push([+rel(),v]);}catch{}};
+async function poll(){pollN++;if([2,5,12,30].includes(pollN)||pollN%45===0)await dump();try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
  try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
 try{const k=await D.ev(()=>window.__ut?.clock());if(k?.ctx!=null)res.last.push([+rel(),LOAD.recent(),+k.ctx.toFixed(3),Math.round(k.perf)]);}catch{}
  const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100),s.notice]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
@@ -74,7 +75,7 @@ const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.c
 let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
 // hook state is read while the call still runs (after leaving, the page is a new document)
 const hookInfo=async()=>{try{res.ev=await D.ev(()=>window.__ut?.ev??[]);res.ua=await D.ev(()=>navigator.userAgent);res.hook=await D.ev(()=>({gum:__ut.gum,spk:__ut.spk,mic:__ut.micLabel,cam:__ut.camLabel,camSettings:__ut.camSettings,sr:__ut.sr,responses:__ut.responses,clicksSent:__ut.clicksSent.length,gaps:Object.fromEntries([...__ut.chs].map(([k,c])=>[k,c.gaps]))}));}catch{}};
-async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}if(!res.hook)await hookInfo();
+async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;try{await poll();}catch{}await dump();if(!res.hook)await hookInfo();
  res.cpu=LOAD.summary();LOAD.stop();fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
 
