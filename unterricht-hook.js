@@ -12,14 +12,22 @@
 // (level dBFS, frequency by interpolated zero crossings, clicks) on one AudioContext clock.
 (()=>{if(window.__ut)return;
 const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,keep:[],ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0};
-const EV=(...a)=>{if(U.ev.length<300)U.ev.push([Date.now(),...a]);};
+const EV=(...a)=>{if(U.ev.length<1500)U.ev.push([Date.now(),...a]);};
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 // peer connections (prototype patch also catches connections made after a late install)
-for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);EV('pc',U.pcs.length-1);}
+for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}}
+  // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
+  if(m==='addTrack'||m==='addTransceiver'||m==='removeTrack'){const x=a[0],k=typeof x==='string'?x:x?.kind??x?.track?.kind??'?';EV('spur',U.pcs.indexOf(this),m,k,this.signalingState);}
   // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)
   if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);}
   return f.apply(this,a);};}
+try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
+// state of every connection: signalling, directions per media line, own track per sender, audio packets sent
+U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i,sig:pc.signalingState,conn:pc.connectionState,ice:pc.iceConnectionState,tr:[],ao:0};
+ try{for(const t of pc.getTransceivers()){const s=t.sender.track;o.tr.push([t.mid,t.receiver.track?.kind??s?.kind??'?',t.direction,t.currentDirection,s?[s.readyState,s.enabled,s.muted]:null]);}}catch(e){o.err=String(e.message||e);}
+ try{if(pc.connectionState!=='closed'){const st=await pc.getStats();st.forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind||r.mediaType)==='audio')o.ao+=r.packetsSent||0;});}}catch{}
+ out.push(o);}return out;};
 const AC=window.AudioContext||window.webkitAudioContext;
 const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
