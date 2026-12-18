@@ -7,20 +7,21 @@
 // Also: DOM input on the controlled picture, the #notice text over time, getStats of the controlled screen video,
 // and a click/key -> colour change round trip probe based on requestVideoFrameCallback.
 export const qaHooks=String.raw`(()=>{if(window.__qa)return 'already';
-const Q=window.__qa={ci:[],rx:[],dom:[],lease:[],pause:[],msgs:[],notice:[],stats:[],out:[],state:null,stateAt:0,ch:null,pcs:[],origin:performance.timeOrigin};
+const Q=window.__qa={mvs:[],mvr:[],ci:[],rx:[],dom:[],lease:[],pause:[],msgs:[],notice:[],stats:[],out:[],state:null,stateAt:0,ch:null,pcs:[],origin:performance.timeOrigin};
 const now=()=>Math.round(performance.now());
 const noticeNow=()=>/pausiert/.test(document.getElementById('notice')?.textContent??'');
 const leaseAge=()=>Q.lease.length?now()-Q.lease[Q.lease.length-1]:-1;
 const ev=e=>{e=e||{};return [e.kind,e.kind==='pointer'?e.action:(e.kind==='key'?(e.down?'down':'up'):e.kind),e.kind==='key'?e.code:(e.button??''),e.kind==='pointer'?[Math.round(e.x*1e4)/1e4,Math.round(e.y*1e4)/1e4]:0];};
 const dc=RTCDataChannel.prototype,ds=dc.send;
-dc.send=function(x){try{if(this.label==='control-v1'&&typeof x==='string'){if(!x.startsWith('{"type":"qa-'))Q.ch=this;if(x.startsWith('{"type":"control-input"')){const v=JSON.parse(x);Q.ci.push([now(),v.id,v.seq,...ev(v.event),noticeNow()?1:0,leaseAge()]);}}}catch{}return ds.call(this,x);};
+dc.send=function(x){try{if(/^control-move/.test(this.label))Q.mvs.push(now());if(this.label==='control-v1'&&typeof x==='string'){if(!x.startsWith('{"type":"qa-'))Q.ch=this;if(x.startsWith('{"type":"control-input"')){const v=JSON.parse(x);Q.ci.push([now(),v.id,v.seq,...ev(v.event),noticeNow()?1:0,leaseAge()]);}}}catch{}return ds.call(this,x);};
 const od=Object.getOwnPropertyDescriptor(dc,'onmessage');
-const seen=function(e){try{if(this.label!=='control-v1'||typeof e.data!=='string')return false;const d=e.data;
+const seen=function(e){try{if(/^control-move/.test(this.label)){Q.mvr.push(now());return false;}if(this.label!=='control-v1'||typeof e.data!=='string')return false;const d=e.data;
  if(d.startsWith('{"type":"control-input"')){const v=JSON.parse(d);Q.rx.push([now(),v.id,v.seq,...ev(v.event)]);}
  else if(d.startsWith('{"type":"control-lease"'))Q.lease.push(now());
  else if(d.startsWith('{"type":"control-pause"')){Q.pause.push([now(),String(JSON.parse(d).reason??'').slice(0,80)]);}
  else if(d.startsWith('{"type":"qa-')){const v=JSON.parse(d);if(v.type==='qa-state'){Q.state=v;Q.stateAt=now();}else Q.msgs.push([now(),v]);return true;}}catch{}return false;};
 Object.defineProperty(dc,'onmessage',{...od,set(f){od.set.call(this,typeof f==='function'?function(e){if(seen.call(this,e))return;return f.call(this,e);}:f);}});
+const ael=dc.addEventListener;dc.addEventListener=function(t,f,...r){if(t==='message'&&/^control-move/.test(this.label)&&typeof f==='function'){const g=function(e){Q.mvr.push(now());return f.call(this,e);};return ael.call(this,t,g,...r);}return ael.call(this,t,f,...r);};
 Q.send=o=>{const c=Q.ch;if(!c||c.readyState!=='open')return false;c.send(JSON.stringify(o));return true;};
 const P=window.RTCPeerConnection;window.RTCPeerConnection=function(...a){const p=new P(...a);Q.pcs.push(p);return p;};RTCPeerConnection.prototype=P.prototype;Object.setPrototypeOf(RTCPeerConnection,P);
 // teacher: what the user did on the controlled picture (before the product decides to send)

@@ -12,6 +12,7 @@ const mv=h.moves,gm=gr['M-mauszeiger-schueler']?.data;
 const rxSet=new Set((g.rx??[]).map(r=>r[1]+':'+r[2])),mvArr=mv?mv.seq.filter(k=>rxSet.has(k)).length:null;
 const out={rundlaufKlick:rk,rundlaufTaste:rt,eingabeverlust:{lehrerNichtGesendet:drops,unterwegsVerloren:loss,systemStufe:os},pausen:p,video:stat,
  mauszeiger:mv?{erzeugt:200,imLehrerbild:mv.seite,gesendet:mv.gesendet,angekommenSeite:mvArr,imSchuelerSystem:gm?.os,abstandSeiteMs:gm?.gapPage,abstandSystemMs:gm?.gapOs}:null,
+ produktZaehler:{lehrer:h.ctrlStats??null,schueler:g.ctrlStats??null},lanDialog:g.lan??null,moveKanal:{gesendet:(h.mvs??[]).length,empfangen:(g.mvr??[]).length},
  schritte:h.steps,wartezeiten:h.waits,phasen:phases,ergebnisse:{lehrer:hr,schueler:gr}};
 fs.writeFileSync(path.join(od,'messwerte.json'),JSON.stringify(out,null,1));
 const row=(a,b,c='')=>`| ${a} | ${b??'–'} | ${c} |`,L=['| Messwert | Wert | Details |','|---|---|---|'];

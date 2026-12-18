@@ -41,14 +41,40 @@ say('camera',await ev("(()=>{document.getElementById('start-camera')?.click();re
 await ev("window.__r=[];window.connectDesktop.onControl(v=>window.__r.push([Date.now(),v.active,v.reason??'']))");
 setInterval(async()=>{const r=await ev("JSON.stringify(window.__r.splice(0))");if(r&&r!=='[]')say('CONTROL EVENTS',r);},1000).unref();
 // ---- measurement data of this side, collected from the page (page clock = performance.now(), origin for epoch) ----
-const QA={origin:await ev('__qa.origin'),rx:[],msgs:[],out:[],pause:[],notice:[],targets:[],grants:[],marks:[],phases:[]};
+const QA={ctrlStats:[],mvr:[],origin:await ev('__qa.origin'),rx:[],msgs:[],out:[],pause:[],notice:[],targets:[],grants:[],marks:[],phases:[]};
 const pageNow=async()=>ev('Math.round(performance.now())');
 const epochOf=t=>(QA.origin+t)/1000;
 const saveQA=()=>{try{fs.writeFileSync(path.join(OUT,'qa-guest.json'),JSON.stringify(QA));}catch(e){say('saveQA',e.message);}};
 let inbox=[];
-setInterval(async()=>{const d=await ev("JSON.stringify({rx:__qa.take('rx'),msgs:__qa.take('msgs'),out:__qa.take('out'),notice:__qa.take('notice')})");if(!d||d[0]!=='{')return;const v=JSON.parse(d);QA.rx.push(...v.rx);QA.out.push(...v.out);QA.notice.push(...v.notice);for(const m of v.msgs){QA.msgs.push(m);inbox.push(m);}},300).unref();
+setInterval(async()=>{const d=await ev("JSON.stringify({mvr:__qa.take('mvr'),rx:__qa.take('rx'),msgs:__qa.take('msgs'),out:__qa.take('out'),notice:__qa.take('notice')})");if(!d||d[0]!=='{')return;const v=JSON.parse(d);QA.rx.push(...v.rx);QA.mvr.push(...v.mvr);QA.out.push(...v.out);QA.notice.push(...v.notice);for(const m of v.msgs){QA.msgs.push(m);inbox.push(m);}},300).unref();
 setInterval(saveQA,15000).unref();
-const phaseMark=async p=>{QA.phases.push([await pageNow(),p]);say('PHASE',p);};
+const ctrlStats=async()=>ev("(async()=>{try{const f=window.connectDesktop?.controlStats;return typeof f==='function'?JSON.parse(JSON.stringify(await f.call(window.connectDesktop))):null}catch(e){return {err:String(e).slice(0,100)}}})()");
+const phaseMark=async p=>{const t=await pageNow();const c=await ctrlStats()??null;QA.phases.push([t,p]);QA.ctrlStats.push([t,p,c]);say('PHASE',p,'controlStats',JSON.stringify(c).slice(0,300));};
+// macOS asks „Allow “hosted-compute-…” to find devices on local networks?“ in the middle of the screen (it swallowed
+// an A1 click in run 50243085762): the student answers „Don't Allow“ before the lesson starts and whenever it shows up.
+const LAN=`tell application "System Events"
+ set out to ""
+ repeat with p in (every process whose name is not "8020 Connect")
+  try
+   repeat with w in (windows of p)
+    try
+     set t to (value of static texts of w) as text
+     if t contains "local network" or t contains "lokalen Netzwerk" then
+      repeat with b in (buttons of w)
+       if (name of b) starts with "Don" or (name of b) is "Nicht erlauben" then
+        click b
+        set out to out & (name of p) & ": " & t & " | "
+       end if
+      end repeat
+     end if
+    end try
+   end repeat
+  end try
+ end repeat
+ return out
+end tell`;
+QA.lan=[];const lanCheck=async()=>{const r=await aosa(LAN);if(r){QA.lan.push([Date.now()/1000,r.slice(0,200)]);say('LAN-DIALOG weggeklickt:',r.slice(0,200));}return r;};
+for(let i=0;i<3;i++){await lanCheck();await wait(1000);}setInterval(()=>void lanCheck(),5000).unref();
 // the student answers every consent popup with „Kontrolle erlauben“ (logged with time)
 let grants=0;const consent=setInterval(()=>{const r=osa(`tell application "System Events" to tell process "8020 Connect"
  repeat with w in windows
@@ -62,7 +88,7 @@ let grants=0;const consent=setInterval(()=>{const r=osa(`tell application "Syste
   end try
  end repeat
 end tell
-return "none"`);if(r==='clicked'){grants++;QA.grants.push(Date.now()/1000);say('GRANT',grants,'(student pressed Kontrolle erlauben)');if(grants===1)startTarget();}},1500);
+return "none"`);if(r==='clicked'){grants++;QA.grants.push(Date.now()/1000);say('GRANT',grants,'(student pressed Kontrolle erlauben)');if(grants===1){startTarget();void lanCheck().then(r=>say('LAN-Dialog bei Freigabe',r?'weggeklickt':'keiner'));}}},1500);
 let target=null,log=path.join(OUT,'input.log');
 function startTarget(){if(target)return;target=spawn(path.join(here,'target-log'),[log+'.part'+(QA.targets.length+1)],{stdio:'ignore'});QA.targets.push([Date.now()/1000,null,target.pid]);say('target window started');}
 function stopTarget(){if(!target)return;target.kill();target=null;const t=QA.targets.at(-1);if(t)t[1]=Date.now()/1000;}
@@ -190,7 +216,7 @@ async function phaseM(){
  while(wantPhase==='M'){await wait(500);if(front()!=='target-log'){osa('tell application "System Events" to set frontmost of process "target-log" to true');}}
  // guest side of the move test: page arrivals and OS moves between the teacher's marks
  const mk=n=>QA.marks.find(m=>m[1]===n)?.[0];const t1=mk('moves-start'),t2=mk('moves-end');
- if(t1&&t2){const pg=QA.rx.filter(r=>r[0]>=t1&&r[0]<=t2&&r[4]==='move').map(r=>r[0]);const os=allLines().filter(l=>/ move /.test(l)).map(l=>+l.split(' ')[0]).filter(t=>t>=epochOf(t1)&&t<=epochOf(t2)+0.5);
+ if(t1&&t2){const pg=[...QA.rx.filter(r=>r[0]>=t1&&r[0]<=t2&&r[4]==='move').map(r=>r[0]),...QA.mvr.filter(t=>t>=t1&&t<=t2)].sort((a,b)=>a-b);const os=allLines().filter(l=>/ move /.test(l)).map(l=>+l.split(' ')[0]).filter(t=>t>=epochOf(t1)&&t<=epochOf(t2)+0.5);
   const gaps=a=>a.slice(1).map((x,i)=>x-a[i]).sort((a,b)=>a-b);const q=(a,p)=>a.length?Math.round(a[Math.min(a.length-1,Math.floor(p*a.length))]):null;
   const gp=gaps(pg),go=gaps(os.map(t=>t*1000));result('M-mauszeiger-schueler',`${pg.length} in der Seite, ${os.length} im System`,`Abstand Seite Median ${q(gp,.5)} ms, P95 ${q(gp,.95)} ms, max ${q(gp,1)} ms; System Median ${q(go,.5)} ms, max ${q(go,1)} ms`,{page:pg.length,os:os.length,gapPage:[q(gp,.5),q(gp,.95),q(gp,1)],gapOs:[q(go,.5),q(go,.95),q(go,1)]});}
  else result('M-mauszeiger-schueler','nicht prüfbar','keine Marken vom Lehrer');
@@ -242,7 +268,7 @@ for(;;){if(!wantPhase){await wait(300);continue;}const p=wantPhase;
  else if(p==='C')await phaseC().catch(e=>say('phaseC error',e.message));
  else if(p==='done')break;
  if(wantPhase===p)wantPhase=null;}
-await wait(3000);finish();
+await phaseMark('ende');result('produkt-zaehler-schueler',QA.ctrlStats.some(x=>x[2])?'vorhanden':'fehlt (null)','connectDesktop.controlStats() je Phase',QA.ctrlStats);await wait(3000);finish();
 function finish(){say('FINAL',JSON.stringify(R));
  // all target-window logs as one input.log (phase parts in order)
  try{fs.writeFileSync(path.join(OUT,'input.log'),allLines().join('\n')+'\n');for(let i=1;i<=QA.targets.length;i++)fs.rmSync(log+'.part'+i,{force:true});}catch{}

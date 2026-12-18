@@ -86,10 +86,11 @@ for(let i=0;i<8;i++){if(!await ev(on))await getControl('A4 re-request '+i);await
 await raise();key(53,'shift');await wait(3000);const endOff=!await ev(on);result('A5-shift-escape',endOff?'bestanden':'nicht bestanden',await DIAG());
 }
 // ===== helpers for confirmed steps: gate (control running, lease fresh, no pause), student state, requests =====
-const HQA={phases:[],probes:[],moves:null,steps:[],waits:[],anim:null,window:null};
+const HQA={ctrlStats:[],phases:[],probes:[],moves:null,steps:[],waits:[],anim:null,window:null};
 const pnow=()=>ev('Math.round(performance.now())');
-const mark=async p=>{HQA.phases.push([await pnow(),p]);say('PHASE',p);};
-snapshot=async(final)=>{const d=await ev("JSON.stringify({origin:__qa.origin,ci:__qa.ci,dom:__qa.dom,lease:__qa.lease,pause:__qa.pause,notice:__qa.notice,stats:__qa.stats})");if(!d||d[0]!=='{')return;
+const ctrlStats=async()=>ev("(async()=>{try{return typeof window.connectControlStats==='function'?JSON.parse(JSON.stringify(await window.connectControlStats())):null}catch(e){return {err:String(e).slice(0,100)}}})()");
+const mark=async p=>{const t=await pnow();HQA.phases.push([t,p]);HQA.ctrlStats.push([t,p,await ctrlStats()??null]);say('PHASE',p,'connectControlStats',JSON.stringify(HQA.ctrlStats.at(-1)[2]).slice(0,300));};
+snapshot=async(final)=>{const d=await ev("JSON.stringify({origin:__qa.origin,mvs:__qa.mvs,mvr:__qa.mvr,ci:__qa.ci,dom:__qa.dom,lease:__qa.lease,pause:__qa.pause,notice:__qa.notice,stats:__qa.stats})");if(!d||d[0]!=='{')return;
  const v={...JSON.parse(d),...HQA};fs.writeFileSync(path.join(S,'qa-host.json'),JSON.stringify(v));if(final)summarizeHost(v);};
 setInterval(()=>snapshot(false).catch(()=>{}),20000).unref();
 const GATE="(()=>{const q=__qa,n=performance.now();return{on:!!document.querySelector('video.controlled-screen'),lease:q.lease.length?Math.round(n-q.lease[q.lease.length-1]):-1,pause:q.pause.length?Math.round(n-q.pause[q.pause.length-1][0]):1e9,st:Math.round(n-q.stateAt),notice:/pausiert/.test(document.getElementById('notice')?.textContent??'')}})()";
@@ -142,8 +143,9 @@ async function phaseM(){
   await wait(1500);await qsend({type:'qa-mark',name:'moves-end'});const t2=await pnow();
   const pm=JSON.parse(await ev("(()=>{document.removeEventListener('pointermove',window.__pmh,true);return JSON.stringify(__pm)})()"));
   const sent=(await ev('__qa.ci')).filter(c=>c[0]>=t1&&c[0]<=t2&&c[4]==='move');
-  HQA.moves={erzeugt:200,seite:pm.length,gesendet:sent.length,t1,t2,seq:sent.map(c=>c[1]+':'+c[2])};
-  result('M-mauszeiger-lehrer',`200 erzeugt, ${pm.length} im Lehrerbild, ${sent.length} gesendet`,'App drosselt Bewegungen auf ≥30 ms Abstand (app.js pointermove)',HQA.moves);}
+  const mvs=(await ev('__qa.mvs')).filter(t=>t>=t1&&t<=t2).length;
+  HQA.moves={erzeugt:200,seite:pm.length,gesendet:sent.length+mvs,gesendetControl:sent.length,gesendetMoveKanal:mvs,t1,t2,seq:sent.map(c=>c[1]+':'+c[2])};
+  result('M-mauszeiger-lehrer',`200 erzeugt, ${pm.length} im Lehrerbild, ${sent.length+mvs} gesendet (control-v1 ${sent.length}, control-move ${mvs})`,'App drosselt Bewegungen auf ≥30 ms Abstand (app.js pointermove)',HQA.moves);}
  // d) video stats while the student's screen moves (animated block) and while it is still
  {const a0=await pnow();const r=await ask('animate');await wait(20000);const a1=await pnow();await ask('animate');HQA.anim=[a0,a1,!!r?.ok];await wait(8000);const s1=await pnow();
   const sa=M.statsSummary(await ev('__qa.stats'),a0,a1),ss=M.statsSummary(await ev('__qa.stats'),a1+2000,s1);
@@ -222,4 +224,4 @@ result('A0-anfragen','bestanden','Knopf gedrückt, Schüler erlaubt: '+await sta
 if(TEIL==='alle'){await mark('A');try{await phaseA();}catch(e){say('phaseA error',e.message);}await wait(5000);if(!await getControl('M request')){result('M-messung','nicht prüfbar','keine Steuerung');bye(1);}}
 if(TEIL==='alle'||TEIL==='messung')await phaseM().catch(e=>say('phaseM error',e.stack));
 if(TEIL==='alle'||TEIL==='song'){await phaseB().catch(e=>say('phaseB error',e.stack));await phaseC().catch(e=>say('phaseC error',e.stack));}
-await mark('ende');await phaseTo('done',()=>true,8000);await wait(3000);await raise();key(53,'shift');await wait(2000);bye(0);
+await mark('ende');result('produkt-zaehler-lehrer',HQA.ctrlStats.some(x=>x[2])?'vorhanden':'fehlt (null)','window.connectControlStats() je Phase',HQA.ctrlStats);await phaseTo('done',()=>true,8000);await wait(3000);await raise();key(53,'shift');await wait(2000);bye(0);
