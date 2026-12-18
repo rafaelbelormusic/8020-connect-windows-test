@@ -35,6 +35,7 @@ on:
       # ICE-Prüfstand (Zweig unterricht-ice, 18.12.2026: Firefox-Gast empfängt nach der TURN-Erneuerung nichts mehr). Alle drei leer/0 = Lauf wie bisher.
       ice_refresh_host: {default: ""}  # Sekunden: so oft erneuert der Gastgeber seine TURN-Zugangsdaten (leer oder 0 = Zeit des Dienstes, 450 s)
       ice_refresh_gast: {default: ""}  # Sekunden: dasselbe für jeden Gast (zählt ab Einlass)
+      ice_streuung: {default: ""}  # 1 = die natürliche Streuung des Dienstes (je Abruf 0 bis 750 ms kürzer) bleibt auf dem gekürzten Intervall; leer = fester Wert
       relay: {default: "0"}  # 1 = alle Teilnehmer nur über das Relais (iceTransportPolicy relay)
       halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 1500; leer = Ablauf wie immer, Ende bei 660 s)
       turn_nur: {default: ""}  # udp | tcp | tls443 | tls5349 = der Messhaken kürzt die TURN-Liste auf die eine Adresse dieser Art, STUN bleibt; leer = Liste des Dienstes
@@ -86,7 +87,7 @@ jobs:
             done
           done
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur_host || inputs.turn_nur }}", LUECKE: "${{ inputs.luecke_host }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}", ICE_REFRESH: "${{ inputs.ice_refresh_host }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur_host || inputs.turn_nur }}", LUECKE: "${{ inputs.luecke_host }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'
@@ -133,7 +134,7 @@ jobs:
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}", LUECKE: "${{ matrix.g.role == 'linux' && inputs.luecke_gast || '' }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}", LUECKE: "${{ matrix.g.role == 'linux' && inputs.luecke_gast || '' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
@@ -153,7 +154,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", ICE_REFRESH: "${{ inputs.ice_refresh_gast }}", RELAY: "${{ inputs.relay }}", ICE_STREUUNG: "${{ inputs.ice_streuung }}", HALTEN: "${{ inputs.halten }}", TURN_NUR: "${{ inputs.turn_nur }}"}
         with:
           api-level: ${{ inputs.android_api }}
           target: google_apis

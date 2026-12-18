@@ -4,6 +4,7 @@
 // ICE test (branch unterricht-ice, 18.12.2026: a Firefox guest stops receiving the host after the TURN refresh), both optional:
 //   iceRefreshMs:<ms>  the answer of /api/config gets this iceRefreshAfterMs, so the app renews its TURN access that often
 //                      (longer than the run = no renewal at all: do relay allocations outlive their TURN access? run P, 18.12.2026)
+//   iceRefreshSpread:true  keep the service's natural spread of that time (0-750 ms shorter per fetch) on the shortened time
 //   relay:true         the answer of /api/config gets iceTransportPolicy 'relay'
 //   turnOnly:'udp'|'tcp'|'tls443'|'tls5349'  the TURN list of that answer is cut down to its one address of that kind (STUN stays):
 //                      one relay allocation per connection instead of four (run N4), or a relay path of one chosen kind (run P-TCP)
@@ -51,7 +52,10 @@ if((CFG.iceRefreshMs>0||CFG.relay||CFG.turnOnly)&&typeof window.fetch==='functio
   const j=await r.clone().json(),old=j.iceRefreshAfterMs;
   // only where the server gives a refresh time (validateRoomConfig wants it together with iceExpiresAt); at most the 3 600 000 ms it accepts.
   // The value may be later than the server's: then the access runs out while the links stand (that is the question of run P).
-  if(CFG.iceRefreshMs>0&&Number.isInteger(old))j.iceRefreshAfterMs=Math.max(1000,Math.min(3600000,Math.round(CFG.iceRefreshMs)));
+  // iceRefreshSpread: the service's own value differs from fetch to fetch by up to 750 ms (75 % of a lifetime that is cut to whole
+  // seconds). With it the shortened time keeps exactly that spread (base - 750 ms ... base), so two ends with the same input drift
+  // against each other as they do in a real room with 450 s on both sides; without it both get the same fixed number.
+  if(CFG.iceRefreshMs>0&&Number.isInteger(old))j.iceRefreshAfterMs=Math.max(1000,Math.min(3600000,Math.round(CFG.iceRefreshMs)-(CFG.iceRefreshSpread?Math.max(0,Math.min(750,450000-old)):0)));
   if(CFG.relay)j.iceTransportPolicy='relay';
   // runs N4 and P-TCP: keep only one kind of TURN address. udp = turn:<host>:3478 (no transport parameter = UDP), tcp = the same with
   // transport=tcp, tls443 = turns:<host>:443, tls5349 = turns:<host>:5349. User name and credential stay untouched.
