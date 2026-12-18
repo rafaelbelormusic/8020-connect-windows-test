@@ -1,57 +1,48 @@
-<!doctype html><meta charset=utf-8><script type=module>
+<!doctype html><meta charset=utf-8><body><button id=go style="font-size:40px">Start</button><script type=module>
+// Versuch 8 (18.12.2026): Safari. Verstummt der Empfang, wenn die höfliche Seite beim Beitritt ihr eigenes Angebot
+// (mit frischer, noch nie ausgehandelter Tonspur) zurücknimmt? Abfolge aus Tor-Lauf 50216350733, Safari-Gast, Verbindung zu Linux.
 import {setCompatibleLocalDescription as sldConnect} from '/bundled-extmaps.js';
 const log=x=>fetch('/log',{method:'POST',body:typeof x==='string'?x:JSON.stringify(x)}),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ctx=new AudioContext({sampleRate:48000});await ctx.resume();
+const ctx=new AudioContext({sampleRate:48000});
+if(location.hash==='#klick'){const k=new Promise(r=>document.getElementById('go').onclick=()=>{ctx.resume();r();});window.__bereit=true;await k;}
+await ctx.resume();try{(await navigator.mediaDevices.getUserMedia({audio:true,video:true}));}catch(e){log('ohne Aufnahme: '+e.name);}
 function tone(hz){const o=ctx.createOscillator(),g=ctx.createGain(),d=ctx.createMediaStreamDestination();o.frequency.value=hz;g.gain.value=.3;o.connect(g).connect(d);o.start();return d.stream;}
 function cam(){const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d');setInterval(()=>{x.fillStyle='hsl('+Date.now()/10%360+' 80% 50%)';x.fillRect(0,0,320,180);},40);return c.captureStream(25);}
-const sld=sldConnect;const opt=ms=>({opusStereo:true,opusPacketMs:ms,audioRedundancy:true});
-async function pair(bare=false,settle=3500){const sld=bare?(async pc=>{await pc.setLocalDescription();}):sldConnect;
- const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
+const opt=ms=>({opusStereo:true,opusPacketMs:ms,audioRedundancy:true}),L=ms=>pc=>sldConnect(pc,opt(ms)),l=L('20');
+const tap=t=>{const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([t])).connect(a);return a;};
+const dB=a=>{if(!a)return -999;const b=new Float32Array(2048);a.getFloatTimeDomainData(b);return Math.round(20*Math.log10(Math.sqrt(b.reduce((n,x)=>n+x*x,0)/2048)+1e-8));};
+const mk=()=>{const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
  const send=(from,to)=>{from.pc.onicecandidate=async e=>{if(!e.candidate)return;while(!to.pc.remoteDescription)await wait(20);to.pc.addIceCandidate(e.candidate).catch(x=>log('Kandidat '+x.message));};};send(A,B);send(B,A);
- for(const [s,hz] of [[A,440],[B,660]]){s.ended=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([e.track]);v.play();s.v=v;return;}s.tracks=(s.tracks??0)+1;s.track=e.track;e.track.onended=()=>s.ended++;e.track.onmute=()=>s.mutes=(s.mutes??0)+1;const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([e.track])).connect(a);s.an=a;const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
- for(const [s,hz] of [[A,440],[B,660]]){const t=tone(hz);s.pc.addTrack(t.getAudioTracks()[0],t);const v=cam();s.pc.addTrack(v.getVideoTracks()[0],v);}
- await sld(A.pc,opt('20'));await B.pc.setRemoteDescription(A.pc.localDescription);await sld(B.pc,opt('20'));await A.pc.setRemoteDescription(B.pc.localDescription);
- if(settle)await wait(settle);return{A,B};
-}
-const level=s=>{const b=new Float32Array(2048);s.an.getFloatTimeDomainData(b);return Math.round(20*Math.log10(Math.sqrt(b.reduce((n,x)=>n+x*x,0)/2048)+1e-8));};
-async function state(s){const o={n:s.n,ice:s.pc.connectionState,sig:s.pc.signalingState,dB:level(s),track:s.track.readyState+(s.track.muted?' stumm':''),ontrack:s.tracks,ended:s.ended,mutes:s.mutes??0};for(const r of (await s.pc.getStats()).values())if(r.type==='inbound-rtp')o[r.kind]=r.kind==='audio'?{pakete:r.packetsReceived,energie:+(r.totalAudioEnergy??0).toFixed(3)}:{bilder:r.framesDecoded};return o;}
-const show=async(t,p)=>log(t+'\n   '+JSON.stringify(await state(p.A))+'\n   '+JSON.stringify(await state(p.B)));
-async function single(p,ms){await sld(p.A.pc,opt(ms));await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await sld(p.B.pc,opt(ms));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);}
-async function glare(p,ms,explicit){await Promise.all([sld(p.A.pc,opt(ms)),sld(p.B.pc,opt(ms))]);const offer=p.A.pc.localDescription;if(explicit)await p.B.pc.setLocalDescription({type:'rollback'});await p.B.pc.setRemoteDescription(offer);await sld(p.B.pc,opt(ms));await p.A.pc.setRemoteDescription(p.B.pc.localDescription);}
+ for(const s of [A,B]){s.tracks=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.srcObject=new MediaStream([e.track]);v.play().catch(()=>{});s.v=v;return;}s.tracks++;s.track=e.track;s.an=tap(e.track);const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
+ return{A,B};};
+const close=p=>{p.A.pc.close();p.B.pc.close();};
+const ton=(s,hz)=>{const t=tone(hz);s.pc.addTrack(t.getAudioTracks()[0],t);},bild=s=>{const v=cam();s.pc.addTrack(v.getVideoTracks()[0],v);},kanal=s=>{s.dc=s.pc.createDataChannel('x');};
+const ex=async(from,to,l)=>{await l(from.pc);await to.pc.setRemoteDescription(from.pc.localDescription);await l(to.pc);await from.pc.setRemoteDescription(to.pc.localDescription);};
+// crossed offers: both sides offer at once; B (polite) takes its own back (implicitly, like the app, or explicitly) and answers A's
+const glare=async(p,l,explicit)=>{await Promise.all([l(p.A.pc),l(p.B.pc)]);const o=p.A.pc.localDescription;if(explicit)await p.B.pc.setLocalDescription({type:'rollback'});await p.B.pc.setRemoteDescription(o);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
+const audio=s=>s.pc.getTransceivers().filter(t=>t.receiver.track.kind==='audio').map(t=>t.mid+':'+t.currentDirection+'/'+t.direction).join(',')||'kein Ton';
+async function num(s){let i;for(const r of (await s.pc.getStats()).values())if(r.type==='inbound-rtp'&&(r.kind??r.mediaType)==='audio')i=r;return{e:i?.totalAudioEnergy??0,p:i?.packetsReceived??0};}
+async function zeile(p,extra){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);
+ const f=(s,x,y)=>s.n[0]+' hört '+dB(s.an)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+' ['+audio(s)+'] ontrack '+s.tracks+(s.track?' '+s.track.readyState+(s.track.muted?' stumm':''):'');
+ return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1)+(extra?'  |  '+await extra(p):'');}
+const stat={};
+async function fall(name,n,run,extra){const out=[];let laut=0,stumm=0;for(let i=0;i<n;i++){const p=mk();try{await run(p);await wait(2200);const z=await zeile(p,extra);const b=dB(p.B.an),a=dB(p.A.an);if(b>-40&&a>-40)laut++;else stumm++;out.push((b>-40?'B laut ':'B STUMM')+(a>-40?' A laut ':' A STUMM')+' · '+z);}catch(e){out.push('FEHLER '+e.message);stumm++;}close(p);await wait(150);}
+ stat[name]=laut+' von '+n+' beidseitig laut';await log(name+' → '+stat[name]+'\n     '+out.join('\n     '));}
+// the join as in the lesson: B is in the room with camera and microphone; A arrives, its first offer carries camera and data channel only
+const beitritt=async p=>{bild(p.B);ton(p.B,660);kanal(p.A);bild(p.A);await ex(p.A,p.B,l);};
 try{
- log(navigator.userAgent);
-
- const plain=async pc=>{await pc.setLocalDescription();},close=p=>{p.A.pc.close();p.B.pc.close();},L=ms=>pc=>sld(pc,opt(ms));
- async function num(s){let i,m;for(const r of (await s.pc.getStats()).values()){if(r.type==='inbound-rtp'&&r.kind==='audio')i=r;if(r.type==='media-source'&&r.kind==='audio')m=r;}return{e:i?.totalAudioEnergy??0,p:i?.packetsReceived??0,m:m?.audioLevel};}
- async function rows(p){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);const f=(s,x,y)=>s.n[0]+' Abgriff '+level(s)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+', eigene Quelle '+(y.m??0).toFixed(2);return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1);}
- async function many(name,n,bare,run){const out=[];for(let i=0;i<n;i++){const p=await pair(bare);await run(p);await wait(1800);out.push(await rows(p));close(p);}log(name+'\n     '+out.join('\n     '));}
- const back=async(p,l)=>{await l(p.B.pc);await p.B.pc.setLocalDescription({type:'rollback'});};
- const glare=async(p,l)=>{await Promise.all([l(p.A.pc),l(p.B.pc)]);const o=p.A.pc.localDescription;await p.B.pc.setRemoteDescription(o);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
- const normal=async(p,l)=>{await l(p.A.pc);await p.B.pc.setRemoteDescription(p.A.pc.localDescription);await l(p.B.pc);await p.A.pc.setRemoteDescription(p.B.pc.localDescription);};
-
- // Versuch 6 (18.12.2026): schadet eine Rücknahme nur, wenn auf der Verbindung schon Ton zum Empfang ausgehandelt ist?
- const mk=()=>{const A={n:'A unhöflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})},B={n:'B höflich',pc:new RTCPeerConnection({bundlePolicy:'max-bundle'})};
-  const send=(from,to)=>{from.pc.onicecandidate=async e=>{if(!e.candidate)return;while(!to.pc.remoteDescription)await wait(20);to.pc.addIceCandidate(e.candidate).catch(x=>log('Kandidat '+x.message));};};send(A,B);send(B,A);
-  for(const s of [A,B]){s.ended=0;s.pc.ontrack=e=>{if(e.track.kind!=='audio'){const v=document.createElement('video');v.muted=true;v.srcObject=new MediaStream([e.track]);v.play();s.v=v;return;}s.tracks=(s.tracks??0)+1;s.track=e.track;const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(new MediaStream([e.track])).connect(a);s.an=a;const el=new Audio();el.srcObject=new MediaStream([e.track]);el.play().catch(()=>{});s.el=el;};}
-  return{A,B};};
- const ton=(s,hz)=>{const t=tone(hz);s.pc.addTrack(t.getAudioTracks()[0],t);},bild=s=>{const v=cam();s.pc.addTrack(v.getVideoTracks()[0],v);};
- const ex=async(from,to,l)=>{await l(from.pc);await to.pc.setRemoteDescription(from.pc.localDescription);await l(to.pc);await from.pc.setRemoteDescription(to.pc.localDescription);};
- const audio=s=>s.pc.getTransceivers().filter(t=>t.receiver.track.kind==='audio').map(t=>t.currentDirection+'/'+t.direction).join(',')||'kein Ton';
- const lv=s=>s.an?level(s):-999;
- async function zeile(p){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);const f=(s,x,y)=>s.n[0]+' hört '+lv(s)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+' ['+audio(s)+']';return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1);}
- async function fall(name,n,run){const out=[];for(let i=0;i<n;i++){const p=mk();let vor='';try{vor=await run(p);await wait(2500);out.push('vor der Rücknahme bei B: '+vor+' → '+await zeile(p));}catch(e){out.push('FEHLER '+e.message);}close(p);}log(name+'\n     '+out.join('\n     '));}
- // Versuch 7: Grenze der Regel. Welche Richtung muss vor der Rücknahme ausgehandelt sein, damit der Empfang verstummt?
- const l=L('20');
- // J5: B empfängt nur (kein eigener Ton), beide bieten ohne Tonänderung zugleich an (z. B. Paketwunsch).
- await fall('J5 B empfängt nur (recvonly), Kreuzen ohne Tonänderung',4,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
- // J6: B sendet nur (A ohne Ton), Kreuzen ohne Tonänderung: A ist hier die Seite, die empfängt und nichts zurücknimmt.
- await fall('J6 B sendet nur (sendonly), Kreuzen ohne Tonänderung',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await ex(p.B,p.A,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
- // J8: Ton beidseitig; Bs eigenes Angebot ändert nur das Bild (zweite Bildspur).
- await fall('J8 Ton beidseitig, B bietet nur eine Bildänderung an, Kreuzen',3,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await wait(1500);bild(p.B);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
- // J9: Ton beidseitig; B nimmt zurück, danach neues vollständiges Angebot von B mit anderer Paketzeit: kommt der Ton zurück?
- await fall('J9 Ton beidseitig, Kreuzen, danach erneuter Austausch von A',2,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await wait(1500);const vor=audio(p.B);await glare(p,l);await wait(500);await ex(p.A,p.B,L('10'));return vor;});
- // J10: wie J2, aber B war vorher schon einmal recvonly und wurde erst durch einen eigenen Austausch sendrecv (Weg aus J3), dann zweites Kreuzen.
- await fall('J10 erst J3 (unschädlich), dann zweites Kreuzen bei beidseitigem Ton',3,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(800);ton(p.B,660);await glare(p,l);await ex(p.B,p.A,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
+ await log(navigator.userAgent);
+ await fall('K0 Beitritt ohne Kreuzen (As Ton kommt nach, B antwortet)',4,async p=>{await beitritt(p);ton(p.A,440);await ex(p.A,p.B,l);});
+ await fall('K1 Beitritt MIT Kreuzen, stille Rücknahme wie in der App',12,async p=>{await beitritt(p);ton(p.A,440);await glare(p,l,false);});
+ await fall('K1e wie K1, ausdrückliche Rücknahme',6,async p=>{await beitritt(p);ton(p.A,440);await glare(p,l,true);});
+ await fall('K1b beide Mikrofone kommen erst nach dem ersten Austausch, dann Kreuzen',6,async p=>{kanal(p.A);bild(p.A);bild(p.B);await ex(p.A,p.B,l);ton(p.A,440);ton(p.B,660);await glare(p,l,false);});
+ await fall('K2 Ton schon in beide Richtungen, Kreuzen ohne Änderung',8,async p=>{kanal(p.A);ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await wait(1500);await glare(p,L('10'),false);});
+ await fall('K3a wie K1, danach neuer Austausch von A',4,async p=>{await beitritt(p);ton(p.A,440);await glare(p,l,false);await wait(500);await ex(p.A,p.B,L('10'));});
+ await fall('K3b wie K1, danach neuer Austausch von B',4,async p=>{await beitritt(p);ton(p.A,440);await glare(p,l,false);await wait(500);await ex(p.B,p.A,L('10'));});
+ await fall('K3c wie K1, Empfangsspur neu abgegriffen und als Kopie',4,async p=>{await beitritt(p);ton(p.A,440);await glare(p,l,false);},
+  async p=>{const t=p.B.pc.getTransceivers().map(x=>x.receiver.track).find(x=>x.kind==='audio');if(!t)return 'keine Empfangsspur';const f=tap(t),c=tap(t.clone());await wait(600);return 'B frisch '+dB(f)+' dB, Kopie '+dB(c)+' dB, dieselbe Spur wie ontrack: '+(t===p.B.track);});
+ await fall('K8 B nimmt Angebot mit frischem Ton zurück, As Angebot hat keinen Ton; Ton von A kommt später',6,async p=>{await beitritt(p);bild(p.A);await glare(p,l,false);await ex(p.B,p.A,l);await wait(300);ton(p.A,440);await ex(p.A,p.B,l);});
+ await log('ZUSAMMENFASSUNG '+JSON.stringify(stat,null,1));
  fetch('/done',{method:'POST',body:'FERTIG'});
 }catch(e){fetch('/done',{method:'POST',body:'FEHLER '+e.stack});}
 </script>

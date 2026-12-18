@@ -1,16 +1,19 @@
 name: glare
-# Isolated check in one Chrome: does received sound survive two simultaneous WebRTC offers? Modules come from the test address.
+# Isolated check: does received sound survive a taken-back WebRTC offer? Same page in Chrome (cross-check) and Safari. Modules come from the test address.
 on: {push: {branches: [glare-probe]}}
 permissions: {contents: read}
 jobs:
   run:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {include: [{os: ubuntu-latest, br: chrome}, {os: macos-15, br: safari}, {os: macos-14, br: safari}]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: |
           mkdir pub && for f in bundled-extmaps audio-redundancy opus-stereo opus-packet-time; do curl -fsS "https://connect.8020musicschool.com:8443/$f.js" -o "pub/$f.js"; done
-          grep -hoE "from '\./[^']+'" pub/*.js | sort -u
-          CHROME=$(command -v google-chrome) node run.mjs "$PWD/pub" "$PWD/glare.html"
+          if [ ${{ matrix.br }} = chrome ]; then CHROME=$(command -v google-chrome) node run.mjs "$PWD/pub" "$PWD/glare.html"; exit 0; fi
+          npm init -y >/dev/null; npm i selenium-webdriver@4 >/dev/null; sudo mdutil -a -i off >/dev/null 2>&1 || true; sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+          sudo safaridriver --enable; echo "SAFARI $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"
+          node andere.mjs safari "$PWD/pub" "$PWD/glare.html"
