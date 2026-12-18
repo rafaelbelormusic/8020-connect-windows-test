@@ -40,16 +40,18 @@ try{
  const lv=s=>s.an?level(s):-999;
  async function zeile(p){const a0=await num(p.A),b0=await num(p.B);await wait(1000);const a1=await num(p.A),b1=await num(p.B);const f=(s,x,y)=>s.n[0]+' hört '+lv(s)+' dB, dekodiert '+(y.e-x.e).toFixed(3)+', Pakete '+(y.p-x.p)+' ['+audio(s)+']';return f(p.A,a0,a1)+'  |  '+f(p.B,b0,b1);}
  async function fall(name,n,run){const out=[];for(let i=0;i<n;i++){const p=mk();let vor='';try{vor=await run(p);await wait(2500);out.push('vor der Rücknahme bei B: '+vor+' → '+await zeile(p));}catch(e){out.push('FEHLER '+e.message);}close(p);}log(name+'\n     '+out.join('\n     '));}
- for(const [nm,l] of [['reiner Browser',plain],['Connect',L('20')]]){
-  // J1: Beitrittsmuster. A (neu) hat anfangs nur Bild, B Ton und Bild. Erst danach kommt As Ton; beide bieten zugleich an, B nimmt zurück.
-  for(const ms of [0,1500])await fall('J1 '+nm+': vor dem Kreuzen kein Ton ausgehandelt, '+ms+' ms nach der ersten Antwort',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);if(ms)await wait(ms);ton(p.A,440);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
-  // J3: B empfängt As Ton schon (A hatte Ton im ersten Angebot), B selbst sendet noch keinen. Dann Kreuzen.
-  await fall('J3 '+nm+': B empfängt schon Ton (recvonly), dann Kreuzen',3,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(1500);ton(p.B,660);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
-  // J4: B sendet schon Ton, empfängt aber noch keinen (sendonly). Dann kommt As Ton und beide bieten zugleich an.
-  await fall('J4 '+nm+': B sendet schon Ton, empfängt noch keinen, dann Kreuzen',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await ex(p.B,p.A,l);await wait(1500);ton(p.A,440);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
- }
- // Kontrolle: Ton in beide Richtungen ausgehandelt, dann Kreuzen (bekannter Fehler)
- await fall('J2 Kontrolle Connect: Ton beidseitig ausgehandelt, dann Kreuzen',2,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,L('20'));await wait(1500);const vor=audio(p.B);await glare(p,L('20'));return vor;});
+ // Versuch 7: Grenze der Regel. Welche Richtung muss vor der Rücknahme ausgehandelt sein, damit der Empfang verstummt?
+ const l=L('20');
+ // J5: B empfängt nur (kein eigener Ton), beide bieten ohne Tonänderung zugleich an (z. B. Paketwunsch).
+ await fall('J5 B empfängt nur (recvonly), Kreuzen ohne Tonänderung',4,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
+ // J6: B sendet nur (A ohne Ton), Kreuzen ohne Tonänderung: A ist hier die Seite, die empfängt und nichts zurücknimmt.
+ await fall('J6 B sendet nur (sendonly), Kreuzen ohne Tonänderung',3,async p=>{bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await ex(p.B,p.A,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
+ // J8: Ton beidseitig; Bs eigenes Angebot ändert nur das Bild (zweite Bildspur).
+ await fall('J8 Ton beidseitig, B bietet nur eine Bildänderung an, Kreuzen',3,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await wait(1500);bild(p.B);const vor=audio(p.B);await glare(p,l);await ex(p.B,p.A,l);return vor;});
+ // J9: Ton beidseitig; B nimmt zurück, danach neues vollständiges Angebot von B mit anderer Paketzeit: kommt der Ton zurück?
+ await fall('J9 Ton beidseitig, Kreuzen, danach erneuter Austausch von A',2,async p=>{ton(p.A,440);bild(p.A);ton(p.B,660);bild(p.B);await ex(p.A,p.B,l);await wait(1500);const vor=audio(p.B);await glare(p,l);await wait(500);await ex(p.A,p.B,L('10'));return vor;});
+ // J10: wie J2, aber B war vorher schon einmal recvonly und wurde erst durch einen eigenen Austausch sendrecv (Weg aus J3), dann zweites Kreuzen.
+ await fall('J10 erst J3 (unschädlich), dann zweites Kreuzen bei beidseitigem Ton',3,async p=>{ton(p.A,440);bild(p.A);bild(p.B);await ex(p.A,p.B,l);await wait(800);ton(p.B,660);await glare(p,l);await ex(p.B,p.A,l);await wait(1500);const vor=audio(p.B);await glare(p,L('10'));return vor;});
  fetch('/done',{method:'POST',body:'FERTIG'});
 }catch(e){fetch('/done',{method:'POST',body:'FEHLER '+e.stack});}
 </script>
