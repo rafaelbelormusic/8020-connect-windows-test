@@ -12,7 +12,7 @@ class V:NSView{
  override var acceptsFirstResponder:Bool{true}
  override func acceptsFirstMouse(for e:NSEvent?)->Bool{true}
  func p(_ e:NSEvent)->String{let q=NSEvent.mouseLocation;return "\(Int(q.x)) \(Int(NSScreen.screens[0].frame.height-q.y))"}
- func flip(){ci=(ci+1)%colours.count;window?.backgroundColor=colours[ci];w("colour \(ci)")}
+ func flip(){ci=(ci+1)%colours.count;window?.backgroundColor=colours[ci];window?.contentView?.needsDisplay=true;window?.display();CATransaction.flush();w("colour \(ci)")}
  override func mouseDown(with e:NSEvent){w("down Left \(p(e)) clicks=\(e.clickCount)");flip()}
  override func mouseUp(with e:NSEvent){w("up Left \(p(e))")}
  override func mouseMoved(with e:NSEvent){w("move \(p(e))")}
