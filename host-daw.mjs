@@ -129,9 +129,9 @@ async function phaseM(){
  await gate('M');await raise();const b0=await box();HQA.window=b0;say('M picture',JSON.stringify(b0));
  // a) click round trip: the teacher's own pointerdown until the colour flip shows in the received picture
  for(let i=0;i<24;i++){await gate('M-rtt');const fx=0.1+0.3*((i*7)%10)/10,fy=0.15+0.7*((i*3)%10)/10;
-  await ev("window.__pr=null;__qa.probe(0.62,0.45,'click',4000).then(r=>window.__pr=r);1");await wait(150);await click(fx,fy);
+  await ev("window.__pr=null;__qa.probe(0.85,0.2,'click',4000).then(r=>window.__pr=r);1");await wait(150);await click(fx,fy);
   let r=null;for(let k=0;k<32&&!r;k++){await wait(150);r=await ev('window.__pr');}HQA.probes.push({kind:'klick',i,fx,fy,...(r??{err:'no result'})});await wait(350+(i%3)*200);}
- for(let i=0;i<10;i++){await gate('M-rtt-key');await raise();await ev("window.__pr=null;__qa.probe(0.62,0.45,'key',4000).then(r=>window.__pr=r);1");await wait(150);key(40);
+ for(let i=0;i<10;i++){await gate('M-rtt-key');await raise();await ev("window.__pr=null;__qa.probe(0.85,0.2,'key',4000).then(r=>window.__pr=r);1");await wait(150);key(40);
   let r=null;for(let k=0;k<32&&!r;k++){await wait(150);r=await ev('window.__pr');}HQA.probes.push({kind:'taste',i,...(r??{err:'no result'})});await wait(400);}
  const rk=M.rttSummary(HQA.probes,'klick'),rt=M.rttSummary(HQA.probes,'taste');
  result('M-rundlauf-klick',rk.ok?`Median ${rk.medianMs} ms, P95 ${rk.p95Ms} ms`:'keine Messung',`n=${rk.ok}/${rk.n}, min ${rk.minMs}, max ${rk.maxMs}; Bild empfangen (Median) ${rk.empfangMedianMs} ms; Fehler ${rk.fehler.join(', ')}`,rk);
@@ -218,7 +218,10 @@ function summarizeHost(v){
  const waits=v.waits??[];if(waits.length)result('wartezeiten-steuerung',`${waits.length}× gewartet, zusammen ${Math.round(waits.reduce((a,w)=>a+w[1],0)/1000)} s`,waits.slice(0,12).map(w=>`${w[0]} ${Math.round(w[1]/1000)} s${w[2]?' '+w[2]:''}`).join(', '));}
 // ===== run =====
 // a bigger teacher window: the picture of the student's screen is what the teacher works with
-{const b=osa('tell application "Finder" to get bounds of window of desktop').split(/,\s*/).map(Number);if(b.length===4)say('teacher window',osa(`tell application "System Events" to tell process "8020 Connect" to set {position, size} of (first window whose name is "80/20 Connect") to {{0, 25}, {${b[2]}, ${b[3]-25}}}`)||'maximized');}
+{const b=osa('tell application "Finder" to get bounds of window of desktop').split(/,\s*/).map(Number);if(b.length===4)say('teacher window',osa(`tell application "System Events" to tell process "8020 Connect" to tell (first window whose name is "80/20 Connect")
+set position to {0, 25}
+set size to {${b[2]}, ${b[3]-25}}
+end tell`)||'maximized');}
 if(!await getControl('A1 request')){result('A0-anfragen','nicht bestanden',await DIAG());bye(1);}
 result('A0-anfragen','bestanden','Knopf gedrückt, Schüler erlaubt: '+await status());await wait(6000);
 if(TEIL==='alle'){await mark('A');try{await phaseA();}catch(e){say('phaseA error',e.message);}await wait(5000);if(!await getControl('M request')){result('M-messung','nicht prüfbar','keine Steuerung');bye(1);}}

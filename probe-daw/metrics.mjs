@@ -25,7 +25,7 @@ export function hostDrops(dom,ci,phases){const used=new Set(),out=[];let n=0;
   if(i>=0)used.add(i);else out.push({t,phase:phaseOf(phases,t),type,code});}
  return{eingaben:n,nichtGesendet:out.length,liste:out.slice(0,40)};}
 export function transitLoss(ci,rx,phases){const got=new Set((rx??[]).map(r=>r[1]+':'+r[2])),by={},lost=[];
- for(const c of ci??[]){const k=c[3]+'-'+c[4];by[k]??={gesendet:0,angekommen:0};by[k].gesendet++;if(got.has(c[1]+':'+c[2]))by[k].angekommen++;else if(c[4]!=='move')lost.push({t:c[0],phase:phaseOf(phases,c[0]),id:String(c[1]).slice(0,8),seq:c[2],art:c[3]+' '+c[4]+' '+(c[5]??''),pauseHinweis:!!c[7],leaseAlterMs:c[8]});}
+ for(const c of ci??[]){if(c[3]==='heartbeat')continue;const k=c[3]+'-'+c[4];by[k]??={gesendet:0,angekommen:0};by[k].gesendet++;if(got.has(c[1]+':'+c[2]))by[k].angekommen++;else if(c[4]!=='move')lost.push({t:c[0],phase:phaseOf(phases,c[0]),id:String(c[1]).slice(0,8),seq:c[2],art:c[3]+' '+c[4]+' '+(c[5]??''),pauseHinweis:!!c[7],leaseAlterMs:c[8]});}
  return{proArt:by,verloren:lost.length,liste:lost.slice(0,60)};}
 // student side: page arrival -> what macOS delivered to the target window (only while it was open and in front)
 export function osDelivery(g){const lines=(g.input??[]).map(l=>l.split(' ')),origin=g.origin,ep=t=>(origin+t)/1000;

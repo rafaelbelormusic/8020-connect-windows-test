@@ -73,7 +73,7 @@ const LAN=`tell application "System Events"
  end repeat
  return out
 end tell`;
-QA.lan=[];const lanCheck=async()=>{const r=await aosa(LAN);if(r){QA.lan.push([Date.now()/1000,r.slice(0,200)]);say('LAN-DIALOG weggeklickt:',r.slice(0,200));}return r;};
+QA.lan=[];const lanCheck=async()=>{let r=await aosa(LAN);if(!r){const q=await run('python3',[path.join(here,'probe-daw/lan.py'),'--click'],8000);if(q){r='Quartz: '+q.replace(/\n/g,' ');await wait(1000);}}if(r){QA.lan.push([Date.now()/1000,r.slice(0,200)]);say('LAN-DIALOG weggeklickt:',r.slice(0,200));}return r;};
 for(let i=0;i<3;i++){await lanCheck();await wait(1000);}setInterval(()=>void lanCheck(),5000).unref();
 // the student answers every consent popup with „Kontrolle erlauben“ (logged with time)
 let grants=0;const consent=setInterval(()=>{const r=osa(`tell application "System Events" to tell process "8020 Connect"
@@ -271,5 +271,5 @@ for(;;){if(!wantPhase){await wait(300);continue;}const p=wantPhase;
 await phaseMark('ende');result('produkt-zaehler-schueler',QA.ctrlStats.some(x=>x[2])?'vorhanden':'fehlt (null)','connectDesktop.controlStats() je Phase',QA.ctrlStats);await wait(3000);finish();
 function finish(){say('FINAL',JSON.stringify(R));
  // all target-window logs as one input.log (phase parts in order)
- try{fs.writeFileSync(path.join(OUT,'input.log'),allLines().join('\n')+'\n');for(let i=1;i<=QA.targets.length;i++)fs.rmSync(log+'.part'+i,{force:true});}catch{}
- QA.input=allLines();saveQA();clearInterval(consent);stopTarget();app.kill();setTimeout(()=>process.exit(0),1500);}
+ QA.input=allLines();try{fs.writeFileSync(path.join(OUT,'input.log'),QA.input.join('\n')+'\n');for(let i=1;i<=QA.targets.length;i++)fs.rmSync(log+'.part'+i,{force:true});}catch{}
+ saveQA();clearInterval(consent);stopTarget();app.kill();setTimeout(()=>process.exit(0),1500);}
