@@ -77,6 +77,9 @@ addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message
 // connection is still open (signalling state not 'closed') went first: the app then rebuilds the link (reason 'channel-closed').
 // The label is the app's own channel name, never an address.
 const watchDk=(pc,i,c)=>{try{const l=String(c?.label??'?').slice(0,24);c.addEventListener('close',()=>EV('dk',i,l,'close',pc.signalingState,pc.connectionState));c.addEventListener('error',()=>EV('dk',i,l,'error',pc.signalingState,pc.connectionState));EV('dk',i,l,'beobachtet',pc.signalingState,pc.connectionState);}catch{}};
+// refused descriptions (19.12.2026): 'sdp-fehler' pc sld|srd type kind error-name. The kinds are the app's own (negotiation-failure.js: ssl-role,
+// dtls-role, extmap-reassignment make it rebuild the link, reason 'negotiation-failed') plus a few coarse ones; never the browser's text or any SDP.
+const sdpFehler=(i,was,t,e)=>{try{const s=String(e?.message??'');EV('sdp-fehler',i,was,t,/Failed to set SSL role for the transport/i.test(s)?'ssl-role':/DTLS[^\n]{0,100}role[^\n]{0,100}(?:conflict|mismatch)/i.test(s)?'dtls-role':/RTP extension ID reassignment not supported\b/i.test(s)?'extmap-reassignment':/\bsetup\b/i.test(s)?'setup':/wrong state|invalid state|signaling state/i.test(s)?'state':/\bICE\b|ufrag/i.test(s)?'ice':/m-line|m= section|\bmid\b/i.test(s)?'m-line':'other',String(e?.name??'?').slice(0,24));}catch{}};
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer','setConfiguration']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
  RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}try{this.addEventListener('datachannel',e=>watchDk(this,i,e.channel));}catch{}watchIce(this,i);}
@@ -89,9 +92,12 @@ for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTran
    // does this offer/answer carry a new ice-ufrag (= an ICE restart)? Without an argument the description exists only after the call;
    // it is read on a side branch, the app gets the original promise
    if(t!=='rollback'){const pc=this,i=U.pcs.indexOf(this),loc=m==='setLocalDescription';if(a[0]?.sdp)noteUfrag(pc,i,loc,t,a[0].sdp);
-    else if(loc){const p=f.apply(this,a);try{p?.then?.(()=>{const d=pc.pendingLocalDescription||pc.currentLocalDescription||pc.localDescription;noteUfrag(pc,i,true,d?.type??t,d?.sdp);},()=>{});}catch{}return p;}}}
+    else if(loc){const p=f.apply(this,a);try{p?.then?.(()=>{const d=pc.pendingLocalDescription||pc.currentLocalDescription||pc.localDescription;noteUfrag(pc,i,true,d?.type??t,d?.sdp);},e=>sdpFehler(i,'sld',t,e));}catch{}return p;}}}
   if(m==='createDataChannel'){const c=f.apply(this,a);watchDk(this,U.pcs.indexOf(this),c);return c;}
-  return f.apply(this,a);};}
+  const out=f.apply(this,a);
+  // a description the browser refuses (side branch, the app gets the original promise): only a fixed kind and the error's name
+  if(/Description$/.test(m))try{const i=U.pcs.indexOf(this),t=a[0]?.type??'auto';out?.then?.(null,e=>sdpFehler(i,m==='setLocalDescription'?'sld':'srd',t,e));}catch{}
+  return out;};}
 try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
 // state of every connection: signalling, directions per media line, own track per sender, audio packets sent
 U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i,sig:pc.signalingState,conn:pc.connectionState,ice:pc.iceConnectionState,tr:[],ao:0};

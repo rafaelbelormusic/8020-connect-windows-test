@@ -178,6 +178,7 @@ BAD_CODES = {401, 403, 431, 437, 438, 441}
 seiten = collections.Counter()
 STILL = {'guest', 'sync-check', 'audio-route', 'video-need', 'video-ceiling', 'pcm-channel'}
 LOGS = {r: [(rel(r, e[0]), str(e[2]), str(e[3]) if len(e) > 3 else '') for e in J[r].get('ev') or [] if e[1] == 'log' and e[2] not in STILL] for r in J}
+SDPF = {r: [(rel(r, e[0]), e[2:]) for e in J[r].get('ev') or [] if e[1] == 'sdp-fehler'] for r in J}   # vom Browser abgelehnte Beschreibung: pc, sld|srd, Typ, Art, Fehlername
 DK = {r: [(rel(r, e[0]), e[2:]) for e in J[r].get('ev') or [] if e[1] == 'dk'] for r in J}   # Datenkanal zu oder Fehler: pc, Name, Art, Signalzustand, Verbindungszustand
 CFG = {r: [(t, e) for t, e in ICE[r] if e[0] == 'cfg' and len(e) > 1 and e[1] == 200] for r in J}
 def pcs_to(r, o): return [p for p, (oo, q) in PEER[r].items() if oo == o]
@@ -256,14 +257,16 @@ for r, von, bis, an, aus, art in GAPS:
         if ab or rebuilt:
             erst = min(ab, key=ab.get) if ab else None
             nach = round(ab[who] - ang_alt[0][0], 2) if who in ab else (round(ab[erst] - tr[erst], 2) if erst and tr.get(erst) is not None else None)
-            hin = []; kan = []
+            hin = []; kan = []; abg = []
             for y in (r, o):
                 ta = ab.get(y)
                 if ta is None: continue
                 hin += [f'{y} {t - ta:+.2f} s {kurz(k, v)}' for t, k, v in LOGS[y] if ta - 1.5 <= t <= ta + 0.05]
+                # eine Beschreibung, die der Browser kurz vor dem Abbau ablehnte (ssl-role, dtls-role, extmap-reassignment: die App baut dann neu auf)
+                abg += [f'{y} {t - ta:+.2f} s {e[1]} {e[2]} abgelehnt: {e[3]} ({e[4]})' for t, e in SDPF[y] if e[0] == alt[y] and ta - 1.5 <= t <= ta + 0.3]
                 # ein Datenkanal, der zugeht, solange die Verbindung selbst noch nicht geschlossen wurde (Signalzustand nicht "closed"), ging dem Abbau voraus
                 kan += [f'{y} {t - ta:+.2f} s {e[1]} {e[2]}' for t, e in DK[y] if e[0] == alt[y] and e[2] in ('close', 'error') and w0 <= t <= ta + 0.5 and (len(e) < 4 or e[3] != 'closed')]
-            nb = dict(nach_beginn=round(min(ab.values()) - von, 2) if ab else (rebuilt[0] if rebuilt else None), nach_neustart=nach, zuerst=erst, protokoll=hin[:8], kanal=kan[:6],
+            nb = dict(nach_beginn=round(min(ab.values()) - von, 2) if ab else (rebuilt[0] if rebuilt else None), nach_neustart=nach, zuerst=erst, protokoll=hin[:8], kanal=kan[:6], abgelehnt=abg[:4],
                       kanal_aufgezeichnet=all(DK[y] for y in (r, o)))
         # Ton: erst der Aussetzer (erste Zeile ohne Zuwachs nach Beginn der Lücke), dann die erste Zeile mit Zuwachs danach
         back = {}; fehlt = {}
@@ -311,7 +314,7 @@ for r, von, bis, an, aus, art in GAPS:
         if late: probleme.append('Ton nicht binnen 20 s nach der Lücke zurück: ' + ', '.join(f'{k} {back[k]}' for k in late))
         if f_gesperrt: hinweise.append('failed am gesperrten Ende während der Sperre: ' + ', '.join(f'+{x[0]} s' for x in f_gesperrt[:3]))
         if f_frei: hinweise.append('failed am freien Ende während der Sperre: ' + ', '.join(f'+{x[0]} s {x[1]}' for x in f_frei[:3]))
-        if nb: hinweise.append(f'Verbindung neu aufgebaut {nb["nach_neustart"]} s nach dem Neustart-Angebot (+{nb["nach_beginn"]} s), zuerst abgebaut bei {nb["zuerst"]}; Protokoll: {"; ".join(nb["protokoll"]) or "nichts"}; Datenkanal vorher zu: {"; ".join(nb["kanal"]) or ("nein" if nb["kanal_aufgezeichnet"] else "nicht aufgezeichnet")}')
+        if nb: hinweise.append(f'Verbindung neu aufgebaut {nb["nach_neustart"]} s nach dem Neustart-Angebot (+{nb["nach_beginn"]} s), zuerst abgebaut bei {nb["zuerst"]}; Protokoll: {"; ".join(nb["protokoll"]) or "nichts"}; Datenkanal vorher zu: {"; ".join(nb["kanal"]) or ("nein" if nb["kanal_aufgezeichnet"] else "nicht aufgezeichnet")}; abgelehnte Beschreibung: {"; ".join(nb["abgelehnt"]) or "keine aufgezeichnet"}')
         txt = (f'{r}↔{o} Lücke {von:.0f}–{bis:.0f} s ({art}): Neustart {"von " + who + " bei +" + str(round(ang_alt[0][0] - von, 1)) + " s" if ang_alt else "fehlt"} ({len(ang_alt)} Angebote auf der alten, {len(ang_neu)} auf neu aufgebauten Verbindungen), '
                f'frische Relais-Kandidaten auf der neu gestarteten Verbindung {r} {kand_alt[r]} / {o} {kand_alt[o]} (auf neu aufgebauten {kand_neu[r]} / {kand_neu[o]}), Kandidatenfehler {dict(cerr) or "keine"}, '
                f'Ton zurück (s nach dem Ende der Lücke, negativ = schon in der Lücke) {back}, Zugangsdaten beim Beginn der Lücke {alter} s alt (abgelaufen: {abgelaufen}), letzter Abruf beim Neustart {frisch} s alt, setConfiguration {sc}')
@@ -341,6 +344,8 @@ for r in J:
     E.setdefault('e486', {})[r] = [a, g, len(e486) - a - g]
     print(f'       {r}: {a} / {g} / {len(e486) - a - g}' + (f'; andere mit Zeit {dict(other)}' if other else '') + (f'; Zähler des Hakens {dict(tot)}' if tot else '') + (' (Safari meldet keine Kandidatenfehler)' if r == 'mac' else ''))
 
+E['sdp_fehler'] = [[r, round(t, 1)] + list(e) for r in J for t, e in SDPF[r] if t <= END]
+if E['sdp_fehler']: print('     vom Browser abgelehnte Beschreibungen (Rolle, s, pc, Aufruf, Typ, Art, Fehlername): ' + '; '.join(' '.join(str(x) for x in z) for z in E['sdp_fehler'][:12]))
 E['runner'] = {r: J[r].get('runner') for r in J}; E['test'] = {r: J[r].get('iceTest') for r in J}
 print('ERGEBNIS ' + json.dumps(E, ensure_ascii=False))
 if rot:
