@@ -9,12 +9,14 @@
 #  (c) SETCONFIGURATION (Messhaken ab 19.12.2026): Jedem setConfiguration einer antwortenden Seite (direkt nach einem fremden
 #      Angebot mit neuem ice-ufrag) muss eine Antwort mit neuem ice-ufrag folgen, und das nächste eigene Angebot dieser Seite muss
 #      denselben ice-ufrag tragen (kein versteckter Neustart; auch Safari). setConfiguration ohne folgenden Neustart ist ROT.
-#  (d) NETZLÜCKE (Eingaben luecke_host / luecke_gast): Jedes Paar des betroffenen Runners muss von der App selbst neu gestartet
-#      werden (Angebot mit neuem ice-ufrag), dabei frische Relais-Kandidaten sammeln, keinen Kandidatenfehler der Art
-#      "Zugangsdaten abgelehnt" (401, 403, 431, 437, 438, 441) bekommen, nicht "failed" melden, nicht neu aufgebaut werden, und
-#      der Ton muss in beiden Richtungen spätestens 20 s nach dem Ende der Lücke wieder laufen. Dazu: wer anbietet (Firefox als
-#      antwortende oder anbietende Seite), wie viele Neustarts es waren und wie alt die Zugangsdaten waren, mit denen die
-#      Verbindung aufgebaut wurde (über 600 s = abgelaufen).
+#  (d) NETZLÜCKE (Eingaben luecke_host / luecke_gast): Jede Verbindung des betroffenen Runners muss von der App selbst genau
+#      einmal neu gestartet werden (Angebot mit neuem ice-ufrag, kein zweites binnen 2 s), beide Enden müssen dafür auf dieser
+#      Verbindung frische Relais-Kandidaten sammeln, ohne Kandidatenfehler der Art "Zugangsdaten abgelehnt" (401, 403, 431,
+#      437, 438, 441), nach dem Ende der Lücke darf kein "failed" kommen, und der Ton muss in beiden Richtungen spätestens
+#      20 s nach dem Ende der Lücke wieder laufen. Nur berichtet (Kriterien vom 19.12.2026 01:18): ein Neuaufbau der Verbindung
+#      nach dem Neustart und ein "failed" während der Sperre. Dazu: wer anbietet (Firefox als antwortende oder anbietende
+#      Seite), wie alt die Zugangsdaten der Verbindung an beiden Enden waren (abgelaufen?) und das nächste eigene Angebot der
+#      antwortenden Seite (ohne neuen ice-ufrag?).
 #  (e) 486 (Zuteilungskontingent des Relais) je Rolle: beim Einlass des Firefox-Gasts, in den Netzlücken, in Ruhe. Nur gezählt.
 # Es werden keine Adressen und keine Zugangsdaten gelesen oder ausgegeben (die Rohdaten enthalten keine).
 import json, glob, sys, collections
@@ -39,7 +41,8 @@ if not any(ICE.values()):
     print('ICE-PRÜFUNG: keine ICE-Aufzeichnung in den Rohdaten (alter Messhaken)'); sys.exit(2)
 ROWS = {r: [(rel(r, t), {x['pc']: x for x in row}) for t, row in J[r].get('video') or []] for r in J}
 BORN = {r: {e[2]: rel(r, e[0]) for e in J[r].get('ev') or [] if e[1] == 'pc'} for r in J}
-GONE = {r: {e[2]: rel(r, e[0]) for e in J[r].get('ev') or [] if e[1] == 'spur' and e[3] == 'removeTrack'} for r in J}
+# Abbau einer Verbindung = removeTrack ihrer Tonspur (der Kamera-Schalter nimmt nur die Bildspur aus einer lebenden Verbindung)
+GONE = {r: {e[2]: rel(r, e[0]) for e in J[r].get('ev') or [] if e[1] == 'spur' and e[3] == 'removeTrack' and (len(e) < 5 or e[4] != 'video')} for r in J}
 # Gegenstelle je Verbindung über die ice-ufrag-Marken (beide Enden tragen dieselben zwei)
 marks = {r: collections.defaultdict(lambda: {'L': set(), 'R': set()}) for r in J}
 for r in J:
@@ -163,9 +166,33 @@ else:
         print(f'OK   SETCONF    {txt}')
 
 # ---------- (d) NETZLÜCKE
+# Ausgewertet wird die Verbindung, die beim Beginn der Lücke stand ("alt"), getrennt von einer danach neu aufgebauten ("neu"):
+# Eine neu aufgebaute Verbindung bekommt ihre Zugangsdaten ohnehin frisch und beweist für den Neustart nichts.
+# ROT: kein Neustart-Angebot auf der alten Verbindung, mehr als eines, zwei binnen 2 s (auf irgendeiner Verbindung des Paars),
+#      ein Ende ohne frische Relais-Kandidaten auf der neu gestarteten Verbindung, Kandidatenfehler "Zugangsdaten abgelehnt",
+#      "failed" NACH dem Ende der Lücke, Ton nicht binnen 20 s nach dem Ende der Lücke zurück.
+# NUR BERICHTET (Kriterien vom 19.12.2026 01:18): Neuaufbau der Verbindung nach dem Neustart (mit Abstand zum Neustart-Angebot
+#      und dem, was Sitzungsprotokoll und Datenkanäle davon zeigen) und "failed" WÄHREND der Sperre, getrennt nach gesperrtem
+#      und freiem Ende.
 BAD_CODES = {401, 403, 431, 437, 438, 441}
 seiten = collections.Counter()
+STILL = {'guest', 'sync-check', 'audio-route', 'video-need', 'video-ceiling', 'pcm-channel'}
+LOGS = {r: [(rel(r, e[0]), str(e[2]), str(e[3]) if len(e) > 3 else '') for e in J[r].get('ev') or [] if e[1] == 'log' and e[2] not in STILL] for r in J}
+DK = {r: [(rel(r, e[0]), e[2:]) for e in J[r].get('ev') or [] if e[1] == 'dk'] for r in J}   # Datenkanal zu oder Fehler: pc, Name, Art, Signalzustand, Verbindungszustand
+CFG = {r: [(t, e) for t, e in ICE[r] if e[0] == 'cfg' and len(e) > 1 and e[1] == 200] for r in J}
 def pcs_to(r, o): return [p for p, (oo, q) in PEER[r].items() if oo == o]
+def zugang(y, p, t):
+    """Zugangsdaten, die die Verbindung p der Rolle y zur Zeit t trägt: (Zeit des Abrufs, Ablaufzeit), beide in s seit Start."""
+    gesetzt = max([BORN[y].get(p, -9e9)] + [tt for tt, e in ICE[y] if e[0] == 'sc' and e[1] == p and tt < t])
+    c0 = [(tt, e) for tt, e in CFG[y] if tt <= gesetzt + 1]
+    if not c0: return None, None
+    tt, e = c0[-1]
+    return tt, tt + (e[6] / 1000 if len(e) > 6 and isinstance(e[6], (int, float)) else 600)
+def kurz(k, v):
+    try: d = json.loads(v)
+    except Exception: d = None
+    if not isinstance(d, dict): return k
+    return k + '(' + ','.join(f'{a}={d[a]}' for a in ('phase', 'source', 'reason', 'state', 'attempt', 'downMs', 'sinceRestartMs') if a in d) + ')'
 def flow(r, o, a, b):
     """Zuwachs der von o empfangenen Audiopakete bei r je Zeile in (a, b], über alle Verbindungen des Paars (auch nach einem Neuaufbau)"""
     last = {}; out = []
@@ -189,44 +216,114 @@ for r, von, bis, an, aus, art in GAPS:
     for pc in pcs:
         o, q = PEER[r][pc]
         w0, w1 = von, bis + 30
-        offers = sorted((t, r if s == 'L' else o) for t, p, s in OFFERS[r] if p in pcs_to(r, o) and w0 <= t <= w1)
-        cand = {y: sum(1 for t, e in ICE[y] if e[0] == 'cand' and e[1] in pcs_to(y, z) and e[2] == 'relay' and w0 <= t <= w1) for y, z in ((r, o), (o, r))}
-        cerr = collections.Counter(e[2] for y, z in ((r, o), (o, r)) for t, e in ICE[y] if e[0] == 'cerr' and e[1] in pcs_to(y, z) and w0 <= t <= w1)
-        st = sorted([(round(t - von, 1), r[0] + ':' + k, s) for p in pcs_to(r, o) for t, k, s in states(r, p) if w0 <= t <= w1 + 30 and abs(t - BORN[r].get(p, -99)) > 0.05] +
-                    [(round(t - von, 1), o[0] + ':' + k, s) for p in pcs_to(o, r) for t, k, s in states(o, p) if w0 <= t <= w1 + 30 and abs(t - BORN[o].get(p, -99)) > 0.05])
-        failed = [x for x in st if x[2] == 'failed']
-        rebuilt = sorted(round(t - von, 1) for p, t in BORN[r].items() if p in pcs_to(r, o) and w0 < t <= w1 + 30)
-        back = {}
+        alt = {r: pc, o: q}; paar = ((r, o), (o, r))
+        gen = lambda y, p: 'alt' if p == alt[y] else 'neu'
+        # Neustart-Angebote je Verbindung (Schlüssel: pc am Ende r), jedes einmal bei der Seite, die es gestellt hat
+        per = collections.defaultdict(list)
+        for y, z in paar:
+            for t, p, s in OFFERS[y]:
+                if s == 'L' and p in pcs_to(y, z) and w0 <= t <= w1: per[p if y == r else PEER[y][p][1]].append((t, y))
+        for l in per.values(): l.sort()
+        ang_alt = per.get(pc, [])
+        ang_neu = sorted(x for k, l in per.items() if k != pc for x in l)
+        dicht = [round(b[0] - a[0], 2) for l in per.values() for a, b in zip(l, l[1:]) if b[0] - a[0] < 2]
+        who = ang_alt[0][1] if ang_alt else None
+        # der erste Neustart, wie ihn jedes Ende auf der alten Verbindung sah (eigene Uhr): eigenes oder fremdes Angebot mit neuem ice-ufrag
+        tr = {y: next((t for t, p, s in OFFERS[y] if p == alt[y] and w0 - 0.5 <= t <= w1 + 0.5), None) for y in (r, o)}
+        kand_alt = {y: (sum(1 for t, e in ICE[y] if e[0] == 'cand' and e[1] == alt[y] and e[2] == 'relay' and w0 <= t <= w1) if ang_alt else 0) for y in (r, o)}
+        kand_neu = {y: sum(1 for t, e in ICE[y] if e[0] == 'cand' and e[1] != alt[y] and e[1] in pcs_to(y, z) and e[2] == 'relay' and w0 <= t <= w1) for y, z in paar}
+        cand = {y: kand_alt[y] + kand_neu[y] for y in (r, o)}
+        cerr = collections.Counter(e[2] for y, z in paar for t, e in ICE[y] if e[0] == 'cerr' and e[1] in pcs_to(y, z) and w0 <= t <= w1)
+        cerr_alt = collections.Counter(e[2] for y in (r, o) for t, e in ICE[y] if e[0] == 'cerr' and e[1] == alt[y] and w0 <= t <= w1)
+        st = sorted([(round(t - von, 1), y[0] + ':' + k, s) for y, z in paar for p in pcs_to(y, z) for t, k, s in states(y, p) if w0 <= t <= w1 + 30 and abs(t - BORN[y].get(p, -99)) > 0.05])
+        # failed: Zeit seit Beginn der Lücke, Ende, Verbindung, während der Sperre oder danach (ice und conn melden dasselbe: einmal)
+        fl = []
+        for y, z in paar:
+            for p in pcs_to(y, z):
+                vor = None
+                for t, k, s in states(y, p):
+                    if s != 'failed' or not w0 <= t <= bis + 60: continue
+                    if vor is not None and t - vor < 0.3: continue
+                    vor = t; fl.append([round(t - von, 2), y, gen(y, p), 'sperre' if t <= bis else 'danach'])
+        fl.sort()
+        f_nach = [x for x in fl if x[3] == 'danach']
+        f_gesperrt = [x for x in fl if x[3] == 'sperre' and x[1] == r]
+        f_frei = [x for x in fl if x[3] == 'sperre' and x[1] != r]
+        # Neuaufbau: Abbau der alten Verbindung je Ende (eigene Uhr) und neue Verbindungen des Paars
+        ab = {y: GONE[y][alt[y]] for y in (r, o) if alt[y] in GONE[y] and w0 <= GONE[y][alt[y]] <= bis + 60}
+        rebuilt = sorted(round(t - von, 1) for p, t in BORN[r].items() if p in pcs_to(r, o) and p != pc and w0 < t <= bis + 60)
+        nb = None
+        if ab or rebuilt:
+            erst = min(ab, key=ab.get) if ab else None
+            nach = round(ab[who] - ang_alt[0][0], 2) if who in ab else (round(ab[erst] - tr[erst], 2) if erst and tr.get(erst) is not None else None)
+            hin = []; kan = []
+            for y in (r, o):
+                ta = ab.get(y)
+                if ta is None: continue
+                hin += [f'{y} {t - ta:+.2f} s {kurz(k, v)}' for t, k, v in LOGS[y] if ta - 1.5 <= t <= ta + 0.05]
+                # ein Datenkanal, der zugeht, solange die Verbindung selbst noch nicht geschlossen wurde (Signalzustand nicht "closed"), ging dem Abbau voraus
+                kan += [f'{y} {t - ta:+.2f} s {e[1]} {e[2]}' for t, e in DK[y] if e[0] == alt[y] and e[2] in ('close', 'error') and w0 <= t <= ta + 0.5 and (len(e) < 4 or e[3] != 'closed')]
+            nb = dict(nach_beginn=round(min(ab.values()) - von, 2) if ab else (rebuilt[0] if rebuilt else None), nach_neustart=nach, zuerst=erst, protokoll=hin[:8], kanal=kan[:6],
+                      kanal_aufgezeichnet=all(DK[y] for y in (r, o)))
+        # Ton: erst der Aussetzer (erste Zeile ohne Zuwachs nach Beginn der Lücke), dann die erste Zeile mit Zuwachs danach
+        back = {}; fehlt = {}
         for lab, y, z in ((f'{o}→{r}', r, o), (f'{r}→{o}', o, r)):
-            # erst der Aussetzer (erste Zeile ohne Zuwachs nach Beginn der Lücke), dann die erste Zeile mit Zuwachs danach
-            fl = flow(y, z, von, bis + 60); aus = next((i for i, (t, d) in enumerate(fl) if d is None or d <= 0), None)
-            if aus is None: back[lab] = 'kein Aussetzer'
-            else:
-                f = [t for t, d in fl[aus:] if d is not None and d > 0]
-                back[lab] = round(f[0] - bis, 1) if f else None
-        # Alter der Zugangsdaten dieser Verbindung: seit dem Abruf, dessen Daten sie zuletzt bekam (beim Aufbau oder beim letzten setConfiguration davor)
-        age = None
-        gesetzt = max([BORN[r][pc]] + [t for t, e in ICE[r] if e[0] == 'sc' and e[1] == pc and t < von])
-        c0 = [t for t, e in ICE[r] if e[0] == 'cfg' and len(e) > 1 and e[1] == 200 and t <= gesetzt + 1]
-        if c0: age = round(von - c0[-1])
-        who = offers[0][1] if offers else None
+            alle = flow(y, z, von - 12, bis + 60); f2 = [x for x in alle if x[0] > von]
+            a0 = next((i for i, (t, d) in enumerate(f2) if d is None or d <= 0), None)
+            if a0 is None: back[lab] = 'kein Aussetzer'; continue
+            good = [(i, t) for i, (t, d) in enumerate(f2) if i > a0 and d is not None and d > 0]
+            back[lab] = round(good[0][1] - bis, 1) if good else None
+            davor = [t for t, d in alle if t < f2[a0][0]]
+            letzte = f2[good[0][0] - 1][0] if good else f2[-1][0]
+            # Zeile davor, erste und letzte Zeile ohne Zuwachs, erste Zeile mit Zuwachs danach (s seit Beginn der Lücke): Der Ton fehlte
+            # mindestens von der ersten bis zur letzten Zeile ohne Zuwachs und höchstens von der Zeile davor bis zur Zeile mit Zuwachs
+            fehlt[lab] = [round((davor[-1] if davor else von) - von, 1), round(f2[a0][0] - von, 1), round(letzte - von, 1), round(good[0][1] - von, 1) if good else None]
+        # Zugangsdaten der alten Verbindung beim Beginn der Lücke, an beiden Enden; und wie alt der letzte Abruf beim Neustart war
+        zg = {y: zugang(y, alt[y], von) for y in (r, o)}
+        alter = {y: (round(von - zg[y][0]) if zg[y][0] is not None else None) for y in (r, o)}
+        ablauf = {y: (round(zg[y][1], 1) if zg[y][1] is not None else None) for y in (r, o)}
+        abgelaufen = {y: (zg[y][1] is not None and von > zg[y][1]) for y in (r, o)}
+        frisch = {y: (round(tr[y] - max([tt for tt, e in CFG[y] if tt <= tr[y] + 0.5] or [tr[y]]), 1) if tr.get(y) is not None else None) for y in (r, o)}
+        sc = {y: [round(t - von, 2) for t, e in ICE[y] if e[0] == 'sc' and e[1] == alt[y] and w0 <= t <= w1] for y in (r, o)}
+        # das nächste eigene Angebot der antwortenden Seite nach ihrer Antwort auf den Neustart (alte Verbindung)
+        p7 = None
+        if who:
+            A = o if who == r else r; pA = alt[A]
+            uf = [(t, e) for t, e in ICE[A] if e[0] == 'uf' and e[1] == pA and e[2] == 'L' and tr[A] is not None and t >= tr[A] - 0.05]
+            ans = next(((t, e) for t, e in uf if e[3] == 'answer' and t <= tr[A] + 2.5), None)
+            p7 = dict(seite=A, antwort_neu=(ans[1][4] is True) if ans else None, naechstes='keines', bei=None, erlaubte=0, ersetzt=A in ab or bool(rebuilt),
+                      sc=any(abs(t - tr[A]) <= 1.5 for t, e in ICE[A] if e[0] == 'sc' and e[1] == pA) if tr[A] is not None else False)
+            for t, e in uf:
+                if e[3] != 'offer' or ans is None or t <= ans[0] or t > END: continue
+                if e[4] is True and (down_before(A, pA, t) or conn_at(A, pA, t - 0.02) != 'connected'): p7['erlaubte'] += 1; continue
+                p7['naechstes'] = 'neu' if e[4] is True else 'gleich'; p7['bei'] = round(t - von, 1); break
         if who and 'linux' in (r, o): seiten['Firefox bietet an' if who == 'linux' else 'Firefox antwortet'] += 1
-        probleme = []
-        if not offers: probleme.append('kein Neustart-Angebot')
-        if offers and not (cand[r] or cand[o]): probleme.append('keine frischen Relais-Kandidaten')
+        probleme = []; hinweise = []
+        if not ang_alt: probleme.append('kein Neustart-Angebot auf der Verbindung' + (', stattdessen neu aufgebaut' if nb else ''))
+        elif len(ang_alt) > 1: probleme.append(f'{len(ang_alt)} Neustart-Angebote statt genau einem (Abstände {[round(b[0] - a[0], 2) for a, b in zip(ang_alt, ang_alt[1:])]} s)')
+        if dicht: probleme.append(f'zwei Neustart-Angebote binnen 2 s (Abstand {dicht} s)')
+        ohne = [y for y in (r, o) if ang_alt and not kand_alt[y]]
+        if ohne and nb: hinweise.append(f'ohne frische Relais-Kandidaten auf der neu gestarteten Verbindung: {", ".join(ohne)} (der Neuaufbau kam nach {nb["nach_neustart"]} s dazwischen)')
+        elif ohne: probleme.append('keine frischen Relais-Kandidaten bei ' + ', '.join(ohne))
         if any(c in BAD_CODES for c in cerr): probleme.append('Kandidatenfehler ' + ', '.join(str(c) for c in sorted(cerr) if c in BAD_CODES))
-        if failed: probleme.append('failed nach ' + ', '.join(f'{x[0]} s ({x[1][0]})' for x in failed[:3]))
-        if rebuilt: probleme.append('Verbindung neu aufgebaut nach ' + ', '.join(f'{x} s' for x in rebuilt))
-        if any(b - a < 2 for (a, _), (b, _) in zip(offers, offers[1:])): probleme.append('zwei Neustarts binnen 2 s')
+        if f_nach: probleme.append('failed nach dem Ende der Lücke: ' + ', '.join(f'+{x[0]} s {x[1]}' for x in f_nach[:3]))
         late = [k for k, v in back.items() if v is None or (v != 'kein Aussetzer' and v > 20)]
         if late: probleme.append('Ton nicht binnen 20 s nach der Lücke zurück: ' + ', '.join(f'{k} {back[k]}' for k in late))
-        txt = (f'{r}↔{o} Lücke {von:.0f}–{bis:.0f} s ({art}): Neustart {"von " + who + " bei +" + str(round(offers[0][0] - von, 1)) + " s" if offers else "fehlt"} ({len(offers)} Angebote), '
-               f'frische Relais-Kandidaten {r} {cand[r]} / {o} {cand[o]}, Kandidatenfehler {dict(cerr) or "keine"}, Ton zurück (s nach dem Ende der Lücke, negativ = schon in der Lücke) {back}, Zugangsdaten beim Beginn der Lücke {age} s alt')
-        E['luecken'].append(dict(rolle=r, gegen=o, von=von, bis=bis, art=art, angebote=len(offers), wer=who, kandidaten=cand, fehler={str(k): v for k, v in cerr.items()}, failed=len(failed), neuaufbau=len(rebuilt), ton=back, alter=age, probleme=probleme))
+        if f_gesperrt: hinweise.append('failed am gesperrten Ende während der Sperre: ' + ', '.join(f'+{x[0]} s' for x in f_gesperrt[:3]))
+        if f_frei: hinweise.append('failed am freien Ende während der Sperre: ' + ', '.join(f'+{x[0]} s {x[1]}' for x in f_frei[:3]))
+        if nb: hinweise.append(f'Verbindung neu aufgebaut {nb["nach_neustart"]} s nach dem Neustart-Angebot (+{nb["nach_beginn"]} s), zuerst abgebaut bei {nb["zuerst"]}; Protokoll: {"; ".join(nb["protokoll"]) or "nichts"}; Datenkanal vorher zu: {"; ".join(nb["kanal"]) or ("nein" if nb["kanal_aufgezeichnet"] else "nicht aufgezeichnet")}')
+        txt = (f'{r}↔{o} Lücke {von:.0f}–{bis:.0f} s ({art}): Neustart {"von " + who + " bei +" + str(round(ang_alt[0][0] - von, 1)) + " s" if ang_alt else "fehlt"} ({len(ang_alt)} Angebote auf der alten, {len(ang_neu)} auf neu aufgebauten Verbindungen), '
+               f'frische Relais-Kandidaten auf der neu gestarteten Verbindung {r} {kand_alt[r]} / {o} {kand_alt[o]} (auf neu aufgebauten {kand_neu[r]} / {kand_neu[o]}), Kandidatenfehler {dict(cerr) or "keine"}, '
+               f'Ton zurück (s nach dem Ende der Lücke, negativ = schon in der Lücke) {back}, Zugangsdaten beim Beginn der Lücke {alter} s alt (abgelaufen: {abgelaufen}), letzter Abruf beim Neustart {frisch} s alt, setConfiguration {sc}')
+        E['luecken'].append(dict(rolle=r, gegen=o, von=von, bis=bis, art=art, angebote=len(ang_alt), angebote_neu=len(ang_neu), wer=who, neustarts=[[round(t - von, 2), y] for t, y in ang_alt], dicht=dicht,
+                                 kandidaten=cand, kand_alt=kand_alt, kand_neu=kand_neu, fehler={str(k): v for k, v in cerr.items()}, fehler_alt={str(k): v for k, v in cerr_alt.items()},
+                                 failed=len(fl), failed_liste=fl, neuaufbau=len(rebuilt), neuaufbau_info=nb, ton=back, ton_fehlt=fehlt, alter=alter[r], alter_enden=alter, ablauf=ablauf, abgelaufen=abgelaufen,
+                                 abruf_beim_neustart=frisch, sc=sc, p7=p7, probleme=probleme, hinweise=hinweise))
         if probleme:
             rot.append(f'NETZLÜCKE {r}↔{o} {von:.0f} s: ' + '; '.join(probleme)); print('ROT  NETZLÜCKE  ' + txt + ' | ' + '; '.join(probleme))
         else:
             print('OK   NETZLÜCKE  ' + txt)
+        for h in hinweise: print('       nur berichtet: ' + h)
         if VERB: print('       Zustände (s nach Beginn; erster Buchstabe = Rolle): ' + ' '.join(f'+{a}:{k}={s}' for a, k, s in st))
 E['firefox_rollen'] = dict(seiten)
 if GAPS and 'linux' in J:

@@ -73,9 +73,13 @@ addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message??e.reason).slice(0,200)));
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
 {let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
+// data channels (19.12.2026): 'dk' pc label beobachtet|close|error signalling-state connection-state. A channel that closes while its
+// connection is still open (signalling state not 'closed') went first: the app then rebuilds the link (reason 'channel-closed').
+// The label is the app's own channel name, never an address.
+const watchDk=(pc,i,c)=>{try{const l=String(c?.label??'?').slice(0,24);c.addEventListener('close',()=>EV('dk',i,l,'close',pc.signalingState,pc.connectionState));c.addEventListener('error',()=>EV('dk',i,l,'error',pc.signalingState,pc.connectionState));EV('dk',i,l,'beobachtet',pc.signalingState,pc.connectionState);}catch{}};
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer','setConfiguration']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}watchIce(this,i);}
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}try{this.addEventListener('datachannel',e=>watchDk(this,i,e.channel));}catch{}watchIce(this,i);}
   // every setConfiguration of the app, with the signalling state it met (K1: only right before a real restart, or before the answer to one)
   if(m==='setConfiguration')ICE('sc',U.pcs.indexOf(this),this.signalingState);
   // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
@@ -86,6 +90,7 @@ for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTran
    // it is read on a side branch, the app gets the original promise
    if(t!=='rollback'){const pc=this,i=U.pcs.indexOf(this),loc=m==='setLocalDescription';if(a[0]?.sdp)noteUfrag(pc,i,loc,t,a[0].sdp);
     else if(loc){const p=f.apply(this,a);try{p?.then?.(()=>{const d=pc.pendingLocalDescription||pc.currentLocalDescription||pc.localDescription;noteUfrag(pc,i,true,d?.type??t,d?.sdp);},()=>{});}catch{}return p;}}}
+  if(m==='createDataChannel'){const c=f.apply(this,a);watchDk(this,U.pcs.indexOf(this),c);return c;}
   return f.apply(this,a);};}
 try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
 // state of every connection: signalling, directions per media line, own track per sender, audio packets sent

@@ -22,7 +22,8 @@ const TURN_NUR=['udp','tcp','tls443','tls5349'].includes(process.env.TURN_NUR)?p
 const LUECKEN=(process.env.LUECKE||'').split(',').map(x=>x.trim().split(':')).map(x=>[Number(x[0]),Number(x[1]),x[2]==='beide'?'beide':'ein']).filter(x=>x[0]>0&&x[1]>0&&x[1]<=60);
 // KAMERA_BEI=<s>[,<s>] (workflow input kamera_bei): at these seconds this participant switches its camera off with the app's own button
 // and on again 8 s later, an ordinary renegotiation of its own (run K-b: the next own offer after an answered ICE restart must keep its ice-ufrag).
-const KAMERA_BEI=(process.env.KAMERA_BEI||'').split(',').map(Number).filter(x=>x>0);
+// The host switches 16 s after the guests: offers that cross make the polite side rebuild the link (offer-turns.js), which would be the test's own doing.
+const KAMERA_BEI=(process.env.KAMERA_BEI||'').split(',').map(Number).filter(x=>x>0),KAMERA_VERSATZ=process.env.ROLE==='host'?16:0;
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).
@@ -103,7 +104,7 @@ const NETZ_EIN='sudo -n iptables -I INPUT 1 -p udp ! --sport 53 -j DROP',NETZ_AN
 let netz=null;const sh=async c=>{netz??=(await import('node:child_process')).execFile;return new Promise(r=>netz('bash',['-c',c],{timeout:15000},(e,so,se)=>r(e?'fehler '+String(se||e.message).trim().slice(0,120):'ok')));};
 if(LUECKEN.length){res.luecken=[];if(process.platform!=='linux')res.luecken.push({fehler:'nur auf Linux-Runnern'});else for(const [t,d,art] of LUECKEN)(async()=>{await at(t);if(fin)return;const e={soll:t,dauer:d,art,von:+rel(),an:await sh(art==='beide'?NETZ_AN:NETZ_EIN)};res.luecken.push(e);say('NETZLÜCKE AN',e);await sleep(d*1000);e.aus=await sh(NETZ_AUS);e.bis=+rel();say('NETZLÜCKE AUS',e);})();}
 const knopf=id=>D.ev(i=>{const b=document.getElementById(i);if(!b)return 'kein Knopf';b.click();return 'ok';},id).catch(e=>'fehler '+String(e.message).slice(0,60));
-if(KAMERA_BEI.length){res.kamera=[];for(const t of KAMERA_BEI)(async()=>{await at(t);if(fin)return;const e={soll:t,von:+rel(),aus:await knopf('stop-camera')};res.kamera.push(e);await sleep(8000);if(fin)return;e.an=await knopf('start-camera');e.bis=+rel();say('KAMERA AUS/AN',e);})();}
+if(KAMERA_BEI.length){res.kamera=[];for(const t of KAMERA_BEI)(async()=>{await at(t+KAMERA_VERSATZ);if(fin)return;const e={soll:t+KAMERA_VERSATZ,von:+rel(),aus:await knopf('stop-camera')};res.kamera.push(e);await sleep(8000);if(fin)return;e.an=await knopf('start-camera');e.bis=+rel();say('KAMERA AUS/AN',e);})();}
 async function finish(why){if(fin)return;fin=true;clearInterval(poller);res.ende=why;if(LUECKEN.length&&process.platform==='linux'&&res.luecken.some(e=>e.an&&!e.aus))await sh(NETZ_AUS);try{await poll();}catch{}await dump();if(!res.hook)await hookInfo();
  res.cpu=LOAD.summary();LOAD.stop();fs.mkdirSync('out',{recursive:true});fs.writeFileSync(`out/ut-${ROLE}.json`,mask(JSON.stringify(res)));say('GESCHRIEBEN',`out/ut-${ROLE}.json`,why,JSON.stringify(res.hook||{}));await D.close().catch(()=>{});}
 const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
