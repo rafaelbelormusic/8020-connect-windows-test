@@ -10,7 +10,9 @@ name: unterricht
 # Lauf N4 (liegt es im Vierer-Raum am Zuteilungskontingent des Relais?): wie die ICE-Nachstellung, dazu -f turn_nur=udp
 #   (eine Zuteilung je Verbindung statt vier).
 # Lauf P (überleben Relais-Verbindungen den Ablauf ihrer Zugangsdaten nach 600 s?): -f only=linux -f relay=1 -f ice_refresh_host=3600
-#   -f ice_refresh_gast=3600 -f halten=1020 (keine Erneuerung im Lauf, 26 Minuten im Raum, Ende bei 1680 s; Zeitlimit der Jobs 50 Minuten).
+#   -f ice_refresh_gast=3600 -f halten=1020 (keine Erneuerung im Lauf, 26 Minuten im Raum, Ende bei 1680 s).
+# Lauf LANG (hält K1 eine Relais-Verbindung über eine ganze Stunde, mit normaler Erneuerung alle 450 s?): -f only=linux,windows -f relay=1
+#   -f turn_nur=udp -f halten=3200 (Ende bei 3860 s, jeder Gast rund 62 Minuten im Raum; Zeitlimit der Jobs 95 Minuten).
 # Lauf P-TCP (dasselbe über TCP und TLS zum Relais): wie P, aber -f only=windows -f turn_nur_host=tcp -f turn_nur=tls443
 #   Rohdaten je Rolle zusätzlich: ice[] (Zustandswechsel, icecandidateerror, ice-ufrag je Angebot, /api/config-Abrufe), video[].pair (gewählter Weg).
 on:
@@ -37,7 +39,7 @@ on:
       ice_refresh_gast: {default: ""}  # Sekunden: dasselbe für jeden Gast (zählt ab Einlass)
       ice_streuung: {default: ""}  # 1 = die natürliche Streuung des Dienstes (je Abruf 0 bis 750 ms kürzer) bleibt auf dem gekürzten Intervall; leer = fester Wert
       relay: {default: "0"}  # 1 = alle Teilnehmer nur über das Relais (iceTransportPolicy relay)
-      halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 1500; leer = Ablauf wie immer, Ende bei 660 s)
+      halten: {default: ""}  # Sekunden: alle bleiben so viel länger im Raum, bevor der Lauf endet (höchstens 3300; leer = Ablauf wie immer, Ende bei 660 s)
       turn_nur: {default: ""}  # udp | tcp | tls443 | tls5349 = der Messhaken kürzt die TURN-Liste auf die eine Adresse dieser Art, STUN bleibt; leer = Liste des Dienstes
       turn_nur_host: {default: ""}  # dasselbe nur für den Gastgeber (leer = wie turn_nur)
       luecke_host: {default: ""}  # Netzlücke am Gastgeber-Runner: <Sekunde nach Start>:<Dauer s>[:ein|beide][,…] – so lange fällt dort ankommendes UDP außer DNS weg (iptables; "beide" auch abgehendes); leer = keine
@@ -61,7 +63,7 @@ jobs:
   host:
     needs: plan
     runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
-    timeout-minutes: 50
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -104,7 +106,7 @@ jobs:
       fail-fast: false
       matrix: {g: "${{ fromJSON(needs.plan.outputs.guests) }}"}
     runs-on: ${{ matrix.g.os }}
-    timeout-minutes: 50
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

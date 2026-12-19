@@ -9,7 +9,8 @@ const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.en
 const ICE_REFRESH=+(process.env.ICE_REFRESH||0)>0?Math.min(3600,+process.env.ICE_REFRESH):0,RELAY=process.env.RELAY==='1',ICE_STREUUNG=process.env.ICE_STREUUNG==='1';
 // HALTEN=<s> (workflow input halten): everybody stays that much longer in the room before the end (host plays its music, the measurement runs on).
 // For run P: do relay links outlive the 600 s of their TURN access? Empty or 0 = the schedule as it always was.
-const HOLD=Math.max(0,Math.min(1500,Math.round(+(process.env.HALTEN||0)||0)));
+// Up to 3300 s since 19.12.2026 (run LANG: every guest more than 60 minutes in the room, end at 3860 s with halten=3200).
+const HOLD=Math.max(0,Math.min(3300,Math.round(+(process.env.HALTEN||0)||0)));
 // TURN_NUR=udp|tcp|tls443|tls5349 (workflow inputs turn_nur for the guests, turn_nur_host for the host): the hook cuts the TURN list of
 // /api/config down to the one address of that kind (run N4: one allocation per connection; run P-TCP: relay over TCP or TLS).
 // Empty = the list as the service gives it.

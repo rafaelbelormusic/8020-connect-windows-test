@@ -23,10 +23,11 @@
 // (level dBFS, frequency by interpolated zero crossings, clicks) on one AudioContext clock.
 (()=>{if(window.__ut)return;
 const CFG=window.__utCfg||{},U=window.__ut={cfg:CFG,keep:[],ev:[],chs:new Map(),pcs:[],appCtx:[],spk:'keine',gum:0,clicksSent:[],responses:0,ice:[],iceTaken:0,cerr:{}};
-// 6000 (was 1500): with a short TURN refresh every round adds offers and answers; the late 'pc'/'spur' rows must not fall off the end
-const EV=(...a)=>{if(U.ev.length<6000)U.ev.push([Date.now(),...a]);};
+// 20000 (was 6000, before that 1500): with a short TURN refresh every round adds offers and answers; the late 'pc'/'spur' rows must not fall off the end,
+// and run LANG lasts 65 minutes
+const EV=(...a)=>{if(U.ev.length<20000)U.ev.push([Date.now(),...a]);};
 // ---------- ICE diagnosis: own list, fetched by the runner with every poll (survives a page that goes away)
-const ICE=(...a)=>{if(U.ice.length<8000)U.ice.push([Date.now(),...a]);};
+const ICE=(...a)=>{if(U.ice.length<30000)U.ice.push([Date.now(),...a]);};
 U.takeIce=()=>{const r=U.ice.slice(U.iceTaken);U.iceTaken=U.ice.length;return r;};
 // a short one-way mark of an ice-ufrag: both ends of one connection carry the same mark, the ufrag itself is not written
 const mark=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>8).toString(16).padStart(6,'0');};
@@ -72,7 +73,11 @@ if((CFG.iceRefreshMs>0||CFG.relay||CFG.turnOnly)&&typeof window.fetch==='functio
 addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message??e.reason).slice(0,200)));
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
-{let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
+{let n=0;const cnt={};const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{const key=String(k).slice(0,40),c=cnt[key]=(cnt[key]||0)+1;
+   // run LANG (65 minutes): the periodic rows ('guest' every 5 s per guest) used up the old limit of 500 after 20 minutes and the later
+   // 'ice-refresh' rows fell off. Now: everything about ICE, links and guests leaving always (up to 6000), every other kind its
+   // first 200 rows and then every 12th.
+   if(/^ice-|^guest-left|^link-|^peer-/.test(key)?n++<6000:c<=200||c%12===0)EV('log',key,JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
 // data channels (19.12.2026): 'dk' pc label beobachtet|close|error signalling-state connection-state. A channel that closes while its
 // connection is still open (signalling state not 'closed') went first: the app then rebuilds the link (reason 'channel-closed').
 // The label is the app's own channel name, never an address.
