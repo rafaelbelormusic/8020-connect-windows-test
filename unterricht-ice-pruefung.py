@@ -294,8 +294,10 @@ for r, von, bis, an, aus, art in GAPS:
             A = o if who == r else r; pA = alt[A]
             uf = [(t, e) for t, e in ICE[A] if e[0] == 'uf' and e[1] == pA and e[2] == 'L' and tr[A] is not None and t >= tr[A] - 0.05]
             ans = next(((t, e) for t, e in uf if e[3] == 'answer' and t <= tr[A] + 2.5), None)
+            # setConfiguration der antwortenden Seite unmittelbar vor ihrer Antwort: vom Eintreffen des Neustart-Angebots bis zur Antwort
+            scz = [t for t, e in ICE[A] if e[0] == 'sc' and e[1] == pA and tr[A] is not None and tr[A] - 0.3 <= t <= (ans[0] if ans else tr[A] + 2.5) + 0.02]
             p7 = dict(seite=A, antwort_neu=(ans[1][4] is True) if ans else None, naechstes='keines', bei=None, erlaubte=0, ersetzt=A in ab or bool(rebuilt),
-                      sc=any(abs(t - tr[A]) <= 1.5 for t, e in ICE[A] if e[0] == 'sc' and e[1] == pA) if tr[A] is not None else False)
+                      sc=bool(scz), sc_vor_antwort=(round(ans[0] - scz[-1], 3) if scz and ans else None))
             for t, e in uf:
                 if e[3] != 'offer' or ans is None or t <= ans[0] or t > END: continue
                 if e[4] is True and (down_before(A, pA, t) or conn_at(A, pA, t - 0.02) != 'connected'): p7['erlaubte'] += 1; continue
@@ -344,6 +346,7 @@ for r in J:
     E.setdefault('e486', {})[r] = [a, g, len(e486) - a - g]
     print(f'       {r}: {a} / {g} / {len(e486) - a - g}' + (f'; andere mit Zeit {dict(other)}' if other else '') + (f'; Zähler des Hakens {dict(tot)}' if tot else '') + (' (Safari meldet keine Kandidatenfehler)' if r == 'mac' else ''))
 
+E['sc_je_rolle'] = {r: sum(1 for t, e in ICE[r] if e[0] == 'sc') for r in J}
 E['sdp_fehler'] = [[r, round(t, 1)] + list(e) for r in J for t, e in SDPF[r] if t <= END]
 if E['sdp_fehler']: print('     vom Browser abgelehnte Beschreibungen (Rolle, s, pc, Aufruf, Typ, Art, Fehlername): ' + '; '.join(' '.join(str(x) for x in z) for z in E['sdp_fehler'][:12]))
 E['runner'] = {r: J[r].get('runner') for r in J}; E['test'] = {r: J[r].get('iceTest') for r in J}
