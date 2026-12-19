@@ -318,7 +318,7 @@ for r, von, bis, an, aus, art in GAPS:
         txt = (f'{r}↔{o} Lücke {von:.0f}–{bis:.0f} s ({art}): Neustart {"von " + who + " bei +" + str(round(ang_alt[0][0] - von, 1)) + " s" if ang_alt else "fehlt"} ({len(ang_alt)} Angebote auf der alten, {len(ang_neu)} auf neu aufgebauten Verbindungen), '
                f'frische Relais-Kandidaten auf der neu gestarteten Verbindung {r} {kand_alt[r]} / {o} {kand_alt[o]} (auf neu aufgebauten {kand_neu[r]} / {kand_neu[o]}), Kandidatenfehler {dict(cerr) or "keine"}, '
                f'Ton zurück (s nach dem Ende der Lücke, negativ = schon in der Lücke) {back}, Zugangsdaten beim Beginn der Lücke {alter} s alt (abgelaufen: {abgelaufen}), letzter Abruf beim Neustart {frisch} s alt, setConfiguration {sc}')
-        E['luecken'].append(dict(rolle=r, gegen=o, von=von, bis=bis, art=art, angebote=len(ang_alt), angebote_neu=len(ang_neu), wer=who, neustarts=[[round(t - von, 2), y] for t, y in ang_alt], dicht=dicht,
+        E['luecken'].append(dict(rolle=r, gegen=o, pc=pc, gegen_pc=q, von=von, bis=bis, art=art, angebote=len(ang_alt), angebote_neu=len(ang_neu), wer=who, neustarts=[[round(t - von, 2), y] for t, y in ang_alt], dicht=dicht,
                                  kandidaten=cand, kand_alt=kand_alt, kand_neu=kand_neu, fehler={str(k): v for k, v in cerr.items()}, fehler_alt={str(k): v for k, v in cerr_alt.items()},
                                  failed=len(fl), failed_liste=fl, neuaufbau=len(rebuilt), neuaufbau_info=nb, ton=back, ton_fehlt=fehlt, alter=alter[r], alter_enden=alter, ablauf=ablauf, abgelaufen=abgelaufen,
                                  abruf_beim_neustart=frisch, sc=sc, p7=p7, probleme=probleme, hinweise=hinweise))

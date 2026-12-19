@@ -22,8 +22,9 @@ const TURN_NUR=['udp','tcp','tls443','tls5349'].includes(process.env.TURN_NUR)?p
 const LUECKEN=(process.env.LUECKE||'').split(',').map(x=>x.trim().split(':')).map(x=>[Number(x[0]),Number(x[1]),x[2]==='beide'?'beide':'ein']).filter(x=>x[0]>0&&x[1]>0&&x[1]<=60);
 // KAMERA_BEI=<s>[,<s>] (workflow input kamera_bei): at these seconds this participant switches its camera off with the app's own button
 // and on again 8 s later, an ordinary renegotiation of its own (run K-b: the next own offer after an answered ICE restart must keep its ice-ufrag).
-// The host switches 16 s after the guests: offers that cross make the polite side rebuild the link (offer-turns.js), which would be the test's own doing.
-const KAMERA_BEI=(process.env.KAMERA_BEI||'').split(',').map(Number).filter(x=>x>0),KAMERA_VERSATZ=process.env.ROLE==='host'?16:0;
+// Every participant switches at its own second (Firefox guest +0, Chrome guest +2, Safari guest +4, Android +6, host +16): offers that cross make
+// the polite side rebuild the link (offer-turns.js), which would be the test's own doing.
+const KAMERA_BEI=(process.env.KAMERA_BEI||'').split(',').map(Number).filter(x=>x>0),KAMERA_VERSATZ={host:16,windows:2,mac:4,android:6}[process.env.ROLE]??0;
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
 // HOST_APP=<path to the 8020 Connect binary>: the host is the real Mac app (driven over CDP), FREIGABE=1: it shares its whole screen
 // from shortly before the tone phase to the end (lesson 16.12.2026: screen share + sound; hardware H.264 for screens since 0.2.99).

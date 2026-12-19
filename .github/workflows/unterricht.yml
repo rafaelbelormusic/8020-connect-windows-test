@@ -42,7 +42,7 @@ on:
       turn_nur_host: {default: ""}  # dasselbe nur für den Gastgeber (leer = wie turn_nur)
       luecke_host: {default: ""}  # Netzlücke am Gastgeber-Runner: <Sekunde nach Start>:<Dauer s>[:ein|beide][,…] – so lange fällt dort ankommendes UDP außer DNS weg (iptables; "beide" auch abgehendes); leer = keine
       luecke_gast: {default: ""}  # dasselbe am Runner des Linux-Gasts (Firefox); andere Gäste ignorieren es
-      kamera_bei: {default: ""}  # Sekunden nach Start, mit Komma: jeder Gast schaltet dann seine Kamera aus und 8 s später wieder ein, der Gastgeber 16 s nach den Gästen (eigenes Angebot ohne Neustart, keine gekreuzten Angebote)
+      kamera_bei: {default: ""}  # Sekunden nach Start, mit Komma: jeder Teilnehmer schaltet dann seine Kamera aus und 8 s später wieder ein, jeder zu seiner Sekunde (Firefox +0, Chrome-Gast +2, Safari +4, Android +6, Gastgeber +16: eigenes Angebot ohne Neustart, keine gekreuzten Angebote)
       ice_pruefung: {default: ""}  # 1 = unterricht-ice-pruefung.py im Bericht ausführen (rot bei Neustart auf stehender Verbindung oder misslungener Netzlücke)
 permissions: {contents: read}
 jobs:
