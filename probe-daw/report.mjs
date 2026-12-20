@@ -9,7 +9,9 @@ const phases=(h.phases??[]).map(x=>x[1]),stat={gesamt:M.statsSummary(h.stats)};
 for(let i=0;i<(h.phases??[]).length;i++){const [t,n]=h.phases[i];stat[n]=M.statsSummary(h.stats,t,h.phases[i+1]?.[0]??Infinity);}
 if(h.anim)stat['M-bewegt']=M.statsSummary(h.stats,h.anim[0],h.anim[1]);
 const mv=h.moves,gm=gr['M-mauszeiger-schueler']?.data;
-const rxSet=new Set((g.rx??[]).map(r=>r[1]+':'+r[2])),mvArr=mv?mv.seq.filter(k=>rxSet.has(k)).length:null;
+const rxSet=new Set((g.rx??[]).map(r=>r[1]+':'+r[2])),mvSeq=mv?mv.seq.filter(k=>rxSet.has(k)).length:null,
+ // since 0.3.2 moves travel on control-move-v1 and carry no id there: use the student's own count between the teacher's marks
+ mvArr=(h.mvs??[]).length?gm?.page??mvSeq:mvSeq;
 const out={rundlaufKlick:rk,rundlaufTaste:rt,eingabeverlust:{lehrerNichtGesendet:drops,unterwegsVerloren:loss,systemStufe:os},pausen:p,video:stat,
  mauszeiger:mv?{erzeugt:200,imLehrerbild:mv.seite,gesendet:mv.gesendet,angekommenSeite:mvArr,imSchuelerSystem:gm?.os,abstandSeiteMs:gm?.gapPage,abstandSystemMs:gm?.gapOs}:null,
  produktZaehler:{lehrer:h.ctrlStats??null,schueler:g.ctrlStats??null},lanDialog:g.lan??null,moveKanal:{gesendet:(h.mvs??[]).length,empfangen:(g.mvr??[]).length},
