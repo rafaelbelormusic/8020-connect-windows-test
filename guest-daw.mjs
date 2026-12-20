@@ -193,7 +193,8 @@ async function phaseM(){
  phase='M';await phaseMark('M');mInfo={ready:false};
  if(!target)startTarget();await wait(1500);osa('tell application "System Events" to set frontmost of process "target-log" to true');await wait(800);
  mInfo={ready:front()==='target-log',front:front()};say('M ready',JSON.stringify(mInfo));
- while(wantPhase==='M'){await wait(500);if(front()!=='target-log'){osa('tell application "System Events" to set frontmost of process "target-log" to true');}}
+ // On a fresh runner (teil=messung) the window can come up after the first check: keep the answer current.
+ while(wantPhase==='M'){await wait(500);const f=front();if(f==='target-log'&&!mInfo.ready){mInfo={ready:true,front:f};say('M ready',JSON.stringify(mInfo));}if(f!=='target-log'){osa('tell application "System Events" to set frontmost of process "target-log" to true');}}
  // guest side of the move test: page arrivals and OS moves between the teacher's marks
  const mk=n=>QA.marks.find(m=>m[1]===n)?.[0];const t1=mk('moves-start'),t2=mk('moves-end');
  if(t1&&t2){const pg=[...QA.rx.filter(r=>r[0]>=t1&&r[0]<=t2&&r[4]==='move').map(r=>r[0]),...QA.mvr.filter(t=>t>=t1&&t<=t2)].sort((a,b)=>a-b);const os=allLines().filter(l=>/ move /.test(l)).map(l=>+l.split(' ')[0]).filter(t=>t>=epochOf(t1)&&t<=epochOf(t2)+0.5);
