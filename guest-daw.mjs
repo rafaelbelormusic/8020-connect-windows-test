@@ -18,8 +18,8 @@ const isLocked=()=>/locked=(1|True)/.test(lockState());
 const windows=()=>osa('tell application "System Events" to tell process "8020 Connect" to get {name, (name of buttons)} of every window');
 const front=()=>osa('tell application "System Events" to get name of first process whose frontmost is true');
 // System Events can keep naming the previous app for minutes (runs 50555384891, 50556044311, 50556844167: the video showed the
-// target window in front, System Events said "8020 Connect"). LaunchServices is the second source.
-const targetFront=()=>{if(front()==='target-log')return true;try{const a=execFileSync('lsappinfo',['front'],{encoding:'utf8',timeout:5000}).trim();return /"target-log"/.test(execFileSync('lsappinfo',['info','-only','name',a],{encoding:'utf8',timeout:5000}));}catch{return false;}};
+// target window in front, System Events said "8020 Connect"). LaunchServices (visible apps, front first) is the second source.
+const targetFront=()=>{if(front()==='target-log')return true;try{return /^\s*ASN:[^"]*"target-log"/.test(execFileSync('lsappinfo',['visibleProcessList'],{encoding:'utf8',timeout:5000}));}catch{return false;}};
 const SCREEN=(()=>{const b=osa('tell application "Finder" to get bounds of window of desktop').split(/,\s*/).map(Number);return b.length===4&&b[2]>0?{w:b[2],h:b[3]}:{w:1024,h:768};})();say('screen',JSON.stringify(SCREEN));
 {const z=Date.now()+20*60000;for(;;){try{if((await(await fetch(B+'/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}say('room open, starting app');await wait(10000);}
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream'],{stdio:['ignore','pipe','pipe']});let out=0;for(const st of [app.stdout,app.stderr])st.on('data',d=>{if(out<80){out++;say('APP',String(d).trim().slice(0,300));}});app.on('exit',c=>say('app exit',c));
