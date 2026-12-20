@@ -17,6 +17,9 @@ const lockState=()=>sh('python3',[path.join(here,'probe-daw/lockstate.py')]);
 const isLocked=()=>/locked=(1|True)/.test(lockState());
 const windows=()=>osa('tell application "System Events" to tell process "8020 Connect" to get {name, (name of buttons)} of every window');
 const front=()=>osa('tell application "System Events" to get name of first process whose frontmost is true');
+// System Events can keep naming the previous app for minutes (runs 50555384891, 50556044311, 50556844167: the video showed the
+// target window in front, System Events said "8020 Connect"). LaunchServices (visible apps, front first) is the second source.
+const targetFront=()=>{if(front()==='target-log')return true;try{return /^\s*ASN:[^"]*"target-log"/.test(execFileSync('lsappinfo',['visibleProcessList'],{encoding:'utf8',timeout:5000}));}catch{return false;}};
 const SCREEN=(()=>{const b=osa('tell application "Finder" to get bounds of window of desktop').split(/,\s*/).map(Number);return b.length===4&&b[2]>0?{w:b[2],h:b[3]}:{w:1024,h:768};})();say('screen',JSON.stringify(SCREEN));
 {const z=Date.now()+20*60000;for(;;){try{if((await(await fetch(B+'/api/room-target?room='+encodeURIComponent(room))).json()).exists)break;}catch{}if(Date.now()>z){say('FAIL host never opened the room');process.exit(1);}await wait(3000);}say('room open, starting app');await wait(10000);}
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream'],{stdio:['ignore','pipe','pipe']});let out=0;for(const st of [app.stdout,app.stderr])st.on('data',d=>{if(out<80){out++;say('APP',String(d).trim().slice(0,300));}});app.on('exit',c=>say('app exit',c));
@@ -192,8 +195,9 @@ async function phaseA(){
 async function phaseM(){
  phase='M';await phaseMark('M');mInfo={ready:false};
  if(!target)startTarget();await wait(1500);osa('tell application "System Events" to set frontmost of process "target-log" to true');await wait(800);
- mInfo={ready:front()==='target-log',front:front()};say('M ready',JSON.stringify(mInfo));
- while(wantPhase==='M'){await wait(500);if(front()!=='target-log'){osa('tell application "System Events" to set frontmost of process "target-log" to true');}}
+ mInfo={ready:targetFront(),front:front()};say('M ready',JSON.stringify(mInfo));
+ // On a fresh runner (teil=messung) the window can come up after the first check: keep the answer current.
+ while(wantPhase==='M'){await wait(500);const f=targetFront();if(f&&!mInfo.ready){mInfo={ready:true,front:front()};say('M ready',JSON.stringify(mInfo));}if(!f){osa('tell application "System Events" to set frontmost of process "target-log" to true');}}
  // guest side of the move test: page arrivals and OS moves between the teacher's marks
  const mk=n=>QA.marks.find(m=>m[1]===n)?.[0];const t1=mk('moves-start'),t2=mk('moves-end');
  if(t1&&t2){const pg=[...QA.rx.filter(r=>r[0]>=t1&&r[0]<=t2&&r[4]==='move').map(r=>r[0]),...QA.mvr.filter(t=>t>=t1&&t<=t2)].sort((a,b)=>a-b);const os=allLines().filter(l=>/ move /.test(l)).map(l=>+l.split(' ')[0]).filter(t=>t>=epochOf(t1)&&t<=epochOf(t2)+0.5);
