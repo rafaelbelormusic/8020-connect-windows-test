@@ -63,7 +63,7 @@ setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==
 function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  M.out=c.createMediaStreamDestination();M.sum=c.createGain();M.sum.connect(M.out);
  M.tone=c.createGain();M.tone.connect(M.sum);M.dev=c.createGain();M.dev.connect(M.tone);
- M.osc=c.createOscillator();M.osc.frequency.value=CFG.freq||440;const og=c.createGain();og.gain.value=CFG.source==='osc'?.3:0;M.osc.connect(og);og.connect(M.tone);M.osc.start();
+ M.osc=c.createOscillator();M.osc.frequency.value=CFG.freq||440;const og=c.createGain();og.gain.value=CFG.source==='osc'?.3:0;M.osc.connect(og);og.connect(M.dev);M.osc.start();
  M.echo=c.createGain();M.echo.gain.value=0;M.dl=c.createDelay(1);M.dl.delayTime.value=.015;M.dl.connect(M.echo);M.echo.connect(M.sum);
  M.musicG=c.createGain();M.musicG.gain.value=0;M.musicG.connect(M.sum);
  if(CFG.music){const raw=atob(CFG.music),n=raw.length>>1,b=c.createBuffer(1,n,48000),d=b.getChannelData(0);for(let i=0;i<n;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);d[i]=((hi<<24>>16)|lo)/32768;}const src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(M.musicG);src.start();}
@@ -84,14 +84,50 @@ U.spkFallback=(force)=>{if(!U.mix||U.spk==='empfangsspuren'||U.spk!=='keine'&&!f
 U.loopLevel=()=>{const s=[...U.chs.values()].find(c=>c.info?.loop);return s?.rows.at(-1)?.[1]??null;};
 const md=navigator.mediaDevices,G=md.getUserMedia.bind(md);
 const camInfo=s=>{const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{const q=v.getSettings();U.camSettings=[q.width,q.height,q.frameRate&&Math.round(q.frameRate)];}catch{}}};
-md.getUserMedia=async c=>{const s=await G(c);camInfo(s);if(!c||!c.audio)return s;const real=s.getAudioTracks()[0];if(!real)return s;U.gum++;
+// Camera replacement for macOS-15 Electron host (CFG.cam==='canvas'): Chromium's FileVideoCaptureDevice
+// drops to ~7 fps under macOS VM timer coalescing; a textured+moving 640x360@25 canvas keeps real encoder
+// load while leaving Electron desktop screen capture (chromeMediaSource) and real device track open.
+function makeCanvasCam(real){
+ const W=640,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+ const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bctx=bg.getContext('2d'),img=bctx.createImageData(W,H),d=img.data;
+ let seed=12345;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.max(16,Math.min(235,(110+38*Math.sin(x/7.3)*Math.cos(y/10.7)+26*Math.sin((x+y)/31)+((rnd()*15)|0)-7)|0)),p=(y*W+x)*4;d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;}
+ bctx.putImageData(img,0,0);
+ for(let k=0;k<120;k++){const c=(40+rnd()*170)|0;bctx.fillStyle=`rgb(${c},${(c+30)&255},${(255-c)&255})`;bctx.fillRect((rnd()*W)|0,(rnd()*H)|0,8+((rnd()*36)|0),8+((rnd()*28)|0));}
+ let f=0,stopped=false,last=0;
+ const draw=()=>{if(stopped)return;const ph=2*Math.PI*(f%100)/100,bx=(W/2+W/4*Math.sin(ph))|0,by=(H/2+H/6*Math.cos(ph*2))|0;
+  ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
+  ctx.fillStyle='#111';ctx.fillRect(10,10,130,28);ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('CAM #'+(f++),18,30);};
+ draw();
+ const tick=()=>{if(stopped)return;const now=performance.now();if(now-last>=36){last=now;draw();}requestAnimationFrame(tick);};
+ requestAnimationFrame(tick);
+ const iv=setInterval(()=>{if(!stopped&&performance.now()-last>=40){last=performance.now();draw();}},40);
+ const track=cv.captureStream(25).getVideoTracks()[0];
+ const settings={width:W,height:H,frameRate:25,aspectRatio:W/H,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'};
+ Object.defineProperty(track,'getSettings',{configurable:true,value:()=>({...settings})});
+ Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:W},height:{min:H,max:H},frameRate:{min:25,max:25},resizeMode:['none']})});
+ Object.defineProperty(track,'getConstraints',{configurable:true,value:()=>({width:W,height:H,frameRate:25})});
+ Object.defineProperty(track,'applyConstraints',{configurable:true,value:async()=>undefined});
+ Object.defineProperty(track,'label',{configurable:true,get:()=>real.label||'Canvas Test Camera 640x360'});
+ const stop=track.stop.bind(track);
+ Object.defineProperty(track,'stop',{configurable:true,value:()=>{stopped=true;clearInterval(iv);stop();try{real.stop();}catch{}}});
+ U.keep.push(cv,bg,real);
+ return track;
+}
+md.getUserMedia=async c=>{const s=await G(c);
+ const isDesktop=!!(c?.video&&(c.video.mandatory?.chromeMediaSource||c.video.chromeMediaSource));
+ let vTracks=s.getVideoTracks();
+ if(CFG.cam==='canvas'&&c?.video&&!isDesktop&&vTracks[0]){vTracks=[makeCanvasCam(vTracks[0])];}
+ camInfo(new MediaStream(vTracks));
+ if(!c||!c.audio)return new MediaStream([...s.getAudioTracks(),...vTracks]);
+ const real=s.getAudioTracks()[0];if(!real)return new MediaStream(vTracks);U.gum++;
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
  const t=M.out.stream.getAudioTracks()[0].clone();
  for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
  Object.defineProperty(t,'applyConstraints',{configurable:true,value:o=>real.applyConstraints(o)});Object.defineProperty(t,'label',{configurable:true,get:()=>real.label});
  const st=t.stop.bind(t);Object.defineProperty(t,'stop',{configurable:true,value:()=>{st();real.stop();}});
  EV('mikrofon',U.gum,real.label.slice(0,40),JSON.stringify(c.audio).slice(0,120));U.micLabel=real.label;
- return new MediaStream([t,...s.getVideoTracks()]);};
+ return new MediaStream([t,...vTracks]);};
 // ---------- controls for the runner
 U.mute=on=>{if(U.mix)U.mix.tone.gain.value=on?0:1;return !!U.mix;};
 U.loop=on=>{if(!U.mix)return 'kein mixer';if(on&&U.spk==='keine')U.spkFallback();U.mix.echo.gain.value=on?2:0;return U.spk;};

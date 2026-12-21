@@ -1,7 +1,7 @@
 // Lesson test ("Unterrichts-Gesamttest"): one host and one guest per operating system in one room, on a shared wall clock.
 // ROLE=host|linux|windows|mac BROWSER=chrome|firefox|safari START=<epoch ms> TON=<s> BASE=<url> node unterricht.mjs <room> <mediaDir>
 // Writes out/ut-<role>.json (room name masked); unterricht-report.mjs evaluates all of them. Measurement hook: unterricht-hook.js.
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 const ROLE=process.env.ROLE||'host',BR=process.env.BROWSER||'chrome',BASE=(process.env.BASE||'https://connect.8020musicschool.com:8443').replace(/\/$/,''),ROOM=process.argv[2],MD=path.resolve(process.argv[3]||'media');
 const START=+(process.env.START||Date.now()+30000),TON=Math.max(180,+(process.env.TON||190)),TON_MODE=process.env.TON_MODE||'opus';
 const FREQ={host:440,linux:550,windows:660,mac:770,android:880},GUESTS=['linux','windows','mac','android'],NAME={host:'Lehrer Test',linux:'Gast Linux',windows:'Gast Windows',mac:'Gast Mac',android:'Gast Android'};
@@ -14,13 +14,15 @@ const S=(()=>{const ton=[150,150+TON],still=[150+TON-40,150+TON],lat=[ton[1]+5,t
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),rel=()=>((Date.now()-START)/1000).toFixed(1),mask=s=>ROOM?String(s).split(ROOM).join('<raum>'):String(s);
 const say=(...a)=>console.log(new Date().toISOString().slice(11,19),rel().padStart(7),...a.map(x=>mask(typeof x==='string'?x:JSON.stringify(x))));
 const at=async s=>{const d=START+s*1000-Date.now();if(d>0)await sleep(d);};
-const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[]};
+const res={role:ROLE,browser:HOST_APP?'mac-app':BR,base:BASE,start:START,sched:S,freq:FREQ,ev:[],chs:{},video:[],clock:[],states:[],warteraum:{},policy:[],fehler:[],cpuModel:os.cpus()?.[0]?.model||null};
 try{res.build=(await (await fetch(BASE+'/build-commit.txt')).text()).trim().slice(0,40);}catch(e){res.build='?';}
 const HOOK=fs.readFileSync(new URL('./unterricht-hook.js',import.meta.url),'utf8');
 const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salamander.wav',import.meta.url));let o=12;while(o<b.length-8&&b.toString('ascii',o,o+4)!=='data')o+=8+b.readUInt32LE(o+4);return b.subarray(o+8,o+8+b.readUInt32LE(o+4)).toString('base64');})():null;
-const source=BR==='chrome'?'device':'osc';// Android: oscillator like Firefox// Chrome: fake device plays ton.wav; Firefox/Safari: tone from an oscillator in the page
-const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,music})};\n`+HOOK;
-res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
+// Chrome browser: fake device plays ton.wav; Mac-App Electron, Firefox, Safari, Android: oscillator in the page (real mic track stays open)
+const source=!HOST_APP&&BR==='chrome'?'device':'osc';
+const cam=HOST_APP?'canvas':'device';
+const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,cam,music})};\n`+HOOK;
+res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:cam==='canvas'?'Canvas-Testkamera 640x360@25 (Gerätespur bleibt offen)':BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
 const {startLoad}=await import('./load.mjs');const LOAD=startLoad(()=>{},5000);res.last=[];
 let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();
 
@@ -95,16 +97,16 @@ if(ROLE==='host'){
  const sharing=()=>D.ev(()=>/beenden/i.test(document.getElementById('screen')?.textContent||'')).catch(()=>false);
  // outbound video mids before the share: the new ones afterwards are the screen (the report finds the screen by them at the guests)
  const outMids=async()=>{const v=await D.ev(()=>window.__ut?.video()).catch(()=>null);return [...new Set((v||[]).flatMap(x=>x.vo.map(r=>r[7])).filter(m=>m!=null))];};
- // after the tone phase (16.12.2026 run 2: on the 3-core cloud Mac without a hardware encoder the share during the tone phase
- // left most pitch windows of the host with gaps): latency, echo and mode changes run with the share
- if(FREIGABE){await at(S.ton[1]+2);const before=await outMids();res.freigabe={start:Date.now(),versuche:[]};
-  // the app's share button can sit outside Playwright's actionability (first run 16.12.: click timeout): a DOM click like guest-mac.mjs
-  res.freigabe.versuche.push(await D.ev(()=>{const b=document.getElementById('screen');if(!b)return 'kein #screen';b.click();return 'klick '+b.textContent.trim().slice(0,30)+(b.hidden||b.offsetParent===null?' (unsichtbar)':'');}).catch(e=>'klick '+String(e.message).slice(0,80)));await sleep(3000);
-  for(let i=0;i<4&&!await sharing();i++){res.freigabe.versuche.push(await D.ev(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent?.trim()??'kein Eintrag';}).catch(e=>'fehler '+String(e.message).slice(0,80)));await sleep(5000);}
-  res.freigabe.laeuft=await sharing();res.freigabe.ab=+rel();await sleep(8000);const after=await outMids();res.freigabe.mids=after.filter(m=>!before.includes(m));res.freigabe.midsVorher=before;say('FREIGABE',res.freigabe);}
  await at(S.ton[0]);await clock('ton');
  await at(S.ton[1]-40);say('GASTGEBER STILL',await D.ev(()=>__ut.mute(true)));
  if(TON_MODE!=='opus'){await at(S.ton[1]+1);await policy({audioMode:'opus'});}
+ // after the tone phase (16.12.2026 run 2: on the 3-core cloud Mac without a hardware encoder the share during the tone phase
+ // left most pitch windows of the host with gaps): latency, echo and mode changes run with the share
+ if(FREIGABE){await at(S.ton[1]+1);const before=await outMids();res.freigabe={start:Date.now(),versuche:[]};
+  // the app's share button can sit outside Playwright's actionability (first run 16.12.: click timeout): a DOM click like guest-mac.mjs
+  res.freigabe.versuche.push(await D.ev(()=>{const b=document.getElementById('screen');if(!b)return 'kein #screen';b.click();return 'klick '+b.textContent.trim().slice(0,30)+(b.hidden||b.offsetParent===null?' (unsichtbar)':'');}).catch(e=>'klick '+String(e.message).slice(0,80)));await sleep(1500);
+  for(let i=0;i<5&&!await sharing();i++){res.freigabe.versuche.push(await D.ev(()=>{const t=[...document.querySelectorAll('.call-source-menu .call-menu-item')].find(n=>/Entire screen|Ganzer Bildschirm|Bildschirm/i.test(n.textContent)&&n.ariaChecked!=='true');t?.click();return t?.textContent?.trim()??'kein Eintrag';}).catch(e=>'fehler '+String(e.message).slice(0,80)));await sleep(2000);}
+  res.freigabe.laeuft=await sharing();res.freigabe.ab=+rel();await sleep(4000);const after=await outMids();res.freigabe.mids=after.filter(m=>!before.includes(m));res.freigabe.midsVorher=before;say('FREIGABE',res.freigabe);}
  await at(S.lat[0]);say('KLICKS AN',await D.ev(()=>__ut.clicker(true)));await at(S.lat[1]);await D.ev(()=>__ut.clicker(false));await D.ev(()=>__ut.mute(false));
  await at(S.lat[1]+3);say('MUSIK AN',await D.ev(()=>__ut.music(true)));
  await at(S.speechAt);await policy({audioMode:'speech'});
