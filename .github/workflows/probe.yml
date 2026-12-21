@@ -1,8 +1,63 @@
-name: probe
-on: {workflow_dispatch: {}}
+name: probe-a21
+on:
+  workflow_dispatch: {}
 permissions: {contents: read}
 jobs:
-  probe:
+  xeon-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {slot: [1, 2, 3, 4, 5, 6]}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          lscpu | grep -E "Model name|Vendor ID|CPU\(s\):" || grep -m1 "model name" /proc/cpuinfo
+          npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null
+          node probe-a21-xeon.mjs | tee out-linux-${{ matrix.slot }}.jsonl
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "a21-linux-${{ matrix.slot }}", path: "out-linux-${{ matrix.slot }}.jsonl"}
+  xeon-win:
     runs-on: windows-2025
-    timeout-minutes: 3
-    steps: [{run: 'echo ok'}]
+    strategy:
+      fail-fast: false
+      matrix: {slot: [1, 2]}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores
+          Set-Service Audiosrv -StartupType Automatic; Start-Service Audiosrv
+          choco install vb-cable -y --no-progress | Select-Object -Last 3
+      - shell: bash
+        run: |
+          npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null
+          node probe-a21-xeon.mjs | tee out-win-${{ matrix.slot }}.jsonl
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "a21-win-${{ matrix.slot }}", path: "out-win-${{ matrix.slot }}.jsonl"}
+  mac-cam:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null
+          U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
+          curl -sSfLo c.zip "$U" && ditto -x -k c.zip /Applications && rm c.zip
+          A="/Applications/8020 Connect.app"
+          E="$A/Contents/Resources/service-endpoint.json"
+          node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin="https://connect.8020musicschool.com:8443";if(j.invitationOrigin!==undefined)j.invitationOrigin=j.origin;fs.writeFileSync(f,JSON.stringify(j));' "$E"
+          codesign --force --deep -s - "$A"
+          HOST_APP="$A/Contents/MacOS/8020 Connect" node probe-mac-cam.mjs | tee out-mac-cam.jsonl
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "mac-cam-probe", path: "out-mac-cam.jsonl"}
