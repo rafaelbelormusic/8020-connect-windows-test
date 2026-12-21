@@ -3,6 +3,56 @@ on: {workflow_dispatch: {}}
 permissions: {contents: read}
 jobs:
   probe:
-    runs-on: windows-2025
-    timeout-minutes: 3
-    steps: [{run: 'echo ok'}]
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: System and CoreAudio info
+        run: |
+          uname -a; sw_vers; sysctl -n hw.ncpu hw.memsize; uptime
+          system_profiler SPAudioDataType || true
+      - name: Setup Playwright
+        run: npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null
+      - name: Probe Playwright Chromium on macos-15
+        run: node mac-clock-probe.mjs chrome
+      - name: Install stable 0.3.2 (main, without PR 394)
+        env: {BASE: "https://connect.8020musicschool.com:8443"}
+        run: |
+          set -e
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"
+          echo "STABLE_URL=$U"
+          curl -sSfLo c.zip "$U"
+          ditto -x -k c.zip /Applications && rm c.zip
+          A="/Applications/8020 Connect.app"
+          echo "APP $(defaults read "$A/Contents/Info" CFBundleShortVersionString)"
+          E="$A/Contents/Resources/service-endpoint.json"
+          O=$(node -e 'console.log(new URL(process.env.BASE).origin)')
+          node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin=process.argv[2];if(j.invitationOrigin!==undefined)j.invitationOrigin=process.argv[2];fs.writeFileSync(f,JSON.stringify(j));' "$E" "$O"
+          codesign --force --deep -s - "$A"
+          DB="/Library/Application Support/com.apple.TCC/TCC.db"; T=$(date +%s)
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - name: Probe Electron 45 Matrix (stable 0.3.2)
+        run: node mac-clock-probe.mjs app-matrix
+      - name: Probe Connect Room (stable 0.3.2, NO PR 394)
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", LABEL: "stable-0.3.2-main"}
+        run: node mac-clock-probe.mjs app-room
+      - name: Install PR 394 ZIP and probe room
+        env: {BASE: "https://connect.8020musicschool.com:8443", ROOM_KEY: "${{ secrets.ROOM_KEY }}", LABEL: "pr394-9b57f1d9"}
+        run: |
+          set -e
+          rm -rf "/Applications/8020 Connect.app"
+          curl -sSfLo c.zip "https://github.com/rafaelbelormusic/8020-connect-windows-test/releases/download/test-build/8020-Connect-PR394-9b57f1d9-arm64-staging.zip"
+          ditto -x -k c.zip /Applications && rm c.zip
+          A="/Applications/8020 Connect.app"
+          E="$A/Contents/Resources/service-endpoint.json"
+          O=$(node -e 'console.log(new URL(process.env.BASE).origin)')
+          node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin=process.argv[2];if(j.invitationOrigin!==undefined)j.invitationOrigin=process.argv[2];fs.writeFileSync(f,JSON.stringify(j));' "$E" "$O"
+          codesign --force --deep -s - "$A"
+          node mac-clock-probe.mjs app-room
