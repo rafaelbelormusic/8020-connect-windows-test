@@ -74,7 +74,7 @@ async function runPlaywrightChrome() {
   });
   const c = await b.newContext();
   const p = await c.newPage();
-  await p.goto(BASE + '/build-commit.txt');
+  await p.goto(BASE + '/');
   const res = await p.evaluate(MATRIX_FN, 6000);
   for (const r of res) console.log(JSON.stringify(r));
   await b.close();
@@ -113,7 +113,6 @@ async function runAppProbe(label, extraArgs, testRoom) {
   if (!p) throw Error('App page not found');
 
   if (!testRoom) {
-    await p.goto(BASE + '/build-commit.txt');
     const res = await p.evaluate(MATRIX_FN, 6000);
     for (const r of res) console.log(JSON.stringify(r));
   } else {
