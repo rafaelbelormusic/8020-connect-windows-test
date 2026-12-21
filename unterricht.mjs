@@ -22,7 +22,7 @@ const music=ROLE==='host'?(()=>{const b=fs.readFileSync(new URL('./music-salaman
 const source=!HOST_APP&&BR==='chrome'?'device':'osc';
 const cam=HOST_APP?'canvas':'device';
 const SRC=`window.__utCfg=${JSON.stringify({role:ROLE,freq:FREQ[ROLE],source,cam,music})};\n`+HOOK;
-res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:cam==='canvas'?'Canvas-Testkamera 640x360@25 (Gerätespur bleibt offen)':BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
+res.quelle={ton:source==='device'?'Chrome-Testgerät spielt ton.wav ('+FREQ[ROLE]+' Hz) über den echten Aufnahmeweg':'Oszillator in der Seite ('+FREQ[ROLE]+' Hz), Gerätespur bleibt offen',kamera:cam==='canvas'?'Canvas-Testkamera 640x360@15 (Gerätespur bleibt offen)':BR==='chrome'?'Chrome-Testgerät, cam.y4m 1280x720@25':BR==='firefox'?'Firefox-Testgerät (media.navigator.streams.fake)':'Safari-Testgerät unter WebDriver (Mock-Kamera)'};
 const {startLoad}=await import('./load.mjs');const LOAD=startLoad(()=>{},5000);res.last=[];
 let fin=false;setTimeout(()=>{say('ZEIT ABGELAUFEN');finish('zeit').then(()=>process.exit(1));},START+(S.close+240)*1000-Date.now()).unref();
 

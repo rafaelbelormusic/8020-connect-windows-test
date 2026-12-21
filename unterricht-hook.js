@@ -35,7 +35,7 @@ const AC=window.AudioContext||window.webkitAudioContext;
 const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
-const BUF=2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
+const BUF=CFG.cam==='canvas'?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
 function channel(key,node,info){const c=ac();if(U.chs.has(key))return U.chs.get(key);
  const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
  const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null};
@@ -99,14 +99,14 @@ function makeCanvasCam(real){
   ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
   ctx.fillStyle='#111';ctx.fillRect(10,10,130,28);ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('CAM #'+(f++),18,30);};
  draw();
- const tick=()=>{if(stopped)return;const now=performance.now();if(now-last>=36){last=now;draw();}requestAnimationFrame(tick);};
- requestAnimationFrame(tick);
- const iv=setInterval(()=>{if(!stopped&&performance.now()-last>=40){last=performance.now();draw();}},40);
- const track=cv.captureStream(25).getVideoTracks()[0];
- const settings={width:W,height:H,frameRate:25,aspectRatio:W/H,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'};
+ // 15 fps via setInterval avoids 60 Hz rAF main-thread wakeups on the 3-core cloud Mac VM
+ // while staying comfortably above the >=10 fps camera requirement with realistic texture/motion.
+ const iv=setInterval(()=>{if(!stopped)draw();},67);
+ const track=cv.captureStream(15).getVideoTracks()[0];
+ const settings={width:W,height:H,frameRate:15,aspectRatio:W/H,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'};
  Object.defineProperty(track,'getSettings',{configurable:true,value:()=>({...settings})});
- Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:W},height:{min:H,max:H},frameRate:{min:25,max:25},resizeMode:['none']})});
- Object.defineProperty(track,'getConstraints',{configurable:true,value:()=>({width:W,height:H,frameRate:25})});
+ Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:W},height:{min:H,max:H},frameRate:{min:15,max:15},resizeMode:['none']})});
+ Object.defineProperty(track,'getConstraints',{configurable:true,value:()=>({width:W,height:H,frameRate:15})});
  Object.defineProperty(track,'applyConstraints',{configurable:true,value:async()=>undefined});
  Object.defineProperty(track,'label',{configurable:true,get:()=>real.label||'Canvas Test Camera 640x360'});
  const stop=track.stop.bind(track);
