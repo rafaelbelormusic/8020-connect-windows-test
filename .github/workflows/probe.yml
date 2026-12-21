@@ -24,7 +24,7 @@ jobs:
     runs-on: windows-2025
     strategy:
       fail-fast: false
-      matrix: {slot: [1, 2]}
+      matrix: {slot: [1, 2, 3, 4]}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +57,12 @@ jobs:
           E="$A/Contents/Resources/service-endpoint.json"
           node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin="https://connect.8020musicschool.com:8443";if(j.invitationOrigin!==undefined)j.invitationOrigin=j.origin;fs.writeFileSync(f,JSON.stringify(j));' "$E"
           codesign --force --deep -s - "$A"
+          DB="/Library/Application Support/com.apple.TCC/TCC.db"; T=$(date +%s)
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "com.apple.systemevents:0"; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
           HOST_APP="$A/Contents/MacOS/8020 Connect" node probe-mac-cam.mjs | tee out-mac-cam.jsonl
       - if: always()
         uses: actions/upload-artifact@v4

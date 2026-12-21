@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from 'playwright';
-import {spawn} from 'node:child_process';
+import {spawn, execFileSync} from 'node:child_process';
 
 function makeY4m(file, W, H, F) {
   let seed = 12345;
@@ -39,6 +39,7 @@ fs.mkdirSync(dir, {recursive: true});
 const HOST_APP = process.env.HOST_APP;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// 1) Test in real 8020 Connect Electron app
 for (const [W, H, F] of [[1280, 720, 100], [960, 540, 50], [640, 360, 50], [640, 480, 50]]) {
   const file = path.join(dir, `cam-${W}x${H}.y4m`);
   const bytes = makeY4m(file, W, H, F);
@@ -51,35 +52,43 @@ for (const [W, H, F] of [[1280, 720, 100], [960, 540, 50], [640, 360, 50], [640,
     '--autoplay-policy=no-user-gesture-required',
   ], {stdio: 'ignore'});
   for (let i = 0; i < 40; i++) { await sleep(500); try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch {} }
+  await sleep(6000);
+  try {
+    for (const k of ['Cancel', 'Abbrechen', 'Später', 'Nicht jetzt'])
+      execFileSync('osascript', ['-e', `tell application "System Events" to tell process "8020 Connect" to repeat with w in windows\ntry\nclick button "${k}" of sheet 1 of w\nend try\ntry\nclick button "${k}" of w\nend try\nend repeat`], {timeout: 10000});
+  } catch {}
   const b = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   let p = null;
   for (let i = 0; i < 40 && !p; i++) {
     for (const c of b.contexts()) for (const q of c.pages()) if (q.url().startsWith('https://')) p = q;
     if (!p) await sleep(500);
   }
-  const res = await p.evaluate(async () => {
-    const s = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
-    const tr = s.getVideoTracks()[0];
-    const settings = tr.getSettings();
-    const v = document.createElement('video');
-    v.muted = true; v.playsInline = true; v.srcObject = s;
-    await v.play();
-    let frames = 0, t0 = 0, t1 = 0;
-    await new Promise(resolve => {
-      const start = performance.now();
-      const cb = (now) => {
-        if (!t0) t0 = now;
-        t1 = now;
-        frames++;
-        if (now - start >= 6000) resolve();
-        else v.requestVideoFrameCallback(cb);
-      };
-      v.requestVideoFrameCallback(cb);
+  if (!p) {
+    console.log(JSON.stringify({W, H, F, error: 'no page', urls: b.contexts().flatMap(c => c.pages().map(q => q.url()))}));
+  } else {
+    const res = await p.evaluate(async () => {
+      const s = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+      const tr = s.getVideoTracks()[0];
+      const settings = tr.getSettings();
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.srcObject = s;
+      await v.play();
+      let frames = 0, t0 = 0, t1 = 0;
+      await new Promise(resolve => {
+        const start = performance.now();
+        const cb = (now) => {
+          if (!t0) t0 = now;
+          t1 = now; frames++;
+          if (now - start >= 6000) resolve();
+          else v.requestVideoFrameCallback(cb);
+        };
+        v.requestVideoFrameCallback(cb);
+      });
+      s.getTracks().forEach(t => t.stop());
+      return {settings, frames, dtMs: Math.round(t1 - t0), fps: +((frames - 1) / ((t1 - t0) / 1000)).toFixed(2)};
     });
-    s.getTracks().forEach(t => t.stop());
-    return {settings, frames, dtMs: Math.round(t1 - t0), fps: +((frames - 1) / ((t1 - t0) / 1000)).toFixed(2)};
-  });
-  console.log(JSON.stringify({W, H, F, mb: +(bytes / 1048576).toFixed(1), ...res}));
+    console.log(JSON.stringify({mode: 'electron-y4m', W, H, F, mb: +(bytes / 1048576).toFixed(1), ...res}));
+  }
   await b.close().catch(() => {});
   app.kill();
   await sleep(2000);
