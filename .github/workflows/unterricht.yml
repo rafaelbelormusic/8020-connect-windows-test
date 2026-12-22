@@ -14,7 +14,7 @@ on:
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
       lehrer: {default: "chrome"}
-      macos_lehrer: {default: "macos-15"}  # Apple-Silicon-Runner der Mac-App (arm64); Ausweich nur arm64 (z. B. macos-14), kein Intel-Runner
+      macos_lehrer: {default: "macos-15"}  # Apple-Silicon-Runner der Mac-App (arm64); Ausweich nur arm64 (z. B. macos-26), kein Intel-Runner
       app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
       freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
       android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
@@ -22,7 +22,7 @@ on:
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
-      macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-14, kein Intel-Runner)
+      macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-26, kein Intel-Runner)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
@@ -36,7 +36,7 @@ jobs:
         run: |
           for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
             case "$r" in
-              *intel*|macos-13*) echo "::error::Intel-Mac-Runner ($r) gesperrt — Apple Silicon (macos-15 / macos-14 arm64) verwenden."; exit 1 ;;
+              *intel*|macos-13*|macos-14*) echo "::error::Nicht unterstützter/Intel-Mac-Runner ($r) gesperrt — Apple Silicon (macos-15 / macos-26 arm64) verwenden."; exit 1 ;;
             esac
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
