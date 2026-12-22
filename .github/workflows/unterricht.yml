@@ -14,7 +14,7 @@ on:
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
       lehrer: {default: "chrome"}
-      macos_lehrer: {default: "macos-15"}  # Runner der Mac-App (arm64); unabhängig vom Safari-Gast (macos), damit beide bei knappen ARM-Macs getrennt ausweichen können  # chrome = Chrome auf Linux | app = echte Mac-App (Cloud-Mac) mit Bildschirmfreigabe
+      macos_lehrer: {default: "macos-15"}  # Apple-Silicon-Runner der Mac-App (arm64); Ausweich nur arm64 (z. B. macos-14), kein Intel-Runner
       app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
       freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
       android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
@@ -22,7 +22,7 @@ on:
       ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
       lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
-      macos: {default: "macos-15"}  # Mac-Runner (Ausweich: macos-14, macos-15-intel), wenn macos-15 keinen Platz hat
+      macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-14, kein Intel-Runner)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
@@ -32,8 +32,13 @@ jobs:
     outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
     steps:
       - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}"}
+        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
         run: |
+          for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
+            case "$r" in
+              *intel*|macos-13*) echo "::error::Intel-Mac-Runner ($r) gesperrt — Apple Silicon (macos-15 / macos-14 arm64) verwenden."; exit 1 ;;
+            esac
+          done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
           echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
@@ -53,7 +58,15 @@ jobs:
         env: {BASE: "${{ inputs.base }}"}
         run: |
           set -e
+          ARCH=$(uname -m)
+          echo "MAC LEHRER ARCH=$ARCH · CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
+          [ "$ARCH" = "arm64" ] || { echo "::error::Intel-Mac-Runner erkannt ($ARCH) — Apple Silicon (macos-15 arm64) erforderlich."; exit 1; }
+          [ -d /opt/homebrew/bin ] && echo "/opt/homebrew/bin" >> "$GITHUB_PATH" && export PATH="/opt/homebrew/bin:$PATH"
           sudo mdutil -a -i off >/dev/null 2>&1 || true
+          sudo softwareupdate --schedule off >/dev/null 2>&1 || true
+          sudo tmutil disable >/dev/null 2>&1 || true
+          sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null || true
+          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService mds_stores photoanalysisd mediaanalysisd 2>/dev/null || true
           U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"
           ditto -x -k c.zip /Applications && rm c.zip
           A="/Applications/8020 Connect.app"; echo "APP $(defaults read "$A/Contents/Info" CFBundleShortVersionString)"
@@ -62,7 +75,7 @@ jobs:
           node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin=process.argv[2];if(j.invitationOrigin!==undefined)j.invitationOrigin=process.argv[2];fs.writeFileSync(f,JSON.stringify(j));' "$E" "$O"; cat "$E"; echo
           codesign --force --deep -s - "$A" && codesign -dv "$A" 2>&1 | grep -E "Signature|Identifier" || true
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
-          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/usr/local/opt/runner/provisioner/provisioner:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
+          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
             for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
@@ -104,12 +117,19 @@ jobs:
           Start-Sleep 5
           Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | ForEach-Object { "ENDPUNKT: $($_.FriendlyName) $($_.Status)" }
       - if: runner.os == 'macOS'
-        # Hintergrundlast des 3-Kern-Mac-Runners aus (Spotlight, Simulator-Images; siehe e2e.yml)
+        # Apple-Silicon-Prüfung (arm64, /opt/homebrew/bin) + Hintergrundlast des 3-Kern-Mac-Runners aus (Spotlight, Simulator-Images, SoftwareUpdate)
         run: |
+          set -e
+          ARCH=$(uname -m)
+          echo "MAC ARCH=$ARCH · CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
+          [ "$ARCH" = "arm64" ] || { echo "::error::Intel-Mac-Runner erkannt ($ARCH) — Apple Silicon (macos-15 arm64) erforderlich."; exit 1; }
+          [ -d /opt/homebrew/bin ] && echo "/opt/homebrew/bin" >> "$GITHUB_PATH" && export PATH="/opt/homebrew/bin:$PATH"
           set +e
           sudo mdutil -a -i off >/dev/null 2>&1
+          sudo softwareupdate --schedule off >/dev/null 2>&1
+          sudo tmutil disable >/dev/null 2>&1
           sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null
-          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null
+          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService mds_stores photoanalysisd mediaanalysisd 2>/dev/null
           sudo safaridriver --enable && safaridriver --version && echo "SAFARI $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"; exit 0
       - if: matrix.g.browser == 'chrome'
         shell: bash
