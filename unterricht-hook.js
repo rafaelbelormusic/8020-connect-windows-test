@@ -36,10 +36,10 @@ const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sa
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
 const BUF=CFG.cam==='canvas'?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
-function channel(key,node,info){const c=ac();if(U.chs.has(key))return U.chs.get(key);
+function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))return U.chs.get(key);
  const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
- const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null};
- sp.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),sr=c.sampleRate,t0=e.playbackTime-BUF/sr;
+ const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null,stopped:false};
+ sp.onaudioprocess=e=>{if(s.stopped)return;if(stopWhen&&stopWhen()){s.stopped=true;try{node.disconnect(sp);sp.disconnect();z.disconnect();}catch{}return;}const x=e.inputBuffer.getChannelData(0),sr=c.sampleRate,t0=e.playbackTime-BUF/sr;
   if(s.lastPt>=0&&Math.abs(e.playbackTime-s.lastPt-BUF/sr)>.5*BUF/sr){s.gap++;s.gaps++;s.prev=x[0];s.armed=false;s.tf=-1;s.tl=-1;s.cnt=0;}s.lastPt=e.playbackTime;
   const dr=Math.sqrt(s.dHist.reduce((a,b)=>a+b,0)/s.dHist.length),thr=Math.max(.03,10*dr),base=Math.max(.001,Math.min(...s.pHist)),h=.25*base;
   for(let i=0;i<x.length;i++){const v=x[i],d=v-s.prev,av=v<0?-v:v;s.q+=v*v;s.d2+=d*d;if(av>s.pk)s.pk=av;
@@ -58,7 +58,7 @@ const playing=new Set();
 setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==='closed')return;for(const r of pc.getReceivers()){const t=r.track;if(!t||t.kind!=='audio'||t.readyState!=='live')continue;const key='pc'+i+':'+t.id.slice(0,8);if(U.chs.has(key))continue;
  // Chrome only feeds remote WebRTC audio into Web Audio while the track also plays in a media element (muted here)
  if(!playing.has(t.id)){playing.add(t.id);try{const a=new Audio();a.muted=true;a.srcObject=new MediaStream([t]);a.play().catch(()=>{});U.keep.push(a);}catch{}}
- try{const n=U.ctx.createMediaStreamSource(new MediaStream([t]));U.keep.push(n);channel(key,n,{pc:i,remote:true});}catch(e){EV('kanal-fehler',String(e.message||e));}}});},2000);
+ try{const n=U.ctx.createMediaStreamSource(new MediaStream([t]));U.keep.push(n);channel(key,n,{pc:i,remote:true},()=>pc.connectionState==='closed'||t.readyState==='ended');}catch(e){EV('kanal-fehler',String(e.message||e));}}});},2000);
 // ---------- mixer behind getUserMedia
 function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  M.out=c.createMediaStreamDestination();M.sum=c.createGain();M.sum.connect(M.out);

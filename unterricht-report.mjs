@@ -13,8 +13,11 @@ const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Mat
 const rows=(ch,a,b)=>(ch?.rows||[]).filter(r=>r[0]>=T(a)&&r[0]<T(b));
 // who is on a received channel: its frequency in the tone phase, nearest nominal within 25 Hz
 const who=ch=>{const f=med(rows(ch,S.ton[0],S.still?S.still[0]:S.ton[1]).filter(r=>r[2]).map(r=>r[2]));if(!f)return null;let best=null;for(const [k,v] of Object.entries(FREQ))if(Math.abs(f-v)<25&&(!best||Math.abs(f-v)<Math.abs(f-FREQ[best])))best=k;return best;};
-const chanOf=(J,peer)=>{const r=chanOf0(J,peer);if(r||J!==H)return r;const known=new Set(GUESTS.map(g=>chanOf0(H,g)?.key).filter(Boolean)),rest=Object.entries(H.chs||{}).filter(([k,c])=>c.info?.remote&&!known.has(k)&&rows(c,S.ton[0],S.ton[1]).length),miss=GUESTS.filter(g=>!chanOf0(H,g));return rest.length===1&&miss.length===1&&miss[0]===peer?{key:rest[0][0],ch:rest[0][1],geraten:true}:null;};
-const chanOf0=(J,peer)=>{let best=null;for(const [k,c] of Object.entries(J.chs||{}))if(c.info?.remote&&who(c)===peer){const n=rows(c,S.ton[0],S.ton[1]).length;if(!best||n>best[2])best=[k,c,n];}return best?{key:best[0],ch:best[1]}:null;};
+const livePcSamples=(J,pc,a,b)=>pc==null?0:(J.video||[]).filter(([t,v])=>t>=T(a)&&t<T(b)&&v.some(x=>x.pc===pc)).length;
+const scoreChan=(J,c,a,b)=>{const rs=rows(c,a,b);return [livePcSamples(J,c.info?.pc,a,b),rs.filter(r=>r[1]!=null&&r[1]>-60).length,rs.filter(r=>r[2]!=null).length,c.info?.pc??-1];};
+const better=(x,y)=>{for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
+const chanOf=(J,peer,a=S.ton[0],b=S.ton[1])=>{const r=chanOf0(J,peer,a,b);if(r||J!==H)return r;const known=new Set(Object.entries(H.chs||{}).filter(([,c])=>c.info?.remote&&who(c)).map(([k])=>k)),rest=Object.entries(H.chs||{}).filter(([k,c])=>c.info?.remote&&!known.has(k)&&rows(c,a,b).length),miss=GUESTS.filter(g=>!chanOf0(H,g,a,b));if(miss.length!==1||miss[0]!==peer||!rest.length)return null;let best=null;for(const [k,c] of rest){const sc=scoreChan(H,c,a,b);if(!best||better(sc,best[2]))best=[k,c,sc];}return rest.length===1||best&&best[2][0]>0?{key:best[0],ch:best[1],geraten:true}:null;};
+const chanOf0=(J,peer,a=S.ton[0],b=S.ton[1])=>{let best=null;for(const [k,c] of Object.entries(J.chs||{}))if(c.info?.remote&&who(c)===peer){const sc=scoreChan(J,c,a,b);if(!best||better(sc,best[2]))best=[k,c,sc];}return best?{key:best[0],ch:best[1]}:null;};
 // Mac app as host on a 3-core cloud Mac (VM): about a quarter of its 1-s analysis windows have gaps (16.12.2026, runs 1-3, with and
 // without a screen share), so 100 valid windows of about 146 are asked there instead of 120
 const MINWIN=H.browser==='mac-app'?100:120;
@@ -28,21 +31,22 @@ for(const g of GUESTS){const W=R[g].warteraum||{},st=(R[g].states||[]).filter(s=
  add('Warteraum',`${g}: eingelassen und drin geblieben`,'eingelassen, 0 Aussetzer',`${W.eingelassen?'eingelassen':'NICHT eingelassen'}, ${drops} von ${st.length} Proben draußen, Ende ${R[g].ende_zustand?.inCall?'im Raum':'nicht im Raum'}`,W.eingelassen&&drops===0&&st.length>0&&R[g].ende_zustand?.inCall);}
 // ---------- 2 sound: level both ways, pitch, round trip, audio clock
 const pitch=(ch,nom,a=S.ton[0],b=S.still?S.still[0]:S.ton[1])=>{const all=rows(ch,a,b),c=all.filter(r=>r[2]&&!r[3]&&!r[5]).map(r=>1200*Math.log2(r[2]/nom)),inn=c.filter(x=>Math.abs(x)<=10).length;return {n:c.length,innen10ct:c.length?Math.round(100*inn/c.length):null,fenster:all.length,luecken:all.filter(r=>r[5]).length,spruenge:all.reduce((a,r)=>a+(r[6]||0),0),median:r2(med(c)),sd:r2(sd(c)),maxAbs:r2(c.length?Math.max(...c.map(Math.abs)):null)};};
-for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
- const tEnd=S.still?S.still[0]:S.ton[1],lvG=med(rows(hc?.ch,S.ton[0],tEnd).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],tEnd).map(r=>r[1]));
+for(const g of GUESTS){const G=R[g],tEnd=S.still?S.still[0]:S.ton[1],hc=chanOf(G,'host',S.ton[0],tEnd),gc=chanOf(H,g,S.ton[0],tEnd);
+ const lvG=med(rows(hc?.ch,S.ton[0],tEnd).map(r=>r[1])),lvH=med(rows(gc?.ch,S.ton[0],tEnd).map(r=>r[1]));
  add('Ton',`${g} hört Gastgeber (Pegel)`,'> −40 dBFS',lvG!=null?r1(lvG)+' dBFS':'kein Kanal',lvG!=null&&lvG>-40);
  add('Ton',`Gastgeber hört ${g} (Pegel)`,'> −40 dBFS',lvH!=null?r1(lvH)+' dBFS'+(gc?.geraten?' (Kanal per Ausschluss, Ton nicht erkennbar)':''):'kein Kanal',lvH!=null&&lvH>-40);
  const ownOf=J=>Object.values(J.chs||{}).find(c=>c.info?.own),p1=pitch(hc?.ch,FREQ.host),p2=pitch(gc?.ch,FREQ[g]),b1=pitch(ownOf(H),FREQ.host),b2=pitch(ownOf(G),FREQ[g]);
  // guest alone (host silent, last 40 s of the tone phase): what an echo filter that holds the guest back while the host sounds costs
- if(S.still){const p3=pitch(gc?.ch,FREQ[g],S.still[0]+3,S.still[1]),lv3=med(rows(gc?.ch,S.still[0]+3,S.still[1]).map(r=>r[1]));out.ergebnisse['gastAllein_'+g]={pegel:r1(lv3),tonhoehe:p3};
+ if(S.still){const gcStill=chanOf(H,g,S.still[0]+3,S.still[1]),p3=pitch(gcStill?.ch,FREQ[g],S.still[0]+3,S.still[1]),lv3=med(rows(gcStill?.ch,S.still[0]+3,S.still[1]).map(r=>r[1]));out.ergebnisse['gastAllein_'+g]={pegel:r1(lv3),tonhoehe:p3};
   add('Tonhöhe',`${g}→Gastgeber, Gastgeber still (${S.still[1]-S.still[0]-3} s)`,'> −40 dBFS, |Median| ≤ 10 ct, ≥ 90 % in ±10 ct',p3.n?`${r1(lv3)} dBFS, ${p3.median} ct, ${p3.innen10ct} % in ±10 ct, SD ${p3.sd} ct`:(lv3!=null?r1(lv3)+' dBFS, ':'')+'keine Fenster',lv3!=null&&lv3>-40&&p3.n>=20&&Math.abs(p3.median)<=10&&p3.innen10ct>=90);}
  out.ergebnisse['tonhoehe_'+g]={hostZuGast:p1,gastZuHost:p2,bodenSenderHost:b1,bodenSenderGast:b2};
  for(const [lbl,p,nom,b] of [[`Gastgeber→${g}`,p1,FREQ.host,b1],[`${g}→Gastgeber`,p2,FREQ[g],b2]])
   add('Tonhöhe',`${lbl} ${nom} Hz über ${(S.still?S.still[0]:S.ton[1])-S.ton[0]} s, beide spielen`,'|Median| ≤ 10 ct, ≥ 90 % der 1-s-Fenster in ±10 ct, ≥ '+MINWIN+' Fenster',p.n?`${p.median} ct, ${p.innen10ct} % in ±10 ct, SD ${p.sd} ct (Sender selbst ${b.sd??'—'} ct), max ${p.maxAbs} ct, ${p.n} von ${p.fenster} Fenstern gültig (${p.luecken} mit Messlücke), ${p.spruenge??0} Sprünge/Knackser`:'keine Fenster',p.n>=MINWIN&&Math.abs(p.median)<=10&&p.innen10ct>=90);
  // round trip: host click (own channel) -> guest answers on hearing it -> answer on the guest's channel at the host
- const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
+ const hcLat=chanOf(G,'host',S.lat[0],S.lat[1]+3),gcLat=chanOf(H,g,S.lat[0],S.lat[1]+3);
+ const own=Object.values(H.chs).find(c=>c.info?.own),sent=(own?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),got=(gcLat?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
  // the guest's own reaction (host click heard -> answer in its own outgoing mix, same clock) is taken off
- const gOwn=Object.values(G.chs).find(c=>c.info?.own),heard=(hc?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),ans=(gOwn?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
+ const gOwn=Object.values(G.chs).find(c=>c.info?.own),heard=(hcLat?.ch.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+2)).map(c=>c[0]),ans=(gOwn?.clicks||[]).filter(c=>c[1]>=T(S.lat[0])&&c[1]<T(S.lat[1]+3)).map(c=>c[0]);
  const react=[];for(const a of ans){const h=heard.filter(x=>x<a&&a-x<.5).pop();if(h!=null)react.push((a-h)*1000);}const rx=med(react)??0;
  const raw=[];for(const r of got){const s=sent.filter(x=>x<r-.01&&r-x<1.5).pop();if(s!=null)raw.push((r-s)*1000);}const rt=raw.map(x=>x-rx);
  out.ergebnisse['rundlauf_'+g]={klicksGesendet:sent.length,antworten:got.length,rohMs:raw.map(x=>Math.round(x)),gastReaktionMs:react.map(x=>Math.round(x)),ms:rt.map(x=>Math.round(x))};
@@ -52,7 +56,7 @@ for(const [k,J] of Object.entries(R)){const a=J.clock?.find(c=>c.label==='ton'),
  add('Audiotakt',`${k}: AudioContext gegen performance.now (${Math.round(dt)} s, ${a.sr} Hz)`,'±0,3 %',`${d.toFixed(3)} %`+(app.length?` (App-Kontexte ${app.join(', ')} %)`:''),Math.abs(d)<=.3&&app.every(x=>x==null||Math.abs(x)<=.3));}
 // ---------- 3 echo: the guest plays what it receives into its own microphone (simulated speaker, -6 dB, 15 ms)
 const ownH=Object.values(H.chs).find(c=>c.info?.own);
-for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech',S.echoSpeech,'Gefiltert (speech)']])for(const g of GUESTS){const [a,b]=slots[g],G=R[g],gc=chanOf(H,g),loop=Object.values(G.chs).find(c=>c.info?.loop);
+for(const [mode,slots,lbl] of [['opus',S.echoOpus,'Ungefiltert (opus)'],['speech',S.echoSpeech,'Gefiltert (speech)']])for(const g of GUESTS){const [a,b]=slots[g],G=R[g],gc=chanOf(H,g,a+10,b-1),loop=Object.values(G.chs).find(c=>c.info?.loop);
  const back=med(rows(gc?.ch,a+10,b-1).map(r=>r[1])),mic=med(rows(loop,a+10,b-1).map(r=>r[1])),send=med(rows(ownH,a+10,b-1).map(r=>r[1])),gm=(G.states||[]).filter(s=>s[0]>=a&&s[0]<b).map(s=>s[3]);
  out.ergebnisse[`echo_${mode}_${g}`]={zurueckBeimHost:r1(back),schleifeAmGastMikro:r1(mic),gastgeberSendet:r1(send),daempfung:back!=null&&mic!=null?r1(mic-back):null,gastModus:[...new Set(gm)]};
  const valid=mic!=null&&mic>-30;
@@ -65,10 +69,10 @@ const fpsOf=pts=>{let fr=0,ms=0,neu=0;const iv=[];for(let i=1;i<pts.length;i++){
  if(d<0||(p[7]!=null&&c[7]!=null&&String(p[7])!==String(c[7]))){neu++;continue;}fr+=d;ms+=dt;iv.push(d/(dt/1000));}
  return {fps:ms?r1(fr/(ms/1000)):null,fpsMedian:r1(med(iv)),bilder:fr,intervalle:iv.length,neustarts:neu};};
 const vid=(J,pc,a,b)=>{const s=(J.video||[]).filter(([t])=>t>=T(a)&&t<T(b)).map(([t,v])=>v.find(x=>x.pc===pc)).filter(Boolean);if(s.length<2)return null;const pick=x=>x.vi.slice().sort((p,q)=>q[2]-p[2])[0];const pts=s.map(pick).filter(Boolean),l=pts.at(-1);if(pts.length<2)return null;const r=fpsOf(pts);if(r.fps==null)return null;return {res:l[0]+'x'+l[1],...r};};
-for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host'),gc=chanOf(H,g);
- const knownGuestPcs=new Set(GUESTS.filter(o=>o!==g).map(o=>chanOf(G,o)?.ch?.info?.pc).filter(x=>x!=null));
- const guestPcs=[...new Set((G.video||[]).flatMap(([,v])=>v.map(x=>x.pc)))].filter(pc=>!knownGuestPcs.has(pc));
- const hostPc=hc?hc.ch.info.pc:(guestPcs.length===1?guestPcs[0]:null);
+for(const g of GUESTS){const G=R[g],hc=chanOf(G,'host',S.ton[0],S.ton[1]),gc=chanOf(H,g,S.ton[0],S.ton[1]);
+ const knownGuestPcs=new Set(Object.values(G.chs||{}).filter(c=>c.info?.remote&&c.info?.pc!=null&&who(c)&&who(c)!=='host').map(c=>c.info.pc));
+ const guestPcs=[...new Set((G.video||[]).filter(([t])=>t>=T(S.ton[0])&&t<T(S.ton[1])).flatMap(([,v])=>v.map(x=>x.pc)))].filter(pc=>!knownGuestPcs.has(pc));
+ const hostPc=hc?hc.ch.info.pc:(guestPcs.length?guestPcs.sort((a,b)=>livePcSamples(G,b,S.ton[0],S.ton[1])-livePcSamples(G,a,S.ton[0],S.ton[1])||b-a)[0]:null);
  for(const [lbl,J,pc] of [[`Gastgeber→${g}`,G,hostPc],[`${g}→Gastgeber`,H,gc?.ch?.info?.pc??null]]){const v=pc!=null?vid(J,pc,S.ton[0],S.ton[1]):null;out.ergebnisse['video_'+lbl]=v;
   add('Video',`${lbl} Bild`,'≥ 320 px breit, ≥ 10 fps',v?`${v.res}, ${v.fps} fps`:'kein Bild/keine Zuordnung',Boolean(v&&+v.res.split('x')[0]>=320&&v.fps>=10));}}
 // ---------- 5 screen share of the host (FREIGABE=1, Mac app since 16.12.2026): what each guest decodes, what the app encoded

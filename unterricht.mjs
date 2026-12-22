@@ -131,8 +131,9 @@ if(ROLE==='host'){
  let s=null;for(;Date.now()<START+(S.ton[0]+60)*1000;){s=await st();if(s?.inCall&&!s.waiting)break;await sleep(1000);}
  W.eingelassen=!!(s?.inCall&&!s.waiting);W.gewartetS=+((Date.now()-since)/1000).toFixed(1);say('EINLASS',W.eingelassen,'gewartet',W.gewartetS,'s');await kick();
  startPoll();await at(S.ton[0]);await clock('ton');
- // round trip: answer the clicks on the host's channel (the received channel nearest to 440 Hz in the tone phase)
- await at(S.lat[0]-3);await poll();const hk=Object.entries(res.chs).filter(([,c])=>c.info?.remote).map(([k,c])=>[k,median(c.rows.filter(r=>r[0]>=START+S.ton[0]*1000&&r[2]).map(r=>r[2]))]).filter(([,f])=>f).sort((a,b)=>Math.abs(a[1]-440)-Math.abs(b[1]-440))[0];
+ // round trip: answer the clicks on the active host channel (prefer connected PC with audible 440 Hz tone after any in-room rebuild)
+ await at(S.lat[0]-3);await poll();const livePcs=new Set((res.video.at(-1)?.[1]||[]).map(x=>x.pc));
+ const hk=Object.entries(res.chs).filter(([,c])=>c.info?.remote).map(([k,c])=>{const rs=c.rows.filter(r=>r[0]>=START+S.ton[0]*1000);const f=median(rs.filter(r=>r[2]).map(r=>r[2]));return [k,f,f!=null&&Math.abs(f-440)<25?1:0,livePcs.has(c.info?.pc)?1:0,rs.filter(r=>r[1]!=null&&r[1]>-60).length,c.info?.pc??-1];}).filter(([,f])=>f!=null).sort((a,b)=>(b[2]-a[2])||(b[3]-a[3])||(b[4]-a[4])||(b[5]-a[5])||(Math.abs(a[1]-440)-Math.abs(b[1]-440)))[0]?.slice(0,2);
  res.hostKanal=hk||null;say('HOST-KANAL',hk,'antwortet',hk?await D.ev(k=>__ut.respond(k),hk[0]):false);
  await at(S.lat[1]);await D.ev(()=>__ut.respond(null)).catch(()=>{});
  await at(S.lat[1]+3);say('EIGENER TON STUMM',await D.ev(()=>__ut.mute(true)));
