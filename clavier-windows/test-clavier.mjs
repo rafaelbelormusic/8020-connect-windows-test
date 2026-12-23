@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function ps(action, extra = []) {
   const raw = execFileSync(
-    'powershell',
+    'pwsh',
     ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', HELPERS, '-Action', action, ...extra],
     { encoding: 'utf8', timeout: 120000 }
   ).trim();
@@ -34,7 +34,7 @@ function ps(action, extra = []) {
 function psAsync(action, extra = []) {
   return new Promise((resolve, reject) => {
     const child = spawn(
-      'powershell',
+      'pwsh',
       ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', HELPERS, '-Action', action, ...extra],
       { stdio: ['ignore', 'pipe', 'pipe'] }
     );
@@ -76,8 +76,8 @@ function extractZip(zipPath, destDir) {
   fs.rmSync(destDir, { recursive: true, force: true });
   fs.mkdirSync(destDir, { recursive: true });
   execFileSync(
-    'powershell',
-    ['-NoProfile', '-Command', `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`],
+    'pwsh',
+    ['-NoProfile', '-Command', `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('${zipPath.replace(/'/g, "''")}', '${destDir.replace(/'/g, "''")}')`],
     { timeout: 180000 }
   );
 }
@@ -334,18 +334,26 @@ class ClavierSession {
 }
 
 function getDshowAudioCaptureDevices() {
+  let text = '';
   try {
     execFileSync('ffmpeg', ['-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-    return [];
   } catch (e) {
-    const text = String(e.stderr || e.stdout || '');
-    const devices = [];
-    for (const line of text.split(/\r?\n/)) {
-      const m = line.match(/"([^"]+)"\s*\(audio\)/i);
-      if (m) devices.push(m[1]);
-    }
-    return devices;
+    text = String(e.stderr || e.stdout || '');
   }
+  const devices = [];
+  let inAudio = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/DirectShow audio devices/i.test(line)) { inAudio = true; continue; }
+    if (/DirectShow video devices/i.test(line)) { inAudio = false; continue; }
+    const m = line.match(/"([^"]+)"\s*\(audio\)/i);
+    if (m && !/^@device_/.test(m[1])) { devices.push(m[1]); continue; }
+    if (inAudio) {
+      const m2 = line.match(/"([^"]+)"/);
+      if (m2 && !/^@device_/.test(m2[1]) && !/Alternative name/i.test(line)) devices.push(m2[1]);
+    }
+  }
+  if (!devices.length) log('dshow raw:', text.slice(0, 600));
+  return [...new Set(devices)];
 }
 
 async function preparePianoSamples() {
