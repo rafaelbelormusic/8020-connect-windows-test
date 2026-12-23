@@ -186,7 +186,7 @@ public static class AudioCtrl {
     $exe = Join-Path $copyDir 'Clavier.exe'
     Set-Content -Path $exe -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://clavier-practice.vercel.app/apps/Clavier-1.7.66-windows-x64.zip"
     $zoneText = Get-Content -Path $exe -Stream Zone.Identifier -Raw
-    $job = Start-Job -ScriptBlock { param($e) Start-Process -FilePath $e } -ArgumentList $exe
+    $launcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-Command',"Start-Process -FilePath '$exe'") -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds 6
     $wins = @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { @{ name = $_.ProcessName; title = $_.MainWindowTitle } })
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -196,17 +196,9 @@ public static class AudioCtrl {
     $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
     $bmp.Save($OutFile, [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
-    try {
-      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
-      $root = [System.Windows.Automation.AutomationElement]::RootElement
-      $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Cancel')
-      $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
-      if ($btn) { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
-    } catch {}
-    Start-Sleep -Milliseconds 500
-    try { Get-Process -Name 'Clavier','smartscreen','Consent' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
-    try { Stop-Job $job -ErrorAction SilentlyContinue } catch {}
-    try { Remove-Job $job -Force -ErrorAction SilentlyContinue } catch {}
+    try { Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue } catch {}
+    try { Get-Process -Name 'Clavier','smartscreen' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
+    Start-Sleep -Milliseconds 400
     try { Remove-Item -Recurse -Force $copyDir -ErrorAction SilentlyContinue } catch {}
     Write-Output (@{ zonePresent = [bool]$zoneText; windows = $wins; screenshot = $OutFile } | ConvertTo-Json -Depth 4 -Compress)
   }
