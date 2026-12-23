@@ -196,10 +196,18 @@ public static class AudioCtrl {
     $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
     $bmp.Save($OutFile, [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
-    Get-Process -Name 'Clavier','smartscreen','Consent' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    Get-Process | Where-Object { $_.MainWindowTitle -match 'Security|Sicherheit|SmartScreen|Open File|Datei öffnen' } | Stop-Process -Force -ErrorAction SilentlyContinue
-    Stop-Job $job -ErrorAction SilentlyContinue; Remove-Job $job -Force -ErrorAction SilentlyContinue
-    Remove-Item -Recurse -Force $copyDir -ErrorAction SilentlyContinue
+    try {
+      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
+      $root = [System.Windows.Automation.AutomationElement]::RootElement
+      $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Cancel')
+      $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($btn) { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+    } catch {}
+    Start-Sleep -Milliseconds 500
+    try { Get-Process -Name 'Clavier','smartscreen','Consent' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
+    try { Stop-Job $job -ErrorAction SilentlyContinue } catch {}
+    try { Remove-Job $job -Force -ErrorAction SilentlyContinue } catch {}
+    try { Remove-Item -Recurse -Force $copyDir -ErrorAction SilentlyContinue } catch {}
     Write-Output (@{ zonePresent = [bool]$zoneText; windows = $wins; screenshot = $OutFile } | ConvertTo-Json -Depth 4 -Compress)
   }
 

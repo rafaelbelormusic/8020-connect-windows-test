@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -334,12 +334,8 @@ class ClavierSession {
 }
 
 function getDshowAudioCaptureDevices() {
-  let text = '';
-  try {
-    execFileSync('ffmpeg', ['-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  } catch (e) {
-    text = String(e.stderr || e.stdout || '');
-  }
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'], { encoding: 'utf8' });
+  const text = `${r.stdout || ''}\n${r.stderr || ''}`;
   const devices = [];
   let inAudio = false;
   for (const line of text.split(/\r?\n/)) {
@@ -352,7 +348,7 @@ function getDshowAudioCaptureDevices() {
       if (m2 && !/^@device_/.test(m2[1]) && !/Alternative name/i.test(line)) devices.push(m2[1]);
     }
   }
-  if (!devices.length) log('dshow raw:', text.slice(0, 600));
+  log('dshow devices:', JSON.stringify(devices), devices.length ? '' : `raw=${text.slice(0, 400)}`);
   return [...new Set(devices)];
 }
 
