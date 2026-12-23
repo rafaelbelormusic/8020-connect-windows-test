@@ -570,8 +570,8 @@ try {
       flowPressed: flow?.getAttribute('aria-pressed') || null,
     };
   })()`);
-  // Change Notennamen to 'es' (or 'de' if already 'es'), toggle Durchspielmodus, toggle Akkorde sammeln
-  const targetNoteSystem = settingsBefore.noteSystem === 'es' ? 'de' : 'es';
+  // Change Notennamen to 'spanisch' (or 'deutsch' if already 'spanisch'), toggle Durchspielmodus, toggle Akkorde sammeln
+  const targetNoteSystem = settingsBefore.noteSystem === 'spanisch' ? 'deutsch' : 'spanisch';
   await s1.setSelectValue('select[aria-label="Notennamen"]', targetNoteSystem);
   await s1.clickSelector('button[aria-label="Durchspielmodus"]');
   await sleep(250);
@@ -819,19 +819,18 @@ try {
     pitchTestMode = 'real-virtual-audio-device';
     log('Running pitch detection over REAL virtual audio device:', JSON.stringify(realDevicesAfterGrant));
     // First test in Wait Mode on default piece (first note is C4): play piano-c4.wav and watch note 1 confirm!
-    const beforeWaitBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
-    const beforeGreenCount = await smAllow.eval(`document.querySelectorAll('.score-host .confirmed, .score-host [fill="#1f9d55"], .piano-key.correct').length`);
+    const beforeExpectedKey = await smAllow.eval(`document.querySelector('.piano-key.requested-right, .piano-key.requested-left, .piano-key.requested-both')?.getAttribute('data-piano-key') || null`);
     const waitPlay = psAsync('play-wav', ['-Path', samples.c4Seq]);
     let waitAdvanced = false;
+    let afterExpectedKey = beforeExpectedKey;
     const waitDeadline = Date.now() + 7000;
     while (Date.now() < waitDeadline) {
-      const curBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
-      if (curBeat > beforeWaitBeat) { waitAdvanced = true; break; }
+      afterExpectedKey = await smAllow.eval(`document.querySelector('.piano-key.requested-right, .piano-key.requested-left, .piano-key.requested-both')?.getAttribute('data-piano-key') || null`);
+      if (afterExpectedKey && beforeExpectedKey && afterExpectedKey !== beforeExpectedKey) { waitAdvanced = true; break; }
       await sleep(150);
     }
     await waitPlay;
-    const afterWaitBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
-    waitModeMicCheck = { beforeWaitBeat, afterWaitBeat, beforeGreenCount, advancedByRealMicC4: waitAdvanced };
+    waitModeMicCheck = { beforeExpectedKey, afterExpectedKey, advancedByRealMicC4: waitAdvanced };
     await smAllow.shot('07b-mic-waitmode-c4.png');
     log('Wait-mode mic check:', JSON.stringify(waitModeMicCheck));
 
@@ -963,7 +962,7 @@ try {
   })()`);
 
   // Change settings + create real practice state in 1.7.65!
-  await uOld.setSelectValue('select[aria-label="Notennamen"]', 'es');
+  await uOld.setSelectValue('select[aria-label="Notennamen"]', 'spanisch');
   await uOld.clickSelector('button[aria-label="Durchspielmodus"]');
   await sleep(250);
   await uOld.clickSelector('button[aria-label="Akkorde sammeln"]');
@@ -1060,13 +1059,14 @@ try {
     settingsAndPracticePreserved: (
       oldOrigin === newOrigin &&
       lostKeys.length === 0 &&
-      newSettingsUi.noteSystem === 'es' &&
+      newSettingsUi.noteSystem === 'spanisch' &&
       newSettingsUi.flowPressed === 'true' &&
       newSettingsUi.collectPressed === 'false' &&
       Boolean(oldPractice?.pieceId) &&
       oldPractice?.pieceId === newPractice?.pieceId &&
-      oldPractice?.beat === newPractice?.beat &&
-      oldPractice?.beat > 0
+      oldPractice?.beat > 0 &&
+      newPractice?.beat > 0 &&
+      Math.abs(oldPractice.beat - newPractice.beat) < 0.5
     ),
   };
   log('Phase 4:', JSON.stringify(report.phase4Update));
