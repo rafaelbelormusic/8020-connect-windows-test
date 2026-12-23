@@ -305,6 +305,57 @@ class ClavierSession {
     return rect;
   }
 
+  async setSelectValue(selector, value) {
+    await this.eval(`(() => {
+      const sel = document.querySelector(${JSON.stringify(selector)});
+      if (!sel) throw new Error('Select not found: ' + ${JSON.stringify(selector)});
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(sel, ${JSON.stringify(value)});
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await sleep(250);
+  }
+
+  async selectLibraryPiece(pattern) {
+    await this.clickSelector('button[aria-label="Stückbibliothek"]');
+    await this.waitFor(() => this.eval(`[...document.querySelectorAll('.repertoire-choice')].some(b => new RegExp(${JSON.stringify(pattern)}, 'i').test(b.textContent || ''))`), 15000);
+    const rect = await this.eval(`(() => {
+      const rx = new RegExp(${JSON.stringify(pattern)}, 'i');
+      const el = [...document.querySelectorAll('.repertoire-choice')].find(b => rx.test(b.textContent || ''));
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center', inline: 'center' });
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, text: (el.textContent || '').trim() };
+    })()`);
+    if (!rect) throw new Error(`Library piece not found: ${pattern}`);
+    await this.clickPoint(rect.x, rect.y, 80);
+    await this.waitFor(() => this.eval(`document.querySelector('.score-panel')?.getAttribute('aria-busy') === 'false'`), 45000);
+    await sleep(600);
+    return rect.text;
+  }
+
+  async readMicStatusFromSettings() {
+    const alreadyOpen = await this.eval(`!!document.querySelector('button[aria-label="Mikrofon"]')`);
+    if (!alreadyOpen) {
+      await this.clickSelector('button[aria-label="Einstellungen"]');
+      await sleep(350);
+    }
+    const info = await this.eval(`(() => ({
+      chooserOpen: !!document.querySelector('.input-chooser'),
+      problem: document.querySelector('.input-chooser-problem')?.textContent?.trim() || '',
+      state: document.querySelector('.input-chooser-state')?.textContent?.trim() || '',
+      pickerName: document.querySelector('.microphone-picker-name')?.textContent?.trim() || '',
+      micTitle: document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('title') || '',
+      micPressed: document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('aria-pressed') || ''
+    }))()`);
+    if (!alreadyOpen) {
+      await this.clickSelector('button[aria-label="Einstellungen"]');
+      await sleep(250);
+    }
+    return info;
+  }
+
   async shot(name) {
     const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
     const file = path.join(OUT, name);
@@ -521,26 +572,23 @@ try {
   })()`);
   // Change Notennamen to 'es' (or 'de' if already 'es'), toggle Durchspielmodus, toggle Akkorde sammeln
   const targetNoteSystem = settingsBefore.noteSystem === 'es' ? 'de' : 'es';
-  await s1.eval(`(() => {
-    const sel = document.querySelector('select[aria-label="Notennamen"]');
-    if (!sel) throw new Error('Notennamen select missing');
-    sel.value = ${JSON.stringify(targetNoteSystem)};
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
+  await s1.setSelectValue('select[aria-label="Notennamen"]', targetNoteSystem);
   await s1.clickSelector('button[aria-label="Durchspielmodus"]');
   await sleep(250);
   await s1.clickSelector('button[aria-label="Akkorde sammeln"]');
   await sleep(300);
+  const settingsChangedCheck = await s1.eval(`(() => ({
+    noteSystem: document.querySelector('select[aria-label="Notennamen"]')?.value || null,
+    collectPressed: document.querySelector('button[aria-label="Akkorde sammeln"]')?.getAttribute('aria-pressed') || null,
+    flowPressed: document.querySelector('button[aria-label="Durchspielmodus"]')?.getAttribute('aria-pressed') || null,
+  }))()`);
   await s1.shot('04-settings-changed.png');
 
   // Close settings, pick Consolation in library
   await s1.clickSelector('button[aria-label="Einstellungen"]');
   await sleep(250);
-  await s1.clickSelector('button[aria-label="Stückbibliothek"]');
-  await s1.waitFor(() => s1.eval(`[...document.querySelectorAll('.repertoire-choice')].some(b => /Consolation/i.test(b.textContent || ''))`), 15000);
-  await s1.clickButtonText('Consolation');
-  await s1.waitFor(() => s1.eval(`document.querySelector('.score-panel')?.getAttribute('aria-busy') === 'false'`), 45000);
-  await sleep(1000);
+  const pickedPieceStart = await s1.selectLibraryPiece('Consolation');
+  await sleep(800);
 
   const storageBeforeRestart = await s1.eval(`(() => {
     const obj = {};
@@ -579,6 +627,8 @@ try {
   const exceptionsAfter = [...s2.exceptions];
   await s2.close();
 
+  const practiceBefore = JSON.parse(storageBeforeRestart['clavier-practice-v1'] || 'null');
+  const practiceAfter = JSON.parse(storageAfterRestart['clavier-practice-v1'] || 'null');
   const restartRetained = (
     originBefore === s2.origin &&
     portFileBefore.port === portFileAfter.port &&
@@ -586,7 +636,9 @@ try {
     settingsAfter.flowPressed !== settingsBefore.flowPressed &&
     settingsAfter.collectPressed !== settingsBefore.collectPressed &&
     storageAfterRestart['clavier-wait-flow'] === storageBeforeRestart['clavier-wait-flow'] &&
-    storageAfterRestart['clavier-chord-collect-v2'] === storageBeforeRestart['clavier-chord-collect-v2']
+    storageAfterRestart['clavier-chord-collect-v2'] === storageBeforeRestart['clavier-chord-collect-v2'] &&
+    Boolean(practiceBefore?.pieceId) &&
+    practiceBefore?.pieceId === practiceAfter?.pieceId
   );
 
   report.phase2StartSoundAndRestart = {
@@ -607,7 +659,11 @@ try {
     originAfter: s2.origin,
     portBefore: portFileBefore.port,
     portAfter: portFileAfter.port,
+    pickedPieceStart,
+    practiceBefore,
+    practiceAfter,
     settingsBefore,
+    settingsChangedCheck,
     settingsAfter,
     restartRetained,
     rendererExceptions: [...exceptionsBefore, ...exceptionsAfter],
@@ -679,19 +735,24 @@ try {
 
   let realMicActive = false;
   let realMicState = {};
+  // Open Settings popover so button[aria-label="Mikrofon"] and .microphone-picker-name are mounted in the DOM!
+  await smAllow.dismissInputChooserIfOpen();
+  await smAllow.clickSelector('button[aria-label="Einstellungen"]');
+  await sleep(400);
   try {
     await smAllow.waitFor(async () => {
       realMicState = await smAllow.eval(`(() => ({
         chooserOpen: !!document.querySelector('.input-chooser'),
         problem: document.querySelector('.input-chooser-problem')?.textContent?.trim() || '',
         state: document.querySelector('.input-chooser-state')?.textContent?.trim() || '',
+        pickerName: document.querySelector('.microphone-picker-name')?.textContent?.trim() || '',
         micTitle: document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('title') || '',
         micPressed: document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('aria-pressed') || ''
       }))()`);
       if (realMicState.problem) return true;
-      return /Mikrofon aktiv/i.test(realMicState.micTitle) || /Aktiv:/i.test(realMicState.state);
+      return /Mikrofon aktiv/i.test(realMicState.micTitle) || /CABLE|Mikrofon aktiv/i.test(realMicState.pickerName);
     }, 60000, 500);
-    realMicActive = /Mikrofon aktiv/i.test(realMicState.micTitle) && !realMicState.problem;
+    realMicActive = (/Mikrofon aktiv/i.test(realMicState.micTitle) || /CABLE/i.test(realMicState.pickerName)) && !realMicState.problem;
   } catch (e) {
     realMicState.timeoutError = e.message;
   }
@@ -701,6 +762,9 @@ try {
     return list.filter(d => d.kind === 'audioinput').map(d => ({ id: d.deviceId, label: d.label }));
   })()`);
   await smAllow.shot('07-mic-windows-granted.png');
+  // Close Settings popover cleanly before entering Free Play
+  await smAllow.clickSelector('button[aria-label="Einstellungen"]');
+  await sleep(300);
 
   async function runPitchRecognitionInFreePlay(session, playFn, expectedNote, expectedMidi, shotName) {
     await session.dismissInputChooserIfOpen();
@@ -749,10 +813,30 @@ try {
   let pitchC4 = null;
   let pitchA4 = null;
 
+  // Also verify wait-mode confirmation via real microphone on default piece (first expected note = C4 / MIDI 60)
+  let waitModeMicCheck = null;
   if (realMicActive && realDevicesAfterGrant.length > 0) {
     pitchTestMode = 'real-virtual-audio-device';
     log('Running pitch detection over REAL virtual audio device:', JSON.stringify(realDevicesAfterGrant));
-    await sleep(1500);
+    // First test in Wait Mode on default piece (first note is C4): play piano-c4.wav and watch note 1 confirm!
+    const beforeWaitBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
+    const beforeGreenCount = await smAllow.eval(`document.querySelectorAll('.score-host .confirmed, .score-host [fill="#1f9d55"], .piano-key.correct').length`);
+    const waitPlay = psAsync('play-wav', ['-Path', samples.c4Seq]);
+    let waitAdvanced = false;
+    const waitDeadline = Date.now() + 7000;
+    while (Date.now() < waitDeadline) {
+      const curBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
+      if (curBeat > beforeWaitBeat) { waitAdvanced = true; break; }
+      await sleep(150);
+    }
+    await waitPlay;
+    const afterWaitBeat = await smAllow.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
+    waitModeMicCheck = { beforeWaitBeat, afterWaitBeat, beforeGreenCount, advancedByRealMicC4: waitAdvanced };
+    await smAllow.shot('07b-mic-waitmode-c4.png');
+    log('Wait-mode mic check:', JSON.stringify(waitModeMicCheck));
+
+    // Now test live pitch detection in Free Play for C4 (261.63 Hz, MIDI 60) and A4 (440.00 Hz, MIDI 69)
+    await sleep(1000);
     pitchC4 = await runPitchRecognitionInFreePlay(
       smAllow,
       async () => {
@@ -792,7 +876,10 @@ try {
       if (await smSimC4.eval(`!!document.querySelector('.input-chooser')`)) {
         await smSimC4.clickSelector('.input-chooser-primary').catch(() => {});
       }
+      await smSimC4.dismissInputChooserIfOpen();
+      await smSimC4.clickSelector('button[aria-label="Einstellungen"]');
       await smSimC4.waitFor(() => smSimC4.eval(`/Mikrofon aktiv/i.test(document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('title') || '')`), 60000, 500);
+      await smSimC4.clickSelector('button[aria-label="Einstellungen"]');
       const simC4 = await runPitchRecognitionInFreePlay(smSimC4, async () => { await sleep(6000); }, 'C4', 60, '08b-mic-sim-c4.png');
       await smSimC4.close();
 
@@ -804,7 +891,10 @@ try {
       if (await smSimA4.eval(`!!document.querySelector('.input-chooser')`)) {
         await smSimA4.clickSelector('.input-chooser-primary').catch(() => {});
       }
+      await smSimA4.dismissInputChooserIfOpen();
+      await smSimA4.clickSelector('button[aria-label="Einstellungen"]');
       await smSimA4.waitFor(() => smSimA4.eval(`/Mikrofon aktiv/i.test(document.querySelector('button[aria-label="Mikrofon"]')?.getAttribute('title') || '')`), 60000, 500);
+      await smSimA4.clickSelector('button[aria-label="Einstellungen"]');
       const simA4 = await runPitchRecognitionInFreePlay(smSimA4, async () => { await sleep(6000); }, 'A4', 69, '09b-mic-sim-a4.png');
       await smSimA4.close();
 
@@ -833,6 +923,7 @@ try {
       uiState: realMicState,
     },
     pitchTestMode,
+    waitModeMicCheck,
     realVirtualAudioPitch: { c4: pitchC4, a4: pitchA4 },
     simulatedFallback,
   };
@@ -872,27 +963,23 @@ try {
   })()`);
 
   // Change settings + create real practice state in 1.7.65!
-  await uOld.eval(`(() => {
-    const sel = document.querySelector('select[aria-label="Notennamen"]');
-    if (sel) { sel.value = 'es'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
-  })()`);
+  await uOld.setSelectValue('select[aria-label="Notennamen"]', 'es');
   await uOld.clickSelector('button[aria-label="Durchspielmodus"]');
+  await sleep(250);
+  await uOld.clickSelector('button[aria-label="Akkorde sammeln"]');
   await sleep(250);
   await uOld.clickSelector('button[aria-label="Einstellungen"]');
   await sleep(250);
 
-  // Open Library, favorite a piece if available, select Consolation
-  await uOld.clickSelector('button[aria-label="Stückbibliothek"]');
-  await uOld.waitFor(() => uOld.eval(`[...document.querySelectorAll('.repertoire-choice')].some(b => /Consolation/i.test(b.textContent || ''))`), 15000);
-  await uOld.clickButtonText('Consolation');
-  await uOld.waitFor(() => uOld.eval(`document.querySelector('.score-panel')?.getAttribute('aria-busy') === 'false'`), 45000);
+  // Select Consolation in library
+  const pickedPieceUpdate = await uOld.selectLibraryPiece('Consolation');
   // Disable Wait Mode briefly so Start advances playback beat, creating real practice position state
   await uOld.clickSelector('button[aria-label="Wartemodus an"]').catch(() => {});
   await sleep(200);
   await uOld.clickSelector('button[aria-label="Start"]');
-  await sleep(1800);
+  await sleep(2200);
   await uOld.clickSelector('button[aria-label="Pause"]').catch(() => {});
-  await sleep(600);
+  await sleep(800);
   await uOld.shot('10-update-1765-before.png');
 
   const oldOrigin = uOld.origin;
@@ -901,7 +988,7 @@ try {
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); obj[k] = localStorage.getItem(k); }
     return obj;
   })()`);
-  const oldBeat = await uOld.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
+  const oldPractice = JSON.parse(oldStorage['clavier-practice-v1'] || 'null');
   await uOld.close();
   await sleep(1200);
 
@@ -927,12 +1014,13 @@ try {
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); obj[k] = localStorage.getItem(k); }
     return obj;
   })()`);
-  const newBeat = await uNew.eval(`Number(document.querySelector('.stage')?.dataset.playbackBeat || 0)`);
+  const newPractice = JSON.parse(newStorage['clavier-practice-v1'] || 'null');
   await uNew.clickSelector('button[aria-label="Einstellungen"]');
   await sleep(400);
   const newSettingsUi = await uNew.eval(`(() => ({
     noteSystem: document.querySelector('select[aria-label="Notennamen"]')?.value || null,
     flowPressed: document.querySelector('button[aria-label="Durchspielmodus"]')?.getAttribute('aria-pressed') || null,
+    collectPressed: document.querySelector('button[aria-label="Akkorde sammeln"]')?.getAttribute('aria-pressed') || null,
   }))()`);
   await uNew.shot('11-update-1766-after.png');
   await uNew.close();
@@ -961,8 +1049,9 @@ try {
     oldDefaultPort,
     newDefaultPort,
     sameOriginAfterUpgrade: oldOrigin === newOrigin && oldDefaultPort === newDefaultPort && oldDefaultPort !== null,
-    oldBeat,
-    newBeat,
+    pickedPieceUpdate,
+    oldPractice,
+    newPractice,
     newSettingsUi,
     storageKeyCountBefore: Object.keys(oldStorage).length,
     preservedKeyCount: preservedKeys.length,
@@ -973,7 +1062,11 @@ try {
       lostKeys.length === 0 &&
       newSettingsUi.noteSystem === 'es' &&
       newSettingsUi.flowPressed === 'true' &&
-      oldStorage['clavier-practice-v1'] === newStorage['clavier-practice-v1']
+      newSettingsUi.collectPressed === 'false' &&
+      Boolean(oldPractice?.pieceId) &&
+      oldPractice?.pieceId === newPractice?.pieceId &&
+      oldPractice?.beat === newPractice?.beat &&
+      oldPractice?.beat > 0
     ),
   };
   log('Phase 4:', JSON.stringify(report.phase4Update));
