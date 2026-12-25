@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 const now = Date.parse('2026-12-26T03:00:00Z'), t = { id: 'a', app: 'App', platform: 'mac', print: 'p1', version: '1', page: '/x' }, click = [{ id: 'a', ok: true }];
 const good = { installs: { a: { ok: true, okPrint: 'p1', okAt: '2026-12-25T03:00:00Z' } } };
 const m = o => merge({ prev: good, targets: [t], clicks: click, installs: [], wanted: [], now, run: 'u', ...o });
-test('unchanged file is not installed again', () => assert.deepEqual(due([t], good, now), []));
+test('unchanged file is not installed again', () => { assert.deepEqual(due([t], good, now), []); assert.deepEqual(due([{ ...t, visit: true }], good, now), ['a']); });
 test('new file, failure, old success and unknown are installed', () => { assert.deepEqual(due([{ ...t, print: 'p2' }], good, now), ['a']); assert.deepEqual(due([t], { installs: { a: { ...good.installs.a, ok: false } } }, now), ['a']);
   assert.deepEqual(due([t], good, now + 7 * 864e5), ['a']); assert.deepEqual(due([t], null, now), ['a']); });
 test('quiet night', () => { const s = m({}); assert.deepEqual([s.problems, s.notes, s.installs.a.ok], [[], [], true]); });
@@ -19,6 +19,6 @@ test('two machines: product error first, disturbed machine last', () => { const 
 test('iPhone: foreign files are an error, missing visits a disturbance, no click test needed', () => {
   const v = ['/connect', '/piano-app/downloads', '/metronome/downloads', '/plugins'].map(page => ({ page, foreign: [] })), w = { page: '/metronome', webApp: true, icon: true, standalone: true, played: true }, ids = ['iphone-seiten', 'iphone-metronome'];
   assert.deepEqual(judge([...v, w], ids).map(r => r.ok), [true, true]); assert.match(judge([{ ...v[0], foreign: ['Mac-Paket'] }, ...v.slice(1), w], ids)[0].error, /fremde Dateien/);
-  assert.match(judge([{ ...v[0], empty: true }, ...v.slice(1), w], ids)[0].error, /bleibt leer/);
+  assert.match(judge([{ ...v[0], empty: true }, ...v.slice(1), w], ids)[0].error, /^RUNNER: .*bleibt leer/);
   assert.match(judge([], ids)[0].error, /^RUNNER/); assert.match(judge([...v, { ...w, played: false }], ids)[1].error, /Grundfunktion/);
   const s = m({ targets: [{ ...t, platform: 'ios', visit: true }], clicks: [] }); assert.deepEqual([s.problems, s.notes, s.clicks], [[], [], []]); });
