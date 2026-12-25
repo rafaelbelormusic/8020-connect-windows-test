@@ -36,6 +36,9 @@ async function start(app, t, r) {
   }
   if (!win) { r.shots.push(shot(t.id + '-kein-fenster')); throw new Error(`${name} zeigt kein Fenster (${exe}); Fenster: ` + windows().map(w => w.owner).join(',')); }
   await wait(6000); for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) seen(r, t, 'Nach dem Start', x); }
+  // 8020 Connect asks for the recording folder first; the app itself is only visible after the answer.
+  const own = windows().find(w => w.pid === win.pid)?.owner; for (let i = 0; i < 6 && own; i++) { const q = shot(t.id + '-erste-frage'), b = await press(own, /^(Aufnahmeordner verwenden|Use recording folder)$/); if (!b) break; r.firstQuestion = b; r.shots.push(q); await wait(8000); }
+  win = windows().filter(w => w.pid === win.pid && w.layer < 20 && w.w > 200 && w.h > 150).sort((a, b) => b.w * b.h - a.w * a.h)[0] ?? win;
   const s = shot(t.id + '-gestartet'); r.shots.push(s); r.window = { name: win.name, w: win.w, h: win.h, sec: Math.round((Date.now() - before) / 1000) };
   r.colors = Number(js('colors', path.resolve(OUT, s), ...[win.x, win.y, win.w, win.h].map(String)));
   if (!(r.colors >= 4)) throw new Error(`Fenster wirkt leer (${r.colors} Farben)`);

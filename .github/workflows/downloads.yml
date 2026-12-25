@@ -7,7 +7,6 @@ on:
     inputs:
       only: {default: '', description: 'Install only these target ids, comma separated'}
       all: {default: 'false', description: 'true: install everything'}
-  push: {branches: [claude/download-install-test]}
 permissions: {contents: read}
 concurrency: {group: downloads}
 jobs:
