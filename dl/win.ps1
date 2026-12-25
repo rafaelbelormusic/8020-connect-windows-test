@@ -1,7 +1,11 @@
 param([string]$Shot,[int]$X,[int]$Y,[switch]$Click,[string]$Find,[switch]$Windows,[string]$Colors,[switch]$Clear,[int]$Front,[string]$Button)
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 Add-Type @'
-using System;using System.Runtime.InteropServices;public static class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int c);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);}
+using System;using System.Runtime.InteropServices;public static class M{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int c);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(IntPtr h,out uint p);
+public delegate bool E(IntPtr h,IntPtr l);[DllImport("user32.dll")]static extern bool EnumWindows(E f,IntPtr l);[DllImport("user32.dll")]static extern bool EnumChildWindows(IntPtr p,E f,IntPtr l);[DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,System.Text.StringBuilder s,uint f,uint t,out IntPtr r);[DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out R r);public struct R{public int l,t,r,b;}
+public static string Child(string names){string hit=null;var want=names.Split('|');E inner=(h,l)=>{if(!IsWindowVisible(h))return true;var s=new System.Text.StringBuilder(200);IntPtr o;SendMessageTimeout(h,13,(IntPtr)200,s,2,500,out o);var n=s.ToString().Replace("&","");if(Array.IndexOf(want,n)>=0){R r;GetWindowRect(h,out r);hit=n+"|"+(r.l+r.r)/2+"|"+(r.t+r.b)/2;return false;}return true;};
+EnumWindows((h,l)=>{if(hit==null&&IsWindowVisible(h))EnumChildWindows(h,inner,IntPtr.Zero);return hit==null;},IntPtr.Zero);return hit;}}
 '@
 [M]::SetProcessDPIAware()|Out-Null
 if($Shot){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$m=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size);$m.Save($Shot);exit}
@@ -9,7 +13,8 @@ if($Colors){$f,$r=$Colors -split '\|';$q=$r -split ',';$m=New-Object Drawing.Bit
 # The runner's own console would cover the app.
 if($Clear){Get-Process WindowsTerminal,conhost,cmd,pwsh,powershell -ErrorAction SilentlyContinue|?{$_.MainWindowHandle -ne 0}|%{[M]::ShowWindow($_.MainWindowHandle,6)|Out-Null;"minimiert $($_.ProcessName)"};exit}
 if($Front){$p=[uint32]0;[M]::GetWindowThreadProcessId([M]::GetForegroundWindow(),[ref]$p)|Out-Null;"$p";exit}
-if($Button){Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;$A=[Windows.Automation.AutomationElement]
+if($Button){$h=[M]::Child($Button);if($h){$q=$h -split '\|';ConvertTo-Json -Compress @{n=$q[0];x=[int]$q[1];y=[int]$q[2]};exit}
+ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;$A=[Windows.Automation.AutomationElement]
  foreach($n in $Button -split '\|'){$c=New-Object Windows.Automation.AndCondition((New-Object Windows.Automation.PropertyCondition($A::NameProperty,$n)),(New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty,[Windows.Automation.ControlType]::Button)));$e=$A::RootElement.FindFirst('Descendants',$c);if($e){$r=$e.Current.BoundingRectangle;ConvertTo-Json -Compress @{n=$n;x=$r.X+$r.Width/2;y=$r.Y+$r.Height/2};exit}};'null';exit}
 if($Windows -or $Find){Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
  $A=[Windows.Automation.AutomationElement];$out=@()

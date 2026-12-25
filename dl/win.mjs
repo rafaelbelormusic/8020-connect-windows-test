@@ -42,7 +42,7 @@ const results = await each(list, async (t, r) => {
   const mark = cmd(`Get-Content -LiteralPath '${f}' -Stream Zone.Identifier | Out-String`); r.mark = /ZoneId=3/.test(mark); if (!r.mark) throw new Error('RUNNER: Datei ohne Internet-Kennzeichnung');
   const sign = x => cmd(`(Get-AuthenticodeSignature -LiteralPath '${x}').Status`);
   if (t.level === 'load') { r.signature = sign(f); fs.rmSync(f); return; }
-  if (f.endsWith('.exe')) { r.signature = sign(f); await run(f, t, r, /^8020 Connect$/, 80); r.installed = !/Temp/i.test(r.path ?? 'Temp'); cmd("Stop-Process -Name '8020 Connect' -Force -ErrorAction SilentlyContinue"); return; }
+  if (f.endsWith('.exe')) { r.signature = sign(f); await run(f, t, r, /^8020 Connect$/, 160); r.installed = !/Temp/i.test(r.path ?? 'Temp'); cmd("Stop-Process -Name '8020 Connect' -Force -ErrorAction SilentlyContinue"); return; }
   const dir = path.join(downloads, path.basename(f, '.zip')); // the shell's own "extract all"
   cmd(`New-Item -ItemType Directory -Force '${dir}'|Out-Null;$s=New-Object -ComObject Shell.Application;$s.NameSpace('${dir}').CopyHere($s.NameSpace('${f}').Items(),20)`);
   const exe = path.join(dir, 'Clavier.exe'); if (!fs.existsSync(exe)) throw new Error('Clavier.exe fehlt nach dem Entpacken'); r.signature = sign(exe); r.installed = 'portabel entpackt';

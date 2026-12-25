@@ -11,8 +11,8 @@ const PKGOF = () => adb('pm', 'list', 'packages', '-3').split('\n').map(x => x.r
 const results = await each(list, async (t, r) => {
   r.system = 'Android ' + adb('getprop', 'ro.build.version.release'); const before = new Set(PKGOF());
   for (const p of before) if (/clavier|8020/i.test(p)) { sh('adb', ['uninstall', p]); before.delete(p); }
-  adb('am', 'start', '-a', 'android.intent.action.VIEW', '-d', SITE + t.page, 'com.android.chrome'); await wait(9000);
-  const WARN = /schädlich|harmful|Sicherheit|unbekannt|unknown|not allowed|Play Protect|nicht berechtigt|scan/i; let last = '', pkg;
+  adb('rm', '-f', '/sdcard/Download/Clavier*'); adb('am', 'start', '-a', 'android.intent.action.VIEW', '-d', SITE + t.page, 'com.android.chrome'); await wait(9000);
+  const WARN = /schädlich|harmful|Sicherheit|unbekannt|unknown|not allowed|Play Protect|nicht berechtigt|scan/i; let last = '', pkg, idle = 0;
   for (let i = 0; i < 110; i++) {
     const ns = nodes(), find = re => ns.find(e => e.on && e.h > 8 && re.test(e.s)), text = ns.map(e => e.s).filter(Boolean).join(' · '), top = ns[0]?.pkg ?? '';
     if (!/^com\.android\.chrome$/.test(top) || !r.clicked || WARN.test(text)) if (text !== last && WARN.test(text) && r.clicked && !r.warnings.some(w => w.text === text.slice(0, 500))) r.warnings.push({ where: top, text: text.slice(0, 500), shot: pic(t.id + '-meldung') });
@@ -23,11 +23,14 @@ const results = await each(list, async (t, r) => {
       if (no) { await tap(no); continue; } const H = Math.max(...ns.map(e => e.y + e.h / 2)); const v = b.find(e => e.y > H * .15 && e.y < H * .9);
       if (v) { r.shots.push(pic(t.id + '-seite')); r.button = v.s; await tap(v); r.clicked = true; continue; }
       adb('input', 'swipe', '500', '1500', '500', '900', '400'); await wait(800); continue; }
-    const act = [/^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i];
-    if (/com\.android\.settings/.test(top)) { const sw = ns.find(e => /Switch/.test(e.cls)); if (sw && !sw.checked) { await tap(sw, 'Schalter Quelle erlauben'); r.shots.push(pic(t.id + '-quelle-erlaubt')); } adb('input', 'keyevent', '4'); await wait(1500); continue; }
+    const act = [/^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i, /^(Download|Herunterladen)$/i];
+    if (/com\.android\.settings/.test(top)) { const row = ns.find(e => /^(Allow from this source|Aus dieser Quelle|.*Quelle zulassen)/i.test(e.s)), sw = ns.find(e => /Switch|Toggle/.test(e.cls)) ?? row; if (!sw) { await wait(1500); continue; }
+      const on = () => nodes().some(e => e.checked); if (!on()) { await tap(sw, 'Schalter Quelle erlauben'); if (!on() && row) await tap(row, 'Zeile Quelle erlauben'); say('Quelle erlaubt', on(), JSON.stringify(ns.filter(e => /Switch|widget\.(Switch|Toggle)/.test(e.cls)))); r.shots.push(pic(t.id + '-quelle-erlaubt')); }
+      adb('input', 'keyevent', '4'); idle = 0; await wait(2500); continue; }
     const allow = /not allowed to install|nicht.*(installieren|berechtigt)|unknown apps/i.test(text) && find(/^(Settings|Einstellungen)$/i); if (allow) { await tap(allow); continue; }
-    const a = act.map(find).find(Boolean); if (a) { await tap(a); continue; }
-    const open = ns.find(e => /^(Open|Öffnen)$/i.test(e.s) && /chrome|systemui/.test(e.pkg)); if (open) { r.loaded = true; r.shots.push(pic(t.id + '-geladen')); await tap(open); continue; }
+    const a = act.map(find).find(Boolean); if (a) { idle = 0; await tap(a); continue; }
+    const open = ns.find(e => /^(Open|Öffnen)$/i.test(e.s) && /chrome|systemui/.test(e.pkg)); if (open) { r.loaded = true; r.shots.push(pic(t.id + '-geladen')); idle = 0; await tap(open); continue; }
+    if (r.loaded && ++idle === 8 && top === 'com.android.chrome') { const b = find(/^APK laden$/); if (b) { say('Erneut geladen, Installationsfrage blieb aus'); await tap(b); continue; } }
     if (i === 60 && !r.loaded) { say('Downloads', adb('ls', '-la', '/sdcard/Download')); r.shots.push(pic(t.id + '-wartet')); }
     await wait(2500);
   }

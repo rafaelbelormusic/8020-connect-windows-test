@@ -1,13 +1,38 @@
 name: downloads
+# Clicks every public app download on www.8020musicschool.com with a real mouse, installs and starts new files.
+# Every night: click all. Install only new or changed files, otherwise once a week. Result: branch downloads-status.
 on:
+  schedule: [{cron: '47 2 * * *'}]
   workflow_dispatch:
     inputs:
-      only: {default: '', description: 'Target ids, comma separated (mac and windows)'}
+      only: {default: '', description: 'Install only these target ids, comma separated'}
+      all: {default: 'false', description: 'true: install everything'}
   push: {branches: [claude/download-install-test]}
 permissions: {contents: read}
+concurrency: {group: downloads}
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: {mac: "${{ steps.p.outputs.mac }}", windows: "${{ steps.p.outputs.windows }}", android: "${{ steps.p.outputs.android }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: {ref: downloads-status, path: state}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test dl/state.test.mjs
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick openbox
+      - id: p
+        run: xvfb-run -a -s '-screen 0 1280x900x24' bash -c 'openbox & sleep 2; node dl/night.mjs plan'
+        env: {ONLY: "${{ inputs.only }}", ALL: "${{ inputs.all }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: plan, path: out, retention-days: 14}
   mac:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[mac]')
+    needs: plan
+    if: needs.plan.outputs.mac != ''
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -25,12 +50,13 @@ jobs:
             done
           done
       - run: node dl/mac.mjs
-        env: {ONLY: "${{ inputs.only }}"}
+        env: {ONLY: "${{ needs.plan.outputs.mac }}"}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: mac, path: out, retention-days: 30}
   windows:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[win]')
+    needs: plan
+    if: needs.plan.outputs.windows != ''
     strategy: {fail-fast: false, matrix: {os: [windows-2025, windows-11-arm]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -39,12 +65,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: node dl/win.mjs
-        env: {ONLY: "${{ inputs.only }}"}
+        env: {ONLY: "${{ needs.plan.outputs.windows }}"}
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: out, retention-days: 30}
   android:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[android]')
+    needs: plan
+    if: needs.plan.outputs.android != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -59,3 +86,30 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: android, path: out, retention-days: 30}
+  report:
+    needs: [plan, mac, windows, android]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: {ref: downloads-status, path: state}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: in}
+      - id: r
+        run: node dl/night.mjs report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOBS: '{"mac":"${{ needs.mac.result }}","windows":"${{ needs.windows.result }}","android":"${{ needs.android.result }}"}'
+      - if: always()
+        name: Publish the state
+        run: |
+          cp state/latest.json /tmp/latest.json; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -qb downloads-status; cp /tmp/latest.json .
+          git add latest.json; git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Download test $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" downloads-status
