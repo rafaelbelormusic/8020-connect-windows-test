@@ -33,7 +33,8 @@ jobs:
   mac:
     needs: plan
     if: needs.plan.outputs.mac != ''
-    runs-on: macos-15
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-15-intel]}}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +54,7 @@ jobs:
         env: {ONLY: "${{ needs.plan.outputs.mac }}"}
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: mac, path: out, retention-days: 30}
+        with: {name: "${{ matrix.os }}", path: out, retention-days: 30}
   windows:
     needs: plan
     if: needs.plan.outputs.windows != ''
