@@ -44,5 +44,5 @@ const results = await each(list, async (t, r) => {
   if (!focus.includes(pkg)) throw new Error('App nicht im Vordergrund: ' + focus);
   if (!adb('pidof', pkg).match(/\d/)) throw new Error('App läuft nicht'); r.started = true;
   if (r.version !== t.version) throw new Error(`Version ${r.version} statt ${t.version}`);
-});
+}, targets);
 process.exit(results.every(r => r.ok) ? 0 : 1);

@@ -7,7 +7,12 @@ const windows = () => J(js('windows')), ui = p => J(js('ui', p));
 const only = process.env.ONLY?.split(',').filter(Boolean), list = (await targets()).filter(t => t.platform === 'mac' && (!only?.length || only.includes(t.id)));
 const gate = sh('spctl', ['--status']); say('Gatekeeper', gate); say(sh('sw_vers'));
 const DIALOGS = ['CoreServicesUIAgent', 'UserNotificationCenter', 'Installer', 'SecurityAgent', 'universalAccessAuthWarn'];
-const pass = crypto.randomBytes(9).toString('hex'); let passSet = false;
+const pass = crypto.randomBytes(9).toString('hex'); let admin;
+// The dialog needs a real administrator password; the runner's own is unknown.
+const account = () => { if (admin) return admin; const works = u => !sh('dscl', ['.', '-authonly', u, pass]).startsWith('ERR');
+  sh('sudo', ['dscl', '.', '-passwd', '/Users/runner', pass]); if (works('runner')) admin = 'runner';
+  else { sh('sudo', ['sysadminctl', '-addUser', 'kunde', '-fullName', 'kunde', '-password', pass, '-admin']); if (works('kunde')) admin = 'kunde'; }
+  say('Administrator', admin); if (!admin) throw new Error('RUNNER: kein Administrator mit bekanntem Passwort'); return admin; };
 const press = async (p, re) => { const b = ui(p).find(e => /Button/.test(e.r) && e.en && re.test(e.s)); if (!b) return false; say('Klick', p, b.s, Math.round(b.x), Math.round(b.y)); mouse(b.x, b.y); await wait(1500); return b.s; };
 const texts = p => ui(p).filter(e => /StaticText/.test(e.r) && e.s).map(e => e.s).join(' · ');
 const seen = (r, t, where, text) => { if (text && !r.warnings.some(w => w.text === text)) { r.warnings.push({ where, text, shot: shot(t.id + '-meldung') }); } };
@@ -38,12 +43,14 @@ async function start(app, t, r) {
 const quit = async app => { sh('osascript', ['-e', `tell application "${path.basename(app, '.app')}" to quit`], { timeout: 15000 }); await wait(2500); sh('pkill', ['-f', app + '/Contents/MacOS/']); await wait(1000); };
 async function pkg(f, t, r) {
   signature(f, r, 'install');
-  if (!passSet) { sh('sudo', ['sysadminctl', '-resetPasswordFor', 'runner', '-newPassword', pass]); passSet = true; }
-  openFile(f); let done = false;
+  account(); for (const p of ['Installer', 'SecurityAgent']) sh('sudo', ['pkill', '-x', p]); await wait(2000);
+  openFile(f); let done = false, asked = 0;
   for (let i = 0; i < 90 && !done; i++) {
     await wait(2000);
     const w = texts('CoreServicesUIAgent'); if (w) { seen(r, t, 'Installationsdatei öffnen', w); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); }
-    if (windows().some(w => /SecurityAgent|coreautha/i.test(w.owner))) { r.shots.push(shot(t.id + '-passwort')); js('type', pass); r.password = true; await wait(4000); continue; }
+    const ask = windows().find(w => /SecurityAgent|coreautha/i.test(w.owner));
+    if (ask) { if (++asked > 3) { sh('sudo', ['pkill', '-x', 'SecurityAgent']); throw new Error('RUNNER: Passwort wird nicht angenommen'); }
+      r.shots.push(shot(t.id + '-passwort')); if (admin !== 'runner') { mouse(ask.x + ask.w / 2, ask.y + ask.h * .59); await wait(400); js('user', admin); } js('type', pass); r.password = true; await wait(4000); continue; }
     const x = texts('Installer'); if (/erfolgreich|successful/i.test(x)) { done = true; r.shots.push(shot(t.id + '-installiert')); await press('Installer', /^(Schließen|Close)$/); await wait(1500); for (const p of ['Installer', 'UserNotificationCenter']) await press(p, /^(Behalten|Keep)$/); break; }
     if (/fehlgeschlagen|failed/i.test(x)) { r.shots.push(shot(t.id + '-installation-fehler')); throw new Error('Installation: ' + x.slice(0, 300)); }
     if (i % 4 === 0) r.shots.push(shot(t.id + '-installer'));
@@ -80,5 +87,5 @@ const results = await each(list, async (t, r) => {
   if (t.level === 'full') { if (!app) throw new Error('App fehlt im Paket'); quarantine(app, r); signature(app, r, 'exec');
     const m = finder([app], '/Applications'), to = '/Applications/' + path.basename(app); if (!fs.existsSync(to)) throw new Error('Kopieren nach Programme: ' + m); r.installed = true; await start(to, t, r); await quit(to); }
   if (t.level === 'plugin' || items.some(x => x.endsWith('.component'))) await plugin(items, t, r);
-});
+}, targets);
 process.exit(results.every(r => r.ok) ? 0 : 1);

@@ -12,6 +12,7 @@ function run(a) {
       if (/Button|StaticText|TextField|CheckBox/.test(r)) { let s = '', q, z, en = true; try { s = c.name() || c.value() || c.description() || ''; q = c.position(); z = c.size(); en = c.enabled(); } catch (x) {} if (q) out.push({ r: r, s: String(s).slice(0, 300), x: q[0] + z[0] / 2, y: q[1] + z[1] / 2, en: en }); }
       if (d < 7 && !/Button|StaticText|Menu/.test(r)) walk(c, d + 1); } };
     try { for (const w of p.windows()) walk(w, 0); } catch (e) {} return JSON.stringify(out); }
+  if (a[0] === 'user') { se.keystroke('a', { using: 'command down' }); delay(0.2); se.keystroke(a[1]); delay(0.3); se.keyCode(48); delay(0.3); return 'ok'; }
   if (a[0] === 'type') { se.keystroke(a[1]); delay(0.3); se.keyCode(36); return 'ok'; }
   if (a[0] === 'colors') { const r = $.NSBitmapImageRep.imageRepWithContentsOfFile(a[1]), W = r.pixelsWide, H = r.pixelsHigh, [x, y, w, h] = a.slice(2).map(Number), s = {};
     const k = W / $.NSScreen.mainScreen.frame.size.width;

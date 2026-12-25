@@ -10,7 +10,7 @@ if (process.argv[2] === 'plan') {
   const ids = only?.length ? only : env.ALL === 'true' ? list.map(t => t.id) : due(list, prev, Date.now());
   fs.writeFileSync(path.join(OUT, 'wanted.json'), JSON.stringify(ids));
   for (const p of ['mac', 'windows', 'android', 'ios']) fs.appendFileSync(env.GITHUB_OUTPUT ?? '/dev/null', `${p}=${list.filter(t => t.platform === p && ids.includes(t.id)).map(t => t.id).join(',')}\n`);
-  await each(list.filter(t => !t.visit), async (t, r) => { const b = await browser(); try { await fetchByClick(b, t, r, { cancelAfterStart: true }); } finally { await b.close(); } }); process.exit(0);
+  await each(list.filter(t => !t.visit), async (t, r) => { const b = await browser(); try { await fetchByClick(b, t, r, { cancelAfterStart: true }); } finally { await b.close(); } }, targets); process.exit(0);
 } else {
   const all = fs.existsSync('in') ? fs.readdirSync('in') : [], installs = all.filter(d => d !== 'plan').flatMap(d => read(`in/${d}/result.json`) ?? []);
   const s = merge({ prev, targets: read('in/plan/targets.json'), clicks: read('in/plan/result.json') ?? [], wanted: read('in/plan/wanted.json') ?? [], installs, siteError: read('in/plan/site-error.json'), jobs: JSON.parse(env.JOBS || '{}'), now: Date.now(), run: env.RUN_URL });

@@ -33,7 +33,7 @@ export async function browser() {
     if (d.id) { pend.get(d.id)?.(d); pend.delete(d.id); }
     else if (d.method === 'Browser.downloadWillBegin') dl.set(d.params.guid, { guid: d.params.guid, name: d.params.suggestedFilename, state: 'begin' });
     else if (d.method === 'Browser.downloadProgress') Object.assign(dl.get(d.params.guid) ?? {}, { total: d.params.totalBytes, got: d.params.receivedBytes, state: d.params.state }); };
-  const call = (method, params = {}, sessionId) => new Promise(r => { pend.set(++id, d => r(d.result ?? { error: d.error })); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+  const call = (method, params = {}, sessionId) => new Promise(r => { const e = setTimeout(() => r({ error: 'timeout' }), 60000); pend.set(++id, d => { clearTimeout(e); r(d.result ?? { error: d.error }); }); ws.send(JSON.stringify({ id, method, params, sessionId })); });
   await call('Browser.setDownloadBehavior', { behavior: 'default', eventsEnabled: true });
   const tab = (await call('Target.getTargets')).targetInfos.find(t => t.type === 'page');
   const { sessionId } = await call('Target.attachToTarget', { targetId: tab.targetId, flatten: true });
@@ -60,7 +60,10 @@ export async function browser() {
     await call('Page.bringToFront', {}, sessionId);
     const b = await ev(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>/^(ablehnen|nur notwendige|nur essenzielle|essential only)/i.test(b.innerText.trim())&&b.offsetWidth);if(e)e.id||='dl-reject';return e?.id})()`);
     if (b) { say('Einwilligung abgelehnt'); await click('#' + b); await wait(800); } };
-  return { v: v.Browser, call, ev, click, goto, dl, close: async () => { await call('Browser.close'); await wait(1500); } };
+  return { v: v.Browser, call, ev, click, goto, dl, close: async () => {
+    // A running download would make the browser ask before it quits.
+    for (const d of dl.values()) if (d.state === 'inProgress' || d.state === 'begin') await call('Browser.cancelDownload', { guid: d.guid });
+    await Promise.race([call('Browser.close'), wait(8000)]); await wait(1500); if (P !== 'win32') sh('pkill', ['-f', '--', '--user-data-dir=' + dir]); } };
 }
 export const downloads = path.join(os.homedir(), 'Downloads');
 /** Clicks one target on its page and waits for the finished file. cancelAfterStart checks name and size only. */
@@ -89,15 +92,17 @@ export async function fetchByClick(b, t, r, { cancelAfterStart = false } = {}) {
 }
 export const save = results => fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(results, null, 1));
 /** Runs fn per target, one retry, so a runner hiccup does not count as a product error. */
-export async function each(list, fn) {
+export async function each(list, fn, fresh) {
   const results = [];
-  for (const t of list) {
+  for (let t of list) {
     let r;
     for (let go = 1; go <= 2; go++) {
       r = { id: t.id, app: t.app, platform: t.platform, level: t.level, print: t.print, expected: t.version, tries: go, clicked: false, loaded: false, installed: false, started: false, warnings: [], shots: [] };
       say('=====', t.id, 'Versuch', go);
       try { if (t.missing) throw new Error('Download-Knopf fehlt auf ' + t.page); await fn(t, r); r.ok = true; break; }
-      catch (e) { r.ok = false; r.error = String(e.message).slice(0, 600); say('FEHLER', t.id, r.error); }
+      catch (e) { r.ok = false; r.error = String(e.message).slice(0, 600); say('FEHLER', t.id, r.error);
+        // A release during the run changes file and version: compare the retry with what is offered now.
+        if (fresh && go === 1) t = (await fresh().catch(() => [])).find(x => x.id === t.id) ?? t; }
     }
     results.push(r); save(results); say(JSON.stringify(r));
   }

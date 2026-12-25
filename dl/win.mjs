@@ -48,5 +48,5 @@ const results = await each(list, async (t, r) => {
   const exe = path.join(dir, 'Clavier.exe'); if (!fs.existsSync(exe)) throw new Error('Clavier.exe fehlt nach dem Entpacken'); r.signature = sign(exe); r.installed = 'portabel entpackt';
   r.markExe = /ZoneId=3/.test(cmd(`Get-Content -LiteralPath '${exe}' -Stream Zone.Identifier -ErrorAction SilentlyContinue | Out-String`));
   await run(exe, t, r, /^Clavier$/, 40); cmd('Stop-Process -Name Clavier -Force -ErrorAction SilentlyContinue');
-});
+}, targets);
 process.exit(results.every(r => r.ok) ? 0 : 1);
