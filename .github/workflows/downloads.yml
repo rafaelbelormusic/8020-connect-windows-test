@@ -42,7 +42,7 @@ jobs:
       - name: German system, runner tools may read the screen and click
         run: |
           defaults write -g AppleLanguages -array de-DE de; defaults write -g AppleLocale de_DE
-          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de; killall cfprefsd Finder || true
+          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de
           DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
           for c in /usr/bin/osascript:1 /bin/bash:1 /usr/sbin/screencapture:1 /usr/local/opt/runner/provisioner/provisioner:1 /opt/runner/provisioner/provisioner:1 com.apple.systemevents:0; do
             for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do

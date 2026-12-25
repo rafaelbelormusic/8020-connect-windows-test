@@ -1,6 +1,8 @@
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn } from 'node:child_process';
 import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs';
 const js = (...a) => sh('osascript', ['-l', 'JavaScript', 'dl/mac.js', ...a]), J = s => { try { return JSON.parse(s); } catch { say('js', s.slice(0, 200)); return []; } };
+// Finder's double click; must never block, the system may show a question first.
+const openFile = f => { spawn('open', [f], { stdio: 'ignore', detached: true }).unref(); };
 const windows = () => J(js('windows')), ui = p => J(js('ui', p));
 const only = process.env.ONLY?.split(',').filter(Boolean), list = (await targets()).filter(t => t.platform === 'mac' && (!only?.length || only.includes(t.id)));
 const gate = sh('spctl', ['--status']); say('Gatekeeper', gate); say(sh('sw_vers'));
@@ -15,7 +17,7 @@ const signature = (f, r, type) => { r.signature = sh('spctl', ['-a', '-vv', '-t'
 async function start(app, t, r) {
   const exe = plist(app, 'CFBundleExecutable'), name = path.basename(app, '.app');
   r.version = plist(app, 'CFBundleShortVersionString'); const before = Date.now();
-  sh('open', [app], { timeout: 20000 });
+  openFile(app);
   let win; for (let i = 0; i < 50; i++) {
     await wait(1500);
     for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) { seen(r, t, 'Start', x); r.dialogButtons ??= ui(p).filter(e => /Button/.test(e.r) && e.s).map(e => e.s);
@@ -37,7 +39,7 @@ const quit = async app => { sh('osascript', ['-e', `tell application "${path.bas
 async function pkg(f, t, r) {
   signature(f, r, 'install');
   if (!passSet) { sh('sudo', ['sysadminctl', '-resetPasswordFor', 'runner', '-newPassword', pass]); passSet = true; }
-  sh('open', [f]); let done = false;
+  openFile(f); let done = false;
   for (let i = 0; i < 90 && !done; i++) {
     await wait(2000);
     const w = texts('CoreServicesUIAgent'); if (w) { seen(r, t, 'Installationsdatei öffnen', w); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); }
@@ -51,7 +53,7 @@ async function pkg(f, t, r) {
   r.installed = true;
 }
 const finder = (items, to) => sh('osascript', ['-e', `tell application "Finder" to move {${items.map(i => `POSIX file "${i}"`).join(', ')}} to (POSIX file "${to}" as alias) with replacing`]);
-async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirSync(dir)); sh('open', [f]);
+async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirSync(dir)); openFile(f);
   let fresh = [], size = -1; for (let i = 0; i < 90; i++) { await wait(1500); fresh = fs.readdirSync(dir).filter(x => !old.has(x) && !x.startsWith('.')); const s = fresh.map(x => sh('du', ['-sk', path.join(dir, x)])).join(); if (fresh.length && s === size) break; size = s; }
   if (!fresh.length) throw new Error('ZIP lässt sich nicht entpacken');
   let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }

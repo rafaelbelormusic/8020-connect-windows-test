@@ -21,13 +21,12 @@ export const mouse = (x, y, click = true) => {
   if (P === 'win32') return sh('pwsh', ['-NoProfile', '-File', path.join(here, 'win.ps1'), '-X', String(x), '-Y', String(y), ...(click ? ['-Click'] : [])]);
   sh('xdotool', ['mousemove', String(x), String(y)]); if (click) sh('xdotool', ['click', '1']);
 };
-const BIN = P === 'win32' ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' : 'google-chrome';
+const BIN = P === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : P === 'win32' ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' : 'google-chrome';
 export async function browser() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dl-')), args = ['--remote-debugging-port=9222', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', '--lang=de', '--window-position=0,0', '--window-size=1100,740', 'about:blank'];
-  if (P === 'darwin') sh('open', ['-na', 'Google Chrome', '--args', ...args]);
-  else spawn(BIN, args, { stdio: 'ignore', detached: true }).unref();
+  spawn(BIN, args, { stdio: 'ignore', detached: true }).unref();
   let v; for (let i = 0; i < 60 && !v; i++) { await wait(1000); v = await fetch('http://127.0.0.1:9222/json/version').then(r => r.json(), () => null); }
-  if (!v) throw new Error('RUNNER: Browser startet nicht');
+  if (!v) { shot('browser-startet-nicht'); throw new Error('RUNNER: Browser startet nicht'); }
   const ws = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0; const pend = new Map(), dl = new Map();
   ws.onmessage = m => { const d = JSON.parse(m.data);

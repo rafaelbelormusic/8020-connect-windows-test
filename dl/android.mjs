@@ -37,7 +37,10 @@ const results = await each(list, async (t, r) => {
   if (!r.clicked) { r.shots.push(pic(t.id + '-kein-knopf')); throw new Error('Knopf nicht erreicht'); }
   if (!pkg) { r.shots.push(pic(t.id + '-nicht-installiert')); throw new Error('App nicht installiert: ' + last.slice(0, 300)); }
   r.loaded = true; r.package = pkg; r.version = adb('dumpsys', 'package', pkg).match(/versionName=(\S+)/)?.[1];
-  await wait(12000); const focus = adb('dumpsys', 'window').match(/mCurrentFocus=.*/)?.[0] ?? ''; r.window = focus; r.shots.push(pic(t.id + '-gestartet')); say('Inhalt', nodes().map(e => e.s).filter(Boolean).join(' · ').slice(0, 400));
+  await wait(8000);
+  for (let i = 0; i < 4; i++) { const ns = nodes(); if (!/permissioncontroller/.test(ns[0]?.pkg ?? '')) break; r.permissions = [...r.permissions ?? [], ns.map(e => e.s).filter(Boolean)[0]]; r.shots.push(pic(t.id + '-freigabe'));
+    const b = ns.find(e => /^(While using the app|Bei Nutzung der App|Allow|Zulassen)$/i.test(e.s)); if (!b) break; await tap(b); await wait(2500); }
+  await wait(4000); const focus = adb('dumpsys', 'window').match(/mCurrentFocus=.*/)?.[0] ?? ''; r.window = focus; r.shots.push(pic(t.id + '-gestartet')); say('Inhalt', nodes().map(e => e.s).filter(Boolean).join(' · ').slice(0, 400));
   if (!focus.includes(pkg)) throw new Error('App nicht im Vordergrund: ' + focus);
   if (!adb('pidof', pkg).match(/\d/)) throw new Error('App läuft nicht'); r.started = true;
   if (r.version !== t.version) throw new Error(`Version ${r.version} statt ${t.version}`);
