@@ -14,7 +14,8 @@ const account = () => { if (admin) return admin; const works = u => !sh('dscl', 
   else { sh('sudo', ['sysadminctl', '-addUser', 'kunde', '-fullName', 'kunde', '-password', pass, '-admin']); if (works('kunde')) admin = 'kunde'; }
   say('Administrator', admin); if (!admin) throw new Error('RUNNER: kein Administrator mit bekanntem Passwort'); return admin; };
 const press = async (p, re) => { const b = ui(p).find(e => /Button/.test(e.r) && e.en && re.test(e.s)); if (!b) return false; say('Klick', p, b.s, Math.round(b.x), Math.round(b.y)); mouse(b.x, b.y); await wait(1500); return b.s; };
-const texts = p => ui(p).filter(e => /StaticText/.test(e.r) && e.s).map(e => e.s).join(' · ');
+// The progress window "Verifying …" is no question; its only button would cancel the start.
+const texts = p => { const x = ui(p).filter(e => /StaticText/.test(e.r) && e.s).map(e => e.s).join(' · '); return /^(Verifying|Überprüf|.*wird überprüft)/i.test(x) ? '' : x; };
 const seen = (r, t, where, text) => { if (text && !r.warnings.some(w => w.text === text)) { r.warnings.push({ where, text, shot: shot(t.id + '-meldung') }); } };
 const quarantine = (f, r) => { const q = sh('xattr', ['-p', 'com.apple.quarantine', f]); r.mark = !q.startsWith('ERR'); if (!r.mark) throw new Error('RUNNER: Datei ohne Internet-Kennzeichnung, Warnungen nicht aussagekräftig'); };
 const plist = (f, k) => sh('defaults', ['read', path.join(f, 'Contents/Info.plist'), k]);
@@ -26,10 +27,10 @@ async function start(app, t, r) {
   const exe = plist(app, 'CFBundleExecutable'), name = path.basename(app, '.app');
   r.version = plist(app, 'CFBundleShortVersionString'); const before = Date.now();
   openFile(app);
-  let win; for (let i = 0; i < 50; i++) {
+  let win; for (let i = 0; i < 90; i++) {
     await wait(1500);
     for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) { seen(r, t, 'Start', x); r.dialogButtons ??= ui(p).filter(e => /Button/.test(e.r) && e.s).map(e => e.s);
-      if (!await press(p, /^(Öffnen|Open|Erlauben|Allow|OK)$/)) await press(p, /./); } }
+      if (!await press(p, /^(Öffnen|Open|Erlauben|Allow|OK)$/)) await press(p, /^(?!stop progress)./i); } }
     const procs = new Set(sh('pgrep', ['-f', inApp(app)]).split('\n').map(Number));
     win = windows().filter(w => procs.has(w.pid) && w.layer < 20 && w.w > 200 && w.h > 150).sort((a, b) => b.w * b.h - a.w * a.h)[0];
     if (win && i > 5) break;
@@ -81,7 +82,7 @@ async function plugin(items, t, r) {
     const p = { ext, version: plist(to, 'CFBundleShortVersionString'), sign: sh('spctl', ['-a', '-vv', '-t', 'install', to]).replace(/\s+/g, ' ').replace(to, '').slice(0, 160) };
     if (ext === 'component') { sh('killall', ['-9', 'AudioComponentRegistrar']); await wait(2000); const c = JSON.parse(sh('plutil', ['-extract', 'AudioComponents.0', 'json', '-o', '-', to + '/Contents/Info.plist']));
       const v = sh('auval', ['-v', c.type, c.subtype, c.manufacturer], { timeout: 240000 }); p.auval = v.includes('AU VALIDATION SUCCEEDED'); if (!p.auval) p.log = v.slice(-600); }
-    r.plugins.push(p); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Plugin laden', x); await press('CoreServicesUIAgent', /./); }
+    r.plugins.push(p); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Plugin laden', x); await press('CoreServicesUIAgent', /^(?!stop progress)./i); }
     if (p.auval === false) throw new Error('Audio Unit besteht Prüfung nicht: ' + p.log);
     if (t.version && !same(p.version, t.version)) throw new Error(`${ext} Version ${p.version} statt ${t.version}`);
   }
