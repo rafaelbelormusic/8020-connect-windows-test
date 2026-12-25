@@ -23,7 +23,7 @@ const results = await each(list, async (t, r) => {
       if (no) { await tap(no); continue; } const H = Math.max(...ns.map(e => e.y + e.h / 2)); const v = b.find(e => e.y > H * .15 && e.y < H * .9);
       if (v) { r.shots.push(pic(t.id + '-seite')); r.button = v.s; await tap(v); r.clicked = true; continue; }
       adb('input', 'swipe', '500', '1500', '500', '900', '400'); await wait(800); continue; }
-    const act = [/^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i, /^(Download|Herunterladen)$/i];
+    const act = [/^(Scan app|App scannen)$/i, /^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i, /^(Download|Herunterladen)$/i];
     if (/com\.android\.settings/.test(top)) { const row = ns.find(e => /^(Allow from this source|Aus dieser Quelle|.*Quelle zulassen)/i.test(e.s)), sw = ns.find(e => /Switch|Toggle/.test(e.cls)) ?? row; if (!sw) { await wait(1500); continue; }
       const on = () => nodes().some(e => e.checked); if (!on()) { await tap(sw, 'Schalter Quelle erlauben'); if (!on() && row) await tap(row, 'Zeile Quelle erlauben'); say('Quelle erlaubt', on(), JSON.stringify(ns.filter(e => /Switch|widget\.(Switch|Toggle)/.test(e.cls)))); r.shots.push(pic(t.id + '-quelle-erlaubt')); }
       adb('input', 'keyevent', '4'); idle = 0; await wait(2500); continue; }

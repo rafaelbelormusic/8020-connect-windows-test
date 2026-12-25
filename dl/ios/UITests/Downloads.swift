@@ -15,11 +15,15 @@ final class Downloads: XCTestCase {
   func dump(_ a: XCUIApplication, _ n: String) { try? a.debugDescription.write(toFile: out + "/\(n).txt", atomically: true, encoding: .utf8) }
   func find(_ q: XCUIElementQuery, _ re: String) -> XCUIElement? { let e = q.matching(NSPredicate(format: "label MATCHES[c] %@", ".*(" + re + ").*")).firstMatch; return e.exists ? e : nil }
   func open(_ url: String) {
-    safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40); sleep(6)
+    safari.terminate(); sleep(1); safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40); sleep(6)
     for _ in 0..<2 { if let b = find(safari.buttons, "^Weiter$|^Continue$|Not Now|Nicht jetzt|Später"), b.isHittable { b.tap(); sleep(1) } }
     if let b = find(safari.webViews.buttons, "Ablehnen|Nur notwendige|Nur essenzielle|Essential only"), b.isHittable { b.tap(); sleep(1) }
   }
-  func labels() -> [String] { safari.webViews.links.allElementsBoundByIndex.map { $0.label } }
+  /** One frozen picture of the page, so moving content cannot break the reading. */
+  func labels(_ a: XCUIElement, _ type: XCUIElement.ElementType) -> [String] {
+    func walk(_ s: XCUIElementSnapshot) -> [String] { (s.elementType == type && !s.label.isEmpty ? [s.label] : []) + s.children.flatMap(walk) }
+    for _ in 0..<4 { if let s = try? a.snapshot() { return walk(s) }; sleep(2) }; return []
+  }
   func address() -> String { let f = safari.textFields.firstMatch; return (f.value as? String) ?? "" }
   /** Scrolls with the finger until the element can be touched. */
   func touch(_ e: XCUIElement) -> Bool {
@@ -29,10 +33,10 @@ final class Downloads: XCTestCase {
   }
   func check(_ page: String, tap: String?, expect: String?) {
     open(site + page); let id = page.dropFirst().replacingOccurrences(of: "/", with: "-"); var r: [String: Any] = ["page": page, "shots": [shot(id)]]
-    let l = labels(), bad = l.filter { m($0, foreign) }; r["links"] = l; r["foreign"] = bad; var shots = r["shots"] as! [String]
+    let l = labels(safari.webViews.firstMatch, .link), bad = l.filter { m($0, foreign) }; r["links"] = l; r["foreign"] = bad; var shots = r["shots"] as! [String]
     if let b = bad.first, let e = find(safari.webViews.links, NSRegularExpression.escapedPattern(for: b)) { r["foreignTapped"] = touch(e); sleep(5); shots.append(shot(id + "-fremde-datei"))
-      if let c = find(safari.buttons, "^Abbrechen$|^Cancel$"), c.isHittable { c.tap() }; open(site + page) }
-    if let t = tap { if let e = find(safari.webViews.links, t) { r["tapped"] = touch(e); sleep(12); shots.append(shot(id + "-angetippt")); r["address"] = address(); r["text"] = String(safari.webViews.staticTexts.allElementsBoundByIndex.prefix(25).map { $0.label }.joined(separator: " · ").prefix(600)) } else { r["tapped"] = false } }
+      open(site + page) }
+    if let t = tap { if let e = find(safari.webViews.links, t) { r["tapped"] = touch(e); sleep(12); shots.append(shot(id + "-angetippt")); r["address"] = address(); r["text"] = String(labels(safari.webViews.firstMatch, .staticText).prefix(40).joined(separator: " · ").prefix(600)) } else { r["tapped"] = false } }
     if let x = expect { r["expected"] = find(safari.webViews.staticTexts, x) != nil || find(safari.webViews.buttons, x) != nil }
     r["shots"] = shots; dump(safari, id); save(r)
   }
@@ -54,7 +58,7 @@ final class Downloads: XCTestCase {
     share.tap(); sleep(3); shots.append(shot(id + "-teilen"))
     let re = "Zum Home-Bildschirm|Add to Home Screen"
     for _ in 0..<6 { if let e = find(safari.cells, re) ?? find(safari.buttons, re) ?? find(safari.staticTexts, re), e.isHittable { e.tap(); break }; safari.swipeUp() }
-    sleep(3); shots.append(shot(id + "-hinzufuegen")); let name = (safari.textFields.allElementsBoundByIndex.first { !(($0.value as? String) ?? "").contains(".") }?.value as? String) ?? ""; r["name"] = name
+    sleep(3); shots.append(shot(id + "-hinzufuegen")); let name = (safari.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch.value as? String) ?? ""; r["name"] = name
     guard let add = find(safari.buttons, "^Hinzufügen$|^Add$") else { r["error"] = "RUNNER: Hinzufügen fehlt"; dump(safari, id); return }
     add.tap(); sleep(5); shots.append(shot(id + "-home"))
     let icons = board.icons.matching(NSPredicate(format: "label == %@", name)); r["icon"] = icons.firstMatch.waitForExistence(timeout: 10)
@@ -63,9 +67,10 @@ final class Downloads: XCTestCase {
     icons.firstMatch.tap(); sleep(15); shots.append(shot(id + "-gestartet"))
     let app = XCUIApplication(bundleIdentifier: "com.apple.webapp"); r["standalone"] = app.state == .runningForeground && safari.state != .runningForeground; dump(app, id)
     if let b = find(app.buttons, "^Ablehnen|Nur notwendige"), b.isHittable { b.tap(); sleep(1) }
-    r["buttons"] = Array(app.buttons.allElementsBoundByIndex.prefix(40).map { $0.label })
-    if let b = find(app.buttons, play) ?? find(app.links, play), b.isHittable { b.tap(); sleep(4); r["played"] = true; shots.append(shot(id + "-bedient")); dump(app, id + "-nach") } else { r["played"] = false }
+    if let b = find(app.buttons, "Ohne Eingabe weiter") ?? find(app.links, "Ohne Eingabe weiter") ?? find(app.staticTexts, "Ohne Eingabe weiter"), b.isHittable { b.tap(); sleep(3); shots.append(shot(id + "-ohne-eingabe")) }
+    r["buttons"] = Array(labels(app, .button).prefix(60))
+    if let b = find(app.buttons, play) ?? find(app.links, play), b.isHittable { b.tap(); sleep(4); r["pressed"] = b.label; r["played"] = find(app.buttons, "^(Stop|Stopp|Pause|Pausieren|Anhalten).*") != nil; shots.append(shot(id + "-bedient")); dump(app, id + "-nach") } else { r["played"] = false }
     XCUIDevice.shared.press(.home); sleep(2)
   }
-  func testWebApps() { webApp("/metronome", "^Start|Starten|Play|Abspielen"); webApp("/piano-app", "Start|Abspielen|Play|Anhören") }
+  func testWebApps() { webApp("/metronome", "^Play$|^Start$|^Abspielen$"); webApp("/piano-app", "^(Abspielen|Play|Wiedergabe|Start|Anhören).*") }
 }
