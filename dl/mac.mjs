@@ -19,6 +19,9 @@ const seen = (r, t, where, text) => { if (text && !r.warnings.some(w => w.text =
 const quarantine = (f, r) => { const q = sh('xattr', ['-p', 'com.apple.quarantine', f]); r.mark = !q.startsWith('ERR'); if (!r.mark) throw new Error('RUNNER: Datei ohne Internet-Kennzeichnung, Warnungen nicht aussagekräftig'); };
 const plist = (f, k) => sh('defaults', ['read', path.join(f, 'Contents/Info.plist'), k]);
 const signature = (f, r, type) => { r.signature = sh('spctl', ['-a', '-vv', '-t', type, f]).replace(/\s+/g, ' ').replace(f, '').slice(0, 260); r.staple = sh('xcrun', ['stapler', 'validate', f]).includes('worked'); };
+// macOS may run a downloaded app from a random read-only path, so only the bundle name is reliable.
+const inApp = app => '/' + path.basename(app) + '/Contents/MacOS/';
+const same = (a, b) => a.replace(/(\.0)+$/, '') === b.replace(/(\.0)+$/, '');
 async function start(app, t, r) {
   const exe = plist(app, 'CFBundleExecutable'), name = path.basename(app, '.app');
   r.version = plist(app, 'CFBundleShortVersionString'); const before = Date.now();
@@ -27,7 +30,7 @@ async function start(app, t, r) {
     await wait(1500);
     for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) { seen(r, t, 'Start', x); r.dialogButtons ??= ui(p).filter(e => /Button/.test(e.r) && e.s).map(e => e.s);
       if (!await press(p, /^(Öffnen|Open|Erlauben|Allow|OK)$/)) await press(p, /./); } }
-    const procs = new Set(sh('pgrep', ['-f', app + '/Contents/MacOS/']).split('\n').map(Number));
+    const procs = new Set(sh('pgrep', ['-f', inApp(app)]).split('\n').map(Number));
     win = windows().filter(w => procs.has(w.pid) && w.layer < 20 && w.w > 200 && w.h > 150).sort((a, b) => b.w * b.h - a.w * a.h)[0];
     if (win && i > 5) break;
   }
@@ -36,11 +39,11 @@ async function start(app, t, r) {
   const s = shot(t.id + '-gestartet'); r.shots.push(s); r.window = { name: win.name, w: win.w, h: win.h, sec: Math.round((Date.now() - before) / 1000) };
   r.colors = Number(js('colors', path.resolve(OUT, s), ...[win.x, win.y, win.w, win.h].map(String)));
   if (!(r.colors >= 4)) throw new Error(`Fenster wirkt leer (${r.colors} Farben)`);
-  if (sh('pgrep', ['-f', app + '/Contents/MacOS/']).startsWith('ERR')) throw new Error(name + ' beendet sich wieder');
+  if (sh('pgrep', ['-f', inApp(app)]).startsWith('ERR')) throw new Error(name + ' beendet sich wieder');
   r.started = true;
-  if (t.version && r.version !== t.version) throw new Error(`Version ${r.version} statt ${t.version}`);
+  if (t.version && !same(r.version, t.version)) throw new Error(`Version ${r.version} statt ${t.version}`);
 }
-const quit = async app => { sh('osascript', ['-e', `tell application "${path.basename(app, '.app')}" to quit`], { timeout: 15000 }); await wait(2500); sh('pkill', ['-f', app + '/Contents/MacOS/']); await wait(1000); };
+const quit = async app => { sh('osascript', ['-e', `tell application "${path.basename(app, '.app')}" to quit`], { timeout: 15000 }); await wait(2500); sh('pkill', ['-f', inApp(app)]); await wait(1000); };
 async function pkg(f, t, r) {
   signature(f, r, 'install');
   account(); for (const p of ['Installer', 'SecurityAgent']) sh('sudo', ['pkill', '-x', p]); await wait(2000);
@@ -61,7 +64,10 @@ async function pkg(f, t, r) {
 }
 const finder = (items, to) => sh('osascript', ['-e', `tell application "Finder" to move {${items.map(i => `POSIX file "${i}"`).join(', ')}} to (POSIX file "${to}" as alias) with replacing`]);
 async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirSync(dir)); openFile(f);
-  let fresh = [], size = -1; for (let i = 0; i < 90; i++) { await wait(1500); fresh = fs.readdirSync(dir).filter(x => !old.has(x) && !x.startsWith('.')); const s = fresh.map(x => sh('du', ['-sk', path.join(dir, x)])).join(); if (fresh.length && s === size) break; size = s; }
+  // The folder appears empty first and is filled later: done means not empty and unchanged for a while.
+  let fresh = [], size = '', calm = 0; for (let i = 0; i < 160 && calm < 4; i++) { await wait(1500); fresh = fs.readdirSync(dir).filter(x => !old.has(x) && !x.startsWith('.'));
+    const s = fresh.map(x => sh('du', ['-sk', path.join(dir, x)])).join(), full = fresh.length && fresh.every(x => { const p = path.join(dir, x); return !fs.statSync(p).isDirectory() || fs.readdirSync(p).some(y => !y.startsWith('.')); });
+    calm = full && s === size ? calm + 1 : 0; size = s; }
   if (!fresh.length) throw new Error('ZIP lässt sich nicht entpacken');
   let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }
 async function plugin(items, t, r) {
@@ -74,7 +80,7 @@ async function plugin(items, t, r) {
       const v = sh('auval', ['-v', c.type, c.subtype, c.manufacturer], { timeout: 240000 }); p.auval = v.includes('AU VALIDATION SUCCEEDED'); if (!p.auval) p.log = v.slice(-600); }
     r.plugins.push(p); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Plugin laden', x); await press('CoreServicesUIAgent', /./); }
     if (p.auval === false) throw new Error('Audio Unit besteht Prüfung nicht: ' + p.log);
-    if (t.version && p.version !== t.version) throw new Error(`${ext} Version ${p.version} statt ${t.version}`);
+    if (t.version && !same(p.version, t.version)) throw new Error(`${ext} Version ${p.version} statt ${t.version}`);
   }
   r.version ??= r.plugins[0].version; r.installed = true;
 }
