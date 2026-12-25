@@ -1,5 +1,7 @@
 // Clavier inside the real Connect browser (installed app on a macOS runner): host opens the shared browser,
 // a headless Chrome guest joins, the Clavier tab must ask "Womit spielst du?" and get the microphone through the lobby.
+// MIDI: a CoreMIDI virtual source "QA Keyboard" (midi-keyboard.swift) plays C4 E4 G4; the Clavier tab inside Connect must
+// receive the note-on/note-off messages (asserted by a test listener in the tab, not Clavier's UI).
 import {spawn,execFileSync} from 'node:child_process';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
 const [exe,room,url]=process.argv.slice(2),B='https://connect.8020musicschool.com';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(...a)=>console.log('QA',new Date().toISOString().slice(11,19),...a);
@@ -8,6 +10,8 @@ async function cdp(port,match,tries=90){for(let i=0;i<tries;i++){try{const t=(aw
   const send=(method,params={})=>new Promise(r=>{pend.set(++id,r);ws.send(JSON.stringify({id,method,params}));});const ev=async e=>{const r=(await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true})).result;return r?.result?.value??r?.exceptionDetails?.exception?.description;};
   const click=async sel=>{const at=JSON.parse(await ev(`JSON.stringify((()=>{const b=[...document.querySelectorAll('button')].find(b=>${sel});if(!b)return null;const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})())`)??'null');if(!at)return false;for(const type of['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:at[0],y:at[1],button:'left',clickCount:1});return true;};
   return{send,ev,click,url:t.url};}}catch{}await wait(1000);}throw Error('no target');}
+// requestMIDIAccess in the page, find "QA Keyboard", listen 5 s; ok = C4/E4/G4 each with note-on and note-off.
+const midiProbe=`(async()=>{const to=new Promise(r=>setTimeout(()=>r('timeout'),20000));try{const a=await Promise.race([navigator.requestMIDIAccess(),to]);if(a==='timeout')return JSON.stringify({ok:false,reason:'requestMIDIAccess timeout'});const ins=[...a.inputs.values()],names=ins.map(i=>i.name),k=ins.find(i=>/QA Keyboard/.test(i.name));if(!k)return JSON.stringify({ok:false,reason:'port QA Keyboard missing',names});const got=[];k.onmidimessage=e=>got.push([...e.data]);await new Promise(r=>setTimeout(r,5000));k.onmidimessage=null;const on=got.filter(d=>(d[0]&240)===144&&d[2]>0),off=got.filter(d=>(d[0]&240)===128||((d[0]&240)===144&&d[2]===0)),notes=n=>[...new Set(n.map(d=>d[1]))].sort();const need=[60,64,67];return JSON.stringify({ok:need.every(n=>notes(on).includes(n)&&notes(off).includes(n)),names,on:on.length,off:off.length,onNotes:notes(on),offNotes:notes(off)});}catch(e){return JSON.stringify({ok:false,reason:e.name+': '+e.message});}})()`;
 const app=spawn(exe,['--remote-debugging-port=9333','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'],{stdio:['ignore','pipe','pipe']});let n=0;for(const s of[app.stdout,app.stderr])s.on('data',d=>{if(n++<40)say('APP',String(d).trim().slice(0,200));});
 const osa=src=>{try{return execFileSync('osascript',['-e',src],{encoding:'utf8',timeout:20000}).trim();}catch(e){return 'OSAERR '+String(e.stderr??e.message).slice(0,160);}};
 await wait(8000);for(const b of ['Cancel','Abbrechen'])say('first-run',b,osa(`tell application "System Events" to tell process "8020 Connect"
@@ -33,6 +37,7 @@ const gp=9444,g=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 const G=await cdp(gp,t=>t.type==='page');await G.send('Page.navigate',{url:B+'/'});await wait(8000);
 for(let i=0;i<6&&!await G.ev("document.body.classList.contains('in-call')");i++){await G.ev(`(()=>{for(const [k,v] of [['name','QA-Schueler'],['room','${room}']]){const n=document.getElementById(k);n.value=v;n.dispatchEvent(new Event('input',{bubbles:true}));}const u=document.getElementById('use-password');if(u?.checked)u.click();document.getElementById('enter-room').click();})()`);await wait(5000);await H.ev("fetch('/api/admit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+JSON.parse(sessionStorage.getItem('8020-session')).token},body:JSON.stringify({all:true})}).then(r=>r.status)");await wait(5000);}
 say('guest in call',await G.ev("document.body.classList.contains('in-call')"));
+
 let tab;for(let i=0;i<30&&!tab;i++){const l=(await(await fetch('http://127.0.0.1:9333/json/list')).json()).filter(t=>t.type==='page'&&/^https?:/.test(t.url)&&!t.url.startsWith(B));say('tabs',JSON.stringify(l.map(t=>t.url.slice(0,60))));if(l.length)tab=l[0];else{await H.ev("document.getElementById('quick-shared-browser')?.click()");await wait(3000);}}
 if(!tab){say('FAIL no browser tab');process.exit(1);}
 const T=await cdp(9333,t=>t.id===tab.id);await T.send('Log.enable');await T.send('Runtime.enable');await T.send('Page.enable');await T.send('Page.navigate',{url});say('clavier',url);
@@ -48,6 +53,12 @@ await wait(4000);say('Hinweis beim Warten',await T.ev("document.querySelector('.
  await TB.ev("(()=>{const boxes=[...document.querySelectorAll('#lobby-participants input')];if(!boxes.some(b=>b.checked))boxes[0]?.click();document.getElementById('lobby-allow').click();})()");say('lobby erlaubt');}
 let ok=false;for(let i=0;i<24;i++){await wait(5000);const s=JSON.parse(await T.ev(st));say(i,JSON.stringify(s));if(s.mic==='Mikrofon aktiv'){ok=true;break;}if(s.chooser&&i%4===3)say('erneut klicken',await T.click("b.textContent==='Mikrofon aktivieren'"));}
 fs.writeFileSync('tab2.png',Buffer.from((await T.send('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
-say('MIDI',await T.ev("navigator.requestMIDIAccess?navigator.requestMIDIAccess().then(a=>'ok inputs='+a.inputs.size,e=>'err '+e.name):'none'"));
+// The keyboard is plugged in only now (hot-plug): with a keyboard present from the start Clavier skips "Womit spielst du?"
+// and goes straight to MIDI, which would hide the microphone flow tested above.
+let kb=null;if(fs.existsSync('./midi-keyboard')){kb=spawn('./midi-keyboard',[],{stdio:['ignore','pipe','pipe']});for(const st of[kb.stdout,kb.stderr])st.on('data',d=>{if(!/round (?!1 )/.test(d))say('KB',String(d).trim().slice(0,200));});await wait(3000);}else say('KB missing');
+say('midi perm vor Probe',await T.ev("navigator.permissions.query({name:'midi'}).then(s=>s.state,e=>e.name)"));
+const midi=JSON.parse(await T.ev(midiProbe));say('MIDI in Clavier (Connect)',JSON.stringify(midi));
+fs.writeFileSync('tab3-midi.png',Buffer.from((await T.send('Page.captureScreenshot',{format:'png'})).result.data,'base64'));
+const midiVerdict=midi.ok?'PASS Noten kommen in Clavier an':/NotAllowedError/.test(midi.reason??'')?'FAIL Connect verweigert Web MIDI ('+midi.reason+')':'FAIL '+(midi.reason??`Noten fehlen (on=${midi.on} off=${midi.off})`);say('MIDI-URTEIL',midiVerdict);
 say('reload: second load');await T.send('Page.reload');await wait(15000);say('nach Neuladen',await T.ev(st));for(let i=0;i<12;i++){await wait(5000);const s=JSON.parse(await T.ev(st));if(s.mic==='Mikrofon aktiv'||s.chooser){say('reload state',JSON.stringify(s));break;}}
-say('DONE',ok?'PASS':'FAIL');app.kill();g.kill();process.exit(ok?0:1);
+const pass=ok&&midi.ok;say('DONE',pass?'PASS':'FAIL',JSON.stringify({mikrofon:ok,midiConnect:midi.ok}));app.kill();g.kill();kb?.kill();process.exit(pass?0:1);
