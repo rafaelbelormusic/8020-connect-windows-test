@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { due, merge } from './state.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { due, merge } from './state.mjs'; import { judge } from './ios.mjs';
 const now = Date.parse('2026-12-26T03:00:00Z'), t = { id: 'a', app: 'App', platform: 'mac', print: 'p1', version: '1', page: '/x' }, click = [{ id: 'a', ok: true }];
 const good = { installs: { a: { ok: true, okPrint: 'p1', okAt: '2026-12-25T03:00:00Z' } } };
 const m = o => merge({ prev: good, targets: [t], clicks: click, installs: [], wanted: [], now, run: 'u', ...o });
@@ -16,3 +16,8 @@ test('unreadable site is a problem and keeps the state, a missing run is a note 
   const q = m({ targets: null }); assert.deepEqual([q.problems.length, q.notes.length], [0, 1]); assert.equal(m({ prev: q, targets: null, now: now + 4 * 864e5 }).problems.length, 1); });
 test('two machines: product error first, disturbed machine last', () => { const x = (ok, error) => ({ id: 'a', ok, error }), f = installs => m({ installs, wanted: ['a'] });
   assert.equal(f([x(false, 'RUNNER: y'), x(true)]).problems.length, 0); assert.equal(f([x(false, 'RUNNER: y'), x(true)]).notes.length, 0); assert.equal(f([x(true), x(false, 'leer')]).problems.length, 1); });
+test('iPhone: foreign files are an error, missing visits a disturbance, no click test needed', () => {
+  const v = ['/connect', '/piano-app/downloads', '/metronome/downloads', '/plugins'].map(page => ({ page, foreign: [] })), w = { page: '/metronome', webApp: true, icon: true, standalone: true, played: true }, ids = ['iphone-seiten', 'iphone-metronome'];
+  assert.deepEqual(judge([...v, w], ids).map(r => r.ok), [true, true]); assert.match(judge([{ ...v[0], foreign: ['Mac-Paket'] }, ...v.slice(1), w], ids)[0].error, /fremde Dateien/);
+  assert.match(judge([], ids)[0].error, /^RUNNER/); assert.match(judge([...v, { ...w, played: false }], ids)[1].error, /Grundfunktion/);
+  const s = m({ targets: [{ ...t, platform: 'ios', visit: true }], clicks: [] }); assert.deepEqual([s.problems, s.notes, s.clicks], [[], [], []]); });

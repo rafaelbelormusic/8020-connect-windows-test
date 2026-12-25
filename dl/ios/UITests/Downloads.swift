@@ -11,7 +11,7 @@ let foreign = #"(macOS ZIP|Mac-Paket|Mac-App laden|APK laden|Windows-App laden|F
 final class Downloads: XCTestCase {
   override func setUp() { continueAfterFailure = true; try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true) }
   func shot(_ n: String) -> String { count += 1; let f = String(format: "%03d-%@.png", count, n); try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: out + "/" + f)); return f }
-  func save(_ r: [String: Any]) { results.append(r); print("ERGEBNIS", r); try? JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: out + "/result.json")) }
+  func save(_ r: [String: Any]) { results.append(r); print("ERGEBNIS", r); try? JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: out + "/visit.json")) }
   func dump(_ a: XCUIApplication, _ n: String) { try? a.debugDescription.write(toFile: out + "/\(n).txt", atomically: true, encoding: .utf8) }
   func find(_ q: XCUIElementQuery, _ re: String) -> XCUIElement? { let e = q.matching(NSPredicate(format: "label MATCHES[c] %@", ".*(" + re + ").*")).firstMatch; return e.exists ? e : nil }
   func open(_ url: String) {

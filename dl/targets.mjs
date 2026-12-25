@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
 // Public app downloads of www.8020musicschool.com. Versions are read live, never pinned here.
 export const SITE = 'https://www.8020musicschool.com';
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const CONNECT = 'https://connect.8020musicschool.com/releases/stable/';
 const get = async (url, o = {}) => {
   for (let i = 1; ; i++) try {
@@ -39,6 +41,10 @@ export async function targets() {
     const bytes = Number(r.headers.get('content-length'));
     out.push({ ...t, file, bytes, version: e?.version ?? file.match(/\d+(?:\.\d+)+/)?.[0], print: [file, bytes, r.headers.get('etag') ?? ''].join('|') });
   }
+  // iPhone: no public app exists. Visited are the pages and the two web apps; print = links an iPhone gets.
+  const links = async ps => createHash('sha256').update((await Promise.all(ps.map(async p => [...new Set([...(await (await get(SITE + p, { headers: { 'user-agent': IPHONE } })).text()).matchAll(/<a [^>]*href="([^"]+)"/g)].map(x => x[1]))].sort().join()))).join('|')).digest('hex').slice(0, 16);
+  for (const [id, app, page, ps] of [['iphone-seiten', 'Download-Seiten', '/connect', ['/connect', '/piano-app/downloads', '/metronome/downloads', '/plugins']], ['iphone-metronome', 'Metronom Web-App', '/metronome', ['/metronome']], ['iphone-clavier', 'Clavier Web-App', '/piano-app', ['/piano-app']]])
+    out.push({ id, app, platform: 'ios', level: 'visit', visit: true, page, print: await links(ps) });
   return out;
 }
 if (process.argv[1]?.endsWith('targets.mjs')) console.log(JSON.stringify(await targets(), null, 1));

@@ -10,12 +10,14 @@ export const due = (targets, prev, now) => targets.filter(t => {
 /** Merges tonight's results into the public state. problems = product errors, notes = disturbances of the test machines. */
 export function merge({ prev, targets, clicks, installs, wanted, jobs = {}, now, run, siteError }) {
   const at = new Date(now).toISOString(), out = { at, run, problems: [], notes: [], clicks: [], installs: {} };
-  const name = t => `${t.app} ${{ mac: 'Mac', windows: 'Windows', android: 'Android' }[t.platform]}`;
+  const name = t => `${t.app} ${{ mac: 'Mac', windows: 'Windows', android: 'Android', ios: 'iPhone' }[t.platform]}`;
   if (!targets?.length) { out.installs = prev?.installs ?? {}; if (siteError) out.problems.push('Download-Seiten nicht lesbar: ' + siteError); else out.notes.push('Klicktest heute nicht gelaufen'); }
   for (const t of targets ?? []) {
+    if (!t.visit) {
     const c = clicks.find(x => x.id === t.id); out.clicks.push({ id: t.id, ok: !!c?.ok, file: c?.file, bytes: c?.bytes, version: t.version, error: c?.error });
     if (!c) out.notes.push(`${name(t)}: heute nicht geklickt`);
     else if (!c.ok) (isRunner(c.error) ? out.notes : out.problems).push(`${name(t)}: Klick auf ${t.page}: ${c.error}`);
+    }
     const p = prev?.installs?.[t.id] ?? {}, r = installs.filter(x => x.id === t.id).sort((a, b) => rank(a) - rank(b))[0]; let e = { ...p, app: t.app, platform: t.platform };
     if (r && (r.ok || !isRunner(r.error))) {
       e = { app: t.app, platform: t.platform, ok: r.ok, at, run, version: r.version ?? t.version, level: r.level, clicked: r.clicked, loaded: r.loaded, installed: r.installed, started: r.started, error: r.error,

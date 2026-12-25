@@ -1,5 +1,5 @@
 #!/bin/bash
-# Boots a fresh German iPhone and runs the visitor test in it. Results: out/result.json and pictures.
+# Boots a fresh German iPhone and runs the visitor test in it. Results: out/visit.json and pictures.
 set -eo pipefail
 cd "$(dirname "$0")"; OUT="$(cd ../..; pwd)/out"; mkdir -p "$OUT"
 command -v xcodegen >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen
@@ -10,4 +10,4 @@ xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
 xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array de-DE; xcrun simctl spawn "$ID" defaults write -g AppleLocale de_DE
 xcrun simctl shutdown "$ID"; xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
 TEST_RUNNER_DL_OUT="$OUT" xcodebuild test -project Downloads.xcodeproj -scheme Downloads -destination "id=$ID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$OUT/xcode.log" | grep -E "ERGEBNIS|error:|Test Case|\*\*" || true
-test -s "$OUT/result.json"
+test -s "$OUT/visit.json"
