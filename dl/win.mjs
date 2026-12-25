@@ -27,8 +27,17 @@ async function run(file, t, r, exe, rounds) {
   await wait(9000); win = J(ps('-Windows')).filter(w => w.proc && exe.test(w.proc) && w.w > 300 && w.h > 200).sort((a, b) => b.w * b.h - a.w * a.h)[0];
   if (!win) throw new Error('Fenster verschwindet wieder');
   // Connect asks for a recording folder first: accept the suggestion like a customer.
-  let folder; for (let i = 0; i < 8 && !folder && exe.source.includes('Connect'); i++) { folder = J(ps('-Button', 'Aufnahmeordner verwenden|Ordner auswählen|Select Folder')); if (!folder) { say('noch keine Ordnerfrage'); await wait(2000); } }
-  if (folder?.n) { r.shots.push(shot(t.id + '-ordnerfrage')); say('Klick', folder.n); mouse(folder.x, folder.y); await wait(9000); }
+  // Windows' own pop-ups on the runner may cover the question, so clear them and check that the click was accepted.
+  if (exe.source.includes('Connect')) {
+    const ask = () => J(ps('-Button', 'Aufnahmeordner verwenden|Ordner auswählen|Select Folder')); let folder, clicks = 0;
+    for (let i = 0; i < 8 && !folder?.n; i++) { folder = ask(); if (!folder?.n) { say('noch keine Ordnerfrage'); await wait(2000); } }
+    while (folder?.n && clicks++ < 5) {
+      say(ps('-Clear')); const ok = J(ps('-Button', 'OK')); if (ok?.n) { say('Windows-Hinweis schließen'); mouse(ok.x, ok.y); await wait(1500); }
+      if (clicks === 1) r.shots.push(shot(t.id + '-ordnerfrage')); say('Klick', folder.n, clicks); mouse(folder.x, folder.y); await wait(6000); folder = ask();
+    }
+    if (folder?.n) { r.shots.push(shot(t.id + '-ordnerfrage-bleibt')); throw new Error('Ordnerfrage lässt sich nicht bestätigen'); }
+    await wait(5000);
+  }
   if (Number(ps('-Front', '1')) !== win.pid) { mouse(win.x + win.w / 2, win.y + 12); await wait(1200); } // title bar, like a person bringing it to front
   r.front = Number(ps('-Front', '1')) === win.pid;
   const s = shot(t.id + '-gestartet'); r.shots.push(s); r.window = { name: win.title, w: win.w, h: win.h, sec: Math.round((Date.now() - before) / 1000) }; r.path = win.path?.replace(/Users\\[^\\]+/, 'Users\\…');

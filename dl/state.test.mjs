@@ -19,5 +19,6 @@ test('two machines: product error first, disturbed machine last', () => { const 
 test('iPhone: foreign files are an error, missing visits a disturbance, no click test needed', () => {
   const v = ['/connect', '/piano-app/downloads', '/metronome/downloads', '/plugins'].map(page => ({ page, foreign: [] })), w = { page: '/metronome', webApp: true, icon: true, standalone: true, played: true }, ids = ['iphone-seiten', 'iphone-metronome'];
   assert.deepEqual(judge([...v, w], ids).map(r => r.ok), [true, true]); assert.match(judge([{ ...v[0], foreign: ['Mac-Paket'] }, ...v.slice(1), w], ids)[0].error, /fremde Dateien/);
+  assert.match(judge([{ ...v[0], empty: true }, ...v.slice(1), w], ids)[0].error, /bleibt leer/);
   assert.match(judge([], ids)[0].error, /^RUNNER/); assert.match(judge([...v, { ...w, played: false }], ids)[1].error, /Grundfunktion/);
   const s = m({ targets: [{ ...t, platform: 'ios', visit: true }], clicks: [] }); assert.deepEqual([s.problems, s.notes, s.clicks], [[], [], []]); });
