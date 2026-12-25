@@ -1,0 +1,131 @@
+name: downloads
+# Clicks every public app download on www.8020musicschool.com with a real mouse, installs and starts new files.
+# Every night: click all. Install only new or changed files, otherwise once a week. Result: branch downloads-status.
+on:
+  schedule: [{cron: '47 2 * * *'}]
+  workflow_dispatch:
+    inputs:
+      only: {default: '', description: 'Install only these target ids, comma separated'}
+      all: {default: 'false', description: 'true: install everything'}
+permissions: {contents: read}
+concurrency: {group: downloads}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: {mac: "${{ steps.p.outputs.mac }}", windows: "${{ steps.p.outputs.windows }}", android: "${{ steps.p.outputs.android }}", ios: "${{ steps.p.outputs.ios }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: {ref: downloads-status, path: state}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test dl/state.test.mjs
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick openbox
+      - id: p
+        run: xvfb-run -a -s '-screen 0 1280x900x24' bash -c 'openbox & sleep 2; node dl/night.mjs plan'
+        env: {ONLY: "${{ inputs.only }}", ALL: "${{ inputs.all }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: plan, path: out, retention-days: 14}
+  mac:
+    needs: plan
+    if: needs.plan.outputs.mac != ''
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-15-intel]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: German system, runner tools may read the screen and click
+        run: |
+          defaults write -g AppleLanguages -array de-DE de; defaults write -g AppleLocale de_DE
+          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in /usr/bin/osascript:1 /bin/bash:1 /usr/sbin/screencapture:1 /usr/local/opt/runner/provisioner/provisioner:1 /opt/runner/provisioner/provisioner:1 com.apple.systemevents:0; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - run: node dl/mac.mjs
+        env: {ONLY: "${{ needs.plan.outputs.mac }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: out, retention-days: 30}
+  windows:
+    needs: plan
+    if: needs.plan.outputs.windows != ''
+    strategy: {fail-fast: false, matrix: {os: [windows-2025, windows-11-arm]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node dl/win.mjs
+        env: {ONLY: "${{ needs.plan.outputs.windows }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: out, retention-days: 30}
+  android:
+    needs: plan
+    if: needs.plan.outputs.android != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 34, target: google_apis_playstore, arch: x86_64, profile: pixel_6, ram-size: 4096M, disk-size: 8G, disable-animations: false, script: node dl/android.mjs}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: android, path: out, retention-days: 30}
+  ios:
+    needs: plan
+    if: needs.plan.outputs.ios != ''
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: bash dl/ios/run.sh
+      - if: always()
+        run: node dl/ios.mjs
+        env: {ONLY: "${{ needs.plan.outputs.ios }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: ios, path: out, retention-days: 30}
+  report:
+    needs: [plan, mac, windows, android, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with: {ref: downloads-status, path: state}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: {path: in}
+      - id: r
+        run: node dl/night.mjs report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          JOBS: '{"mac":"${{ needs.mac.result }}","windows":"${{ needs.windows.result }}","android":"${{ needs.android.result }}","ios":"${{ needs.ios.result }}"}'
+      - if: always()
+        name: Publish the state
+        run: |
+          cp state/latest.json /tmp/latest.json; rm -rf /tmp/pub; mkdir /tmp/pub; cd /tmp/pub; git init -qb downloads-status; cp /tmp/latest.json .
+          git add latest.json; git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Download test $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" downloads-status
