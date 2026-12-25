@@ -6,7 +6,7 @@ export function judge(found, ids) {
   const res = [], put = (id, errs, runner, extra) => { if (ids.includes(id)) res.push({ id, ok: !errs.length && !runner.length, error: errs.join('; ') || (runner.length ? 'RUNNER: ' + runner.join('; ') : undefined), ...extra }); };
   const visits = found.filter(f => !f.webApp), errs = [], runner = PAGES.filter(p => !visits.some(v => v.page === p)).map(p => p + ' nicht besucht');
   for (const v of visits) {
-    if (v.empty) { errs.push(`${v.page}: Seite bleibt leer`); continue; } // an empty page offers nothing wrong, but proves nothing
+    if (v.empty) { runner.push(`${v.page}: Seite bleibt leer`); continue; } // an empty page proves nothing; the watchdog checks separately that the site is up
     if (v.foreign?.length) errs.push(`${v.page} bietet am iPhone fremde Dateien an: ${v.foreign.join(', ')}`);
     if (v.expected === false) errs.push(`${v.page}: Hinweis fehlt`);
     if (v.tapped === false) errs.push(`${v.page}: Knopf fehlt oder reagiert nicht`);

@@ -3,9 +3,9 @@ const DAY = 864e5;
 export const isRunner = e => /^RUNNER:/.test(e ?? '');
 // Several machines may report one target: a product error counts first, a disturbed machine last.
 const rank = r => r.ok ? 1 : isRunner(r.error) ? 2 : 0;
-/** Which targets need a real installation tonight: new file, last attempt not good, or last good one a week old. */
+/** Which targets need a real installation tonight: new file, last attempt not good, or last good one a week old. The iPhone looks every night: a style change alone can bring foreign files back. */
 export const due = (targets, prev, now) => targets.filter(t => {
-  const p = prev?.installs?.[t.id]; return !p?.ok || p.okPrint !== t.print || now - Date.parse(p.okAt) > 6.5 * DAY;
+  const p = prev?.installs?.[t.id]; return t.visit || !p?.ok || p.okPrint !== t.print || now - Date.parse(p.okAt) > 6.5 * DAY;
 }).map(t => t.id);
 /** Merges tonight's results into the public state. problems = product errors, notes = disturbances of the test machines. */
 export function merge({ prev, targets, clicks, installs, wanted, jobs = {}, now, run, siteError }) {
