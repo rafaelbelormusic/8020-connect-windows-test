@@ -7,7 +7,7 @@ const system = J(cmd(`$e=Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\
 say('System', JSON.stringify(system));
 say(ps('-Clear'));
 // Windows 11 runners still show the first-sign-in privacy pages; answer them like a person.
-for (let i = 0; i < 8; i++) { const b = J(ps('-Button', 'Next|Accept|Weiter|Annehmen')); if (!b) { if (i > 1) break; await wait(4000); continue; } say('Begrüßung', b.n); mouse(b.x, b.y); await wait(3500); }
+for (let i = 0; i < 8; i++) { const b = J(ps('-Button', 'Next|Accept|Weiter|Annehmen')); if (!b?.n) { if (!/Windows 11/.test(system.os) || i > 4) break; shot('begruessung'); say('Fenster', J(ps('-Windows')).map(w => `${w.proc}|${w.title}|${w.cls}|${w.w}x${w.h}`).join(' ; ')); mouse(867, 657); await wait(4000); continue; } say('Begrüßung', b.n); mouse(b.x, b.y); await wait(3500); }
 shot('desktop');
 const YES = [/^(Weitere Informationen|More info)$/, /^(Trotzdem ausführen|Run anyway)$/, /^(Ausführen|Run)$/, /^(Ja|Yes)$/, /^&?(Installieren|Install)$/, /^(Weiter >?|Next >?|&Next >)$/, /^(Fertigstellen|Finish)$/];
 // Starts a file through Explorer like a double click and answers what a customer would have to answer.
@@ -27,8 +27,8 @@ async function run(file, t, r, exe, rounds) {
   await wait(9000); win = J(ps('-Windows')).filter(w => w.proc && exe.test(w.proc) && w.w > 300 && w.h > 200).sort((a, b) => b.w * b.h - a.w * a.h)[0];
   if (!win) throw new Error('Fenster verschwindet wieder');
   // Connect asks for a recording folder first: accept the suggestion like a customer.
-  const folder = exe.source.includes('Connect') && J(ps('-Button', 'Aufnahmeordner verwenden|Ordner auswählen|Select Folder'));
-  if (folder) { r.shots.push(shot(t.id + '-ordnerfrage')); say('Klick', folder.n); mouse(folder.x, folder.y); await wait(9000); }
+  let folder; for (let i = 0; i < 8 && !folder && exe.source.includes('Connect'); i++) { folder = J(ps('-Button', 'Aufnahmeordner verwenden|Ordner auswählen|Select Folder')); if (!folder) { say('noch keine Ordnerfrage'); await wait(2000); } }
+  if (folder?.n) { r.shots.push(shot(t.id + '-ordnerfrage')); say('Klick', folder.n); mouse(folder.x, folder.y); await wait(9000); }
   if (Number(ps('-Front', '1')) !== win.pid) { mouse(win.x + win.w / 2, win.y + 12); await wait(1200); } // title bar, like a person bringing it to front
   r.front = Number(ps('-Front', '1')) === win.pid;
   const s = shot(t.id + '-gestartet'); r.shots.push(s); r.window = { name: win.title, w: win.w, h: win.h, sec: Math.round((Date.now() - before) / 1000) }; r.path = win.path?.replace(/Users\\[^\\]+/, 'Users\\…');

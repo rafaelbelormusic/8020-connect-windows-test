@@ -19,12 +19,13 @@ const results = await each(list, async (t, r) => {
     if (i % 6 === 0 || text.slice(0, 200) !== last.slice(0, 200)) say(top, text.slice(0, 260)); last = text;
     pkg = PKGOF().find(p => !before.has(p)); if (pkg) { r.installed = true; if (!r.shots.some(s => /installiert/.test(s))) { await wait(1500); r.shots.push(pic(t.id + '-installiert')); } const o = nodes().find(e => /^(Open|Öffnen)$/i.test(e.s) && !/chrome/.test(e.pkg)); if (o) await tap(o); break; }
     const first = find(/^(Use without an account|Ohne Konto verwenden|Accept & continue|No thanks|Nein danke|Got it|Skip|Not now|Close app)$/i); if (first && !r.clicked) { await tap(first); continue; }
-    if (!r.clicked) { const no = find(/^(Ablehnen|Nur notwendige.*)$/i), b = ns.filter(e => /Android.*(laden|APK|herunter)|APK/i.test(e.s) && e.h > 8 && e.pkg === 'com.android.chrome' && !/^http|8020musicschool/.test(e.s));
+    if (!r.clicked) { const no = find(/^(Ablehnen|Nur (notwendige|essenzielle).*|Essential only)$/i), b = ns.filter(e => /Android.*(laden|APK|herunter)|APK/i.test(e.s) && e.h > 8 && e.pkg === 'com.android.chrome' && !/^http|8020musicschool/.test(e.s));
       if (no) { await tap(no); continue; } const H = Math.max(...ns.map(e => e.y + e.h / 2)); const v = b.find(e => e.y > H * .15 && e.y < H * .9);
       if (v) { r.shots.push(pic(t.id + '-seite')); r.button = v.s; await tap(v); r.clicked = true; continue; }
       adb('input', 'swipe', '500', '1500', '500', '900', '400'); await wait(800); continue; }
-    const act = [/^(Download anyway|Trotzdem herunterladen)$/i, /^(Settings|Einstellungen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i];
+    const act = [/^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i];
     if (/com\.android\.settings/.test(top)) { const sw = ns.find(e => /Switch/.test(e.cls)); if (sw && !sw.checked) { await tap(sw, 'Schalter Quelle erlauben'); r.shots.push(pic(t.id + '-quelle-erlaubt')); } adb('input', 'keyevent', '4'); await wait(1500); continue; }
+    const allow = /not allowed to install|nicht.*(installieren|berechtigt)|unknown apps/i.test(text) && find(/^(Settings|Einstellungen)$/i); if (allow) { await tap(allow); continue; }
     const a = act.map(find).find(Boolean); if (a) { await tap(a); continue; }
     const open = ns.find(e => /^(Open|Öffnen)$/i.test(e.s) && /chrome|systemui/.test(e.pkg)); if (open) { r.loaded = true; r.shots.push(pic(t.id + '-geladen')); await tap(open); continue; }
     if (i === 60 && !r.loaded) { say('Downloads', adb('ls', '-la', '/sdcard/Download')); r.shots.push(pic(t.id + '-wartet')); }

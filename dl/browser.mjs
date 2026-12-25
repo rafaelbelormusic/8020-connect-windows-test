@@ -59,7 +59,7 @@ export async function browser() {
   const goto = async url => { await call('Page.enable', {}, sessionId); await call('Page.navigate', { url }, sessionId); await wait(1500);
     for (let i = 0; i < 30 && await ev('document.readyState') !== 'complete'; i++) await wait(500); await wait(2500);
     await call('Page.bringToFront', {}, sessionId);
-    const b = await ev(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>/^(ablehnen|nur notwendige|nur essenzielle)/i.test(b.innerText.trim())&&b.offsetWidth);if(e)e.id||='dl-reject';return e?.id})()`);
+    const b = await ev(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>/^(ablehnen|nur notwendige|nur essenzielle|essential only)/i.test(b.innerText.trim())&&b.offsetWidth);if(e)e.id||='dl-reject';return e?.id})()`);
     if (b) { say('Einwilligung abgelehnt'); await click('#' + b); await wait(800); } };
   return { v: v.Browser, call, ev, click, goto, dl, close: async () => { await call('Browser.close'); await wait(1500); } };
 }
