@@ -68,6 +68,8 @@ export const downloads = path.join(os.homedir(), 'Downloads');
 export async function fetchByClick(b, t, r, { cancelAfterStart = false } = {}) {
   await b.goto('https://www.8020musicschool.com' + t.page);
   if (t.open) { r.opened = (await b.click(t.open)).ok; await wait(700); }
+  r.pageVersion = await b.ev(`document.body.innerText.match(/^Version (\\d[\\d.]*)/m)?.[1]`) ?? null;
+  if (r.pageVersion && t.level === 'full' && r.pageVersion !== t.version) throw new Error(`Seite nennt Version ${r.pageVersion}, Datei ist ${t.version}`);
   const seen = new Set(b.dl.keys());
   if (!cancelAfterStart) { await b.ev(`document.querySelector(${JSON.stringify(t.sel)})?.scrollIntoView({block:'center',behavior:'instant'})`); await wait(500); r.shots.push(shot(t.id + '-seite')); }
   const c = await b.click(t.sel); r.clicked = c.ok; r.button = c.text; r.trusted = c.trusted; if (!c.ok) throw new Error(c.why);
