@@ -69,7 +69,13 @@ final class Downloads: XCTestCase {
     if let b = find(app.buttons, "^Ablehnen|Nur notwendige"), b.isHittable { b.tap(); sleep(1) }
     if let b = find(app.buttons, "Ohne Eingabe weiter") ?? find(app.links, "Ohne Eingabe weiter") ?? find(app.staticTexts, "Ohne Eingabe weiter"), b.isHittable { b.tap(); sleep(3); shots.append(shot(id + "-ohne-eingabe")) }
     r["buttons"] = Array(labels(app, .button).prefix(60))
-    if let b = find(app.buttons, play) ?? find(app.links, play), b.isHittable { r["pressed"] = b.label; b.tap(); sleep(4); r["played"] = find(app.buttons, "^(Stop|Stopp|Pause|Pausieren|Anhalten).*") != nil; shots.append(shot(id + "-bedient")); dump(app, id + "-nach") } else { r["played"] = false }
+    // Clavier waits for a played note by default; without microphone or keyboard it only runs with this switched off.
+    if let w = find(app.switches, "^Wartemodus an$"), w.isHittable { w.tap(); sleep(1) }
+    if let b = find(app.buttons, play) ?? find(app.switches, play), b.isHittable {
+      r["pressed"] = b.label; b.tap(); sleep(3); let stop = "^(Stop|Stopp|Pause|Pausieren|Anhalten).*"
+      shots.append(shot(id + "-laeuft")); sleep(2); shots.append(shot(id + "-laeuft-weiter")); dump(app, id + "-nach")
+      r["played"] = find(app.buttons, stop) != nil || find(app.switches, stop) != nil
+    } else { r["played"] = false }
     XCUIDevice.shared.press(.home); sleep(2)
   }
   func testWebApps() { webApp("/metronome", "^Play$|^Start$|^Abspielen$"); webApp("/piano-app", "^(Abspielen|Play|Wiedergabe|Start|Anhören).*") }
