@@ -1,0 +1,58 @@
+name: downloads
+on:
+  workflow_dispatch:
+    inputs:
+      only: {default: '', description: 'Target ids, comma separated (mac and windows)'}
+  push: {branches: [claude/download-install-test]}
+permissions: {contents: read}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: German system, runner tools may read the screen and click
+        run: |
+          defaults write -g AppleLanguages -array de-DE de; defaults write -g AppleLocale de_DE
+          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de; killall cfprefsd Finder || true
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in /usr/bin/osascript:1 /bin/bash:1 /usr/sbin/screencapture:1 /usr/local/opt/runner/provisioner/provisioner:1 /opt/runner/provisioner/provisioner:1 com.apple.systemevents:0; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - run: node dl/mac.mjs
+        env: {ONLY: "${{ inputs.only }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: mac, path: out, retention-days: 30}
+  windows:
+    strategy: {fail-fast: false, matrix: {os: [windows-2025, windows-11-arm]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node dl/win.mjs
+        env: {ONLY: "${{ inputs.only }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: out, retention-days: 30}
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 34, target: google_apis_playstore, arch: x86_64, profile: pixel_6, ram-size: 4096M, disk-size: 8G, disable-animations: false, script: node dl/android.mjs}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: android, path: out, retention-days: 30}

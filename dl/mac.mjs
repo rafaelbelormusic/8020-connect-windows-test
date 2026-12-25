@@ -1,0 +1,82 @@
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs';
+const js = (...a) => sh('osascript', ['-l', 'JavaScript', 'dl/mac.js', ...a]), J = s => { try { return JSON.parse(s); } catch { say('js', s.slice(0, 200)); return []; } };
+const windows = () => J(js('windows')), ui = p => J(js('ui', p));
+const only = process.env.ONLY?.split(',').filter(Boolean), list = (await targets()).filter(t => t.platform === 'mac' && (!only?.length || only.includes(t.id)));
+const gate = sh('spctl', ['--status']); say('Gatekeeper', gate); say(sh('sw_vers'));
+const DIALOGS = ['CoreServicesUIAgent', 'UserNotificationCenter', 'Installer', 'SecurityAgent', 'universalAccessAuthWarn'];
+const pass = crypto.randomBytes(9).toString('hex'); let passSet = false;
+const press = async (p, re) => { const b = ui(p).find(e => /Button/.test(e.r) && e.en && re.test(e.s)); if (!b) return false; say('Klick', p, b.s, Math.round(b.x), Math.round(b.y)); mouse(b.x, b.y); await wait(1500); return b.s; };
+const texts = p => ui(p).filter(e => /StaticText/.test(e.r) && e.s).map(e => e.s).join(' · ');
+const seen = (r, t, where, text) => { if (text && !r.warnings.some(w => w.text === text)) { r.warnings.push({ where, text, shot: shot(t.id + '-meldung') }); } };
+const quarantine = (f, r) => { const q = sh('xattr', ['-p', 'com.apple.quarantine', f]); r.mark = !q.startsWith('ERR'); if (!r.mark) throw new Error('RUNNER: Datei ohne Internet-Kennzeichnung, Warnungen nicht aussagekräftig'); };
+const plist = (f, k) => sh('defaults', ['read', path.join(f, 'Contents/Info.plist'), k]);
+const signature = (f, r, type) => { r.signature = sh('spctl', ['-a', '-vv', '-t', type, f]).replace(/\s+/g, ' ').replace(f, '').slice(0, 260); r.staple = sh('xcrun', ['stapler', 'validate', f]).includes('worked'); };
+async function start(app, t, r) {
+  const exe = plist(app, 'CFBundleExecutable'), name = path.basename(app, '.app');
+  r.version = plist(app, 'CFBundleShortVersionString'); const before = Date.now();
+  sh('open', [app], { timeout: 20000 });
+  let win; for (let i = 0; i < 50; i++) {
+    await wait(1500);
+    for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) { seen(r, t, 'Start', x); r.dialogButtons ??= ui(p).filter(e => /Button/.test(e.r) && e.s).map(e => e.s);
+      if (!await press(p, /^(Öffnen|Open|Erlauben|Allow|OK)$/)) await press(p, /./); } }
+    const procs = new Set(sh('pgrep', ['-f', app + '/Contents/MacOS/']).split('\n').map(Number));
+    win = windows().filter(w => procs.has(w.pid) && w.layer < 20 && w.w > 200 && w.h > 150).sort((a, b) => b.w * b.h - a.w * a.h)[0];
+    if (win && i > 5) break;
+  }
+  if (!win) { r.shots.push(shot(t.id + '-kein-fenster')); throw new Error(`${name} zeigt kein Fenster (${exe}); Fenster: ` + windows().map(w => w.owner).join(',')); }
+  await wait(6000); for (const p of DIALOGS.slice(0, 2)) { const x = texts(p); if (x) seen(r, t, 'Nach dem Start', x); }
+  const s = shot(t.id + '-gestartet'); r.shots.push(s); r.window = { name: win.name, w: win.w, h: win.h, sec: Math.round((Date.now() - before) / 1000) };
+  r.colors = Number(js('colors', path.resolve(OUT, s), ...[win.x, win.y, win.w, win.h].map(String)));
+  if (!(r.colors >= 4)) throw new Error(`Fenster wirkt leer (${r.colors} Farben)`);
+  if (sh('pgrep', ['-f', app + '/Contents/MacOS/']).startsWith('ERR')) throw new Error(name + ' beendet sich wieder');
+  r.started = true;
+  if (t.version && r.version !== t.version) throw new Error(`Version ${r.version} statt ${t.version}`);
+}
+const quit = async app => { sh('osascript', ['-e', `tell application "${path.basename(app, '.app')}" to quit`], { timeout: 15000 }); await wait(2500); sh('pkill', ['-f', app + '/Contents/MacOS/']); await wait(1000); };
+async function pkg(f, t, r) {
+  signature(f, r, 'install');
+  if (!passSet) { sh('sudo', ['sysadminctl', '-resetPasswordFor', 'runner', '-newPassword', pass]); passSet = true; }
+  sh('open', [f]); let done = false;
+  for (let i = 0; i < 90 && !done; i++) {
+    await wait(2000);
+    const w = texts('CoreServicesUIAgent'); if (w) { seen(r, t, 'Installationsdatei öffnen', w); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); }
+    if (windows().some(w => /SecurityAgent|coreautha/i.test(w.owner))) { r.shots.push(shot(t.id + '-passwort')); js('type', pass); r.password = true; await wait(4000); continue; }
+    const x = texts('Installer'); if (/erfolgreich|successful/i.test(x)) { done = true; r.shots.push(shot(t.id + '-installiert')); await press('Installer', /^(Schließen|Close)$/); await wait(1500); for (const p of ['Installer', 'UserNotificationCenter']) await press(p, /^(Behalten|Keep)$/); break; }
+    if (/fehlgeschlagen|failed/i.test(x)) { r.shots.push(shot(t.id + '-installation-fehler')); throw new Error('Installation: ' + x.slice(0, 300)); }
+    if (i % 4 === 0) r.shots.push(shot(t.id + '-installer'));
+    await press('Installer', /^(Erlauben|Allow|Fortfahren|Continue|Akzeptieren|Agree|Installieren|Install)$/);
+  }
+  if (!done) throw new Error('Installationsprogramm kommt nicht zum Ende: ' + texts('Installer').slice(0, 300));
+  r.installed = true;
+}
+const finder = (items, to) => sh('osascript', ['-e', `tell application "Finder" to move {${items.map(i => `POSIX file "${i}"`).join(', ')}} to (POSIX file "${to}" as alias) with replacing`]);
+async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirSync(dir)); sh('open', [f]);
+  let fresh = [], size = -1; for (let i = 0; i < 90; i++) { await wait(1500); fresh = fs.readdirSync(dir).filter(x => !old.has(x) && !x.startsWith('.')); const s = fresh.map(x => sh('du', ['-sk', path.join(dir, x)])).join(); if (fresh.length && s === size) break; size = s; }
+  if (!fresh.length) throw new Error('ZIP lässt sich nicht entpacken');
+  let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }
+async function plugin(items, t, r) {
+  const home = process.env.HOME + '/Library/Audio/Plug-Ins/'; r.plugins = [];
+  for (const [ext, sub] of [['component', 'Components'], ['vst3', 'VST3']]) {
+    const f = items.find(x => x.endsWith(ext)); if (!f) throw new Error(ext + ' fehlt im Paket'); fs.mkdirSync(home + sub, { recursive: true });
+    const m = finder([f], home + sub), to = path.join(home, sub, path.basename(f)); if (!fs.existsSync(to)) throw new Error('Kopieren: ' + m);
+    const p = { ext, version: plist(to, 'CFBundleShortVersionString'), sign: sh('spctl', ['-a', '-vv', '-t', 'install', to]).replace(/\s+/g, ' ').replace(to, '').slice(0, 160) };
+    if (ext === 'component') { sh('killall', ['-9', 'AudioComponentRegistrar']); await wait(2000); const c = JSON.parse(sh('plutil', ['-extract', 'AudioComponents.0', 'json', '-o', '-', to + '/Contents/Info.plist']));
+      const v = sh('auval', ['-v', c.type, c.subtype, c.manufacturer], { timeout: 240000 }); p.auval = v.includes('AU VALIDATION SUCCEEDED'); if (!p.auval) p.log = v.slice(-600); }
+    r.plugins.push(p); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Plugin laden', x); await press('CoreServicesUIAgent', /./); }
+    if (p.auval === false) throw new Error('Audio Unit besteht Prüfung nicht: ' + p.log);
+    if (t.version && p.version !== t.version) throw new Error(`${ext} Version ${p.version} statt ${t.version}`);
+  }
+  r.version ??= r.plugins[0].version; r.installed = true;
+}
+const results = await each(list, async (t, r) => {
+  r.gatekeeper = gate; const b = await browser(); r.browser = b.v; let f; try { f = await fetchByClick(b, t, r); } finally { await b.close(); }
+  quarantine(f, r);
+  if (t.level === 'load') { signature(f, r, 'open'); fs.rmSync(f); return; }
+  if (f.endsWith('.pkg')) { await pkg(f, t, r); const app = '/Applications/8020 Connect.app'; await start(app, t, r); await quit(app); return; }
+  const items = await unzip(f); say('Inhalt', items); const app = items.find(x => x.endsWith('.app'));
+  if (t.level === 'full') { if (!app) throw new Error('App fehlt im Paket'); quarantine(app, r); signature(app, r, 'exec');
+    const m = finder([app], '/Applications'), to = '/Applications/' + path.basename(app); if (!fs.existsSync(to)) throw new Error('Kopieren nach Programme: ' + m); r.installed = true; await start(to, t, r); await quit(to); }
+  if (t.level === 'plugin' || items.some(x => x.endsWith('.component'))) await plugin(items, t, r);
+});
+process.exit(results.every(r => r.ok) ? 0 : 1);
