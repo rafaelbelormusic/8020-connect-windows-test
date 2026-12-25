@@ -14,8 +14,13 @@ final class Downloads: XCTestCase {
   func save(_ r: [String: Any]) { results.append(r); print("ERGEBNIS", r); try? JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: out + "/visit.json")) }
   func dump(_ a: XCUIApplication, _ n: String) { try? a.debugDescription.write(toFile: out + "/\(n).txt", atomically: true, encoding: .utf8) }
   func find(_ q: XCUIElementQuery, _ re: String) -> XCUIElement? { let e = q.matching(NSPredicate(format: "label MATCHES[c] %@", ".*(" + re + ").*")).firstMatch; return e.exists ? e : nil }
+  /** The first page after the simulator starts can take long: wait for real text, then load once more. */
   func open(_ url: String) {
-    safari.terminate(); sleep(1); safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40); sleep(6)
+    for _ in 0..<3 {
+      safari.terminate(); sleep(1); safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40)
+      if safari.webViews.staticTexts.firstMatch.waitForExistence(timeout: 45) { break }
+    }
+    sleep(6)
     for _ in 0..<2 { if let b = find(safari.buttons, "^Weiter$|^Continue$|Not Now|Nicht jetzt|Später"), b.isHittable { b.tap(); sleep(1) } }
     if let b = find(safari.webViews.buttons, "Ablehnen|Nur notwendige|Nur essenzielle|Essential only"), b.isHittable { b.tap(); sleep(1) }
   }
@@ -33,7 +38,7 @@ final class Downloads: XCTestCase {
   }
   func check(_ page: String, tap: String?, expect: String?) {
     open(site + page); let id = page.dropFirst().replacingOccurrences(of: "/", with: "-"); var r: [String: Any] = ["page": page, "shots": [shot(id)]]
-    let l = labels(safari.webViews.firstMatch, .link), bad = l.filter { m($0, foreign) }; r["links"] = l; r["foreign"] = bad; var shots = r["shots"] as! [String]
+    let l = labels(safari.webViews.firstMatch, .link), bad = l.filter { m($0, foreign) }; r["links"] = l; r["foreign"] = bad; r["empty"] = labels(safari.webViews.firstMatch, .staticText).isEmpty; var shots = r["shots"] as! [String]
     if let b = bad.first, let e = find(safari.webViews.links, NSRegularExpression.escapedPattern(for: b)) { r["foreignTapped"] = touch(e); sleep(5); shots.append(shot(id + "-fremde-datei"))
       open(site + page) }
     if let t = tap { if let e = find(safari.webViews.links, t) { r["tapped"] = touch(e); sleep(12); shots.append(shot(id + "-angetippt")); r["address"] = address(); r["text"] = String(labels(safari.webViews.firstMatch, .staticText).prefix(40).joined(separator: " · ").prefix(600)) } else { r["tapped"] = false } }
