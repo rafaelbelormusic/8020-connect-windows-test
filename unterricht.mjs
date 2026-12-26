@@ -38,37 +38,7 @@ else if(HOST_APP){const pw=await import('playwright');const {spawn}=await import
  // first start on a fresh Mac: close the app's first-run sheet (as host.mjs does)
  await sleep(10000);try{const {execFileSync}=await import('node:child_process');for(const k of ['Cancel','Abbrechen','Später','Nicht jetzt'])say('Erststart',k,execFileSync('osascript',['-e',`tell application "System Events" to tell process "8020 Connect" to repeat with w in windows\ntry\nclick button "${k}" of sheet 1 of w\nend try\ntry\nclick button "${k}" of w\nend try\nend repeat`],{encoding:'utf8',timeout:20000}).trim());}catch(e){say('Erststart',String(e.message).slice(0,120));}
  const b=await pw.chromium.connectOverCDP(`http://127.0.0.1:${port}`);const origin=new URL(BASE).origin;let p=null;
- // The first-run folder picker can open after the initial dismissal on a fresh runner.
- // Choose the runner's default folder before the app can navigate to the test service.
- const {execFileSync}=await import('node:child_process');
- const chooseRecordingFolder=`tell application "System Events"
-  tell process "8020 Connect"
-   repeat with appWindow in windows
-    set panels to {contents of appWindow}
-    try
-     set panels to panels & (every sheet of appWindow)
-    end try
-    repeat with panel in panels
-     try
-      click (first button of panel whose name is "Aufnahmeordner verwenden")
-      return "Aufnahmeordner gewählt"
-     end try
-    end repeat
-   end repeat
-  end tell
- end tell`;
- let folderChosen=false;
- for(let i=0;i<90&&!p;i++){
-  for(const c of b.contexts())for(const q of c.pages())if(q.url().startsWith(origin))p=q;
-  if(p)break;
-  if(!folderChosen&&i%5===0){
-   try{
-    const confirmed=execFileSync('osascript',['-e',chooseRecordingFolder],{encoding:'utf8',timeout:3500}).trim();
-    if(confirmed==='Aufnahmeordner gewählt'){folderChosen=true;say('Erststart',confirmed);}
-   }catch(error){if(i===0)say('Erststart Aufnahmeordner',String(error.message).slice(0,120));}
-  }
-  await sleep(1000);
- }
+ for(let i=0;i<90&&!p;i++){for(const c of b.contexts())for(const q of c.pages())if(q.url().startsWith(origin))p=q;if(!p)await sleep(1000);}
  if(!p)throw Error('App-Seite des Dienstes nicht gefunden: '+b.contexts().flatMap(c=>c.pages().map(q=>q.url())).join(' '));
  const c=p.context();await c.addInitScript(()=>{try{localStorage.setItem('8020-fast-way','0');}catch{}});await c.addInitScript(SRC);
  // H264_SCREEN=on|off: the app's switch, for a service that does not yet carry the default (on since 16.12.2026); empty = the service's default

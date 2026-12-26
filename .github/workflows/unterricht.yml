@@ -94,6 +94,17 @@ jobs:
               sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
             done
           done
+          # The native folder picker on macOS 26 blocks navigation on the disposable runner.
+          # Give the fresh test profile its own temporary recording destination.
+          node - "$RUNNER_TEMP/8020-connect-recordings" "$HOME/Library/Application Support/8020-connect" <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const [folder, profile] = process.argv.slice(2);
+          fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
+          fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
+          fs.writeFileSync(path.join(profile, 'recording-folder.json'),
+            JSON.stringify({ version: 1, offered: true, folder }) + '\n', { flag: 'wx', mode: 0o600 });
+          JS
       - shell: bash
         env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
