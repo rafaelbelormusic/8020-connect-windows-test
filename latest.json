@@ -1,0 +1,410 @@
+{
+ "at": "2026-12-26T12:46:25.243Z",
+ "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51948379326",
+ "problems": [],
+ "notes": [],
+ "clicks": [
+  {
+   "id": "connect-mac",
+   "ok": true,
+   "file": "8020-Connect-0.3.2-universal.pkg",
+   "bytes": 308765278,
+   "version": "0.3.2"
+  },
+  {
+   "id": "connect-windows",
+   "ok": true,
+   "file": "8020-Connect-0.3.2-x64.exe",
+   "bytes": 113240610,
+   "version": "0.3.2"
+  },
+  {
+   "id": "connect-mac-old",
+   "ok": true,
+   "file": "8020-Connect-0.2.48-universal.dmg",
+   "bytes": 181829192,
+   "version": "0.2.48"
+  },
+  {
+   "id": "connect-windows-old",
+   "ok": true,
+   "file": "8020-Connect-0.3.2-universal.exe",
+   "bytes": 69416450,
+   "version": "0.3.2"
+  },
+  {
+   "id": "clavier-mac",
+   "ok": true,
+   "file": "Clavier-1.7.68-macos-universal.zip",
+   "bytes": 323297015,
+   "version": "1.7.68"
+  },
+  {
+   "id": "clavier-windows",
+   "ok": true,
+   "file": "Clavier-1.7.68-windows-x64.zip",
+   "bytes": 254369832,
+   "version": "1.7.68"
+  },
+  {
+   "id": "clavier-android",
+   "ok": true,
+   "file": "Clavier-1.7.68.apk",
+   "bytes": 102362199,
+   "version": "1.7.68"
+  },
+  {
+   "id": "metronome-mac",
+   "ok": true,
+   "file": "8020-Metronome-2.1-macOS-r2.zip",
+   "bytes": 16762759,
+   "version": "2.1"
+  },
+  {
+   "id": "plugin-amplifier",
+   "ok": true,
+   "file": "8020-Amplifier-0.4.0-macOS.zip",
+   "bytes": 9935883,
+   "version": "0.4.0"
+  },
+  {
+   "id": "plugin-compressor",
+   "ok": true,
+   "file": "8020-Compressor-0.14.1-macOS.zip",
+   "bytes": 3032225,
+   "version": "0.14.1"
+  },
+  {
+   "id": "plugin-eq",
+   "ok": true,
+   "file": "8020-EQ-0.3.4-macOS.zip",
+   "bytes": 2927833,
+   "version": "0.3.4"
+  },
+  {
+   "id": "plugin-limiter",
+   "ok": true,
+   "file": "8020-Limiter-0.2.1-macOS.zip",
+   "bytes": 2659397,
+   "version": "0.2.1"
+  },
+  {
+   "id": "plugin-noise-gate",
+   "ok": true,
+   "file": "8020-Noise-Gate-0.2.1-macOS.zip",
+   "bytes": 2617014,
+   "version": "0.2.1"
+  },
+  {
+   "id": "plugin-saturator",
+   "ok": true,
+   "file": "8020-Saturator-0.2.1-macOS.zip",
+   "bytes": 2630096,
+   "version": "0.2.1"
+  },
+  {
+   "id": "plugin-tuner",
+   "ok": true,
+   "file": "8020-Tuner-1.0.1-macOS.zip",
+   "bytes": 2374855,
+   "version": "1.0.1"
+  }
+ ],
+ "installs": {
+  "connect-mac": {
+   "app": "8020 Connect",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:46:25.243Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51948379326",
+   "version": "0.3.2",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [],
+   "okAt": "2026-12-26T12:46:25.243Z",
+   "okPrint": "8020-Connect-0.3.2-universal.pkg|308765278|\"6b2577e5-1267625e\""
+  },
+  "connect-windows": {
+   "app": "8020 Connect",
+   "platform": "windows",
+   "ok": true,
+   "at": "2026-12-26T12:29:06.948Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51945944172",
+   "version": "0.3.2",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [
+    " · Windows protected your PC · Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
+    " · Windows protected your PC · Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk."
+   ],
+   "okAt": "2026-12-26T12:29:06.948Z",
+   "okPrint": "8020-Connect-0.3.2-x64.exe|113240610|\"6b257860-6bfea22\""
+  },
+  "connect-mac-old": {
+   "app": "8020 Connect (macOS 10.15–12)",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:46:25.243Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51948379326",
+   "version": "0.2.48",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [
+    "„8020 Connect“ möchte auf das Mikrofon zugreifen. · Mikrofon und Instrument im Musikraum übertragen.",
+    "“8020 Connect” is an app downloaded from the Internet. Are you sure you want to open it? · Chrome downloaded this file today at 12:41 PM. Apple checked it for malicious software and none was detected."
+   ],
+   "okAt": "2026-12-26T12:46:25.243Z",
+   "okPrint": "8020-Connect-0.2.48-universal.dmg|181829192|\"6b04a66a-ad67e48\""
+  },
+  "connect-windows-old": {
+   "app": "8020 Connect (Windows 7/8)",
+   "platform": "windows",
+   "ok": true,
+   "at": "2026-12-26T12:29:06.948Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51945944172",
+   "version": "0.3.2",
+   "level": "load",
+   "clicked": true,
+   "loaded": true,
+   "installed": false,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:29:06.948Z",
+   "okPrint": "8020-Connect-0.3.2-universal.exe|69416450|\"6b257874-4233602\""
+  },
+  "clavier-mac": {
+   "app": "Clavier",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "1.7.68",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [
+    "„8020 Connect“ möchte auf das Mikrofon zugreifen. · Mikrofon und Instrument im Musikraum übertragen.",
+    "“Clavier” is an app downloaded from the Internet. Are you sure you want to open it? · Chrome downloaded this file today at 11:52 AM. Apple checked it for malicious software and none was detected.",
+    "„Clavier“ möchte auf das Mikrofon zugreifen. · Clavier hört deine gespielten Klaviertöne für den Wartemodus."
+   ],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "Clavier-1.7.68-macos-universal.zip|323297015|\"2133c7f687767660dc2bc1d1f8278842\""
+  },
+  "clavier-windows": {
+   "app": "Clavier",
+   "platform": "windows",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "1.7.68",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": "portabel entpackt",
+   "started": true,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "Clavier-1.7.68-windows-x64.zip|254369832|\"8d2e72e978124b7412a8452f1f1ade1f\""
+  },
+  "clavier-android": {
+   "app": "Clavier",
+   "platform": "android",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "1.7.68",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [
+    "Web View · Home · Connection is secure · 8020musicschool.com/piano-app/downloads · Switch or close tabs · More options · File might be harmful · Do you want to download Clavier-1.7.68.apk anyway? · Cancel · Download anyway",
+    "Chrome · For your security, your phone currently isn’t allowed to install unknown apps from this source. You can change this in Settings. · Cancel · Settings",
+    "Chrome · 113.0.5672.136 · Allow from this source · Your phone and personal data are more vulnerable to attack by unknown apps. By installing apps from this source, you agree that you are responsible for any damage to your phone or loss of data that may result from their use. · Navigate up · Install unknown apps",
+    "Web View · Home · Connection is secure · 8020musicschool.com/piano-app/downloads · Switch or close tabs · More options · File might be harmful · Do you want to download Clavier-1.7.68 (1).apk anyway? · Cancel · Download anyway"
+   ],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "Clavier-1.7.68.apk|102362199|\"a8d7f13b3b9c2d57da926004f8d74e5c\""
+  },
+  "metronome-mac": {
+   "app": "8020 Metronome",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "2.1.0",
+   "level": "full",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": true,
+   "warnings": [
+    "“8020 Metronome” is an app downloaded from the Internet. Are you sure you want to open it? · Chrome downloaded this file today at 11:54 AM. Apple checked it for malicious software and none was detected."
+   ],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Metronome-2.1-macOS-r2.zip|16762759|\"e07903809ff418d9ea3e03c2957fa571\""
+  },
+  "plugin-amplifier": {
+   "app": "Amplifier",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.4.0",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Amplifier-0.4.0-macOS.zip|9935883|\"a85584da2a14a0040ed5651ce88b1251\""
+  },
+  "plugin-compressor": {
+   "app": "Compressor",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.14.1",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Compressor-0.14.1-macOS.zip|3032225|\"4f11ec2577d7255cda17a305b1340a8a\""
+  },
+  "plugin-eq": {
+   "app": "EQ",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.3.4",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-EQ-0.3.4-macOS.zip|2927833|\"e3bf95e37c59f64d5a883dd65a695b67\""
+  },
+  "plugin-limiter": {
+   "app": "Limiter",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.2.1",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Limiter-0.2.1-macOS.zip|2659397|\"c4a0b55e2e9a463c0bcc3a54ded2e4f0\""
+  },
+  "plugin-noise-gate": {
+   "app": "Noise Gate",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.2.1",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Noise-Gate-0.2.1-macOS.zip|2617014|\"e75e85fa2370ec5ae220128018ad1c44\""
+  },
+  "plugin-saturator": {
+   "app": "Saturator",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "0.2.1",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Saturator-0.2.1-macOS.zip|2630096|\"cf897e9452c915996bfcf8cb8795bf4e\""
+  },
+  "plugin-tuner": {
+   "app": "Tuner",
+   "platform": "mac",
+   "ok": true,
+   "at": "2026-12-26T12:06:14.505Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51942295777",
+   "version": "1.0.1",
+   "level": "plugin",
+   "clicked": true,
+   "loaded": true,
+   "installed": true,
+   "started": false,
+   "warnings": [],
+   "okAt": "2026-12-26T12:06:14.505Z",
+   "okPrint": "8020-Tuner-1.0.1-macOS.zip|2374855|\"fbb4e98ab0284bc49c2661438e5ec9c7\""
+  },
+  "iphone-seiten": {
+   "app": "Download-Seiten",
+   "platform": "ios",
+   "ok": true,
+   "at": "2026-12-25T13:20:12.123Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51788647019",
+   "level": "visit",
+   "okAt": "2026-12-25T13:20:12.123Z",
+   "okPrint": "9961a5f3ba7c17e3",
+   "unverifiedSince": "2026-12-25T13:42:17.914Z"
+  },
+  "iphone-metronome": {
+   "app": "Metronom Web-App",
+   "platform": "ios",
+   "ok": true,
+   "at": "2026-12-25T12:16:19.808Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51781373594",
+   "level": "webapp",
+   "installed": true,
+   "started": true,
+   "okAt": "2026-12-25T12:16:19.808Z",
+   "okPrint": "261e4acb34097840",
+   "unverifiedSince": "2026-12-25T13:42:17.914Z"
+  },
+  "iphone-clavier": {
+   "app": "Clavier Web-App",
+   "platform": "ios",
+   "ok": true,
+   "at": "2026-12-25T12:16:19.808Z",
+   "run": "https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51781373594",
+   "level": "webapp",
+   "installed": true,
+   "started": true,
+   "okAt": "2026-12-25T12:16:19.808Z",
+   "okPrint": "1c831166f52b993f",
+   "unverifiedSince": "2026-12-25T13:42:17.914Z"
+  }
+ },
+ "clickedAt": "2026-12-26T12:46:25.243Z"
+}
