@@ -176,6 +176,13 @@ async function join(d, guest = false) {
   if (guest) await d.click('#ut-kick');
   await d.fill('#name', guest ? 'QA Test Guest' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
+  if (guest && await d.eval(() => Boolean(window.__ut.cfg.initialFault))) {
+    const toggle = '#prejoin-camera .prejoin-camera-toggle';
+    const on = await d.eval(sel => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', toggle);
+    if (on) await d.click(toggle);
+    await d.click(toggle);
+    await waitFor(() => d.eval(() => Boolean(window.__ut.faultSeen)), 'Preview did not acquire the injected camera', 8000);
+  }
   await d.click('#enter-room');
   if (!guest) {
     await waitFor(() => inCall(d), 'Host not in room');
@@ -268,14 +275,7 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
 }
 
 async function fault(host, guest, kind) {
-  const camera = await guest.eval(() => document.getElementById('quick-camera')?.getAttribute('aria-pressed') === 'true');
-  if (camera) await guest.click('#quick-camera');
-  await waitFor(() => guest.eval(() => document.getElementById('quick-camera')?.getAttribute('aria-pressed') !== 'true'), 'Camera still on');
-  await guest.eval(failure => {
-    window.__ut.fault = failure;
-    window.__ut.faultSeen = null;
-  }, kind);
-  await guest.click('#quick-camera');
+
   const deadline = performance.now() + 8000;
   const evidence = { injected: null, guestNotice: false, hostNotice: false };
   while (performance.now() < deadline) {
@@ -286,7 +286,6 @@ async function fault(host, guest, kind) {
     await sleep(500);
   }
   report.cases.push({ id: kind, evidence, failures: [judgeMediaFault(kind, evidence)] });
-  await guest.eval(() => { window.__ut.fault = null; });
 }
 
 try {
@@ -342,14 +341,16 @@ try {
     await sleep(4000);
     await observe(host, chrome, 'slow-cpu-and-weak-network', lessonLimits.safariDurationMs, { weak: true });
   } else if (profile === 'faults') {
-    const chrome = await web('chrome', chromeOptions);
-    await join(chrome, true);
-    await admit(host, chrome);
     for (const kind of ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device']) {
-      await fault(host, chrome, kind);
-      await leave(chrome);
-      await join(chrome, true);
-      await admit(host, chrome);
+      const chrome = await web('chrome', { ...chromeOptions, initialFault: kind });
+      try {
+        await join(chrome, true);
+        await admit(host, chrome);
+        await fault(host, chrome, kind);
+        await leave(chrome);
+      } finally {
+        await chrome.close();
+      }
     }
   } else {
     throw Error('Unknown incident profile.');

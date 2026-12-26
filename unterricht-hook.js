@@ -126,10 +126,11 @@ function makeCanvasCam(real){
  return track;
 }
 U.realInputs=[];
+if(CFG.initialFault)U.fault=CFG.initialFault;
 md.getUserMedia=async c=>{
  if (CFG.incident && c?.video && !c.video?.mandatory?.chromeMediaSource && U.fault) {
   if(U.fault==='stale-device'){
-   if(c.video.deviceId?.exact)try{
+   try{
     const stale=await G({...c,video:{...c.video,deviceId:{exact:'qa-stale-camera'}}});
     stale.getTracks().forEach(track=>track.stop());
     throw Error('Stale camera ID was accepted');
