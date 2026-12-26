@@ -53,6 +53,7 @@ export function gradeIncident(report, candidate, profile) {
   if (!report || !sameBuild(candidate, report.build) || report.infrastructure || report.profile !== profile) {
     return ['missing-or-wrong-build'];
   }
+  if (profile === 'safari-recovery' && report.guestEngine !== 'safari') return ['genuine-safari-required'];
   const ids = {
     sequence: ['safari-44100', 'chrome-join-1', 'chrome-join-2', 'chrome-join-3'],
     'safari-recovery': ['safari-repeated-mic-loss-44100'],

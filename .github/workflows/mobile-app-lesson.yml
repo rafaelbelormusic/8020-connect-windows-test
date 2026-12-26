@@ -1,0 +1,72 @@
+name: mobile-app-lesson
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      receipt_ref:
+        required: true
+        type: string
+permissions: {contents: read}
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate the evidence reference
+        env:
+          REF: "${{ inputs.receipt_ref }}"
+        run: '[[ "$REF" =~ ^[a-f0-9]{40}$ ]]'
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: "${{ inputs.receipt_ref }}"
+          path: receipts
+          sparse-checkout: |
+            mobile-ios.json
+            mobile-android.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Grade the sanitized native evidence
+        env:
+          BUILD: "${{ inputs.candidate }}"
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { gradeMobile, gradeSharedMobileLesson } from './lesson-release-gate.mjs';
+          import { sanitizeMobileWindow } from './record-mobile-lesson.mjs';
+          const reports = ['ios','android'].map(platform => {
+            const raw = JSON.parse(fs.readFileSync(`receipts/mobile-${platform}.json`, 'utf8'));
+            const { build, applicationId, lessonId, runtime, packageSha256, startedAtMs, endedAtMs, touch } = raw;
+            return { build, applicationId, platform: raw.platform, lessonId, runtime, packageSha256, startedAtMs, endedAtMs,
+              touch: {
+                enteredFullscreen: touch?.enteredFullscreen === true,
+                exitedFullscreen: touch?.exitedFullscreen === true,
+                appAliveAfterFullscreen: touch?.appAliveAfterFullscreen === true,
+                verifiedScreenshots: touch?.verifiedScreenshots === true,
+              },
+              hostToGuest: raw.hostToGuest.map(sanitizeMobileWindow),
+              guestToHost: raw.guestToHost.map(sanitizeMobileWindow),
+            };
+          });
+          const errors = [...gradeSharedMobileLesson(...reports),
+            ...reports.flatMap((report, index) => gradeMobile(report, process.env.BUILD, ['ios','android'][index]))];
+          if (errors.length) {
+            console.error(errors.join(', '));
+            process.exitCode = 1;
+          } else {
+            fs.mkdirSync('graded', {recursive:true});
+            for (const report of reports) fs.writeFileSync(`graded/mobile-${report.platform}.json`, JSON.stringify(report));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-ios-${{ github.run_attempt }}
+          path: graded/mobile-ios.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mobile-android-${{ github.run_attempt }}
+          path: graded/mobile-android.json
+          if-no-files-found: error

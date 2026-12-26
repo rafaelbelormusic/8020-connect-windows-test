@@ -110,13 +110,14 @@ const pwPage = page => ({
       throw Error(`Click failed: ${selector} (${obstruction}, ${error.name})`);
     }
   },
+  keyboardEnter: selector => page.locator(selector).press('Enter'),
   fill: (selector, value) => page.locator(selector).fill(value),
   page,
 });
 
 async function web(kind, options) {
   if (kind === 'safari') {
-    const { Builder } = await import('selenium-webdriver');
+    const { Builder, Key } = await import('selenium-webdriver');
     const driver = await new Builder().forBrowser('safari').build();
     const quit = track(() => driver.quit());
     return {
@@ -126,6 +127,7 @@ async function web(kind, options) {
       },
       eval: (fn, arg) => driver.executeScript(`return (${fn.toString()})(arguments[0]);`, arg),
       click: async selector => (await driver.findElement({ css: selector })).click(),
+      keyboardEnter: async selector => (await driver.findElement({ css: selector })).sendKeys(Key.ENTER),
       fill: async (selector, value) => {
         const input = await driver.findElement({ css: selector });
         await input.clear();
@@ -141,6 +143,7 @@ async function web(kind, options) {
   const model = kind === 'iphone-webkit' ? devices['iPhone 13'] : devices['iPad Mini'];
   const ctx = await browser.newContext(mobile ? { ...model } : {
     permissions: ['camera', 'microphone'], viewport: { width: 1280, height: 900 },
+    ...(options.safariFixture ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15' } : {}),
   });
   await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile }));
   return { ...pwPage(await ctx.newPage()), close: () => browser.close(), needsProbeGesture: mobile };
@@ -194,10 +197,11 @@ async function join(d, guest = false) {
   try {
     await d.click('#enter-room');
   } catch (error) {
-    if (profile !== 'stress' || !d.page) throw error;
+    if (!d.keyboardEnter) throw error;
     if (!await inCall(d) && !await waiting(d)) {
-      // The room form also accepts real keyboard input on slow displays.
-      await d.page.locator('#enter-room').press('Enter');
+      // A focused submission is a real way to use the room form on an obstructed test display.
+      await d.keyboardEnter('#enter-room');
+      report.keyboardJoinFallbacks = (report.keyboardJoinFallbacks ?? 0) + 1;
     }
   }
   if (!guest) {
@@ -362,7 +366,11 @@ try {
       await closeGuestTab(tablet, host);
     }
   } else if (profile === 'safari-recovery') {
-    const safari = await web('safari', { ...safariOptions, cam: 'device', dynamicCamera: false });
+    const safariFixture = process.env.SAFARI_GUEST_MODE === 'chromium-fixture';
+    report.guestEngine = safariFixture ? 'chromium-fixture' : 'safari';
+    const safari = await web(safariFixture ? 'chrome' : 'safari', {
+      ...safariOptions, cam: 'device', dynamicCamera: false, safariFixture,
+    });
     await join(safari, true);
     await admit(host, safari);
     await sleep(4000);

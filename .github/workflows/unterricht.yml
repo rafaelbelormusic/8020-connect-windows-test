@@ -11,6 +11,8 @@ on:
     paths:
       - ".github/workflows/unterricht.yml"
       - ".github/workflows/e2e.yml"
+      - ".github/workflows/mobile-app-lesson.yml"
+      - "record-mobile-lesson.mjs"
       - "lesson-*.mjs"
       - "lesson-probe.js"
       - "unterricht-*.js"
@@ -22,6 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       candidate: {default: "", description: "Exact app build from build-commit.txt; required by the release gate"}
+      mobile_receipt_ref: {default: "", description: "Commit containing only the sanitized native measurement receipts"}
       mobile_run: {default: "", description: "Successful mobile-app-lesson run for this candidate"}
       download_run: {default: "", description: "Successful download-entries run for this candidate"}
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
@@ -260,8 +263,15 @@ jobs:
       app_url: "${{ inputs.app_url }}"
     secrets:
       ROOM_KEY: "${{ secrets.ROOM_KEY }}"
+  mobile-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate != '' && inputs.mobile_receipt_ref != ''
+    uses: ./.github/workflows/mobile-app-lesson.yml
+    with:
+      candidate: "${{ inputs.candidate }}"
+      receipt_ref: "${{ inputs.mobile_receipt_ref }}"
+
   release-gate:
-    needs: [quality-self-test, host, guest, android, report, incidents]
+    needs: [quality-self-test, host, guest, android, report, incidents, mobile-receipt]
     if: always() && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions: {contents: read, actions: read}
@@ -285,6 +295,8 @@ jobs:
         env:
           GH_TOKEN: "${{ github.token }}"
           MOBILE_RUN: "${{ inputs.mobile_run }}"
+          NATIVE_RECEIPT: "${{ inputs.mobile_receipt_ref }}"
+          NATIVE_RESULT: "${{ needs.mobile-receipt.result }}"
           DOWNLOAD_RUN: "${{ inputs.download_run }}"
         run: |
           check_run() {
@@ -293,7 +305,13 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" |
               jq -er --arg path "$path" 'select(.status=="completed" and .conclusion=="success" and (.path|split("@")[0])==$path)|.run_attempt'
           }
-          M=$(check_run "$MOBILE_RUN" .github/workflows/mobile-app-lesson.yml)
+          if [ -n "$NATIVE_RECEIPT" ]; then
+            test "$NATIVE_RESULT" = success
+            MOBILE_RUN="$GITHUB_RUN_ID"
+            M="$GITHUB_RUN_ATTEMPT"
+          else
+            M=$(check_run "$MOBILE_RUN" .github/workflows/mobile-app-lesson.yml)
+          fi
           D=$(check_run "$DOWNLOAD_RUN" .github/workflows/download-entries.yml)
           for os in ios android; do
             gh run download "$MOBILE_RUN" -R "$GITHUB_REPOSITORY" -n "mobile-$os-$M" -D "evidence/mobile-$os"
