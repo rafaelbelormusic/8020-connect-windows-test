@@ -24,15 +24,20 @@ on:
       ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
       macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-26, kein Intel-Runner)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
+      external_safari: {type: boolean, default: false}
+      synchronized_start: {default: ""}
+      local_cloud_run: {default: ""}
+      local_cloud_attempt: {default: "1"}
+      local_safari_receipt: {default: ""}
 permissions: {contents: read}
 jobs:
   plan:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
     outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
     steps:
       - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
+        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
         run: |
           for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
             case "$r" in
@@ -40,8 +45,17 @@ jobs:
             esac
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
+          [[ "$LEAD" =~ ^[0-9]{1,4}$ ]]
+          if [ "$EXTERNAL_SAFARI" = true ]; then
+            [ "$ONLY" = linux,windows,mac ]
+            [[ "$START_MS" =~ ^[0-9]{13}$ ]]
+            [ "$START_MS" -gt "$(date +%s)000" ]
+            ONLY=linux,windows
+          else
+            START_MS=$(( $(date +%s) * 1000 + LEAD * 1000 ))
+          fi
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
-          echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+          echo "start=$START_MS" >> "$GITHUB_OUTPUT"
           echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
@@ -81,7 +95,7 @@ jobs:
             done
           done
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
+        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'
@@ -135,7 +149,7 @@ jobs:
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
@@ -155,7 +169,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         with:
           api-level: ${{ inputs.android_api }}
           target: google_apis
@@ -173,7 +187,7 @@ jobs:
         with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   report:
     needs: [host, guest, android]
-    if: always() && github.event_name == 'workflow_dispatch'
+    if: always() && github.event_name == 'workflow_dispatch' && !inputs.external_safari && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -183,3 +197,67 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "unterricht-ergebnis-${{ github.run_attempt }}", path: "ergebnis.json\nall/", if-no-files-found: ignore}
+
+  report-with-local-safari:
+    if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run != ''
+    runs-on: ubuntu-latest
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the hosted half of the same lesson
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUD_RUN: ${{ inputs.local_cloud_run }}
+          ATTEMPT: ${{ inputs.local_cloud_attempt }}
+        run: |
+          [[ "$CLOUD_RUN" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN" | jq -e --arg sha "$GITHUB_SHA" --arg attempt "$ATTEMPT" '.head_sha == $sha and .name == "unterricht" and .event == "workflow_dispatch" and .conclusion == "success" and (.run_attempt|tostring) == $attempt' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN/attempts/$ATTEMPT/jobs" | jq -e '[.jobs[]|select(.conclusion=="success")|.name]|sort == ["guest (linux, ubuntu-latest, firefox)","guest (windows, windows-2025, chrome)","host","plan"]' >/dev/null
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.local_cloud_run }}
+          pattern: ut-*-${{ inputs.local_cloud_attempt }}
+          path: all
+      - name: Join physical Safari measurements to the hosted lesson
+        env:
+          LOCAL_RECEIPT: ${{ inputs.local_safari_receipt }}
+          BASE: ${{ inputs.base }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {gunzipSync} from 'node:zlib';
+          const bytes=Buffer.from(process.env.LOCAL_RECEIPT,'base64');
+          const raw=gunzipSync(bytes,{maxOutputLength:1_000_000}).toString('utf8');
+          assert.ok(!/qa-unt-[a-zA-Z0-9_-]+/.test(raw),'Unredacted room identifier in the local receipt');
+          const mac=JSON.parse(raw);
+          const expected={host:'mac-app',linux:'firefox',windows:'chrome',mac:'safari'};
+          const records=fs.readdirSync('all',{recursive:true}).filter(file=>/^ut-(host|linux|windows)\.json$/.test(path.basename(file))).map(file=>JSON.parse(fs.readFileSync(path.join('all',file))));
+          assert.equal(records.length,3);
+          records.push(mac);
+          assert.deepEqual(records.map(row=>row.role).sort(),Object.keys(expected).sort());
+          assert.equal(typeof mac.start,'number');
+          assert.match(mac.build,/^[a-f0-9]{8}$/);
+          assert.equal(process.env.BASE,'https://connect.8020musicschool.com:8443');
+          const buildResponse=await fetch(process.env.BASE+'/build-commit.txt',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+          assert.equal(buildResponse.status,200);
+          assert.equal((await buildResponse.text()).trim(),mac.build);
+          for(const row of records){
+            assert.equal(row.browser,expected[row.role]);
+            assert.equal(row.build,mac.build);
+            assert.equal(row.base,process.env.BASE);
+            assert.equal(row.start,mac.start);
+            assert.deepEqual(row.sched,mac.sched);
+          }
+          fs.writeFileSync('all/ut-mac.json',raw);
+          JS
+      - run: set -o pipefail; node unterricht-report.mjs all 1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unterricht-ergebnis-${{ github.run_attempt }}
+          path: |
+            ergebnis.json
+            all/
