@@ -2,6 +2,7 @@
 // The debugging port is used only to read positions; every click is a mouse click of the operating system.
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { CHROME_BLOCK, testUrl } from './no-tracking.mjs';
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 export const sh = (c, a = [], o = {}) => { try { return execFileSync(c, a, { encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26, ...o }).trim(); } catch (e) { return ('ERR ' + (e.stdout ?? '') + (e.stderr ?? e.message)).trim().slice(0, 900); } };
@@ -23,7 +24,7 @@ export const mouse = (x, y, click = true) => {
 };
 const BIN = P === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : P === 'win32' ? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' : 'google-chrome';
 export async function browser() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dl-')), args = ['--remote-debugging-port=9222', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', '--lang=de', '--window-position=0,0', '--window-size=1100,740', 'about:blank'];
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dl-')), args = ['--remote-debugging-port=9222', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', CHROME_BLOCK, '--lang=de', '--window-position=0,0', '--window-size=1100,740', 'about:blank'];
   spawn(BIN, args, { stdio: 'ignore', detached: true }).unref();
   let v; for (let i = 0; i < 60 && !v; i++) { await wait(1000); v = await fetch('http://127.0.0.1:9222/json/version').then(r => r.json(), () => null); }
   if (!v) { shot('browser-startet-nicht'); throw new Error('RUNNER: Browser startet nicht'); }
@@ -55,7 +56,7 @@ export async function browser() {
     if (!m) return { ok: false, why: 'RUNNER: Zeiger erreicht die Seite nicht', ...p };
     mouse(X, Y); return { ok: true, trusted: m[2], ...p };
   };
-  const goto = async url => { await call('Page.enable', {}, sessionId); await call('Page.navigate', { url }, sessionId); await wait(1500);
+  const goto = async url => { await call('Page.enable', {}, sessionId); await call('Page.navigate', { url: testUrl(url) }, sessionId); await wait(1500);
     for (let i = 0; i < 30 && await ev('document.readyState') !== 'complete'; i++) await wait(500); await wait(2500);
     await call('Page.bringToFront', {}, sessionId);
     const b = await ev(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>/^(ablehnen|nur notwendige|nur essenzielle|essential only)/i.test(b.innerText.trim())&&b.offsetWidth);if(e)e.id||='dl-reject';return e?.id})()`);
