@@ -173,7 +173,7 @@ async function join(d, guest = false) {
   await d.goto(new URL(guest ? `/room/${encodeURIComponent(room)}` : '/', base));
   await waitFor(() => d.eval(() => typeof document.querySelector('#room-form')?.onsubmit === 'function'
     && !document.querySelector('#enter-room')?.disabled), 'Join form not ready');
-  if (guest) await d.click('#ut-kick');
+  if (guest && profile !== 'faults') await d.click('#ut-kick');
   await d.fill('#name', guest ? 'QA Test Gast' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
   if (guest && await d.eval(() => Boolean(window.__ut.cfg.initialFault))) {
@@ -186,7 +186,7 @@ async function join(d, guest = false) {
   await d.click('#enter-room');
   if (!guest) {
     await waitFor(() => inCall(d), 'Host not in room');
-    await d.click('#ut-kick');
+    if (profile !== 'faults') await d.click('#ut-kick');
   }
 }
 
@@ -228,6 +228,7 @@ async function admit(host, guest) {
   await waitFor(() => inCall(guest), 'Guest not in room');
   const deviceSetup = await guest.eval(() => document.querySelector('.guest-device-setup [data-lock-device-setup]:first-of-type')?.getClientRects().length > 0);
   if (deviceSetup) await guest.click('.guest-device-setup [data-lock-device-setup]:first-of-type');
+  if (profile === 'faults') return;
   await guest.click('#ut-kick');
   const tap = await guest.eval(() => document.querySelector('.tap-to-start-button')?.getClientRects().length > 0);
   if (tap) await guest.click('.tap-to-start-button');
