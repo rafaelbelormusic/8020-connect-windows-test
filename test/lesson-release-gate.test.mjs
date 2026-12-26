@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gradeDownload, gradeIncident, gradeMobile, gradeSharedMobileLesson, sameBuild } from '../lesson-release-gate.mjs';
 
+import { sanitizeMobileWindow } from '../record-mobile-lesson.mjs';
+
 const build = 'abcdef123456';
 const digest = '2'.repeat(64);
 
@@ -59,4 +61,15 @@ test('both mobile apps must be in the same 45-minute lesson at the same time', (
   assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios, lessonId: '2'.repeat(32) }), ['missing-shared-mobile-call']);
   assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios, startedAtMs: 2_730_000, endedAtMs: 5_430_000 }),
     ['shared-mobile-call-under-45-minutes']);
+});
+
+test('mobile proof strips private metadata and retains quantitative evidence', () => {
+  const sample = mobileRows(1, 660)[1];
+  sample.room = 'not for the evidence';
+  sample.video.deviceName = 'not for the evidence';
+  sample.audio[0].log = 'not for the evidence';
+  const proof = sanitizeMobileWindow(sample);
+  assert.equal(JSON.stringify(proof).includes('not for the evidence'), false);
+  assert.equal(proof.audio[0].hz, 660);
+  assert.equal(proof.video.frames, 25);
 });

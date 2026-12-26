@@ -5,11 +5,13 @@
   canvas.width = 32;
   canvas.height = 24;
   const drawing = canvas.getContext('2d', { willReadFrequently: true });
-  const videos = new WeakMap();
-  let activePeer = null;
-  let previousStats = new Map();
-  let presented = 0;
-  let motion = 0;
+  const directions = new Map();
+  function direction(index) {
+    if (!directions.has(index)) directions.set(index, {
+      peer: null, videos: new WeakMap(), previousStats: new Map(), presented: 0, motion: 0,
+    });
+    return directions.get(index);
+  }
 
   function videoFor(peer) {
     const tracks = new Set(peer.getReceivers().filter(r => r.track?.kind === 'video').map(r => r.track));
@@ -18,7 +20,8 @@
       v.getClientRects().length && getComputedStyle(v).visibility !== 'hidden');
   }
 
-  function measureVideo(video) {
+  function measureVideo(video, received) {
+    const { videos } = received;
     if (!videos.has(video)) {
       const reading = { frames: null, countedFrames: null };
       videos.set(video, reading);
@@ -42,24 +45,26 @@
         Math.abs(pixels[i + 1] - data.pixels[i + 1]) + Math.abs(pixels[i + 2] - data.pixels[i + 2]);
     }
     const size = pixels.length / 4;
-    if (variation / size > 12 && difference / size > 4) motion++;
+    if (variation / size > 12 && difference / size > 4) received.motion++;
     data.pixels = pixels;
     const frameCounter = data.frames ?? video.getVideoPlaybackQuality?.().totalVideoFrames ?? video.webkitDecodedFrameCount;
     if (Number.isFinite(frameCounter)) {
-      if (data.countedFrames !== null && frameCounter >= data.countedFrames) presented += frameCounter - data.countedFrames;
+      if (data.countedFrames !== null && frameCounter >= data.countedFrames) received.presented += frameCounter - data.countedFrames;
       data.countedFrames = frameCounter;
     }
     return {
       width: video.videoWidth, height: video.videoHeight,
-      frames: Number.isFinite(frameCounter) ? presented : null, motion,
+      frames: Number.isFinite(frameCounter) ? received.presented : null, motion: received.motion,
     };
   }
 
   setInterval(() => {
-    try {
-      const video = activePeer && videoFor(activePeer);
-      if (video) measureVideo(video);
-    } catch { /* Missing pixel access remains an unmeasured video window. */ }
+    for (const received of directions.values()) {
+      try {
+        const video = received.peer && videoFor(received.peer);
+        if (video) measureVideo(video, received);
+      } catch { /* Missing pixel access remains an unmeasured video window. */ }
+    }
   }, 200);
 
   const clock = (context, id) => context ? {
@@ -88,24 +93,35 @@
     .filter(Boolean);
 
   U.probe = {
-    begin() {
-      activePeer = null;
-      previousStats.clear();
-      selectedAppClock = undefined;
-      motion = 0;
-      presented = 0;
-      U.take();
+    begin(index) {
+      if (Number.isInteger(index)) {
+        directions.delete(index);
+        U.take(index);
+      } else {
+        directions.clear();
+        selectedAppClock = undefined;
+        U.take();
+      }
+    },
+    peers() {
+      return U.pcs.map((pc, index) => {
+        const video = videoFor(pc);
+        return { index, connected: pc.connectionState === 'connected',
+          role: video?.closest('[data-role]')?.dataset.role ?? null,
+          name: video?.closest('.video-card')?.querySelector('p')?.innerText ?? null };
+      });
     },
     faultNotice(kind, host) {
       const expected = host ? [/kamera|bild/i, /gast|guest|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);
       return messages().some(message => expected.every(pattern => pattern.test(message)));
     },
-    async sample() {
+    async sample(peerIndex) {
       const timing = performance.now();
       const state = U.state();
-      const index = U.pcs.findLastIndex(pc => pc.connectionState === 'connected');
+      const index = Number.isInteger(peerIndex) ? peerIndex : U.pcs.findLastIndex(pc => pc.connectionState === 'connected');
       const peer = U.pcs[index];
-      const remote = Object.values(U.take()).filter(c => c.info.pc === index && c.info.remote);
+      const received = direction(index);
+      const remote = Object.values(U.take(Number.isInteger(peerIndex) ? index : undefined)).filter(c => c.info.pc === index && c.info.remote);
       const audio = remote.length === 1 ? remote[0].rows.map(([t, db, hz, , peakDb, gap, jumps]) => ({
         ms: t - performance.timeOrigin, db, hz, peakDb, gap, jumps,
       })) : [];
@@ -121,10 +137,12 @@
       const camera = document.querySelector('#local-camera video');
       if (camera?.videoWidth) measure.sourceSize = [camera.videoWidth, camera.videoHeight];
       const debug = globalThis.connectAudioDebug?.();
-      if (debug?.peers?.length === 1) {
+      if (U.remoteSourceAvailability.has(peer)) {
+        measure.unavailable = U.remoteSourceAvailability.get(peer) || measure.captureLost;
+      } else if (debug?.peers?.length === 1) {
         measure.unavailable = debug.peers[0].sources.some(source => source.unavailable) || measure.captureLost;
       }
-      activePeer = peer;
+      received.peer = peer;
       if (!peer) return measure;
       const stats = await peer.getStats();
       measure.inboundVideo = { tracks: 0, decoded: 0, packets: 0 };
@@ -139,7 +157,7 @@
         }
         if (kind !== 'audio') continue;
         next.set(id, row);
-        const previous = previousStats.get(id);
+        const previous = received.previousStats.get(id);
         if (!previous || row.packetsReceived <= previous.packetsReceived) continue;
         const delta = key => Number.isFinite(row[key]) && Number.isFinite(previous[key])
           ? row[key] - previous[key] : NaN;
@@ -148,11 +166,11 @@
         const buffer = 1000 * delta('jitterBufferDelay') / emitted;
         const concealment = 100 * delta('concealedSamples') / samples;
         if (emitted > 0 && Number.isFinite(buffer) && buffer >= 0) measure.bufferMs = Math.max(buffer, measure.bufferMs ?? 0);
-        if (samples > 0 && Number.isFinite(concealment) && concealment >= 0) measure.concealmentPct = Math.max(concealment, measure.concealmentPct ?? 0);
+        if (samples > 0 && Number.isFinite(concealment) && concealment >= 0 && concealment <= 100) measure.concealmentPct = Math.max(concealment, measure.concealmentPct ?? 0);
       }
-      previousStats = next;
+      received.previousStats = next;
       const video = videoFor(peer);
-      if (video) measure.video = measureVideo(video);
+      if (video) measure.video = measureVideo(video, received);
       return measure;
     },
   };

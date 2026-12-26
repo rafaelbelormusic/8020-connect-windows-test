@@ -17,14 +17,27 @@ addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message??e.reason).slice(0,200)));
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
 {let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
+U.remoteSourceAvailability=new WeakMap();
+function observeCatalog(pc,channel){
+ if(!CFG.incident||channel?.label!=='control-v1')return;
+ channel.addEventListener('message',({data})=>{
+  if(typeof data!=='string'||data.length>4096)return;
+  try{
+   const value=JSON.parse(data);
+   if(value.type!=='audio-sources'||!Array.isArray(value.sources))return;
+   const microphone=value.sources.filter(source=>!source.program);
+   if(microphone.length)U.remoteSourceAvailability.set(pc,microphone.some(source=>source.unavailable===true));
+  }catch{}
+ });
+}
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}}
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));this.addEventListener('datachannel',e=>observeCatalog(this,e.channel));}catch{}}
   // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
   if(m==='addTrack'||m==='addTransceiver'||m==='removeTrack'){const x=a[0],k=typeof x==='string'?x:x?.kind??x?.track?.kind??'?';EV('spur',U.pcs.indexOf(this),m,k,this.signalingState);}
   // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)
   if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);}
-  return f.apply(this,a);};}
+  const result=f.apply(this,a);if(m==='createDataChannel')observeCatalog(this,result);return result;};}
 try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
 // state of every connection: signalling, directions per media line, own track per sender, audio packets sent
 U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i,sig:pc.signalingState,conn:pc.connectionState,ice:pc.iceConnectionState,tr:[],ao:0};
@@ -172,7 +185,7 @@ U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.ga
 U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
 // guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)
 U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click(.15);U.responses++;};return true;};
-U.take=()=>{const o={};for(const [k,s] of U.chs){o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
+U.take=pcIndex=>{const o={};for(const [k,s] of U.chs){if(Number.isInteger(pcIndex)&&s.info.pc!==pcIndex)continue;o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
 U.clock=()=>({perf:performance.now(),ctx:U.ctx?U.ctx.currentTime:null,app:U.appCtx.map(c=>c.currentTime),sr:U.sr,state:U.ctx?.state,appState:U.appCtx.map(c=>c.state)});
 U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connectionState!=='connected')continue;const o={pc:i,vi:[],vo:[],ai:0,codec:null};
  try{const st=await pc.getStats();// codec as 'H264 64001f' / 'VP8' (fields 4+ are new: older reports read only 0-3)
