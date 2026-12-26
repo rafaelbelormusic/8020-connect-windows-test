@@ -73,6 +73,7 @@ export function gradeIncident(report, candidate, profile) {
     switching: ['iphone-webkit', 'switch-safari', 'switch-chrome', 'ipad-webkit'],
     faults: ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device'],
     stress: ['slow-cpu-and-weak-network'],
+    'video-rejoins-control': ['video-rejoin-1', 'video-rejoin-2', 'video-rejoin-3'],
   }[profile];
   if (!ids || !Array.isArray(report.cases) || report.cases.length !== ids.length) return ['missing-case'];
   return ids.flatMap(id => {
@@ -87,7 +88,8 @@ export function gradeIncident(report, candidate, profile) {
       rows, durationMs: safari || profile === 'stress' ? lessonLimits.safariDurationMs : lessonLimits.shortDurationMs,
       sampleRate: (safari || id === 'switch-safari') && i === 1 ? 44_100 : undefined, expectedHz: i === 0 ? 660 : 440, weak: profile === 'stress',
     }));
-    if (profile === 'stress' && !c.rows.every(rows => Array.isArray(rows) && rows.every(row => row.audioWorklet === true))) {
+    if (['stress', 'video-rejoins-control'].includes(profile) &&
+      !c.rows.every(rows => Array.isArray(rows) && rows.every(row => row.audioWorklet === true))) {
       failures.push('audio-worklet-coverage');
     }
     if (safari && (c.resizeApplied !== true || !judgeResolutionSwitch(c.rows[0], c.switchAt) ||
@@ -118,7 +120,7 @@ async function main() {
     lesson.teilnehmer?.host?.browser !== 'mac-app' ||
     ['linux', 'windows', 'mac', 'android'].some(role => !lesson.teilnehmer?.[role] ||
       lesson.teilnehmer[role].ende !== 'ok') ? ['missing-or-failed-classroom'] : []);
-  for (const profile of ['sequence', 'safari-recovery', 'switching', 'faults', 'stress']) {
+  for (const profile of ['sequence', 'safari-recovery', 'switching', 'faults', 'stress', 'video-rejoins-control']) {
     add(profile, gradeIncident(await read(`incident-${profile}-${attempt}`, `incident-${profile}.json`), candidate, profile));
   }
   const ios = await read('mobile-ios', 'mobile-ios.json');

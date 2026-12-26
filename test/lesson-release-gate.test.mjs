@@ -51,6 +51,21 @@ test('the stressed browser gate requires audio render-thread coverage in each di
   assert.deepEqual(gradeIncident(report, build, 'stress'), ['slow-cpu-and-weak-network:audio-worklet-coverage']);
 });
 
+test('the unthrottled rejoin gate requires moving pixels on all three original calls', () => {
+  const cases = [1, 2, 3].map(attempt => ({
+    id: `video-rejoin-${attempt}`, rows: [mobileRows(20, 660), mobileRows(20, 440)].map(direction =>
+      direction.map(row => ({ ...row, audioWorklet: true }))),
+  }));
+  const profile = 'video-rejoins-control';
+  const report = { build, profile, cases };
+  assert.deepEqual(gradeIncident(report, build, profile), []);
+  cases[2].rows[0].forEach(row => { row.video = null; row.inboundVideo = { decoded: 25 }; });
+  cases[2].secondPlayer = { rendered: true };
+  assert.deepEqual(gradeIncident(report, build, profile), ['video-rejoin-3:video-coverage']);
+  cases.pop();
+  assert.deepEqual(gradeIncident(report, build, profile), ['missing-case']);
+});
+
 for (const [platform, runtime] of [['ios', 'simulator'], ['android', 'emulator']]) {
   test(`${platform} gate rejects short calls, dropped media, missing gestures and browser substitutes`, () => {
     const report = { build, platform, runtime, applicationId: 'com.paparafa.connect', packageSha256: digest,
