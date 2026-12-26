@@ -37,7 +37,7 @@ export function gradeSharedMobileLesson(ios, android) {
   return [];
 }
 
-export function gradeDownload(report, candidate) {
+export function gradeDownload(report, candidate, expectedDigest) {
   if (!report || !sameBuild(candidate, report.build)) return ['missing-or-wrong-build'];
   const browsers = ['safari', 'chrome'];
   const results = browsers.map(browser => report.attempts?.filter(a => a.browser === browser) ?? []);
@@ -46,7 +46,12 @@ export function gradeDownload(report, candidate) {
     !(/^[a-f0-9]{64}$/.test(a.fileSha256 ?? '') || /^[a-f0-9]{128}$/.test(a.fileSha512 ?? ''))));
   if (errors.length) return errors;
   const [safari, chrome] = results.map(([attempt]) => attempt);
-  return ['fileSha256', 'fileSha512'].some(key => safari[key] && safari[key] === chrome[key]) ? [] : ['package-bytes-differ'];
+  const equal = ['fileSha256', 'fileSha512'].find(key => safari[key] && safari[key] === chrome[key]);
+  if (!equal) return ['package-bytes-differ'];
+  if (expectedDigest && !['fileSha256', 'fileSha512'].some(key => safari[key] === expectedDigest && chrome[key] === expectedDigest)) {
+    return ['wrong-download-package'];
+  }
+  return [];
 }
 
 export function gradeIncident(report, candidate, profile) {
@@ -81,8 +86,11 @@ export function gradeIncident(report, candidate, profile) {
 }
 
 async function main() {
-  const [candidate, workdir, attempt] = process.argv.slice(2);
-  if (!sha(candidate) || !workdir || !/^[1-9][0-9]*$/.test(attempt ?? '')) throw Error('Expected candidate, evidence directory and run attempt.');
+  const [candidate, workdir, attempt, expectedDigest] = process.argv.slice(2);
+  if (!sha(candidate) || !workdir || !/^[1-9][0-9]*$/.test(attempt ?? '') ||
+      !/^([a-f0-9]{64}|[a-f0-9]{128})$/.test(expectedDigest ?? '')) {
+    throw Error('Expected candidate, evidence directory, run attempt and approved installer digest.');
+  }
   const read = async (...path) => {
     try { return JSON.parse(await readFile(join(workdir, ...path), 'utf8')); }
     catch { return null; }
@@ -105,7 +113,7 @@ async function main() {
   add('ios', gradeMobile(ios, candidate, 'ios'));
   add('android', gradeMobile(android, candidate, 'android'));
   add('mobile-overlap', gradeSharedMobileLesson(ios, android));
-  add('downloads', gradeDownload(await read('downloads', 'download-gate.json'), candidate));
+  add('downloads', gradeDownload(await read('downloads', 'download-gate.json'), candidate, expectedDigest));
   process.exitCode = Number(failed.length > 0);
 }
 

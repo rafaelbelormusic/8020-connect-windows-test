@@ -20,6 +20,8 @@ test('download gate requires click, downloaded bytes, installation and room join
   const valid = { clicked: true, downloaded: true, installed: true, joined: true, fileSha256: digest };
   const attempts = ['safari', 'chrome'].map(browser => ({ ...valid, browser }));
   assert.deepEqual(gradeDownload({ build, attempts }, build), []);
+  assert.deepEqual(gradeDownload({ build, attempts }, build, digest), []);
+  assert.deepEqual(gradeDownload({ build, attempts }, build, '0'.repeat(64)), ['wrong-download-package']);
   for (const step of ['clicked', 'downloaded', 'installed', 'joined', 'fileSha256']) {
     assert.deepEqual(gradeDownload({ build, attempts: [attempts[0], { ...attempts[1], [step]: undefined }] }, build), ['chrome']);
   }

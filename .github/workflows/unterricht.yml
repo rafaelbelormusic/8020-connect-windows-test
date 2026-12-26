@@ -26,6 +26,7 @@ on:
       candidate: {default: "", description: "Exact app build from build-commit.txt; required by the release gate"}
       mobile_receipt_ref: {default: "", description: "Commit containing only the sanitized native measurement receipts"}
       mobile_run: {default: "", description: "Successful mobile-app-lesson run for this candidate"}
+      download_package_digest: {default: "", description: "SHA-256 or SHA-512 of the intended user installer"}
       download_run: {default: "", description: "Successful download-entries run for this candidate"}
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
@@ -63,8 +64,10 @@ jobs:
           STRICT: "${{ inputs.strict }}"
           LEHRER: "${{ inputs.lehrer }}"
           APP_URL: "${{ inputs.app_url }}"
+          PACKAGE_DIGEST: "${{ inputs.download_package_digest }}"
         run: |
           [[ "$CANDIDATE" =~ ^[a-f0-9]{7,40}$ && "$APP_URL" == https://* ]]
+          [[ "$PACKAGE_DIGEST" =~ ^([a-f0-9]{64}|[a-f0-9]{128})$ ]]
           ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
           [[ "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$CANDIDATE"* ]]
           [[ "$STRICT" == 1 && "$LEHRER" == app ]]
@@ -321,8 +324,9 @@ jobs:
         env:
           CANDIDATE: "${{ inputs.candidate }}"
           BASE: "${{ inputs.base }}"
+          PACKAGE_DIGEST: "${{ inputs.download_package_digest }}"
         run: |
           ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
           [[ "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$CANDIDATE"* ]]
-          node lesson-release-gate.mjs "$CANDIDATE" evidence "$GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+          node lesson-release-gate.mjs "$CANDIDATE" evidence "$GITHUB_RUN_ATTEMPT" "$PACKAGE_DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
