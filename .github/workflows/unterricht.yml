@@ -69,7 +69,7 @@ jobs:
             [[ ",$ONLY," == *",$ROLE,"* ]]
           done
       - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
+        env: {ONLY: "${{ inputs.only }}", LEAD: "${{ inputs.lead }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
         run: |
           for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
             case "$r" in
@@ -78,7 +78,8 @@ jobs:
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
-          echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+          [[ "$LEAD" =~ ^[0-9]{1,5}$ ]]
+          echo "start=$(( $(date +%s) * 1000 + 10#$LEAD * 1000 ))" >> "$GITHUB_OUTPUT"
           echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
