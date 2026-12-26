@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       secs: {default: "45"}
+      macos: {default: "macos-15"}  # Apple-Silicon-Runner, macos-26 bei Kapazitätsengpass
       base: {default: "https://connect.8020musicschool.com:8443"}
       guest_base: {default: ""}
       strict: {default: "1"}
@@ -19,9 +20,12 @@ jobs:
     outputs: {lanes: "${{ steps.l.outputs.lanes }}"}
     steps:
       - id: l
-        env: {ONLY: "${{ inputs.only }}"}
+        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}"}
         run: |
-          all='[{"os":"macos-15","guest":"chrome"},{"os":"macos-15","guest":"safari"},{"os":"macos-15","guest":"firefox"},{"os":"macos-15","guest":"webkit"},{"os":"windows-2025","guest":"chrome"},{"os":"windows-2025","guest":"edge"},{"os":"windows-2025","guest":"firefox"}]'
+          MACOS=${MACOS:-macos-15}
+          case "$MACOS" in macos-15|macos-26) ;; *) echo "Nur Apple-Silicon-Runner macos-15 und macos-26 sind zugelassen." >&2; exit 2 ;; esac
+          all='[{"os":"MACOS_ARM","guest":"chrome"},{"os":"MACOS_ARM","guest":"safari"},{"os":"MACOS_ARM","guest":"firefox"},{"os":"MACOS_ARM","guest":"webkit"},{"os":"windows-2025","guest":"chrome"},{"os":"windows-2025","guest":"edge"},{"os":"windows-2025","guest":"firefox"}]'
+          all=${all//MACOS_ARM/$MACOS}
           echo "lanes=$(jq -c --arg o "$ONLY" 'if $o=="" then . else map(select(.guest as $g|($o|split(",")|index($g)))) end' <<<"$all")" >> "$GITHUB_OUTPUT"
   guest:
     needs: plan
