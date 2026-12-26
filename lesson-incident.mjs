@@ -9,6 +9,7 @@ const room = process.env.QA_ROOM;
 const base = new URL(process.env.BASE || 'https://connect.8020musicschool.com:8443');
 const build = (process.env.BUILD || '').toLowerCase();
 const profile = process.env.INCIDENT_PROFILE || 'sequence';
+const videoDiagnostics = ['stress', 'video-control'].includes(profile);
 if (!/^qa-[a-zA-Z0-9._-]+$/.test(room ?? '') || !/^[a-f0-9]{7,40}$/.test(build)) {
   throw Error('A synthetic QA room and an expected build are required.');
 }
@@ -145,8 +146,8 @@ async function web(kind, options) {
     permissions: ['camera', 'microphone'], viewport: { width: 1280, height: 900 },
     ...(options.safariFixture ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15' } : {}),
   });
-  const workletProbe = profile === 'stress';
-  await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile, workletProbe }));
+  await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile, workletProbe: videoDiagnostics, videoDiagnostics }));
+  if (videoDiagnostics) report.browserVersion = browser.version();
   return { ...pwPage(await ctx.newPage()), close: () => browser.close(), needsProbeGesture: mobile };
 }
 
@@ -275,6 +276,25 @@ async function closeGuestTab(guest, host) {
     ['closed', 'disconnected', 'failed'].includes(pc.connectionState))), 'Previous guest still connected');
 }
 
+async function screenshotHost(host) {
+  const clip = await host.eval(() => window.__ut.probe.diagnosticCameraClip());
+  const privateDir = process.env.QA_PRIVATE_SCREENSHOT_DIR;
+  if (privateDir) {
+    await mkdir(privateDir, { recursive: true, mode: 0o700 });
+    await writeFile(resolve(privateDir, `host-${profile}.png`),
+      await host.page.screenshot({ timeout: 5000 }), { mode: 0o600 });
+  }
+  if (!clip) return;
+  // Public CI gets only the center of the synthetic camera tile, away from labels and controls.
+  const width = Math.floor((clip.right - clip.left) / 2);
+  const height = Math.floor((clip.bottom - clip.top) / 2);
+  if (width < 32 || height < 24) return;
+  const x = Math.floor((clip.left + clip.right - width) / 2);
+  const y = Math.floor((clip.top + clip.bottom - height) / 2);
+  await mkdir('out', { recursive: true });
+  await host.page.screenshot({ path: `out/video-${profile}.png`, clip: { x, y, width, height }, timeout: 5000 });
+}
+
 async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false, recover = false } = {}) {
   const rows = [[], []];
   await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.begin())));
@@ -384,14 +404,19 @@ try {
     await sleep(4000);
     await observe(host, safari, 'safari-repeated-mic-loss-44100', lessonLimits.safariDurationMs, { recover: true });
     await closeGuestTab(safari, host);
-  } else if (profile === 'stress') {
+  } else if (videoDiagnostics) {
     const chrome = await web('chrome', chromeOptions);
-    const cdp = await chrome.page.context().newCDPSession(chrome.page);
+    const weak = profile === 'stress';
     await join(chrome, true);
     await admit(host, chrome);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    if (weak) {
+      const cdp = await chrome.page.context().newCDPSession(chrome.page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    }
     await sleep(4000);
-    await observe(host, chrome, 'slow-cpu-and-weak-network', lessonLimits.safariDurationMs, { weak: true });
+    await observe(host, chrome, weak ? 'slow-cpu-and-weak-network' : 'video-control',
+      lessonLimits.safariDurationMs, { weak });
+    await screenshotHost(host).catch(() => { report.cameraScreenshotError = true; });
   } else if (profile === 'faults') {
     for (const kind of ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device']) {
       const chrome = await web('chrome', { ...chromeOptions, initialFault: kind });

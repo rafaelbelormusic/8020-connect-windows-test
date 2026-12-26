@@ -163,3 +163,9 @@ jobs:
           name: incident-${{ matrix.profile }}-${{ github.run_attempt }}
           path: out/incident-${{ matrix.profile }}.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.profile == 'stress' || matrix.profile == 'video-control')
+        with:
+          name: video-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: out/video-${{ matrix.profile }}.png
+          if-no-files-found: ignore

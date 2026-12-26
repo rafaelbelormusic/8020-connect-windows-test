@@ -6,6 +6,29 @@
   canvas.height = 24;
   const drawing = canvas.getContext('2d', { willReadFrequently: true });
   const directions = new Map();
+  const playAttempts = new WeakMap();
+  if (U.cfg.videoDiagnostics) {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (...args) {
+      if (!(this instanceof HTMLVideoElement)) return play.apply(this, args);
+      const attempts = playAttempts.get(this) ?? { calls: 0, resolved: 0, rejected: 0, error: null };
+      playAttempts.set(this, attempts);
+      attempts.calls++;
+      const failed = error => {
+        attempts.rejected++;
+        const name = error?.name;
+        attempts.error = ['NotAllowedError', 'NotSupportedError', 'AbortError', 'InvalidStateError'].includes(name) ? name : 'other';
+      };
+      try {
+        const pending = play.apply(this, args);
+        pending?.then(() => attempts.resolved++, failed);
+        return pending;
+      } catch (error) {
+        failed(error);
+        throw error;
+      }
+    };
+  }
   function direction(index) {
     if (!directions.has(index)) directions.set(index, {
       peer: null, videos: new WeakMap(), previousStats: new Map(), presented: 0, motion: 0,
@@ -23,13 +46,53 @@
     return { mounted, bound, visible };
   }
 
+  function videoViewport(video) {
+    const rect = video.getBoundingClientRect();
+    const left = Math.max(0, rect.left);
+    const top = Math.max(0, rect.top);
+    const right = Math.min(innerWidth, rect.right);
+    const bottom = Math.min(innerHeight, rect.bottom);
+    const inViewport = right > left && bottom > top;
+    const center = inViewport ? document.elementFromPoint((left + right) / 2, (top + bottom) / 2) : null;
+    return {
+      width: Math.round(rect.width), height: Math.round(rect.height), inViewport,
+      center: center === video ? 'video' : video.closest('.video-card')?.contains(center) ? 'same-card' : center ? 'other' : 'none',
+      clip: inViewport ? { left, top, right, bottom } : null,
+    };
+  }
+
+  function videoDiagnostic(video, received, peer, selected) {
+    const viewport = videoViewport(video);
+    const style = getComputedStyle(video);
+    const quality = video.getVideoPlaybackQuality?.();
+    const receiverTracks = new Set(peer.getReceivers().map(receiver => receiver.track));
+    const stream = video.srcObject;
+    return {
+      selected,
+      stream: stream instanceof MediaStream, streamActive: stream?.active === true,
+      tracks: (stream?.getVideoTracks?.() ?? []).map(track => ({
+        exactReceiver: receiverTracks.has(track), enabled: track.enabled, muted: track.muted, live: track.readyState === 'live',
+      })),
+      readyState: video.readyState, videoWidth: video.videoWidth, videoHeight: video.videoHeight,
+      paused: video.paused, muted: video.muted, autoplay: video.autoplay, currentTime: video.currentTime,
+      play: playAttempts.get(video) ? { ...playAttempts.get(video) } : null,
+      display: style.display === 'none' ? 'none' : 'shown', visibility: style.visibility === 'visible', opacity: Number(style.opacity),
+      boxWidth: viewport.width, boxHeight: viewport.height, inViewport: viewport.inViewport, center: viewport.center,
+      frameCallbackAvailable: typeof video.requestVideoFrameCallback === 'function',
+      frameCallbackCount: received.videos.get(video)?.callbacks ?? 0,
+      callbackPresentedFrames: received.videos.get(video)?.frames ?? null,
+      qualityFrames: quality?.totalVideoFrames ?? null, droppedFrames: quality?.droppedVideoFrames ?? null,
+    };
+  }
+
   function measureVideo(video, received) {
     const { videos } = received;
     if (!videos.has(video)) {
-      const reading = { frames: null, countedFrames: null };
+      const reading = { frames: null, countedFrames: null, callbacks: 0 };
       videos.set(video, reading);
       if (video.requestVideoFrameCallback) {
         const onFrame = (_, metadata) => {
+          reading.callbacks++;
           reading.frames = metadata.presentedFrames;
           if (video.isConnected) video.requestVideoFrameCallback(onFrame);
         };
@@ -114,6 +177,12 @@
           name: video?.closest('.video-card')?.querySelector('p')?.innerText ?? null };
       });
     },
+    diagnosticCameraClip() {
+      const peer = U.pcs.findLast(pc => pc.connectionState === 'connected');
+      const video = peer && peerVideos(peer).visible[0];
+      const viewport = video && videoViewport(video);
+      return viewport?.center === 'video' ? viewport.clip : null;
+    },
     faultNotice(kind, host) {
       const expected = host ? [/kamera|bild/i, /gast|guest|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);
       return messages().some(message => expected.every(pattern => pattern.test(message)));
@@ -179,6 +248,18 @@
       measure.fullscreen = visible.some(element =>
         Boolean(element.closest('.video-focused') || document.fullscreenElement?.contains(element) || element.webkitDisplayingFullscreen));
       if (video) measure.video = measureVideo(video, received);
+      if (U.cfg.videoDiagnostics) {
+        const transport = [...stats.values()].find(row => row.type === 'transport' && row.selectedCandidatePairId);
+        const pair = transport && stats.get(transport.selectedCandidatePairId);
+        const local = pair && stats.get(pair.localCandidateId);
+        const remoteCandidate = pair && stats.get(pair.remoteCandidateId);
+        const kind = candidate => ['host', 'srflx', 'prflx', 'relay'].includes(candidate?.candidateType) ? candidate.candidateType : null;
+        measure.videoDiagnostics = {
+          pageVisible: document.visibilityState === 'visible', pageFocused: document.hasFocus(),
+          route: { local: kind(local), remote: kind(remoteCandidate), protocol: ['udp', 'tcp'].includes(local?.protocol) ? local.protocol : null },
+          elements: bound.map(element => videoDiagnostic(element, received, peer, element === video)),
+        };
+      }
       return measure;
     },
   };
