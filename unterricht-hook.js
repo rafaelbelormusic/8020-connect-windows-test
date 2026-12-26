@@ -158,7 +158,8 @@ function makeCanvasCam(real){
  bctx.putImageData(img,0,0);
  for(let k=0;k<120;k++){const c=(40+rnd()*170)|0;bctx.fillStyle=`rgb(${c},${(c+30)&255},${(255-c)&255})`;bctx.fillRect((rnd()*W)|0,(rnd()*H)|0,8+((rnd()*36)|0),8+((rnd()*28)|0));}
  let f=0,stopped=false,last=0;
- const draw=()=>{if(stopped)return;const ph=2*Math.PI*(f%100)/100,bx=(W/2+W/4*Math.sin(ph))|0,by=(H/2+H/6*Math.cos(ph*2))|0;
+ const draw=()=>{if(stopped)return;if(CFG.blackCamera){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);return;}
+  const ph=2*Math.PI*(f%100)/100,bx=(W/2+W/4*Math.sin(ph))|0,by=(H/2+H/6*Math.cos(ph*2))|0;
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
   ctx.fillStyle='#111';ctx.fillRect(10,10,130,28);ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('CAM #'+(f++),18,30);};
  draw();
