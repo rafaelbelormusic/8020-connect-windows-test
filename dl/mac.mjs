@@ -1,5 +1,5 @@
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn } from 'node:child_process';
-import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn, spawnSync } from 'node:child_process';
+import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs'; import { safari } from './safari.mjs';
 const js = (...a) => sh('osascript', ['-l', 'JavaScript', 'dl/mac.js', ...a]), J = s => { try { return JSON.parse(s); } catch { say('js', s.slice(0, 200)); return []; } };
 // Finder's double click; must never block, the system may show a question first.
 const openFile = f => { spawn('open', [f], { stdio: 'ignore', detached: true }).unref(); };
@@ -94,6 +94,26 @@ async function plugin(items, t, r) {
     if (t.version && !same(p.version, t.version)) throw new Error(`${ext} Version ${p.version} statt ${t.version}`);
   }
   r.version ??= r.plugins[0].version; r.installed = true;
+}
+// GATE=<room>: the package for Macs, once loaded with Safari and once with Chrome, installed, started and in a room of the server under test.
+if (process.env.GATE) {
+  const BASE = process.env.BASE, APP = '/Applications/8020 Connect.app', build = () => fetch(BASE + '/build-commit.txt').then(async r => { const s = (await r.text()).trim(); if (!r.ok || !/^[a-f0-9]{7,40}$/.test(s)) throw new Error('Build unbekannt'); return s; });
+  // The app remembers the last room: that name is secret and must not be in the pictures of the next round.
+  const forget = () => { for (const d of ['Application Support', 'Saved Application State', 'Caches']) { const p = path.join(process.env.HOME, 'Library', d); for (const x of fs.existsSync(p) ? fs.readdirSync(p) : []) if (/8020.?connect/i.test(x)) fs.rmSync(path.join(p, x), { recursive: true, force: true }); } };
+  // A test server without packages of its own hands out nothing: then the public package joins that server.
+  const own = await fetch(BASE + '/releases/stable/downloads.json').then(r => r.ok, () => false); if (own) throw new Error('Testserver hat eigene Pakete: targets.mjs muss dessen Verzeichnis lesen');
+  const first = await build(), t = (await targets()).find(x => x.id === 'connect-mac'); if (!t.sha512) throw new Error('Prüfsumme fehlt in downloads.json');
+  const res = await each(['safari', 'chrome'].map(b => ({ ...t, b, id: 'gate-' + b, page: 'https://www.8020musicschool.com/connect' })), async (t, r) => {
+    r.joined = false; if (fs.existsSync(APP)) { await quit(APP); sh('sudo', ['rm', '-rf', APP]); if (fs.existsSync(APP)) throw new Error('RUNNER: alte App bleibt liegen'); }
+    let f; if (t.b === 'safari') f = await safari(t, r); else { const b = await browser(); r.browser = b.v; try { f = await fetchByClick(b, t, r); } finally { await b.close(); } }
+    quarantine(f, r); await pkg(f, t, r); await start(APP, t, r); await quit(APP);
+    const j = spawnSync('bash', ['dl/join.sh', `${process.env.GATE}-${t.b}-${r.tries}`], { encoding: 'utf8' }); console.log(j.stdout, j.stderr.slice(-500)); r.joined = j.status === 0; await quit(APP); forget(); fs.rmSync(f, { force: true });
+    if (!r.joined) throw new Error('Raumbeitritt nicht bestanden');
+  });
+  if (await build() !== first) throw new Error('Testserver wurde während des Laufs getauscht');
+  fs.mkdirSync('gate', { recursive: true });
+  fs.writeFileSync('gate/download-gate.json', JSON.stringify({ build: first, package: { file: t.file, version: t.version, page: '/connect' }, attempts: res.map(r => ({ browser: r.id.slice(5), clicked: r.clicked === true, downloaded: r.loaded === true && r.checksum === true, installed: r.installed === true, joined: r.joined === true, ...(r.checksum === true && { fileSha512: t.sha512 }) })) }, null, 1));
+  process.exit(res.every(r => r.ok) ? 0 : 1);
 }
 const results = await each(list, async (t, r) => {
   r.gatekeeper = gate; const b = await browser(); r.browser = b.v; let f; try { f = await fetchByClick(b, t, r); } finally { await b.close(); }

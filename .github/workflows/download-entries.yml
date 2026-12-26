@@ -1,6 +1,7 @@
 name: download-entries
 # Connect on a Mac: every page with the download button in Safari and Chrome (complete file and checksum),
-# and the app for macOS 10.15 to 12 joining a staging room.
+# the app for macOS 10.15 to 12 joining a staging room, and the release proof download-gate-<attempt>:
+# package loaded with Safari and Chrome, installed, started, in a room of the server under test.
 on:
   push: {branches: [download-alle-wege]}
   workflow_dispatch:
@@ -52,7 +53,29 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: old-mac-app, path: out, retention-days: 30}
       - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base || 'https://connect.8020musicschool.com:8443' }}"}
+        run: test -n "$ROOM_KEY" && bash dl/join.sh "qa-e2e-$ROOM_KEY-${{ github.run_id }}-alt"
+  gate:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: German system, runner tools may read the screen and click
         run: |
-          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s);ID=$(defaults read "/Applications/8020 Connect.app/Contents/Info" CFBundleIdentifier)
-          for d in "$DB" "$HOME$DB"; do for s in kTCCServiceCamera kTCCServiceMicrophone; do sudo sqlite3 "$d" "INSERT OR REPLACE INTO access VALUES('$s','$ID',0,2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true; done; done
-          npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null && test -n "$ROOM_KEY" && node dl/join-old.mjs "qa-e2e-$ROOM_KEY-${{ github.run_id }}-alt"
+          defaults write -g AppleLanguages -array de-DE de; defaults write -g AppleLocale de_DE
+          sudo defaults write /Library/Preferences/.GlobalPreferences AppleLanguages -array de-DE de
+          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
+          for c in /usr/bin/osascript:1 /bin/bash:1 /usr/sbin/screencapture:1 /usr/local/opt/runner/provisioner/provisioner:1 /opt/runner/provisioner/provisioner:1 com.apple.systemevents:0; do
+            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent; do
+              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
+            done
+          done
+      - env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", BASE: "${{ inputs.base || 'https://connect.8020musicschool.com:8443' }}"}
+        run: test -n "$ROOM_KEY" && GATE="qa-e2e-$ROOM_KEY-${{ github.run_id }}-dl" node dl/mac.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: gate-pictures, path: out, retention-days: 30}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "download-gate-${{ github.run_attempt }}", path: gate/download-gate.json, retention-days: 30, if-no-files-found: error}
