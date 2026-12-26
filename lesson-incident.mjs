@@ -9,7 +9,8 @@ const room = process.env.QA_ROOM;
 const base = new URL(process.env.BASE || 'https://connect.8020musicschool.com:8443');
 const build = (process.env.BUILD || '').toLowerCase();
 const profile = process.env.INCIDENT_PROFILE || 'sequence';
-const videoDiagnostics = ['stress', 'video-control', 'video-rejoins', 'video-black'].includes(profile);
+const videoRejoins = ['video-rejoins', 'video-rejoins-control', 'video-rejoins-cpu', 'video-rejoins-network'];
+const videoDiagnostics = ['stress', 'video-control', 'video-black', ...videoRejoins].includes(profile);
 if (!/^qa-[a-zA-Z0-9._-]+$/.test(room ?? '') || !/^[a-f0-9]{7,40}$/.test(build)) {
   throw Error('A synthetic QA room and an expected build are required.');
 }
@@ -352,20 +353,21 @@ async function fault(host, guest, kind) {
 }
 
 async function runVideoDiagnostic(host, options) {
-  const rejoins = profile === 'video-rejoins';
-  const weak = profile === 'stress' || rejoins;
+  const rejoins = videoRejoins.includes(profile);
+  const throttleCpu = ['stress', 'video-rejoins', 'video-rejoins-cpu'].includes(profile);
+  const weak = throttleCpu || profile === 'video-rejoins-network';
   const black = profile === 'video-black';
   const chrome = await web('chrome', black ? { ...options, cam: 'canvas', blackCamera: true } : options);
-  const cdp = weak ? await chrome.page.context().newCDPSession(chrome.page) : null;
+  const cdp = throttleCpu ? await chrome.page.context().newCDPSession(chrome.page) : null;
   for (let n = 1; n <= (rejoins ? 3 : 1); n++) {
-    if (rejoins) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    if (rejoins && cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await join(chrome, true);
     await admit(host, chrome);
-    if (weak) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await sleep(4000);
     const id = profile === 'stress' ? 'slow-cpu-and-weak-network' : rejoins ? `video-rejoin-${n}` : profile;
     await observe(host, chrome, id, (rejoins || black) ? lessonLimits.shortDurationMs : lessonLimits.safariDurationMs, { weak });
-    await screenshotHost(host, rejoins ? `video-rejoins-${n}` : profile).catch(() => { report.cameraScreenshotError = true; });
+    await screenshotHost(host, rejoins ? `${profile}-${n}` : profile).catch(() => { report.cameraScreenshotError = true; });
     if (rejoins) {
       const result = report.cases.at(-1);
       if (result.failures[0].includes('video-coverage')) {
