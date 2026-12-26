@@ -146,10 +146,15 @@ jobs:
           BASE: "${{ inputs.base }}"
           BUILD: "${{ inputs.candidate }}"
           INCIDENT_PROFILE: "${{ matrix.profile }}"
+          INCIDENT_JOB: "${{ strategy.job-index }}"
           REQUIRE_MAC_APP: "${{ inputs.app_url != '' && runner.os == 'macOS' && '1' || '0' }}"
         run: |
           test -n "$ROOM_KEY"
-          export QA_ROOM="qa-incident-$ROOM_KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$INCIDENT_PROFILE"
+          export QA_ROOM="qa-incident-$ROOM_KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$INCIDENT_JOB"
+          if [ "${#QA_ROOM}" -gt 64 ]; then
+            echo 'Synthetic room name exceeds the service limit'
+            exit 2
+          fi
           echo "::add-mask::$QA_ROOM"
           node lesson-incident.mjs
       - name: Require evidence that the UDP shaper carried the media
