@@ -11,7 +11,7 @@ EnumWindows((h,l)=>{if(hit==null&&IsWindowVisible(h))EnumChildWindows(h,inner,In
 if($Shot){$b=[Windows.Forms.SystemInformation]::VirtualScreen;$m=New-Object Drawing.Bitmap $b.Width,$b.Height;[Drawing.Graphics]::FromImage($m).CopyFromScreen(0,0,0,0,$m.Size);$m.Save($Shot);exit}
 if($Colors){$f,$r=$Colors -split '\|';$q=$r -split ',';$m=New-Object Drawing.Bitmap $f;$s=@{};0..23|%{$i=$_;0..23|%{$px=[Math]::Max(0,[Math]::Min($m.Width-1,[int]([double]$q[0]+[double]$q[2]*($i+.5)/24)));$py=[Math]::Max(0,[Math]::Min($m.Height-1,[int]([double]$q[1]+[double]$q[3]*($_+.5)/24)));$c=$m.GetPixel($px,$py);$s["$($c.R -shr 4),$($c.G -shr 4),$($c.B -shr 4)"]=1}};$s.Count;exit}
 # The runner's own console would cover the app.
-if($Clear){Get-Process WindowsTerminal,conhost,cmd,pwsh,powershell -ErrorAction SilentlyContinue|?{$_.MainWindowHandle -ne 0}|%{[M]::ShowWindow($_.MainWindowHandle,6)|Out-Null;"minimiert $($_.ProcessName)"};exit}
+if($Clear){Get-Process WindowsTerminal,conhost,cmd,pwsh,powershell,*hosted-compute-agent* -ErrorAction SilentlyContinue|?{$_.MainWindowHandle -ne 0}|%{[M]::ShowWindow($_.MainWindowHandle,6)|Out-Null;"minimiert $($_.ProcessName)"};exit}
 if($Front){$p=[uint32]0;[M]::GetWindowThreadProcessId([M]::GetForegroundWindow(),[ref]$p)|Out-Null;"$p";exit}
 if($Button){$h=[M]::Child($Button);if($h){$q=$h -split '\|';ConvertTo-Json -Compress @{n=$q[0];x=[int]$q[1];y=[int]$q[2]};exit}
  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;$A=[Windows.Automation.AutomationElement]

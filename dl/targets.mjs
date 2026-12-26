@@ -14,13 +14,14 @@ const get = async (url, o = {}) => {
 const FIXED = [
   { id: 'connect-mac', app: '8020 Connect', platform: 'mac', level: 'full', page: '/connect', sel: '#download-mac', manifest: 'mac' },
   { id: 'connect-windows', app: '8020 Connect', platform: 'windows', level: 'full', page: '/connect', sel: '#download-windows', manifest: 'windows' },
-  { id: 'connect-mac-old', app: '8020 Connect (macOS 10.15–12)', platform: 'mac', level: 'load', page: '/connect', open: 'summary', sel: 'a[href$=".dmg"]' },
-  { id: 'connect-windows-old', app: '8020 Connect (Windows 7/8)', platform: 'windows', level: 'load', page: '/connect', open: 'summary', sel: 'a[href$="universal.exe"]' },
+  { id: 'connect-mac-old', app: '8020 Connect (macOS 10.15–12)', platform: 'mac', level: 'full', page: '/connect', open: 'summary', sel: '#download-mac-legacy, a[href$=".dmg"]', manifest: 'mac-legacy' },
+  { id: 'connect-windows-old', app: '8020 Connect (Windows 7/8)', platform: 'windows', level: 'load', page: '/connect', open: 'summary', sel: '#download-windows-legacy, a[href$="universal.exe"]', manifest: 'windows-legacy' },
   { id: 'clavier-mac', app: 'Clavier', platform: 'mac', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/macos"]' },
   { id: 'clavier-windows', app: 'Clavier', platform: 'windows', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/windows"]' },
   { id: 'clavier-android', app: 'Clavier', platform: 'android', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/android"]' },
   { id: 'metronome-mac', app: '8020 Metronome', platform: 'mac', level: 'full', page: '/metronome/downloads', sel: 'a[href$=".zip"]' },
 ];
+// One broken link must not stop the test of all other downloads.
 const attr = (html, sel) => {
   const m = sel.match(/href(\$?)="([^"]+)"/);
   const all = [...html.matchAll(/href="([^"]+)"/g)].map(x => x[1]);
@@ -34,12 +35,12 @@ export async function targets() {
     platform: 'mac', level: 'plugin', page: '/plugins', sel: `a[href="${h}"]` }))];
   for (const t of list) {
     const e = t.manifest && manifest.downloads[t.manifest];
-    const href = t.manifest ? e && CONNECT + e.file : attr(await html(t.page), t.sel);
+    const href = e ? CONNECT + e.file : attr(await html(t.page), t.sel);
     if (!href) { out.push({ ...t, missing: true, print: 'missing' }); continue; }
-    const r = await get(new URL(href, SITE), { method: 'HEAD', headers: { 'accept-encoding': 'identity' } });
+    let r; try { r = await get(new URL(href, SITE), { method: 'HEAD', headers: { 'accept-encoding': 'identity' } }); } catch (x) { out.push({ ...t, missing: String(x.message), print: 'missing' }); continue; }
     const file = r.headers.get('content-disposition')?.match(/filename="?([^";]+)/)?.[1] ?? decodeURIComponent(new URL(r.url).pathname.split('/').pop());
     const bytes = Number(r.headers.get('content-length'));
-    out.push({ ...t, file, bytes, version: e?.version ?? file.match(/\d+(?:\.\d+)+/)?.[0], print: [file, bytes, r.headers.get('etag') ?? ''].join('|') });
+    out.push({ ...t, file, bytes, sha512: e?.sha512, version: e?.version ?? file.match(/\d+(?:\.\d+)+/)?.[0], print: [file, bytes, r.headers.get('etag') ?? ''].join('|') });
   }
   // iPhone: no public app exists. Visited are the pages and the two web apps; print = links an iPhone gets.
   const links = async ps => createHash('sha256').update((await Promise.all(ps.map(async p => [...new Set([...(await (await get(SITE + p, { headers: { 'user-agent': IPHONE } })).text()).matchAll(/<a [^>]*href="([^"]+)"/g)].map(x => x[1]))].sort().join()))).join('|')).digest('hex').slice(0, 16);

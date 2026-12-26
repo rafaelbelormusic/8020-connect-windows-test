@@ -1,5 +1,5 @@
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn } from 'node:child_process';
-import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn, spawnSync } from 'node:child_process';
+import { targets } from './targets.mjs'; import { browser, fetchByClick, each, sh, say, wait, shot, mouse, OUT } from './browser.mjs'; import { safari } from './safari.mjs';
 const js = (...a) => sh('osascript', ['-l', 'JavaScript', 'dl/mac.js', ...a]), J = s => { try { return JSON.parse(s); } catch { say('js', s.slice(0, 200)); return []; } };
 // Finder's double click; must never block, the system may show a question first.
 const openFile = f => { spawn('open', [f], { stdio: 'ignore', detached: true }).unref(); };
@@ -74,6 +74,15 @@ async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirS
     calm = full && s === size ? calm + 1 : 0; size = s; }
   if (!fresh.length) throw new Error('ZIP lässt sich nicht entpacken');
   let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }
+// Double click opens the disk image, then the app is dragged to the programs folder.
+async function mount(f, t, r) {
+  for (const v of fs.readdirSync('/Volumes').filter(v => /8020/.test(v))) sh('hdiutil', ['detach', '-force', '/Volumes/' + v]); // left over from a failed attempt
+  const old = new Set(fs.readdirSync('/Volumes')); openFile(f); let vol; for (let i = 0; i < 60 && !vol; i++) { await wait(1500); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Datei öffnen', x); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); } vol = fs.readdirSync('/Volumes').find(v => !old.has(v)); }
+  if (!vol) throw new Error('DMG lässt sich nicht öffnen'); await wait(3000); r.shots.push(shot(t.id + '-dmg')); const dir = '/Volumes/' + vol, name = fs.readdirSync(dir).find(x => x.endsWith('.app')); if (!name) throw new Error('App fehlt im DMG');
+  // The package of a newer version belongs to the system; a customer with an old Mac never had it, so it must not be in the way.
+  await quit('/Applications/' + name); sh('sudo', ['rm', '-rf', '/Applications/' + name]); const m = sh('osascript', ['-e', `tell application "Finder" to duplicate (POSIX file "${dir}/${name}") to (POSIX file "/Applications" as alias) with replacing`], { timeout: 180000 }), to = '/Applications/' + name;
+  if (!fs.existsSync(to + '/Contents/Info.plist')) throw new Error('Kopieren nach Programme: ' + m); sh('hdiutil', ['detach', dir]); signature(to, r, 'exec'); r.installed = true; return to;
+}
 async function plugin(items, t, r) {
   const home = process.env.HOME + '/Library/Audio/Plug-Ins/'; r.plugins = [];
   for (const [ext, sub] of [['component', 'Components'], ['vst3', 'VST3']]) {
@@ -88,11 +97,32 @@ async function plugin(items, t, r) {
   }
   r.version ??= r.plugins[0].version; r.installed = true;
 }
+// GATE=<room>: the package for Macs, once loaded with Safari and once with Chrome, installed, started and in a room of the server under test.
+if (process.env.GATE) {
+  const BASE = process.env.BASE, APP = '/Applications/8020 Connect.app', build = () => fetch(BASE + '/build-commit.txt').then(async r => { const s = (await r.text()).trim(); if (!r.ok || !/^[a-f0-9]{7,40}$/.test(s)) throw new Error('Build unbekannt'); return s; });
+  // The app remembers the last room: that name is secret and must not be in the pictures of the next round.
+  const forget = () => { for (const d of ['Application Support', 'Saved Application State', 'Caches']) { const p = path.join(process.env.HOME, 'Library', d); for (const x of fs.existsSync(p) ? fs.readdirSync(p) : []) if (/8020.?connect/i.test(x)) fs.rmSync(path.join(p, x), { recursive: true, force: true }); } };
+  // A test server without packages of its own hands out nothing: then the public package joins that server.
+  const own = await fetch(BASE + '/releases/stable/downloads.json').then(r => r.ok, () => false); if (own) throw new Error('Testserver hat eigene Pakete: targets.mjs muss dessen Verzeichnis lesen');
+  const first = await build(), t = (await targets()).find(x => x.id === 'connect-mac'); if (!t.sha512) throw new Error('Prüfsumme fehlt in downloads.json');
+  const res = await each(['safari', 'chrome'].map(b => ({ ...t, b, id: 'gate-' + b, page: 'https://www.8020musicschool.com/connect' })), async (t, r) => {
+    r.joined = false; if (fs.existsSync(APP)) { await quit(APP); sh('sudo', ['rm', '-rf', APP]); if (fs.existsSync(APP)) throw new Error('RUNNER: alte App bleibt liegen'); }
+    let f; if (t.b === 'safari') f = await safari(t, r); else { const b = await browser(); r.browser = b.v; try { f = await fetchByClick(b, t, r); } finally { await b.close(); } }
+    quarantine(f, r); await pkg(f, t, r); await start(APP, t, r); await quit(APP);
+    const j = spawnSync('bash', ['dl/join.sh', `${process.env.GATE}-${t.b}-${r.tries}`], { encoding: 'utf8' }); console.log(j.stdout, j.stderr.slice(-500)); r.joined = j.status === 0; await quit(APP); forget(); fs.rmSync(f, { force: true });
+    if (!r.joined) throw new Error('Raumbeitritt nicht bestanden');
+  });
+  if (await build() !== first) throw new Error('Testserver wurde während des Laufs getauscht');
+  fs.mkdirSync('gate', { recursive: true });
+  fs.writeFileSync('gate/download-gate.json', JSON.stringify({ build: first, package: { file: t.file, version: t.version, page: '/connect' }, attempts: res.map(r => ({ browser: r.id.slice(5), clicked: r.clicked === true, downloaded: r.loaded === true && r.checksum === true, installed: r.installed === true, joined: r.joined === true, ...(r.checksum === true && { fileSha512: t.sha512 }) })) }, null, 1));
+  process.exit(res.every(r => r.ok) ? 0 : 1);
+}
 const results = await each(list, async (t, r) => {
   r.gatekeeper = gate; const b = await browser(); r.browser = b.v; let f; try { f = await fetchByClick(b, t, r); } finally { await b.close(); }
   quarantine(f, r);
   if (t.level === 'load') { signature(f, r, 'open'); fs.rmSync(f); return; }
   if (f.endsWith('.pkg')) { await pkg(f, t, r); const app = '/Applications/8020 Connect.app'; await start(app, t, r); await quit(app); return; }
+  if (f.endsWith('.dmg')) { signature(f, r, 'open'); const app = await mount(f, t, r); await start(app, t, r); await quit(app); return; }
   const items = await unzip(f); say('Inhalt', items); const app = items.find(x => x.endsWith('.app'));
   if (t.level === 'full') { if (!app) throw new Error('App fehlt im Paket'); quarantine(app, r); signature(app, r, 'exec');
     const m = finder([app], '/Applications'), to = '/Applications/' + path.basename(app); if (!fs.existsSync(to)) throw new Error('Kopieren nach Programme: ' + m); r.installed = true; await start(to, t, r); await quit(to); }

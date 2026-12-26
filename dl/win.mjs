@@ -31,6 +31,7 @@ async function run(file, t, r, exe, rounds) {
   if (exe.source.includes('Connect')) {
     const ask = () => J(ps('-Button', 'Aufnahmeordner verwenden|Ordner auswählen|Select Folder')); let folder, clicks = 0;
     for (let i = 0; i < 8 && !folder?.n; i++) { folder = ask(); if (!folder?.n) { say('noch keine Ordnerfrage'); await wait(2000); } }
+    if (folder?.n) say(ps('-Windows').slice(0, 1500));
     while (folder?.n && clicks++ < 5) {
       say(ps('-Clear')); const ok = J(ps('-Button', 'OK')); if (ok?.n) { say('Windows-Hinweis schließen'); mouse(ok.x, ok.y); await wait(1500); }
       if (clicks === 1) r.shots.push(shot(t.id + '-ordnerfrage')); say('Klick', folder.n, clicks); mouse(folder.x, folder.y); await wait(6000); folder = ask();

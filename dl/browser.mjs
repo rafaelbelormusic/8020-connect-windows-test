@@ -1,7 +1,7 @@
 // A normal browser window (no download interception, so the system sets its usual "from the internet" mark).
 // The debugging port is used only to read positions; every click is a mouse click of the operating system.
 import { spawn, execFileSync } from 'node:child_process';
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
+import { createHash } from 'node:crypto'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 export const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 export const sh = (c, a = [], o = {}) => { try { return execFileSync(c, a, { encoding: 'utf8', timeout: 90000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26, ...o }).trim(); } catch (e) { return ('ERR ' + (e.stdout ?? '') + (e.stderr ?? e.message)).trim().slice(0, 900); } };
@@ -65,13 +65,16 @@ export async function browser() {
     for (const d of dl.values()) if (d.state === 'inProgress' || d.state === 'begin') await call('Browser.cancelDownload', { guid: d.guid });
     await Promise.race([call('Browser.close'), wait(8000)]); await wait(1500); if (P !== 'win32') sh('pkill', ['-f', '--', '--user-data-dir=' + dir]); } };
 }
+/** The complete file must be the one named in downloads.json. */
+export const checksum = async (f, t, r) => { if (!t.sha512) return; const h = createHash('sha512'); for await (const c of fs.createReadStream(f)) h.update(c);
+  r.checksum = h.digest('hex') === t.sha512; if (!r.checksum) throw new Error('Prüfsumme passt nicht zu downloads.json'); };
 export const downloads = path.join(os.homedir(), 'Downloads');
 /** Clicks one target on its page and waits for the finished file. cancelAfterStart checks name and size only. */
 export async function fetchByClick(b, t, r, { cancelAfterStart = false } = {}) {
-  await b.goto('https://www.8020musicschool.com' + t.page);
+  await b.goto(new URL(t.page, 'https://www.8020musicschool.com').href);
   if (t.open) { r.opened = (await b.click(t.open)).ok; await wait(700); }
   r.pageVersion = await b.ev(`document.body.innerText.match(/^Version (\\d[\\d.]*)/m)?.[1]`) ?? null;
-  if (r.pageVersion && t.level === 'full' && r.pageVersion !== t.version) throw new Error(`Seite nennt Version ${r.pageVersion}, Datei ist ${t.version}`);
+  if (r.pageVersion && t.level === 'full' && !t.id.endsWith('-old') && r.pageVersion !== t.version) throw new Error(`Seite nennt Version ${r.pageVersion}, Datei ist ${t.version}`);
   const seen = new Set(b.dl.keys());
   if (!cancelAfterStart) { await b.ev(`document.querySelector(${JSON.stringify(t.sel)})?.scrollIntoView({block:'center',behavior:'instant'})`); await wait(500); r.shots.push(shot(t.id + '-seite')); }
   const c = await b.click(t.sel); r.clicked = c.ok; r.button = c.text; r.trusted = c.trusted; if (!c.ok) throw new Error(c.why);
@@ -88,7 +91,7 @@ export async function fetchByClick(b, t, r, { cancelAfterStart = false } = {}) {
   if (d.state !== 'completed') throw new Error(`Download nicht fertig: ${d.state}, ${d.got}/${d.total}`);
   const f = path.join(downloads, d.name); for (let i = 0; i < 20 && !fs.existsSync(f); i++) await wait(500);
   if (!fs.existsSync(f)) throw new Error('Datei liegt nicht unter Downloads: ' + fs.readdirSync(downloads).join(', ').slice(0, 300));
-  r.loaded = true; return f;
+  await checksum(f, t, r); r.loaded = true; return f;
 }
 export const save = results => fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(results, null, 1));
 /** Runs fn per target, one retry, so a runner hiccup does not count as a product error. */
@@ -99,7 +102,7 @@ export async function each(list, fn, fresh) {
     for (let go = 1; go <= 2; go++) {
       r = { id: t.id, app: t.app, platform: t.platform, level: t.level, print: t.print, expected: t.version, tries: go, clicked: false, loaded: false, installed: false, started: false, warnings: [], shots: [] };
       say('=====', t.id, 'Versuch', go);
-      try { if (t.missing) throw new Error('Download-Knopf fehlt auf ' + t.page); await fn(t, r); r.ok = true; break; }
+      try { if (t.missing) throw new Error(t.missing === true ? 'Download-Knopf fehlt auf ' + t.page : t.missing); await fn(t, r); r.ok = true; break; }
       catch (e) { r.ok = false; r.error = String(e.message).slice(0, 600); say('FEHLER', t.id, r.error);
         // A release during the run changes file and version: compare the retry with what is offered now.
         if (fresh && go === 1) t = (await fresh().catch(() => [])).find(x => x.id === t.id) ?? t; }
