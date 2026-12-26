@@ -145,7 +145,13 @@ async function web(kind, options) {
     permissions: ['camera', 'microphone'], viewport: { width: 1280, height: 900 },
     ...(options.safariFixture ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15' } : {}),
   });
-  await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile }));
+  const workletProbe = profile === 'stress';
+  if (workletProbe) {
+    const body = await readFile(new URL('./lesson-audio-probe.js', import.meta.url), 'utf8');
+    await ctx.route(new URL('/__lesson-audio-probe.js', base).href, route =>
+      route.fulfill({ contentType: 'text/javascript', body }));
+  }
+  await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile, workletProbe }));
   return { ...pwPage(await ctx.newPage()), close: () => browser.close(), needsProbeGesture: mobile };
 }
 
@@ -302,6 +308,11 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
   const failures = recover ? [judgeSafariRecovery(rows, injections)] : rows.map((samples, i) => judgeLessonWindow({
     rows: samples, durationMs, sampleRate: i ? rate : undefined, expectedHz: i ? 440 : 660, weak,
   }));
+  if (weak) {
+    for (const [index, samples] of rows.entries()) {
+      if (!samples.every(row => row.audioWorklet === true)) failures[index].push('audio-worklet-coverage');
+    }
+  }
   if (resize && (!resizeApplied || !switchAt || !judgeResolutionSwitch(rows[0], switchAt) ||
       !rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) {
     failures[0].push('camera-resolution-transition');

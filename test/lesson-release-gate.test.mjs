@@ -42,6 +42,15 @@ const mobileRows = (durationS, hz) => Array.from({ length: durationS + 1 }, (_, 
   video: { width: 640, height: 480, frames: second * 25, motion: second * 5 },
 }));
 
+test('the stressed browser gate requires audio render-thread coverage in each direction', () => {
+  const rows = [mobileRows(120, 660), mobileRows(120, 440)].map(direction =>
+    direction.map(row => ({ ...row, audioWorklet: true })));
+  const report = { build, profile: 'stress', cases: [{ id: 'slow-cpu-and-weak-network', rows }] };
+  assert.deepEqual(gradeIncident(report, build, 'stress'), []);
+  rows[1][10].audioWorklet = false;
+  assert.deepEqual(gradeIncident(report, build, 'stress'), ['slow-cpu-and-weak-network:audio-worklet-coverage']);
+});
+
 for (const [platform, runtime] of [['ios', 'simulator'], ['android', 'emulator']]) {
   test(`${platform} gate rejects short calls, dropped media, missing gestures and browser substitutes`, () => {
     const report = { build, platform, runtime, applicationId: 'com.paparafa.connect', packageSha256: digest,

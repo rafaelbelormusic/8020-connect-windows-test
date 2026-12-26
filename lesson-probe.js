@@ -130,6 +130,7 @@
       })) : [];
       const measure = {
         ms: timing, inCall: state.inCall && !state.waiting, audio, captureGeneration: U.gum,
+        audioWorklet: remote.length === 1 && remote[0].worklet,
         liveCaptureTracks: U.returnedInputs.filter(t => t.readyState === 'live').length,
         inboundVideo: null,
         probeClock: clock(U.ctx, 0), appClock: currentAppClock(),

@@ -60,11 +60,15 @@ U.startProbeClock=()=>ac().state;
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
 const BUF=CFG.cam==='canvas'||CFG.incident?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
+let workletReady;
 function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))return U.chs.get(key);
- const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
- const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null,stopped:false};
- sp.onaudioprocess=e=>{if(s.stopped)return;if(stopWhen&&stopWhen()){s.stopped=true;try{node.disconnect(sp);sp.disconnect();z.disconnect();}catch{}return;}const x=e.inputBuffer.getChannelData(0),sr=c.sampleRate,t0=e.playbackTime-BUF/sr;
-  if(s.lastPt>=0&&Math.abs(e.playbackTime-s.lastPt-BUF/sr)>.5*BUF/sr){s.gap++;s.gaps++;s.prev=x[0];s.armed=false;s.tf=-1;s.tl=-1;s.cnt=0;}s.lastPt=e.playbackTime;
+ const z=c.createGain();z.gain.value=0;
+ const s={key,info,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null,stopped:false};
+ const examine=(sp,x,playbackTime,wallTime)=>{
+  if(s.stopped)return;
+  if(stopWhen?.()){s.stopped=true;try{node.disconnect(sp);sp.disconnect();z.disconnect();sp.port?.close();}catch{}return;}
+  const sr=c.sampleRate,t0=playbackTime-x.length/sr;
+  if(s.lastPt>=0&&Math.abs(playbackTime-s.lastPt-x.length/sr)>.5*x.length/sr){s.gap++;s.gaps++;s.prev=x[0];s.armed=false;s.tf=-1;s.tl=-1;s.cnt=0;}s.lastPt=playbackTime;
   const dr=Math.sqrt(s.dHist.reduce((a,b)=>a+b,0)/s.dHist.length),thr=Math.max(.03,10*dr),base=Math.max(.001,Math.min(...s.pHist)),h=.25*base;
   for(let i=0;i<x.length;i++){const v=x[i],d=v-s.prev,av=v<0?-v:v;s.q+=v*v;s.d2+=d*d;if(av>s.pk)s.pk=av;
    // a test click is a noise burst louder than the tone (|x| > 1.5x the tone's peak) with a steep edge; a steep edge alone is a jump (crackle)
@@ -73,10 +77,29 @@ function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))ret
    s.prev=v;}
   s.g+=x.length;s.n+=x.length;
   if(s.n>=sr){const db=s.q>0?10*Math.log10(s.q/s.n):-150,f=s.cnt>2&&s.tl-s.tf>.5*sr&&!s.clk&&!s.gap?(s.cnt-1)*sr/(s.tl-s.tf):null;
-   s.rows.push([Date.now(),+db.toFixed(1),f===null?null:+f.toFixed(3),s.clk,+(20*Math.log10(s.pk||1e-8)).toFixed(1),s.gap,s.jmp]);
+   s.rows.push([wallTime,+db.toFixed(1),f===null?null:+f.toFixed(3),s.clk,+(20*Math.log10(s.pk||1e-8)).toFixed(1),s.gap,s.jmp]);
    s.dHist.push(s.d2/s.n);if(s.dHist.length>5)s.dHist.shift();if(!s.clk){s.pHist.push(s.pk);if(s.pHist.length>3)s.pHist.shift();}
    s.n=0;s.q=0;s.pk=0;s.d2=0;s.cnt=0;s.tf=-1;s.tl=-1;s.clk=0;s.gap=0;s.jmp=0;}};
- U.chs.set(key,s);EV('kanal',key);return s;}
+ const connect=sp=>{s.sp=sp;node.connect(sp);sp.connect(z);z.connect(c.destination);};
+ U.chs.set(key,s);EV('kanal',key);
+ if(CFG.workletProbe&&info.remote){
+  workletReady??=c.audioWorklet.addModule('/__lesson-audio-probe.js');
+  workletReady.then(()=>{
+   const sp=new AudioWorkletNode(c,'lesson-audio-probe',{channelCount:1,channelCountMode:'explicit'});
+   const clockAnchor=performance.timeOrigin+performance.now()-1000*c.currentTime;
+   sp.port.onmessage=({data})=>{
+    const endTime=data.endFrame/c.sampleRate;
+    examine(sp,data.samples,endTime,clockAnchor+1000*endTime);
+   };
+   connect(sp);s.worklet=true;
+  }).catch(()=>EV('kanal-fehler','AudioWorklet test probe unavailable'));
+ }else{
+  const sp=c.createScriptProcessor(BUF,1,1);
+  sp.onaudioprocess=e=>examine(sp,e.inputBuffer.getChannelData(0),e.playbackTime,Date.now());
+  connect(sp);
+ }
+ return s;
+}
 // received audio tracks: one channel per track, scanned every 2 s
 const playing=new Set();
 setInterval(()=>{if(!U.ctx)return;U.pcs.forEach((pc,i)=>{if(pc.connectionState==='closed')return;for(const r of pc.getReceivers()){const t=r.track;if(!t||t.kind!=='audio'||t.readyState!=='live')continue;const key='pc'+i+':'+t.id.slice(0,8);if(U.chs.has(key))continue;
@@ -93,7 +116,8 @@ function mixer(){if(U.mix)return U.mix;const c=ac(),M={};
  if(CFG.music){const raw=atob(CFG.music),n=raw.length>>1,b=c.createBuffer(1,n,48000),d=b.getChannelData(0);for(let i=0;i<n;i++){const lo=raw.charCodeAt(2*i),hi=raw.charCodeAt(2*i+1);d[i]=((hi<<24>>16)|lo)/32768;}const src=c.createBufferSource();src.buffer=b;src.loop=true;src.connect(M.musicG);src.start();}
  const nb=c.createBuffer(1,Math.round(.0025*c.sampleRate),c.sampleRate),nd=nb.getChannelData(0);let seed=7;for(let i=0;i<nd.length;i++){seed=(seed*1103515245+12345)&0x7fffffff;nd[i]=(seed/0x7fffffff*2-1)*.7;}
  M.click=(after=0)=>{const s=c.createBufferSource();s.buffer=nb;s.connect(M.sum);s.start(after?c.currentTime+after:0);};
- M.devSrc=[];U.mix=M;channel('eigen',M.sum,{own:true});channel('schleife',M.echo,{loop:true});
+ M.devSrc=[];U.mix=M;
+ if(!CFG.workletProbe){channel('eigen',M.sum,{own:true});channel('schleife',M.echo,{loop:true});}
  // speaker source: the app's own output (see connect hook); without one (app plays through media elements), the received tracks
  M.spkIn=c.createGain();M.spkIn.connect(M.dl);for(const p of pendingSpk)p();pendingSpk.length=0;
  return M;}
@@ -185,7 +209,7 @@ U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.ga
 U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
 // guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)
 U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click(.15);U.responses++;};return true;};
-U.take=pcIndex=>{const o={};for(const [k,s] of U.chs){if(Number.isInteger(pcIndex)&&s.info.pc!==pcIndex)continue;o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
+U.take=pcIndex=>{const o={};for(const [k,s] of U.chs){if(Number.isInteger(pcIndex)&&s.info.pc!==pcIndex)continue;o[k]={info:s.info,worklet:s.worklet===true,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
 U.clock=()=>({perf:performance.now(),ctx:U.ctx?U.ctx.currentTime:null,app:U.appCtx.map(c=>c.currentTime),sr:U.sr,state:U.ctx?.state,appState:U.appCtx.map(c=>c.state)});
 U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connectionState!=='connected')continue;const o={pc:i,vi:[],vo:[],ai:0,codec:null};
  try{const st=await pc.getStats();// codec as 'H264 64001f' / 'VP8' (fields 4+ are new: older reports read only 0-3)

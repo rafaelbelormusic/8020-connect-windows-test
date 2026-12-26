@@ -14,7 +14,7 @@ on:
       - ".github/workflows/mobile-app-lesson.yml"
       - "record-mobile-lesson.mjs"
       - "lesson-*.mjs"
-      - "lesson-probe.js"
+      - "lesson-*.js"
       - "unterricht-*.js"
       - "unterricht-*.mjs"
       - "test/**"

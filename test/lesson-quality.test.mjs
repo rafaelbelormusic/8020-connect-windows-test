@@ -1,6 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { inspectSession, judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, judgeSafariRecovery, lessonLimits } from '../lesson-quality.mjs';
+
+test('the audio worklet batches PCM by render frame and separates interrupted input', () => {
+  const messages = [];
+  let probe;
+  const scope = {
+    currentFrame: 0,
+    AudioWorkletProcessor: class {
+      port = { postMessage: value => messages.push(value) };
+    },
+    registerProcessor: (name, Processor) => {
+      assert.equal(name, 'lesson-audio-probe');
+      probe = new Processor();
+    },
+  };
+  runInNewContext(readFileSync(new URL('../lesson-audio-probe.js', import.meta.url), 'utf8'), scope);
+
+  const block = new Float32Array(128);
+  const advance = (start, count, value) => {
+    block.fill(value);
+    for (let n = 0; n < count; n++) {
+      scope.currentFrame = start + n * block.length;
+      assert.equal(probe.process([[block]]), true);
+    }
+  };
+  advance(0, 4, 1);
+  advance(1024, 32, 2);
+  advance(5120, 32, 3);
+  assert.deepEqual(messages.map(message => message.endFrame), [5120, 9216]);
+  assert.ok(messages[0].samples.every(value => value === 2));
+  assert.ok(messages[1].samples.every(value => value === 3));
+});
 
 function healthy() {
   const hz = 660;
