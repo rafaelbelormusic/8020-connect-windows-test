@@ -17,7 +17,17 @@
   }
 
   function measureVideo(video) {
-    if (!videos.has(video)) videos.set(video, { motion: 0, frames: 0 });
+    if (!videos.has(video)) {
+      const reading = { motion: 0, frames: null };
+      videos.set(video, reading);
+      if (video.requestVideoFrameCallback) {
+        const onFrame = (_, metadata) => {
+          reading.frames = metadata.presentedFrames;
+          if (video.isConnected) video.requestVideoFrameCallback(onFrame);
+        };
+        video.requestVideoFrameCallback(onFrame);
+      }
+    }
     const data = videos.get(video);
     if (!video.videoWidth || video.readyState < 2) return null;
     drawing.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -34,7 +44,8 @@
     data.pixels = pixels;
     return {
       width: video.videoWidth, height: video.videoHeight,
-      frames: video.getVideoPlaybackQuality?.().totalVideoFrames ?? null, motion: data.motion,
+      frames: data.frames ?? video.getVideoPlaybackQuality?.().totalVideoFrames ?? video.webkitDecodedFrameCount ?? null,
+      motion: data.motion,
     };
   }
 
@@ -55,10 +66,10 @@
   };
   const faults = new Map([
     ['NotAllowedError', [/kamera/i, /freigab|erlaub|verweig|berechtig/i]],
-    ['NotFoundError', [/kamera/i, /kein|fehlt|nicht gefunden|nicht verfügbar/i]],
-    ['NotReadableError', [/kamera/i, /belegt|benutzt|gelesen|nicht geöffnet|zugriff/i]],
-    ['OverconstrainedError', [/kamera/i, /einstellung|format|nicht unterstützt|anforderung/i]],
-    ['stale-device', [/kamera/i, /neu wähl|nicht verfügbar|nicht gefunden|ander/i]],
+    ['NotFoundError', [/kamera/i, /schließe.*gerät an|anderes gerät|anderes/i]],
+    ['NotReadableError', [/kamera/i, /andere apps|andere tabs|belegt|benutzt/i]],
+    ['OverconstrainedError', [/kamera/i, /quellenmenü|einstellung|format|anforderung/i]],
+    ['stale-device', [/kamera/i, /quellenmenü|neu wähl|wähle.*neu|ander/i]],
   ]);
   const messages = () => [...document.querySelectorAll(
     '#notice, #app-status-message, #room-action-status, .join-failure, [role=alert], [role=status]',
@@ -104,7 +115,7 @@
       const next = new Map();
       for (const [id, row] of stats) {
         if (row.type !== 'inbound-rtp' || (row.kind ?? row.mediaType) !== 'audio') continue;
-        next.set(row, null);
+        next.set(id, row);
         const previous = previousStats.get(id);
         if (!previous || row.packetsReceived <= previous.packetsReceived) continue;
         const delta = key => Number.isFinite(row[key]) && Number.isFinite(previous[key])
@@ -116,7 +127,7 @@
         if (emitted > 0 && Number.isFinite(buffer) && buffer >= 0) measure.bufferMs = Math.max(buffer, measure.bufferMs ?? 0);
         if (samples > 0 && Number.isFinite(concealment) && concealment >= 0) measure.concealmentPct = Math.max(concealment, measure.concealmentPct ?? 0);
       }
-      previousStats = new Map([...next.keys()].map(row => [row.id, row]));
+      previousStats = next;
       const video = videoFor(peer);
       if (video) measure.video = measureVideo(video);
       return measure;

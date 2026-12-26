@@ -98,7 +98,7 @@ const camInfo=s=>{const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{con
 // drops to ~7 fps under macOS VM timer coalescing; a textured+moving 640x360@25 canvas keeps real encoder
 // load while leaving Electron desktop screen capture (chromeMediaSource) and real device track open.
 function makeCanvasCam(real){
- const W=640,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+ const W=640,H=CFG.dynamicCamera?480:360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bctx=bg.getContext('2d'),img=bctx.createImageData(W,H),d=img.data;
  let seed=12345;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.max(16,Math.min(235,(110+38*Math.sin(x/7.3)*Math.cos(y/10.7)+26*Math.sin((x+y)/31)+((rnd()*15)|0)-7)|0)),p=(y*W+x)*4;d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;}
@@ -106,16 +106,17 @@ function makeCanvasCam(real){
  for(let k=0;k<120;k++){const c=(40+rnd()*170)|0;bctx.fillStyle=`rgb(${c},${(c+30)&255},${(255-c)&255})`;bctx.fillRect((rnd()*W)|0,(rnd()*H)|0,8+((rnd()*36)|0),8+((rnd()*28)|0));}
  let f=0,stopped=false,last=0;
  const draw=()=>{if(stopped)return;const ph=2*Math.PI*(f%100)/100,bx=(W/2+W/4*Math.sin(ph))|0,by=(H/2+H/6*Math.cos(ph*2))|0;
-  ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
   ctx.fillStyle='#111';ctx.fillRect(10,10,130,28);ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('CAM #'+(f++),18,30);};
  draw();
  // 15 fps via setInterval avoids 60 Hz rAF main-thread wakeups on the 3-core cloud Mac VM
  // while staying comfortably above the >=10 fps camera requirement with realistic texture/motion.
  const iv=setInterval(()=>{if(!stopped)draw();},67);
  const track=cv.captureStream(15).getVideoTracks()[0];
- const settings={width:W,height:H,frameRate:15,aspectRatio:W/H,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'};
- Object.defineProperty(track,'getSettings',{configurable:true,value:()=>({...settings})});
- Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:W},height:{min:H,max:H},frameRate:{min:15,max:15},resizeMode:['none']})});
+ const settings=()=>({width:cv.width,height:cv.height,frameRate:15,aspectRatio:cv.width/cv.height,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'});
+ Object.defineProperty(track,'getSettings',{configurable:true,value:settings});
+ if(CFG.dynamicCamera)U.resizeCamera=()=>{cv.width=1280;cv.height=960;draw();return true;};
+ Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:CFG.dynamicCamera?1280:W},height:{min:H,max:CFG.dynamicCamera?960:H},frameRate:{min:15,max:15},resizeMode:['none']})});
  Object.defineProperty(track,'getConstraints',{configurable:true,value:()=>({width:W,height:H,frameRate:15})});
  Object.defineProperty(track,'applyConstraints',{configurable:true,value:async()=>undefined});
  Object.defineProperty(track,'label',{configurable:true,get:()=>real.label||'Canvas Test Camera 640x360'});
@@ -127,12 +128,17 @@ function makeCanvasCam(real){
 U.realInputs=[];
 md.getUserMedia=async c=>{
  if (CFG.incident && c?.video && !c.video?.mandatory?.chromeMediaSource && U.fault) {
-  const exact=c.video.deviceId?.exact;
-  if (U.fault!=='stale-device' || exact==='qa-stale-camera') {
-    U.faultSeen=U.fault;
-    const err=new DOMException('Synthetic device failure',U.fault==='stale-device'?'OverconstrainedError':U.fault);
-    if(err.name==='OverconstrainedError')Object.defineProperty(err,'constraint',{value:'deviceId'});
-    throw err;
+  if(U.fault==='stale-device'){
+   if(c.video.deviceId?.exact)try{
+    const stale=await G({...c,video:{...c.video,deviceId:{exact:'qa-stale-camera'}}});
+    stale.getTracks().forEach(track=>track.stop());
+    throw Error('Stale camera ID was accepted');
+   }catch(error){if(error.name==='OverconstrainedError')U.faultSeen=U.fault;throw error;}
+  }else{
+   U.faultSeen=U.fault;
+   const err=new DOMException('Synthetic device failure',U.fault);
+   if(err.name==='OverconstrainedError')Object.defineProperty(err,'constraint',{value:'width'});
+   throw err;
   }
  }
  const s=await G(c);

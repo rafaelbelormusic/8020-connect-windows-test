@@ -144,6 +144,8 @@ async function admit(host, guest) {
   }, 'Host admit button unavailable');
   await host.click(selector);
   await waitFor(() => inCall(guest), 'Guest not in room');
+  const deviceSetup = await guest.eval(() => document.querySelector('.guest-device-setup [data-lock-device-setup]:first-of-type')?.getClientRects().length > 0);
+  if (deviceSetup) await guest.click('.guest-device-setup [data-lock-device-setup]:first-of-type');
   await guest.click('#ut-kick');
   const tap = await guest.eval(() => document.querySelector('.tap-to-start-button')?.getClientRects().length > 0);
   if (tap) await guest.click('.tap-to-start-button');
@@ -161,42 +163,44 @@ async function leave(guest) {
   await waitFor(() => inCall(guest).then(v => !v).catch(() => false), 'Guest did not leave');
 }
 
-async function observe(host, guest, id, durationMs, expectedRate, weak = false) {
+async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false } = {}) {
   const rows = [[], []];
   await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.begin())));
   const epoch = performance.now();
   let tick = 0;
+  let switchAt;
   do {
     const samples = await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.sample())));
     samples.forEach((value, i) => rows[i].push(value));
     tick++;
+    if (resize && !switchAt && performance.now() - epoch >= 30_000) {
+      switchAt = samples[0].ms;
+      if (!await guest.eval(() => window.__ut.resizeCamera?.())) throw Error('Camera profile did not change');
+    }
     const observed = samples.every((sample, i) => sample.ms - rows[i][0].ms >= durationMs);
     if (observed) break;
     if (performance.now() - epoch > durationMs + 15_000) throw Error('Observation deadline exceeded');
     await sleep(Math.max(0, epoch + 1500 * tick - performance.now()));
   } while (true);
   const failures = rows.map((samples, i) => judgeLessonWindow({
-    rows: samples, durationMs, sampleRate: i ? expectedRate : undefined, expectedHz: i ? 440 : 660, weak,
+    rows: samples, durationMs, sampleRate: i ? rate : undefined, expectedHz: i ? 440 : 660, weak,
   }));
-  report.cases.push({ id, failures, rows });
+  if (resize && (!switchAt || !judgeResolutionSwitch(rows[0], switchAt) ||
+      !rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) {
+    failures[0].push('camera-resolution-transition');
+  }
+  report.cases.push({ id, failures, rows, ...(switchAt ? { switchAt } : {}) });
 }
 
 async function fault(host, guest, kind) {
-  const stopped = await guest.eval(() => document.querySelector('#stop-camera')?.getClientRects().length > 0);
-  if (stopped) await guest.click('#stop-camera');
-  const selector = await guest.eval(failure => {
-    const U = window.__ut;
-    U.fault = failure;
-    U.faultSeen = null;
-    if (failure === 'stale-device') {
-      const camera = document.querySelector('#camera');
-      if (!camera) return null;
-      camera.add(new Option('QA old camera', 'qa-stale-camera', true, true));
-    }
-    return '#start-camera';
+  const camera = await guest.eval(() => document.getElementById('quick-camera')?.getAttribute('aria-pressed') === 'true');
+  if (camera) await guest.click('#quick-camera');
+  await waitFor(() => guest.eval(() => document.getElementById('quick-camera')?.getAttribute('aria-pressed') !== 'true'), 'Camera still on');
+  await guest.eval(failure => {
+    window.__ut.fault = failure;
+    window.__ut.faultSeen = null;
   }, kind);
-  if (!selector) throw Error('Camera selector missing');
-  await guest.click(selector);
+  await guest.click('#quick-camera');
   const deadline = performance.now() + 8000;
   const evidence = { injected: null, guestNotice: false, hostNotice: false };
   while (performance.now() < deadline) {
@@ -215,13 +219,13 @@ try {
   await join(host);
   await configure(host);
   const chromeOptions = { role: 'guest', freq: 660, source: 'device' };
-  const safariOptions = { role: 'guest', freq: 660, source: 'osc', rate: 44_100 };
+  const safariOptions = { role: 'guest', freq: 660, source: 'osc', rate: 44_100, cam: 'canvas', dynamicCamera: true };
   if (profile === 'sequence') {
     const safari = await web('safari', safariOptions);
     await join(safari, true);
     await admit(host, safari);
     await sleep(4000);
-    await observe(host, safari, 'safari-44100', lessonLimits.safariDurationMs, 44_100);
+    await observe(host, safari, 'safari-44100', lessonLimits.safariDurationMs, { rate: 44_100, resize: true });
     await leave(safari);
     await safari.close();
     const chrome = await web('chrome', chromeOptions);
@@ -233,18 +237,30 @@ try {
       await leave(chrome);
     }
     await chrome.close();
+  } else if (profile === 'stress') {
+    const chrome = await web('chrome', chromeOptions);
+    const cdp = await chrome.page.context().newCDPSession(chrome.page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await join(chrome, true);
+    await admit(host, chrome);
+    await sleep(4000);
+    await observe(host, chrome, 'slow-cpu-and-weak-network', lessonLimits.safariDurationMs, { weak: true });
   } else if (profile === 'faults') {
     const chrome = await web('chrome', chromeOptions);
     await join(chrome, true);
     await admit(host, chrome);
     for (const kind of ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device']) {
       await fault(host, chrome, kind);
+      await leave(chrome);
+      await join(chrome, true);
+      await admit(host, chrome);
     }
   } else {
     throw Error('Unknown incident profile.');
   }
 } catch (error) {
-  report.infrastructure = String(error.message).split(room).join('<room>').slice(0, 180);
+  report.infrastructure = String(error.message).split(room).join('<room>')
+    .replace(/https?:\/\/[^\s]+/g, '<url>').split('\n')[0].slice(0, 180);
 } finally {
   for (const close of owned.reverse()) await Promise.resolve().then(close).catch(() => {});
   await mkdir('out', { recursive: true });
