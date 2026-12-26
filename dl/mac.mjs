@@ -74,6 +74,13 @@ async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirS
     calm = full && s === size ? calm + 1 : 0; size = s; }
   if (!fresh.length) throw new Error('ZIP lässt sich nicht entpacken');
   let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }
+// Double click opens the disk image, then the app is dragged to the programs folder.
+async function mount(f, t, r) {
+  const old = new Set(fs.readdirSync('/Volumes')); openFile(f); let vol; for (let i = 0; i < 60 && !vol; i++) { await wait(1500); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Datei öffnen', x); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); } vol = fs.readdirSync('/Volumes').find(v => !old.has(v)); }
+  if (!vol) throw new Error('DMG lässt sich nicht öffnen'); await wait(3000); r.shots.push(shot(t.id + '-dmg')); const dir = '/Volumes/' + vol, name = fs.readdirSync(dir).find(x => x.endsWith('.app')); if (!name) throw new Error('App fehlt im DMG');
+  await quit('/Applications/' + name); const m = sh('osascript', ['-e', `tell application "Finder" to duplicate (POSIX file "${dir}/${name}") to (POSIX file "/Applications" as alias) with replacing`], { timeout: 180000 }), to = '/Applications/' + name;
+  if (!fs.existsSync(to + '/Contents/Info.plist')) throw new Error('Kopieren nach Programme: ' + m); sh('hdiutil', ['detach', dir]); signature(to, r, 'exec'); r.installed = true; return to;
+}
 async function plugin(items, t, r) {
   const home = process.env.HOME + '/Library/Audio/Plug-Ins/'; r.plugins = [];
   for (const [ext, sub] of [['component', 'Components'], ['vst3', 'VST3']]) {
@@ -93,6 +100,7 @@ const results = await each(list, async (t, r) => {
   quarantine(f, r);
   if (t.level === 'load') { signature(f, r, 'open'); fs.rmSync(f); return; }
   if (f.endsWith('.pkg')) { await pkg(f, t, r); const app = '/Applications/8020 Connect.app'; await start(app, t, r); await quit(app); return; }
+  if (f.endsWith('.dmg')) { signature(f, r, 'open'); const app = await mount(f, t, r); await start(app, t, r); await quit(app); return; }
   const items = await unzip(f); say('Inhalt', items); const app = items.find(x => x.endsWith('.app'));
   if (t.level === 'full') { if (!app) throw new Error('App fehlt im Paket'); quarantine(app, r); signature(app, r, 'exec');
     const m = finder([app], '/Applications'), to = '/Applications/' + path.basename(app); if (!fs.existsSync(to)) throw new Error('Kopieren nach Programme: ' + m); r.installed = true; await start(to, t, r); await quit(to); }

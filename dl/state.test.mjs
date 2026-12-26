@@ -22,3 +22,5 @@ test('iPhone: foreign files are an error, missing visits a disturbance, no click
   assert.match(judge([{ ...v[0], empty: true }, ...v.slice(1), w], ids)[0].error, /^RUNNER: .*bleibt leer/);
   assert.match(judge([], ids)[0].error, /^RUNNER/); assert.match(judge([...v, { ...w, played: false }], ids)[1].error, /Grundfunktion/);
   const s = m({ targets: [{ ...t, platform: 'ios', visit: true }], clicks: [] }); assert.deepEqual([s.problems, s.notes, s.clicks], [[], [], []]); });
+test('one broken link is reported, the others are still installed', () => { const b = { ...t, id: 'b', missing: 'HTTP 404 x.exe', print: 'missing' };
+  const s = m({ targets: [t, b], clicks: [...click, { id: 'b', ok: false, error: b.missing }] }); assert.equal(s.problems.length, 1); assert.match(s.problems[0], /404/); assert.equal(s.installs.a.ok, true); });
