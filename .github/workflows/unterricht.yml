@@ -6,6 +6,16 @@ name: unterricht
 #   als Artefakt; Hardware-H.264 der Freigabe). Android-Gast im Emulator: android in only aufnehmen (-f only=linux,windows,mac,android -f lead=480).
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 on:
+  pull_request:
+    branches: [unterricht-gesamt]
+    paths:
+      - ".github/workflows/unterricht.yml"
+      - ".github/workflows/e2e.yml"
+      - "lesson-*.mjs"
+      - "lesson-probe.js"
+      - "unterricht-*.js"
+      - "unterricht-*.mjs"
+      - "test/**"
   push:
     branches: [unterricht-gesamt]
     paths: [.github/workflows/unterricht.yml]
@@ -29,6 +39,13 @@ on:
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
+  quality-self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test test/*.test.mjs
   plan:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -243,7 +260,7 @@ jobs:
     secrets:
       ROOM_KEY: "${{ secrets.ROOM_KEY }}"
   release-gate:
-    needs: [host, guest, android, report, incidents]
+    needs: [quality-self-test, host, guest, android, report, incidents]
     if: always() && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions: {contents: read, actions: read}
@@ -253,8 +270,8 @@ jobs:
         with: {node-version: 24}
       - name: Require all suite jobs
         env:
-          RESULTS: "${{ needs.host.result }},${{ needs.guest.result }},${{ needs.android.result }},${{ needs.report.result }},${{ needs.incidents.result }}"
-        run: test "$RESULTS" = success,success,success,success,success
+          RESULTS: "${{ needs.quality-self-test.result }},${{ needs.host.result }},${{ needs.guest.result }},${{ needs.android.result }},${{ needs.report.result }},${{ needs.incidents.result }}"
+        run: test "$RESULTS" = success,success,success,success,success,success
       - uses: actions/download-artifact@v4
         with:
           name: lesson-report-${{ github.run_attempt }}
@@ -288,6 +305,5 @@ jobs:
         run: |
           ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
           [[ "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$CANDIDATE"* ]]
-          node --test test/*.test.mjs
           node lesson-release-gate.mjs "$CANDIDATE" evidence "$GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash

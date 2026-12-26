@@ -49,3 +49,10 @@ tail -n +1 -F "/lokal/Unterricht-Verlauf.jsonl" | node lesson-quality.mjs sessio
 `unterricht.yml` erwartet einen exakten Build und das Kandidatenpaket, das vollständige Unterrichtsergebnis mit Mac-App, Linux, Windows, Safari und Android-Browser, die Browser- und Störungsmatrix sowie die nativen Handy- und Installationsnachweise für denselben Build. Ein Lauf ohne diese Nachweise ist Diagnose und bleibt als Release-Tor rot. Ein unbewerteter Test und ein nicht gestarteter Job zählen gleichermaßen als fehlender Nachweis.
 
 Die Schnittstelle für die Produzenten ist in `lesson-release-gate.mjs` und `test/lesson-release-gate.test.mjs` beschrieben. Erwartete öffentliche CI-Artefakte enthalten ausschließlich synthetische Messwerte. Für den Handytest erwartet das Tor `mobile-ios-{attempt}` und `mobile-android-{attempt}` aus `mobile-app-lesson.yml`; für A624 `download-gate-{attempt}` aus `download-acceptance.yml`. Die Job-Ausführung, korrekte Workflow-Quelle, Übereinstimmung mit dem Kandidaten und Messwerte werden getrennt geprüft.
+
+## Nachweise für den Ausgangsstand
+
+- [Fünf Kamera-Fehler im Browser auf `595ef2e9`](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943388765). Die Fehler wurden beim tatsächlichen Gerätezugriff erzeugt. Die Testgäste wurden eingelassen. In allen fünf Fällen fehlte die erwartete Meldung auf beiden Seiten.
+- [Gedrosselter Browser auf `595ef2e9`](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943172592). Die 120-Sekunden-Messung lief durch. Beim Gast wurden 14 Signalsprünge in 119 Audiofenstern beobachtet. Das beweist keinen hörbaren Aussetzer auf einem realen Lautsprecher.
+- [Safari- und Wechselprobe](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943302112). Hosted Mac-Kapazität erforderlich.
+- [Unvollständige Freigabe mit fehlenden Pflichtteilen](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943985423). Die Vorprüfung lehnt den unvollständigen Lauf bereits vor Start eines Unterrichtsraums ab.
