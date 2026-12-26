@@ -21,6 +21,8 @@ const source = options => `window.__utCfg=${JSON.stringify({ incident: true, ...
 const chromeArgs = frequency => [
   '--use-fake-device-for-media-stream',
   '--use-fake-ui-for-media-stream',
+  '--allow-loopback-in-peer-connection',
+  '--disable-features=WebRtcHideLocalIpsWithMdns',
   '--autoplay-policy=no-user-gesture-required',
   `--use-file-for-fake-audio-capture=${resolve('media', String(frequency), 'ton.wav')}`,
   `--use-file-for-fake-video-capture=${resolve('media', 'cam.y4m')}`,
@@ -42,7 +44,20 @@ async function waitFor(condition, label, timeout = 30_000) {
 const pwPage = page => ({
   goto: url => page.goto(url.href, { waitUntil: 'domcontentloaded' }),
   eval: (fn, arg) => page.evaluate(fn, arg),
-  click: selector => page.locator(selector).click({ timeout: 5000 }),
+  async click(selector) {
+    try {
+      await page.locator(selector).click({ timeout: 5000 });
+    } catch (error) {
+      const obstruction = await page.evaluate(sel => {
+        const element = document.querySelector(sel);
+        const box = element?.getBoundingClientRect();
+        if (!box?.width || !box?.height) return 'target missing or hidden';
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return top ? 'hit ' + top.tagName + '#' + top.id : 'target outside viewport';
+      }, selector).catch(() => 'page unavailable');
+      throw Error(`Click failed: ${selector} (${obstruction}, ${error.name})`);
+    }
+  },
   fill: (selector, value) => page.locator(selector).fill(value),
   page,
 });
@@ -106,11 +121,14 @@ async function join(d, guest = false) {
   await d.goto(new URL(guest ? `/room/${encodeURIComponent(room)}` : '/', base));
   await waitFor(() => d.eval(() => typeof document.querySelector('#room-form')?.onsubmit === 'function'
     && !document.querySelector('#enter-room')?.disabled), 'Join form not ready');
-  await d.click('#ut-kick');
+  if (guest) await d.click('#ut-kick');
   await d.fill('#name', guest ? 'QA Test Guest' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
   await d.click('#enter-room');
-  if (!guest) await waitFor(() => inCall(d), 'Host not in room');
+  if (!guest) {
+    await waitFor(() => inCall(d), 'Host not in room');
+    await d.click('#ut-kick');
+  }
 }
 
 async function configure(host) {

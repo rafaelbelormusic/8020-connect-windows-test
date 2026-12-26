@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 export const lessonLimits = Object.freeze({
@@ -115,83 +116,121 @@ export function judgeMediaFault(expected, evidence) {
 
 // Local log analysis uses the same buffer, concealment, frame and clock limits.
 // The existing session log cannot establish output pitch/level or visually verify a frame.
-export function inspectSession(records) {
-  const alerts = [];
+export function createSessionWatch({ expectCamera = false, expectMic = false, emit = () => {} } = {}) {
   const active = new Map();
   const runs = new Map();
-  const episode = (key, bad, row, state, detail, minimum = 3000) => {
+  const ended = new Set();
+  const health = { guestSamples: 0, hostSamples: 0, cameraSamples: 0 };
+  const publish = (row, state, code) => emit({ slot: row.slot, offsetMs: row.t - state.since, code });
+  const episode = (key, bad, row, state, code, { gap = 9000, minimum = 3000 } = {}) => {
     if (!bad) {
       runs.delete(key);
       return;
     }
     let run = runs.get(key);
-    if (!run || row.t - run.last > L.maxObservationGapMs || row.t < run.last) {
+    if (!run || row.t - run.last > gap || row.t < run.last) {
       run = { start: row.t, last: row.t, alerted: false };
       runs.set(key, run);
     }
     run.last = row.t;
     if (!run.alerted && row.t - run.start >= minimum) {
       run.alerted = true;
-      alerts.push({ slot: row.slot, offsetMs: row.t - state.since, code: detail });
+      publish(row, state, code);
     }
   };
-  const emit = (row, state, code) => alerts.push({ slot: row.slot, offsetMs: row.t - state.since, code });
-  for (const row of records) {
-    if (!number(row.t) || !Number.isInteger(row.slot)) continue;
+  function sample(row) {
+    if (!number(row.t) || !Number.isInteger(row.slot)) return;
     if (row.e === 'guest-left') {
       active.delete(row.slot);
+      ended.add(row.slot);
       for (const key of runs.keys()) if (key.startsWith(`${row.slot}:`)) runs.delete(key);
-      continue;
+      return;
     }
-    if (!active.has(row.slot)) active.set(row.slot, { since: row.t, micExpected: false });
+    if (row.e === 'guest-client') ended.delete(row.slot);
+    if (ended.has(row.slot)) return;
+    if (!active.has(row.slot)) active.set(row.slot, { since: row.t });
     const state = active.get(row.slot);
+    const key = `${row.slot}:`;
     if (row.e === 'peer-source' && row.what === 'mikrofon' && row.state === 'unavailable') {
-      emit(row, state, 'guest-mic-unavailable');
+      publish(row, state, 'guest-mic-unavailable');
     }
-    if (row.e === 'guest-audio-silent') emit(row, state, 'guest-player-silent');
-    if (row.e === 'guest') {
-      for (const audio of row.audio ?? []) {
-        const key = `${row.slot}:audio:${audio.mid}`;
-        episode(key + ':buffer', audio.bufMs > L.maxBufferMs, row, state, 'guest-buffer');
-        episode(key + ':conceal', audio.concealPct > L.maxConcealmentPct, row, state, 'guest-concealment');
+    if (row.e === 'guest-audio-silent') publish(row, state, 'guest-player-silent');
+    if (row.e === 'host-sample') {
+      health.hostSamples++;
+      if (row.state === 'connected' && Array.isArray(row.rx)) {
+        const receiving = row.rx.some(a => a.packets > 0);
+        const armed = expectMic && row.t - state.since > 5000;
+        episode(key + 'mic', armed && !receiving, row, state, 'no-guest-audio-packets', { gap: 2500 });
+      } else {
+        runs.delete(key + 'mic');
       }
+    }
+    if (row.e === 'guest') {
+      health.guestSamples++;
+      episode(key + 'buffer', row.audio?.some(a => a.bufMs > L.maxBufferMs), row, state, 'guest-buffer');
+      episode(key + 'conceal', row.audio?.some(a => a.concealPct > L.maxConcealmentPct), row, state, 'guest-concealment');
       if (number(row.clockMs)) {
         const last = state.clock;
         if (last && row.t - last.t >= 4000) {
           const dt = row.t - last.t;
-          const bad = dt <= 8000 && Math.abs((row.clockMs - last.clockMs) / dt - 1) * 100 > L.maxFiveSecondClockDriftPct;
-          if (bad) emit(row, state, 'guest-clock-stall');
+          // Connect reports (audio milliseconds - wall milliseconds), so a fixed offset is healthy.
+          if (dt <= 9000 && Math.abs(row.clockMs - last.clockMs) / dt * 100 > L.maxFiveSecondClockDriftPct) {
+            publish(row, state, 'guest-clock-stall');
+          }
           state.clock = row;
         } else if (!last) state.clock = row;
       }
     }
     if (row.e === 'peer-stats') {
+      health.cameraSamples++;
       const camera = (row.rx ?? []).find(v => number(v.fps));
-      if (camera?.fps > 0) state.cameraObserved = true;
-      if (state.cameraObserved) {
-        episode(`${row.slot}:fps`, !camera || camera.fps < L.minFps, row, state, 'host-camera-stalled');
-      }
+      if (camera?.fps >= L.minFps) state.cameraObserved = true;
+      const armed = state.cameraObserved || expectCamera && row.t - state.since > 5000;
+      episode(key + 'fps', armed && (!camera || camera.fps < L.minFps), row, state, 'host-camera-stalled');
     }
   }
+  return {
+    health,
+    ingest(row) {
+      sample(row);
+      if (!row.e && Array.isArray(row.peers)) {
+        for (const peer of row.peers) sample({ ...peer, t: row.t, e: 'host-sample' });
+      }
+    },
+  };
+}
+
+export function inspectSession(records, options) {
+  const alerts = [];
+  const watch = createSessionWatch({ ...options, emit: event => alerts.push(event) });
+  for (const record of records) watch.ingest(record);
   return alerts;
 }
 
 async function main() {
-  const [command, file] = process.argv.slice(2);
-  if (!file || !['window', 'session'].includes(command)) {
-    console.error('Usage: node lesson-quality.mjs window <report.json> | session <Verlauf.jsonl>');
+  const [command, file, flag] = process.argv.slice(2);
+  if (!file || !['window', 'session'].includes(command) || (flag && flag !== '--expect-media')) {
+    console.error('Usage: node lesson-quality.mjs window <report.json> | session <Verlauf.jsonl|-> [--expect-media]');
     return 2;
   }
-  const input = await readFile(file, 'utf8');
   if (command === 'window') {
+    let input = '';
+    for await (const chunk of createReadStream(file, 'utf8')) input += chunk;
     const failures = judgeLessonWindow(JSON.parse(input));
     console.log(JSON.stringify({ failures }));
     return failures.length ? 1 : 0;
   }
-  const events = input.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const alerts = inspectSession(events);
-  console.log(JSON.stringify({ alerts, coverage: 'telemetry only; no pitch, visible content or proof of intended camera/mic' }));
-  return alerts.length ? 1 : 0;
+  let alerts = 0;
+  const watch = createSessionWatch({
+    expectMic: flag === '--expect-media', expectCamera: flag === '--expect-media',
+    emit: alert => { alerts++; console.log(JSON.stringify(alert)); },
+  });
+  const input = file === '-' ? process.stdin : createReadStream(file, 'utf8');
+  for await (const line of createInterface({ input, crlfDelay: Infinity })) {
+    if (line.trim()) watch.ingest(JSON.parse(line));
+  }
+  console.log(JSON.stringify({ alerts, samples: watch.health, coverage: 'telemetry only; no verified sound or image' }));
+  return alerts ? 1 : Object.values(watch.health).some(Boolean) ? 0 : 2;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

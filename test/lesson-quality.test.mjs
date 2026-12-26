@@ -85,8 +85,8 @@ test('restricts local alerts to repeated bad intervals and resets at guest depar
   const guest = (t, clockMs, bufMs) => ({ t, slot: 1, e: 'guest', clockMs, audio: [{ mid: 'a', bufMs, concealPct: 0 }] });
   const healthyCamera = { t: 0, slot: 1, e: 'peer-stats', rx: [{ fps: 25 }] };
   const brokenCamera = t => ({ t, slot: 1, e: 'peer-stats', rx: [{ fps: 1 }] });
-  const result = inspectSession([healthyCamera, guest(0, 0, 30), guest(1000, 1000, 800),
-    guest(2000, 2000, 800), guest(3000, 2750, 800), guest(4000, 3700, 800),
+  const result = inspectSession([healthyCamera, guest(0, 0, 30), guest(1000, 0, 800),
+    guest(2000, 0, 800), guest(3000, -250, 800), guest(4000, -300, 800),
     brokenCamera(4000), brokenCamera(5500), brokenCamera(7000),
     { t: 7500, slot: 1, e: 'peer-source', what: 'mikrofon', state: 'unavailable' },
     { t: 8000, slot: 1, e: 'guest-left' }, { t: 9000, slot: 1, e: 'peer-stats', rx: [] },
@@ -94,4 +94,15 @@ test('restricts local alerts to repeated bad intervals and resets at guest depar
   assert.deepEqual(result.map(alert => alert.code), [
     'guest-buffer', 'guest-clock-stall', 'host-camera-stalled', 'guest-mic-unavailable',
   ]);
+});
+
+
+test('detects an admitted guest with no expected media from the first samples', () => {
+  const rows = Array.from({ length: 10 }, (_, i) => [
+    { t: i * 1000, peers: [{ slot: 1, state: 'connected', rx: [] }] },
+    { t: i * 1000, slot: 1, e: 'peer-stats', rx: [] },
+  ]).flat();
+  assert.deepEqual(inspectSession(rows, { expectMic: true, expectCamera: true }).map(x => x.code),
+    ['no-guest-audio-packets', 'host-camera-stalled']);
+  assert.deepEqual(inspectSession(rows), []);
 });
