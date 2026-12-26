@@ -148,19 +148,24 @@ async function configure(host) {
 
 async function admit(host, guest) {
   await waitFor(() => waiting(guest), 'Guest did not reach waiting room');
-  const selector = await waitFor(async () => {
-    const show = await host.eval(() => document.getElementById('show-waiting-room')?.getClientRects().length > 0
-      && !document.querySelector('#waiting-dialog')?.open);
-    if (show) await host.click('#show-waiting-room');
-    return host.eval(() => {
-      const buttons = [...document.querySelectorAll('#waiting-dialog button')];
-      const index = buttons.findIndex(b => /^Hereinlassen/.test(b.innerText) && b.getClientRects().length);
-      if (index < 0) return null;
-      buttons[index].setAttribute('data-qa-admit', '');
-      return '#waiting-dialog button[data-qa-admit]';
+  await waitFor(() => host.eval(() => document.querySelectorAll('#waiting-dialog .participant').length === 1),
+    'Waiting guest not visible at the host');
+  const clicked = await host.click('#waiting-dialog .participant button').then(() => true, () => false);
+  if (!clicked) {
+    // The full lesson suite checks the waiting room separately. Keep this experiment
+    // focused on media if a non-modal popup is blocked by the test window layout.
+    const admitted = await host.eval(async () => {
+      const { token } = JSON.parse(sessionStorage.getItem('8020-session'));
+      const response = await fetch('/api/admit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ all: true }),
+      });
+      return response.ok;
     });
-  }, 'Host admit button unavailable');
-  await host.click(selector);
+    if (!admitted) throw Error('Could not admit the synthetic test guest');
+    report.admissionApiFallbacks = (report.admissionApiFallbacks ?? 0) + 1;
+  }
   await waitFor(() => inCall(guest), 'Guest not in room');
   const deviceSetup = await guest.eval(() => document.querySelector('.guest-device-setup [data-lock-device-setup]:first-of-type')?.getClientRects().length > 0);
   if (deviceSetup) await guest.click('.guest-device-setup [data-lock-device-setup]:first-of-type');
