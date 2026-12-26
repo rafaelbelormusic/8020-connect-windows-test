@@ -11,13 +11,16 @@
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (...args) {
       if (!(this instanceof HTMLVideoElement)) return play.apply(this, args);
-      const attempts = playAttempts.get(this) ?? { calls: 0, resolved: 0, rejected: 0, error: null };
+      const attempts = playAttempts.get(this) ?? { calls: 0, resolved: 0, rejected: 0, error: null, reason: null };
       playAttempts.set(this, attempts);
       attempts.calls++;
       const failed = error => {
         attempts.rejected++;
         const name = error?.name;
         attempts.error = ['NotAllowedError', 'NotSupportedError', 'AbortError', 'InvalidStateError'].includes(name) ? name : 'other';
+        const message = error?.message ?? '';
+        attempts.reason = /new load request/i.test(message) ? 'source-reloaded' :
+          /call to pause/i.test(message) ? 'paused' : /removed from the document/i.test(message) ? 'removed' : null;
       };
       try {
         const pending = play.apply(this, args);
@@ -182,6 +185,41 @@
       const video = peer && peerVideos(peer).visible[0];
       const viewport = video && videoViewport(video);
       return viewport?.center === 'video' ? viewport.clip : null;
+    },
+    async diagnosticSecondPlayer() {
+      const peer = U.pcs.findLast(pc => pc.connectionState === 'connected');
+      const original = peer && peerVideos(peer).visible[0];
+      const track = original?.srcObject?.getVideoTracks()[0];
+      if (!track || !peer.getReceivers().some(receiver => receiver.track === track)) return null;
+      const second = document.createElement('video');
+      second.muted = true;
+      second.playsInline = true;
+      second.style.cssText = 'position:fixed;right:20px;bottom:20px;width:160px;height:90px;z-index:2147483640;';
+      second.srcObject = new MediaStream([track]);
+      document.body.append(second);
+      let callback;
+      let timeout;
+      try {
+        const frame = new Promise(resolve => {
+          callback = second.requestVideoFrameCallback?.(() => resolve(true));
+        });
+        void second.play().catch(() => {});
+        const rendered = await Promise.race([frame, new Promise(resolve => {
+          timeout = setTimeout(() => resolve(false), 3500);
+        })]);
+        const state = video => ({
+          readyState: video.readyState, videoWidth: video.videoWidth, videoHeight: video.videoHeight,
+          qualityFrames: video.getVideoPlaybackQuality?.().totalVideoFrames ?? null,
+          play: playAttempts.get(video) ? { ...playAttempts.get(video) } : null,
+        });
+        return { rendered, original: state(original), second: state(second) };
+      } finally {
+        clearTimeout(timeout);
+        if (callback != null) second.cancelVideoFrameCallback(callback);
+        second.pause();
+        second.srcObject = null;
+        second.remove();
+      }
     },
     faultNotice(kind, host) {
       const expected = host ? [/kamera|bild/i, /gast|guest|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);

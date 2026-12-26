@@ -367,6 +367,10 @@ async function runVideoDiagnostic(host, options) {
     await observe(host, chrome, id, (rejoins || black) ? lessonLimits.shortDurationMs : lessonLimits.safariDurationMs, { weak });
     await screenshotHost(host, rejoins ? `video-rejoins-${n}` : profile).catch(() => { report.cameraScreenshotError = true; });
     if (rejoins) {
+      const result = report.cases.at(-1);
+      if (result.failures[0].includes('video-coverage')) {
+        result.secondPlayer = await host.eval(() => window.__ut.probe.diagnosticSecondPlayer());
+      }
       await leave(chrome);
       await waitFor(() => host.eval(() => window.__ut.pcs.every(pc =>
         ['closed', 'disconnected', 'failed'].includes(pc.connectionState))), 'Previous guest still connected');
