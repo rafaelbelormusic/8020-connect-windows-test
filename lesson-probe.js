@@ -8,6 +8,8 @@
   const videos = new WeakMap();
   let activePeer = null;
   let previousStats = new Map();
+  let presented = 0;
+  let motion = 0;
 
   function videoFor(peer) {
     const tracks = new Set(peer.getReceivers().filter(r => r.track?.kind === 'video').map(r => r.track));
@@ -18,7 +20,7 @@
 
   function measureVideo(video) {
     if (!videos.has(video)) {
-      const reading = { motion: 0, frames: null };
+      const reading = { frames: null, countedFrames: null };
       videos.set(video, reading);
       if (video.requestVideoFrameCallback) {
         const onFrame = (_, metadata) => {
@@ -40,12 +42,16 @@
         Math.abs(pixels[i + 1] - data.pixels[i + 1]) + Math.abs(pixels[i + 2] - data.pixels[i + 2]);
     }
     const size = pixels.length / 4;
-    if (variation / size > 12 && difference / size > 4) data.motion++;
+    if (variation / size > 12 && difference / size > 4) motion++;
     data.pixels = pixels;
+    const frameCounter = data.frames ?? video.getVideoPlaybackQuality?.().totalVideoFrames ?? video.webkitDecodedFrameCount;
+    if (Number.isFinite(frameCounter)) {
+      if (data.countedFrames !== null && frameCounter >= data.countedFrames) presented += frameCounter - data.countedFrames;
+      data.countedFrames = frameCounter;
+    }
     return {
       width: video.videoWidth, height: video.videoHeight,
-      frames: data.frames ?? video.getVideoPlaybackQuality?.().totalVideoFrames ?? video.webkitDecodedFrameCount ?? null,
-      motion: data.motion,
+      frames: Number.isFinite(frameCounter) ? presented : null, motion,
     };
   }
 
@@ -81,6 +87,8 @@
     begin() {
       activePeer = null;
       previousStats.clear();
+      motion = 0;
+      presented = 0;
       U.take();
     },
     faultNotice(kind, host) {

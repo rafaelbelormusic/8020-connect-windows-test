@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gradeDownload, gradeIncident, gradeMobile, sameBuild } from '../lesson-release-gate.mjs';
+import { gradeDownload, gradeIncident, gradeMobile, gradeSharedMobileLesson, sameBuild } from '../lesson-release-gate.mjs';
 
 const build = 'abcdef123456';
 const digest = '2'.repeat(64);
@@ -46,3 +46,12 @@ for (const [platform, runtime] of [['ios', 'simulator'], ['android', 'emulator']
     assert.ok(gradeMobile(report, build, platform).includes('hostToGuest:video-coverage'));
   });
 }
+
+test('both mobile apps must be in the same 45-minute lesson at the same time', () => {
+  const ios = { lessonId: '1'.repeat(32), startedAtMs: 30_000, endedAtMs: 2_730_000 };
+  assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios }), []);
+  assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios, endedAtMs: 2_729_999 }), ['shared-mobile-call-under-45-minutes']);
+  assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios, lessonId: '2'.repeat(32) }), ['missing-shared-mobile-call']);
+  assert.deepEqual(gradeSharedMobileLesson(ios, { ...ios, startedAtMs: 2_730_000, endedAtMs: 5_430_000 }),
+    ['shared-mobile-call-under-45-minutes']);
+});

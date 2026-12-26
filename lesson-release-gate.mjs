@@ -25,6 +25,18 @@ export function gradeMobile(report, candidate, platform) {
   return issues;
 }
 
+export function gradeSharedMobileLesson(ios, android) {
+  if (!ios || !android || !/^[a-f0-9]{32}$/.test(ios.lessonId ?? '') || ios.lessonId !== android.lessonId) {
+    return ['missing-shared-mobile-call'];
+  }
+  const time = [ios.startedAtMs, ios.endedAtMs, android.startedAtMs, android.endedAtMs];
+  if (!time.every(Number.isSafeInteger) ||
+    Math.min(ios.endedAtMs, android.endedAtMs) - Math.max(ios.startedAtMs, android.startedAtMs) < lessonLimits.mobileDurationMs) {
+    return ['shared-mobile-call-under-45-minutes'];
+  }
+  return [];
+}
+
 export function gradeDownload(report, candidate) {
   if (!report || !sameBuild(candidate, report.build)) return ['missing-or-wrong-build'];
   return ['safari', 'chrome'].filter(browser => {
@@ -82,9 +94,11 @@ async function main() {
   for (const profile of ['sequence', 'switching', 'faults', 'stress']) {
     add(profile, gradeIncident(await read(`incident-${profile}-${attempt}`, `incident-${profile}.json`), candidate, profile));
   }
-  for (const platform of ['ios', 'android']) {
-    add(platform, gradeMobile(await read(`mobile-${platform}`, `mobile-${platform}.json`), candidate, platform));
-  }
+  const ios = await read('mobile-ios', 'mobile-ios.json');
+  const android = await read('mobile-android', 'mobile-android.json');
+  add('ios', gradeMobile(ios, candidate, 'ios'));
+  add('android', gradeMobile(android, candidate, 'android'));
+  add('mobile-overlap', gradeSharedMobileLesson(ios, android));
   add('downloads', gradeDownload(await read('downloads', 'download-gate.json'), candidate));
   process.exitCode = Number(failed.length > 0);
 }
