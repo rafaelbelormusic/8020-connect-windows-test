@@ -19,7 +19,7 @@ on:
       candidate: {default: ""}
       app_url: {default: ""}
       incident_only: {type: boolean, default: false}
-      incident_profile: {default: '["sequence","switching","faults","stress"]'}
+      incident_profile: {default: '["sequence","safari-recovery","switching","faults","stress"]'}
       secs: {default: "45"}
       base: {default: "https://connect.8020musicschool.com:8443"}
       guest_base: {default: ""}
@@ -101,8 +101,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: "${{ fromJSON(inputs.incident_profile || '[\"sequence\",\"switching\",\"faults\",\"stress\"]') }}"
-    runs-on: ${{ (matrix.profile == 'sequence' || matrix.profile == 'switching') && 'macos-26' || 'ubuntu-24.04' }}
+        profile: "${{ fromJSON(inputs.incident_profile || '[\"sequence\",\"safari-recovery\",\"switching\",\"faults\",\"stress\"]') }}"
+    runs-on: ${{ (matrix.profile == 'sequence' || matrix.profile == 'safari-recovery' || matrix.profile == 'switching') && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

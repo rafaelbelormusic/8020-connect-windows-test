@@ -65,10 +65,14 @@
   const clock = (context, id) => context ? {
     time: context.currentTime, state: context.state, rate: context.sampleRate, id,
   } : null;
+  let selectedAppClock;
   const currentAppClock = () => {
-    const contexts = U.measuredAppContexts.length ? U.measuredAppContexts : U.appCtx;
-    const app = contexts.find(c => c.state === 'running') ?? contexts.at(-1);
-    return clock(app, contexts.indexOf(app));
+    const contexts = [...new Set([...U.appCtx, ...U.measuredAppContexts])];
+    if (!selectedAppClock || selectedAppClock.state === 'closed') {
+      selectedAppClock = contexts.find(c => U.appCtx.includes(c) && c.currentTime > 0) ??
+        contexts.find(c => c.state === 'running' && c.currentTime > 0);
+    }
+    return clock(selectedAppClock, contexts.indexOf(selectedAppClock));
   };
   const faults = new Map([
     ['NotAllowedError', [/kamera/i, /freigab|erlaub|verweig|berechtig/i]],
@@ -87,6 +91,7 @@
     begin() {
       activePeer = null;
       previousStats.clear();
+      selectedAppClock = undefined;
       motion = 0;
       presented = 0;
       U.take();
@@ -105,7 +110,9 @@
         ms: t - performance.timeOrigin, db, hz, peakDb, gap, jumps,
       })) : [];
       const measure = {
-        ms: timing, inCall: state.inCall && !state.waiting, audio,
+        ms: timing, inCall: state.inCall && !state.waiting, audio, captureGeneration: U.gum,
+        liveCaptureTracks: U.returnedInputs.filter(t => t.readyState === 'live').length,
+        inboundVideo: null,
         probeClock: clock(U.ctx, 0), appClock: currentAppClock(),
         unavailable: null, bufferMs: null, concealmentPct: null, video: null,
         sourceSize: null,
@@ -120,9 +127,17 @@
       activePeer = peer;
       if (!peer) return measure;
       const stats = await peer.getStats();
+      measure.inboundVideo = { tracks: 0, decoded: 0, packets: 0 };
       const next = new Map();
       for (const [id, row] of stats) {
-        if (row.type !== 'inbound-rtp' || (row.kind ?? row.mediaType) !== 'audio') continue;
+        if (row.type !== 'inbound-rtp') continue;
+        const kind = row.kind ?? row.mediaType;
+        if (kind === 'video') {
+          measure.inboundVideo.tracks++;
+          measure.inboundVideo.decoded += row.framesDecoded || 0;
+          measure.inboundVideo.packets += row.packetsReceived || 0;
+        }
+        if (kind !== 'audio') continue;
         next.set(id, row);
         const previous = previousStats.get(id);
         if (!previous || row.packetsReceived <= previous.packetsReceived) continue;

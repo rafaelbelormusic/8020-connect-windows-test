@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, devices, webkit } from 'playwright';
-import { judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, lessonLimits } from './lesson-quality.mjs';
+import { judgeLessonWindow, judgeMediaFault, judgeSafariRecovery, judgeResolutionSwitch, lessonLimits } from './lesson-quality.mjs';
 
 const room = process.env.QA_ROOM;
 const base = new URL(process.env.BASE || 'https://connect.8020musicschool.com:8443');
@@ -191,7 +191,15 @@ async function join(d, guest = false) {
       await waitFor(() => d.eval(() => Boolean(window.__ut.faultSeen)), 'Preview did not acquire the injected camera', 8000);
     }
   }
-  await d.click('#enter-room');
+  try {
+    await d.click('#enter-room');
+  } catch (error) {
+    if (profile !== 'stress' || !d.page) throw error;
+    if (!await inCall(d) && !await waiting(d)) {
+      // The room form also accepts real keyboard input on slow displays.
+      await d.page.locator('#enter-room').press('Enter');
+    }
+  }
   if (!guest) {
     await waitFor(() => inCall(d), 'Host not in room');
     if (profile !== 'faults') await startProbeClock(d);
@@ -262,17 +270,22 @@ async function closeGuestTab(guest, host) {
     ['closed', 'disconnected', 'failed'].includes(pc.connectionState))), 'Previous guest still connected');
 }
 
-async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false } = {}) {
+async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false, recover = false } = {}) {
   const rows = [[], []];
   await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.begin())));
   const epoch = performance.now();
   let tick = 0;
   let switchAt;
   let resizeApplied = false;
+  const injections = [];
   do {
     const samples = await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.sample())));
     samples.forEach((value, i) => rows[i].push(value));
     tick++;
+    if (recover && injections.length < 2 && samples[1].ms - rows[1][0].ms >= (injections.length + 1) * 20_000) {
+      const observed = await guest.eval(() => window.__ut.endTestInputs());
+      injections.push({ ...observed, hostMs: samples[0].ms, guestMs: samples[1].ms });
+    }
     if (resize && !switchAt && performance.now() - epoch >= 30_000) {
       switchAt = samples[0].ms;
       resizeApplied = Boolean(await guest.eval(() => window.__ut.resizeCamera?.()));
@@ -282,14 +295,14 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
     if (performance.now() - epoch > durationMs + 15_000) throw Error('Observation deadline exceeded');
     await sleep(Math.max(0, epoch + 1500 * tick - performance.now()));
   } while (true);
-  const failures = rows.map((samples, i) => judgeLessonWindow({
+  const failures = recover ? [judgeSafariRecovery(rows, injections)] : rows.map((samples, i) => judgeLessonWindow({
     rows: samples, durationMs, sampleRate: i ? rate : undefined, expectedHz: i ? 440 : 660, weak,
   }));
   if (resize && (!resizeApplied || !switchAt || !judgeResolutionSwitch(rows[0], switchAt) ||
       !rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) {
     failures[0].push('camera-resolution-transition');
   }
-  report.cases.push({ id, failures, rows, ...(switchAt ? { switchAt, resizeApplied } : {}) });
+  report.cases.push({ id, failures, rows, ...(recover ? { injections } : {}), ...(switchAt ? { switchAt, resizeApplied } : {}) });
 }
 
 async function fault(host, guest, kind) {
@@ -348,12 +361,19 @@ try {
       await observe(host, tablet, 'ipad-webkit', lessonLimits.shortDurationMs);
       await closeGuestTab(tablet, host);
     }
+  } else if (profile === 'safari-recovery') {
+    const safari = await web('safari', { ...safariOptions, cam: 'device', dynamicCamera: false });
+    await join(safari, true);
+    await admit(host, safari);
+    await sleep(4000);
+    await observe(host, safari, 'safari-repeated-mic-loss-44100', lessonLimits.safariDurationMs, { recover: true });
+    await closeGuestTab(safari, host);
   } else if (profile === 'stress') {
     const chrome = await web('chrome', chromeOptions);
     const cdp = await chrome.page.context().newCDPSession(chrome.page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await join(chrome, true);
     await admit(host, chrome);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await sleep(4000);
     await observe(host, chrome, 'slow-cpu-and-weak-network', lessonLimits.safariDurationMs, { weak: true });
   } else if (profile === 'faults') {

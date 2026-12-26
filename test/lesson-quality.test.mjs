@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inspectSession, judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, lessonLimits } from '../lesson-quality.mjs';
+import { inspectSession, judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, judgeSafariRecovery, lessonLimits } from '../lesson-quality.mjs';
 
 function healthy() {
   const hz = 660;
@@ -105,4 +105,22 @@ test('detects an admitted guest with no expected media from the first samples', 
   assert.deepEqual(inspectSession(rows, { expectMic: true, expectCamera: true }).map(x => x.code),
     ['no-guest-audio-packets', 'host-camera-stalled']);
   assert.deepEqual(inspectSession(rows), []);
+});
+
+test('Safari recovery gate rejects the old second-fault cooldown with a known good 44.1 kHz input', () => {
+  const host = healthy().rows;
+  const guest = structuredClone(host);
+  const event = time => ({ ended: 1, generation: time === 20_000 ? 1 : 2, guestMs: time, hostMs: time });
+  for (const row of guest) {
+    row.captureGeneration = row.ms < 22_000 ? 1 : row.ms < 42_000 ? 2 : 3;
+    row.liveCaptureTracks = 1;
+  }
+  assert.deepEqual(judgeSafariRecovery([host, guest], [event(20_000), event(40_000)]), []);
+  for (const row of guest) if (row.ms >= 42_000 && row.ms < 50_000) {
+    row.liveCaptureTracks = 0;
+    row.captureGeneration = 2;
+  }
+  for (const row of host) if (row.ms >= 40_000 && row.ms < 50_000) row.audio[0].db = -150;
+  assert.deepEqual(judgeSafariRecovery([host, guest], [event(20_000), event(40_000)]),
+    ['mic-drop-2:device-did-not-reopen', 'mic-drop-2:tone-did-not-return']);
 });

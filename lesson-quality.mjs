@@ -106,6 +106,39 @@ export function judgeResolutionSwitch(rows, switchAtMs, low = [640, 480], high =
   return stable(before.slice(-5), low) && stable(after.slice(-5), high);
 }
 
+export function judgeSafariRecovery(rows, injections) {
+  const failures = [];
+  if (!Array.isArray(rows) || rows.length !== 2 || rows.some(dir => !Array.isArray(dir) ||
+      dir.length < 2 || dir.at(-1).ms - dir[0].ms < lessonLimits.safariDurationMs ||
+      dir.some((row, i) => row.inCall !== true || (i && row.ms - dir[i - 1].ms > lessonLimits.maxObservationGapMs)))) {
+    return ['recovery-observation-coverage'];
+  }
+  const [host, guest] = rows;
+  if (guest.some(row => row.probeClock?.rate !== 44_100 || row.appClock?.rate !== 44_100)) failures.push('recovery-not-44100');
+  if (!Array.isArray(injections) || injections.length !== 2) return [...failures, 'recovery-injections-missing'];
+  const hostAudio = host.flatMap(row => row.audio ?? []);
+  const audible = row => row.db >= L.minLevelDb && Number.isFinite(row.hz) &&
+    Math.abs(1200 * Math.log2(row.hz / 660)) <= L.pitchToleranceCents;
+  for (const [i, event] of injections.entries()) {
+    const label = `mic-drop-${i + 1}`;
+    const offset = event.guestMs - guest[0].ms;
+    if (event.ended < 1 || !Number.isInteger(event.generation) || offset < (i + 1) * 20_000 ||
+       offset > (i + 1) * 20_000 + L.maxObservationGapMs) {
+      failures.push(label + ':fault-not-injected');
+      continue;
+    }
+    if (!hostAudio.some(row => row.ms >= event.hostMs - 4000 && row.ms < event.hostMs && audible(row))) {
+      failures.push(label + ':missing-healthy-input-before-fault');
+    }
+    const restored = guest.some(row => row.ms > event.guestMs && row.ms <= event.guestMs + 7000 &&
+      row.captureGeneration > event.generation && row.liveCaptureTracks > 0);
+    const heard = hostAudio.filter(row => row.ms > event.hostMs + 1000 && row.ms <= event.hostMs + 9000 && audible(row));
+    if (!restored) failures.push(label + ':device-did-not-reopen');
+    if (heard.length < 2 || !restored) failures.push(label + ':tone-did-not-return');
+  }
+  return failures;
+}
+
 export function judgeMediaFault(expected, evidence) {
   const failures = [];
   if (!evidence || evidence.injected !== expected) failures.push('fault-not-injected');

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, lessonLimits } from './lesson-quality.mjs';
+import { judgeLessonWindow, judgeMediaFault, judgeSafariRecovery, judgeResolutionSwitch, lessonLimits } from './lesson-quality.mjs';
 
 const sha = value => typeof value === 'string' && /^[a-f0-9]{7,40}$/.test(value);
 export const sameBuild = (candidate, actual) => sha(candidate) && sha(actual) &&
@@ -55,6 +55,7 @@ export function gradeIncident(report, candidate, profile) {
   }
   const ids = {
     sequence: ['safari-44100', 'chrome-join-1', 'chrome-join-2', 'chrome-join-3'],
+    'safari-recovery': ['safari-repeated-mic-loss-44100'],
     switching: ['iphone-webkit', 'switch-safari', 'switch-chrome', 'ipad-webkit'],
     faults: ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device'],
     stress: ['slow-cpu-and-weak-network'],
@@ -64,6 +65,7 @@ export function gradeIncident(report, candidate, profile) {
     const checked = report.cases.filter(c => c.id === id);
     if (checked.length !== 1) return [`${id}:missing-case`];
     const c = checked[0];
+    if (profile === 'safari-recovery') return judgeSafariRecovery(c.rows, c.injections);
     if (profile === 'faults') return judgeMediaFault(id, c.evidence).map(code => `${id}:${code}`);
     const safari = id === 'safari-44100';
     if (!Array.isArray(c.rows) || c.rows.length !== 2) return [`${id}:missing-direction`];
@@ -94,7 +96,7 @@ async function main() {
     lesson.teilnehmer?.host?.browser !== 'mac-app' ||
     ['linux', 'windows', 'mac', 'android'].some(role => !lesson.teilnehmer?.[role] ||
       lesson.teilnehmer[role].ende !== 'ok') ? ['missing-or-failed-classroom'] : []);
-  for (const profile of ['sequence', 'switching', 'faults', 'stress']) {
+  for (const profile of ['sequence', 'safari-recovery', 'switching', 'faults', 'stress']) {
     add(profile, gradeIncident(await read(`incident-${profile}-${attempt}`, `incident-${profile}.json`), candidate, profile));
   }
   const ios = await read('mobile-ios', 'mobile-ios.json');

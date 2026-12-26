@@ -127,6 +127,12 @@ function makeCanvasCam(real){
  return track;
 }
 U.realInputs=[];
+U.returnedInputs=[];
+U.endTestInputs=()=>{
+ const active=U.returnedInputs.filter(t=>t.readyState==='live');
+ for(const t of active){t.stop();t.dispatchEvent(new Event('ended'));}
+ return {ended:active.length,generation:U.gum};
+};
 if(CFG.initialFault)U.fault=CFG.initialFault;
 md.getUserMedia=async c=>{
  if (CFG.incident && c?.video && !c.video?.mandatory?.chromeMediaSource && U.fault) {
@@ -153,6 +159,7 @@ md.getUserMedia=async c=>{
  if(CFG.incident)U.realInputs.push(real);
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
  const t=M.out.stream.getAudioTracks()[0].clone();
+ if(CFG.incident)U.returnedInputs.push(t);
  for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
  Object.defineProperty(t,'applyConstraints',{configurable:true,value:o=>real.applyConstraints(o)});Object.defineProperty(t,'label',{configurable:true,get:()=>real.label});
  const st=t.stop.bind(t);Object.defineProperty(t,'stop',{configurable:true,value:()=>{st();real.stop();}});
