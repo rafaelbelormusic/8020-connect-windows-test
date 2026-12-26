@@ -3,7 +3,6 @@ name: download-entries
 # the app for macOS 10.15 to 12 joining a staging room, and the release proof download-gate-<attempt>:
 # package loaded with Safari and Chrome, installed, started, in a room of the server under test.
 on:
-  push: {branches: [download-alle-wege]}
   workflow_dispatch:
     inputs:
       base: {default: "https://connect.8020musicschool.com:8443"}
