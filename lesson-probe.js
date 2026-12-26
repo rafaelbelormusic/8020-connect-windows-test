@@ -1,0 +1,125 @@
+(() => {
+  const U = window.__ut;
+  if (!U || U.probe) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 24;
+  const drawing = canvas.getContext('2d', { willReadFrequently: true });
+  const videos = new WeakMap();
+  let activePeer = null;
+  let previousStats = new Map();
+
+  function videoFor(peer) {
+    const tracks = new Set(peer.getReceivers().filter(r => r.track?.kind === 'video').map(r => r.track));
+    return [...document.querySelectorAll('#videos video')].find(v =>
+      v.srcObject?.getVideoTracks().some(t => tracks.has(t)) &&
+      v.getClientRects().length && getComputedStyle(v).visibility !== 'hidden');
+  }
+
+  function measureVideo(video) {
+    if (!videos.has(video)) videos.set(video, { motion: 0, frames: 0 });
+    const data = videos.get(video);
+    if (!video.videoWidth || video.readyState < 2) return null;
+    drawing.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const pixels = drawing.getImageData(0, 0, canvas.width, canvas.height).data;
+    let variation = 0;
+    let difference = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      variation += Math.abs(pixels[i] - pixels[0]) + Math.abs(pixels[i + 1] - pixels[1]) + Math.abs(pixels[i + 2] - pixels[2]);
+      if (data.pixels) difference += Math.abs(pixels[i] - data.pixels[i]) +
+        Math.abs(pixels[i + 1] - data.pixels[i + 1]) + Math.abs(pixels[i + 2] - data.pixels[i + 2]);
+    }
+    const size = pixels.length / 4;
+    if (variation / size > 12 && difference / size > 4) data.motion++;
+    data.pixels = pixels;
+    return {
+      width: video.videoWidth, height: video.videoHeight,
+      frames: video.getVideoPlaybackQuality?.().totalVideoFrames ?? null, motion: data.motion,
+    };
+  }
+
+  setInterval(() => {
+    try {
+      const video = activePeer && videoFor(activePeer);
+      if (video) measureVideo(video);
+    } catch { /* Missing pixel access remains an unmeasured video window. */ }
+  }, 200);
+
+  const clock = (context, id) => context ? {
+    time: context.currentTime, state: context.state, rate: context.sampleRate, id,
+  } : null;
+  const currentAppClock = () => {
+    const contexts = U.measuredAppContexts.length ? U.measuredAppContexts : U.appCtx;
+    const app = contexts.find(c => c.state === 'running') ?? contexts.at(-1);
+    return clock(app, contexts.indexOf(app));
+  };
+  const faults = new Map([
+    ['NotAllowedError', [/kamera/i, /freigab|erlaub|verweig|berechtig/i]],
+    ['NotFoundError', [/kamera/i, /kein|fehlt|nicht gefunden|nicht verfügbar/i]],
+    ['NotReadableError', [/kamera/i, /belegt|benutzt|gelesen|nicht geöffnet|zugriff/i]],
+    ['OverconstrainedError', [/kamera/i, /einstellung|format|nicht unterstützt|anforderung/i]],
+    ['stale-device', [/kamera/i, /neu wähl|nicht verfügbar|nicht gefunden|ander/i]],
+  ]);
+  const messages = () => [...document.querySelectorAll(
+    '#notice, #app-status-message, #room-action-status, .join-failure, [role=alert], [role=status]',
+  )].filter(element => element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden')
+    .map(element => element.innerText.trim())
+    .filter(Boolean);
+
+  U.probe = {
+    begin() {
+      activePeer = null;
+      previousStats.clear();
+      U.take();
+    },
+    faultNotice(kind, host) {
+      const expected = host ? [/kamera|bild/i, /gast|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);
+      return messages().some(message => expected.every(pattern => pattern.test(message)));
+    },
+    async sample() {
+      const timing = performance.now();
+      const state = U.state();
+      const index = U.pcs.findLastIndex(pc => pc.connectionState === 'connected');
+      const peer = U.pcs[index];
+      const remote = Object.values(U.take()).filter(c => c.info.pc === index && c.info.remote);
+      const audio = remote.length === 1 ? remote[0].rows.map(([t, db, hz, , peakDb, gap, jumps]) => ({
+        ms: t - performance.timeOrigin, db, hz, peakDb, gap, jumps,
+      })) : [];
+      const measure = {
+        ms: timing, inCall: state.inCall && !state.waiting, audio,
+        probeClock: clock(U.ctx, 0), appClock: currentAppClock(),
+        unavailable: null, bufferMs: null, concealmentPct: null, video: null,
+        sourceSize: null,
+        captureLost: U.realInputs.length > 0 && !U.realInputs.some(track => track.readyState === 'live' && !track.muted),
+      };
+      const camera = document.querySelector('#local-camera video');
+      if (camera?.videoWidth) measure.sourceSize = [camera.videoWidth, camera.videoHeight];
+      const debug = globalThis.connectAudioDebug?.();
+      if (debug?.peers?.length === 1) {
+        measure.unavailable = debug.peers[0].sources.some(source => source.unavailable) || measure.captureLost;
+      }
+      activePeer = peer;
+      if (!peer) return measure;
+      const stats = await peer.getStats();
+      const next = new Map();
+      for (const [id, row] of stats) {
+        if (row.type !== 'inbound-rtp' || (row.kind ?? row.mediaType) !== 'audio') continue;
+        next.set(row, null);
+        const previous = previousStats.get(id);
+        if (!previous || row.packetsReceived <= previous.packetsReceived) continue;
+        const delta = key => Number.isFinite(row[key]) && Number.isFinite(previous[key])
+          ? row[key] - previous[key] : NaN;
+        const emitted = delta('jitterBufferEmittedCount');
+        const samples = delta('totalSamplesReceived');
+        const buffer = 1000 * delta('jitterBufferDelay') / emitted;
+        const concealment = 100 * delta('concealedSamples') / samples;
+        if (emitted > 0 && Number.isFinite(buffer) && buffer >= 0) measure.bufferMs = Math.max(buffer, measure.bufferMs ?? 0);
+        if (samples > 0 && Number.isFinite(concealment) && concealment >= 0) measure.concealmentPct = Math.max(concealment, measure.concealmentPct ?? 0);
+      }
+      previousStats = new Map([...next.keys()].map(row => [row.id, row]));
+      const video = videoFor(peer);
+      if (video) measure.video = measureVideo(video);
+      return measure;
+    },
+  };
+})();

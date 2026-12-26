@@ -1,7 +1,24 @@
 name: e2e
 on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      app_url:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
+    secrets:
+      ROOM_KEY:
+        required: true
   workflow_dispatch:
     inputs:
+      candidate: {default: ""}
+      app_url: {default: ""}
+      incident_only: {type: boolean, default: false}
       secs: {default: "45"}
       base: {default: "https://connect.8020musicschool.com:8443"}
       guest_base: {default: ""}
@@ -15,6 +32,7 @@ on:
 permissions: {contents: read}
 jobs:
   plan:
+    if: github.event_name == 'workflow_dispatch' && !inputs.incident_only
     runs-on: ubuntu-latest
     outputs: {lanes: "${{ steps.l.outputs.lanes }}"}
     steps:
@@ -66,3 +84,55 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "shots-${{ matrix.lane.os }}-${{ matrix.lane.guest }}-${{ matrix.n }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+  incident:
+    if: inputs.candidate != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [sequence, faults]
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Synthetic camera and tone
+        run: |
+          npm init -y >/dev/null
+          npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null
+          node gaeste-media.mjs media
+          node unterricht-media.mjs media/440 440
+          node unterricht-media.mjs media/660 660
+          sudo safaridriver --enable
+      - name: Install Mac candidate in disposable runner
+        if: inputs.app_url != ''
+        env:
+          APP_URL: "${{ inputs.app_url }}"
+          BASE: "${{ inputs.base }}"
+        run: |
+          case "$APP_URL" in https://*) ;; *) exit 2 ;; esac
+          archive="$RUNNER_TEMP/connect.zip"
+          curl -fsSL --proto '=https' -o "$archive" "$APP_URL"
+          ditto -x -k "$archive" "$RUNNER_TEMP"
+          app="$RUNNER_TEMP/8020 Connect.app"
+          node --input-type=module -e 'import { readFileSync, writeFileSync } from "node:fs"; const [file] = process.argv.slice(1); const origin = new URL(process.env.BASE).origin; const config = JSON.parse(readFileSync(file, "utf8")); writeFileSync(file, JSON.stringify({...config, origin, invitationOrigin: origin}));' "$app/Contents/Resources/service-endpoint.json"
+          codesign --force --deep --sign - "$app"
+          echo "HOST_APP=$app/Contents/MacOS/8020 Connect" >> "$GITHUB_ENV"
+      - name: Run incident scenario
+        env:
+          ROOM_KEY: "${{ secrets.ROOM_KEY }}"
+          BASE: "${{ inputs.base }}"
+          BUILD: "${{ inputs.candidate }}"
+          INCIDENT_PROFILE: "${{ matrix.profile }}"
+          REQUIRE_MAC_APP: "${{ inputs.app_url != '' && '1' || '0' }}"
+        run: |
+          test -n "$ROOM_KEY"
+          export QA_ROOM="qa-incident-$ROOM_KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$INCIDENT_PROFILE"
+          echo "::add-mask::$QA_ROOM"
+          node lesson-incident.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: incident-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: out/incident-${{ matrix.profile }}.json
+          if-no-files-found: error

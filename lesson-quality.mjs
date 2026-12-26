@@ -1,0 +1,202 @@
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+export const lessonLimits = Object.freeze({
+  safariDurationMs: 120_000,
+  shortDurationMs: 20_000,
+  mobileDurationMs: 2_700_000,
+  maxObservationGapMs: 3_000,
+  maxSilentMs: 2_000,
+  maxBufferMs: 500,
+  p95BufferMs: 250,
+  maxConcealmentPct: 5,
+  p95ConcealmentPct: 1,
+  maxClockDriftPct: 0.3,
+  maxFiveSecondClockDriftPct: 1,
+  minLevelDb: -50,
+  maxPeakDb: -0.1,
+  pitchToleranceCents: 10,
+  minPitchFraction: 0.9,
+  minFps: 10,
+  minWeakFps: 2,
+});
+
+const L = lessonLimits;
+const number = Number.isFinite;
+const p95 = values => [...values].sort((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1];
+
+export function judgeLessonWindow(observation) {
+  const { rows, durationMs, expectedHz, sampleRate, weak, minFps = weak ? L.minWeakFps : L.minFps } = observation;
+  const failures = new Set();
+  const fail = code => failures.add(code);
+  if (!Array.isArray(rows) || rows.length < 2 || !rows.every(row => number(row.ms))) return ['coverage'];
+  if (!number(durationMs) || rows.at(-1).ms - rows[0].ms < durationMs) fail('duration');
+  if (rows.some((row, i) => i && (row.ms <= rows[i - 1].ms || row.ms - rows[i - 1].ms > L.maxObservationGapMs))) fail('coverage');
+  if (rows.some(row => row.inCall !== true)) fail('left-room');
+  if (rows.some(row => row.unavailable === true) || observation.unavailableEvents > 0) fail('source-unavailable');
+  if (rows.some(row => typeof row.unavailable !== 'boolean')) fail('source-coverage');
+
+  const audio = rows.flatMap(row => Array.isArray(row.audio) ? row.audio : []).sort((a, b) => a.ms - b.ms);
+  const buffer = rows.map(row => row.bufferMs).filter(number);
+  const concealment = rows.map(row => row.concealmentPct).filter(number);
+  const statsMinimum = Math.ceil((rows.length - 1) * 0.9);
+  if (buffer.length < statsMinimum) fail('buffer-coverage');
+  if (buffer.some(v => v > L.maxBufferMs) || p95(buffer) > L.p95BufferMs) fail('buffer');
+  if (concealment.length < statsMinimum) fail('concealment-coverage');
+  if (concealment.some(v => v > L.maxConcealmentPct) || p95(concealment) > L.p95ConcealmentPct) fail('concealment');
+
+  if (!number(expectedHz) || expectedHz <= 0 || !audio.every(row => number(row.ms))
+      || audio.length < Math.floor(durationMs / 1000) - 2
+      || audio[0]?.ms - rows[0].ms > L.maxObservationGapMs
+      || rows.at(-1).ms - audio.at(-1)?.ms > L.maxObservationGapMs
+      || audio.some((row, i) => i && (row.ms <= audio[i - 1].ms || row.ms - audio[i - 1].ms > L.maxObservationGapMs))) fail('audio-coverage');
+  if (audio.some(row => !number(row.db) || !number(row.peakDb) || row.peakDb >= L.maxPeakDb)) fail('level');
+  let lastAudible = rows[0].ms;
+  let pitched = 0;
+  let jumps = 0;
+  for (const row of audio) {
+    if (row.ms - lastAudible > L.maxSilentMs + 200) fail('audio-missing');
+    if (row.db >= L.minLevelDb) lastAudible = row.ms;
+    if (number(row.hz) && Math.abs(1200 * Math.log2(row.hz / expectedHz)) <= L.pitchToleranceCents && !row.gap) pitched++;
+    jumps += row.jumps || 0;
+  }
+  if (rows.at(-1).ms - lastAudible > L.maxSilentMs + 200) fail('audio-missing');
+  if (!audio.length || pitched / audio.length < L.minPitchFraction) fail('pitch');
+  if (jumps > Math.max(2, Math.floor(audio.length / 30))) fail('discontinuity');
+
+  function clock(which, rate) {
+    const first = rows[0][which];
+    if (!first || !number(first.time) || first.state !== 'running' ||
+        rows.some(r => !r[which] || !number(r[which].time) || r[which].id !== first.id ||
+          r[which].state !== 'running' || (rate && r[which].rate !== rate))) {
+      fail(`${which}-coverage`);
+      return;
+    }
+    const skew = (a, b) => Math.abs((b[which].time - a[which].time) * 1000 / (b.ms - a.ms) - 1) * 100;
+    if (skew(rows[0], rows.at(-1)) > L.maxClockDriftPct) fail(`${which}-drift`);
+    let start = rows[0];
+    for (const row of rows.slice(1)) {
+      if (row.ms - start.ms < 5000) continue;
+      if (skew(start, row) > L.maxFiveSecondClockDriftPct) fail(`${which}-stall`);
+      start = row;
+    }
+  }
+  clock('probeClock', sampleRate);
+  clock('appClock', sampleRate);
+
+  for (let i = 1; i < rows.length; i++) {
+    const a = rows[i - 1].video;
+    const b = rows[i].video;
+    if (!a || !b || !number(a.frames) || !number(b.frames) || !number(a.motion) || !number(b.motion)) {
+      fail('video-coverage');
+      continue;
+    }
+    if (!b.width || !b.height || b.motion <= a.motion || b.frames <= a.frames) fail('video-missing-or-frozen');
+    if ((b.frames - a.frames) * 1000 / (rows[i].ms - rows[i - 1].ms) < minFps) fail('video-fps');
+  }
+  return [...failures];
+}
+
+export function judgeResolutionSwitch(rows, switchAtMs, low = [640, 480], high = [1280, 960]) {
+  const matches = (r, [w, h]) => r.video?.width === w && r.video?.height === h;
+  const before = rows.filter(r => r.ms < switchAtMs);
+  const after = rows.filter(r => r.ms >= switchAtMs);
+  const stable = (samples, dimension) => samples.length >= 5 && samples.every(r => matches(r, dimension));
+  return stable(before.slice(-5), low) && stable(after.slice(-5), high);
+}
+
+export function judgeMediaFault(expected, evidence) {
+  const failures = [];
+  if (!evidence || evidence.injected !== expected) failures.push('fault-not-injected');
+  if (evidence?.guestNotice !== true) failures.push('no-guest-notice');
+  if (evidence?.hostNotice !== true) failures.push('no-host-notice');
+  return failures;
+}
+
+// Local log analysis uses the same buffer, concealment, frame and clock limits.
+// The existing session log cannot establish output pitch/level or visually verify a frame.
+export function inspectSession(records) {
+  const alerts = [];
+  const active = new Map();
+  const runs = new Map();
+  const episode = (key, bad, row, state, detail, minimum = 3000) => {
+    if (!bad) {
+      runs.delete(key);
+      return;
+    }
+    let run = runs.get(key);
+    if (!run || row.t - run.last > L.maxObservationGapMs || row.t < run.last) {
+      run = { start: row.t, last: row.t, alerted: false };
+      runs.set(key, run);
+    }
+    run.last = row.t;
+    if (!run.alerted && row.t - run.start >= minimum) {
+      run.alerted = true;
+      alerts.push({ slot: row.slot, offsetMs: row.t - state.since, code: detail });
+    }
+  };
+  const emit = (row, state, code) => alerts.push({ slot: row.slot, offsetMs: row.t - state.since, code });
+  for (const row of records) {
+    if (!number(row.t) || !Number.isInteger(row.slot)) continue;
+    if (row.e === 'guest-left') {
+      active.delete(row.slot);
+      for (const key of runs.keys()) if (key.startsWith(`${row.slot}:`)) runs.delete(key);
+      continue;
+    }
+    if (!active.has(row.slot)) active.set(row.slot, { since: row.t, micExpected: false });
+    const state = active.get(row.slot);
+    if (row.e === 'peer-source' && row.what === 'mikrofon' && row.state === 'unavailable') {
+      emit(row, state, 'guest-mic-unavailable');
+    }
+    if (row.e === 'guest-audio-silent') emit(row, state, 'guest-player-silent');
+    if (row.e === 'guest') {
+      for (const audio of row.audio ?? []) {
+        const key = `${row.slot}:audio:${audio.mid}`;
+        episode(key + ':buffer', audio.bufMs > L.maxBufferMs, row, state, 'guest-buffer');
+        episode(key + ':conceal', audio.concealPct > L.maxConcealmentPct, row, state, 'guest-concealment');
+      }
+      if (number(row.clockMs)) {
+        const last = state.clock;
+        if (last && row.t - last.t >= 4000) {
+          const dt = row.t - last.t;
+          const bad = dt <= 8000 && Math.abs((row.clockMs - last.clockMs) / dt - 1) * 100 > L.maxFiveSecondClockDriftPct;
+          if (bad) emit(row, state, 'guest-clock-stall');
+          state.clock = row;
+        } else if (!last) state.clock = row;
+      }
+    }
+    if (row.e === 'peer-stats') {
+      const camera = (row.rx ?? []).find(v => number(v.fps));
+      if (camera?.fps > 0) state.cameraObserved = true;
+      if (state.cameraObserved) {
+        episode(`${row.slot}:fps`, !camera || camera.fps < L.minFps, row, state, 'host-camera-stalled');
+      }
+    }
+  }
+  return alerts;
+}
+
+async function main() {
+  const [command, file] = process.argv.slice(2);
+  if (!file || !['window', 'session'].includes(command)) {
+    console.error('Usage: node lesson-quality.mjs window <report.json> | session <Verlauf.jsonl>');
+    return 2;
+  }
+  const input = await readFile(file, 'utf8');
+  if (command === 'window') {
+    const failures = judgeLessonWindow(JSON.parse(input));
+    console.log(JSON.stringify({ failures }));
+    return failures.length ? 1 : 0;
+  }
+  const events = input.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const alerts = inspectSession(events);
+  console.log(JSON.stringify({ alerts, coverage: 'telemetry only; no pitch, visible content or proof of intended camera/mic' }));
+  return alerts.length ? 1 : 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().then(code => { process.exitCode = code; }).catch(() => {
+    console.error('Invalid or unreadable local report.');
+    process.exitCode = 2;
+  });
+}

@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inspectSession, judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, lessonLimits } from '../lesson-quality.mjs';
+
+function healthy() {
+  const hz = 660;
+  const rate = 44_100;
+  const durationMs = lessonLimits.safariDurationMs;
+  const rows = Array.from({ length: 121 }, (_, second) => ({
+    ms: second * 1000,
+    inCall: true,
+    unavailable: false,
+    bufferMs: 40,
+    concealmentPct: 0,
+    audio: [{ ms: second * 1000, hz, db: -16, peakDb: -12, gap: 0 }],
+    probeClock: { id: 0, rate, state: 'running', time: second },
+    appClock: { id: 0, rate, state: 'running', time: second },
+    video: { width: 640, height: 480, frames: second * 25, motion: second * 5 },
+  }));
+  return { rows, durationMs, expectedHz: hz, sampleRate: rate };
+}
+
+test('complete bidirectional gate accepts each clean 44.1 kHz receiver', () => {
+  for (const hz of [440, 660]) {
+    const report = healthy();
+    for (const row of report.rows) row.audio[0].hz = hz;
+    assert.deepEqual(judgeLessonWindow({ ...report, expectedHz: hz }), []);
+  }
+});
+
+for (const [name, inject, code] of [
+  ['source unavailable after warmup', r => { r.rows[20].unavailable = true; }, 'source-unavailable'],
+  ['silent despite received media', r => {
+    for (const row of r.rows.slice(20, 25)) row.audio[0].db = -150;
+  }, 'audio-missing'],
+  ['buffer high for one interval', r => { r.rows[20].bufferMs = 800; }, 'buffer'],
+  ['concealed samples with healthy pitch/level', r => { r.rows[20].concealmentPct = 9; }, 'concealment'],
+  ['context stalls and later catches up', r => {
+    for (let i = 20; i < 25; i++) r.rows[i].appClock.time -= 0.2;
+  }, 'appClock-stall'],
+  ['app context falls behind', r => {
+    for (const row of r.rows) row.appClock.time *= 0.994;
+  }, 'appClock-drift'],
+  ['wrong sample rate', r => { r.rows[20].appClock.rate = 48_000; }, 'appClock-coverage'],
+  ['wrong pitch', r => {
+    for (const row of r.rows.slice(20, 60)) row.audio[0].hz = 640;
+  }, 'pitch'],
+  ['connected Chrome with no guest video', r => {
+    for (const row of r.rows) row.video = null;
+  }, 'video-coverage'],
+  ['decoded black or static frames', r => { r.rows[20].video.motion = r.rows[19].video.motion; }, 'video-missing-or-frozen'],
+  ['camera drops to 1 fps after resize', r => {
+    for (const [i, row] of r.rows.entries()) if (i >= 20) {
+      row.video = { width: 1280, height: 960, motion: i * 5, frames: 500 + i - 20 };
+    }
+  }, 'video-fps'],
+  ['missing samples', r => { r.rows.splice(20, 15); }, 'coverage'],
+  ['no concealment telemetry', r => { for (const row of r.rows) row.concealmentPct = null; }, 'concealment-coverage'],
+  ['early exit', r => { r.rows.pop(); }, 'duration'],
+]) {
+  test(`rejects ${name}`, () => {
+    const report = healthy();
+    inject(report);
+    assert.ok(judgeLessonWindow(report).includes(code), code);
+  });
+}
+
+test('resolution check requires both sizes on the remote video after the transition', () => {
+  const { rows } = healthy();
+  assert.equal(judgeResolutionSwitch(rows, 20_000), false);
+  for (const row of rows.slice(20)) Object.assign(row.video, { width: 1280, height: 960 });
+  assert.equal(judgeResolutionSwitch(rows, 20_000), true);
+  assert.deepEqual(judgeLessonWindow({ ...healthy(), rows }), []);
+});
+
+for (const kind of ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device']) {
+  test(`reports ${kind} visibly at both ends`, () => {
+    assert.deepEqual(judgeMediaFault(kind, { injected: kind, guestNotice: true, hostNotice: true }), []);
+    assert.deepEqual(judgeMediaFault(kind, { injected: kind, guestNotice: true }), ['no-host-notice']);
+    assert.deepEqual(judgeMediaFault(kind, { injected: kind, hostNotice: true }), ['no-guest-notice']);
+  });
+}
+
+test('restricts local alerts to repeated bad intervals and resets at guest departure', () => {
+  const guest = (t, clockMs, bufMs) => ({ t, slot: 1, e: 'guest', clockMs, audio: [{ mid: 'a', bufMs, concealPct: 0 }] });
+  const healthyCamera = { t: 0, slot: 1, e: 'peer-stats', rx: [{ fps: 25 }] };
+  const brokenCamera = t => ({ t, slot: 1, e: 'peer-stats', rx: [{ fps: 1 }] });
+  const result = inspectSession([healthyCamera, guest(0, 0, 30), guest(1000, 1000, 800),
+    guest(2000, 2000, 800), guest(3000, 2750, 800), guest(4000, 3700, 800),
+    brokenCamera(4000), brokenCamera(5500), brokenCamera(7000),
+    { t: 7500, slot: 1, e: 'peer-source', what: 'mikrofon', state: 'unavailable' },
+    { t: 8000, slot: 1, e: 'guest-left' }, { t: 9000, slot: 1, e: 'peer-stats', rx: [] },
+    { t: 10500, slot: 1, e: 'peer-stats', rx: [] }, { t: 12000, slot: 1, e: 'peer-stats', rx: [] }]);
+  assert.deepEqual(result.map(alert => alert.code), [
+    'guest-buffer', 'guest-clock-stall', 'host-camera-stalled', 'guest-mic-unavailable',
+  ]);
+});

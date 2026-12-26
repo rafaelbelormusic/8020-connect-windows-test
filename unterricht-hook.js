@@ -32,10 +32,20 @@ U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i
  try{if(pc.connectionState!=='closed'){const st=await pc.getStats();st.forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind||r.mediaType)==='audio')o.ao+=r.packetsSent||0;});}}catch{}
  out.push(o);}return out;};
 const AC=window.AudioContext||window.webkitAudioContext;
-const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
+U.measuredAppContexts=[];
+if(CFG.rate){
+  const configure=Constructor=>new Proxy(Constructor,{construct(target,args,newTarget){
+    const c=Reflect.construct(target,[{...args[0],sampleRate:CFG.rate}],newTarget);
+    U.measuredAppContexts.push(c);
+    return c;
+  }});
+  if(window.AudioContext)window.AudioContext=configure(window.AudioContext);
+  if(window.webkitAudioContext)window.webkitAudioContext=configure(window.webkitAudioContext);
+}
+const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive',...(CFG.rate?{sampleRate:CFG.rate}:{})});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
-const BUF=CFG.cam==='canvas'?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
+const BUF=CFG.cam==='canvas'||CFG.incident?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
 function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))return U.chs.get(key);
  const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
  const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null,stopped:false};
@@ -114,13 +124,25 @@ function makeCanvasCam(real){
  U.keep.push(cv,bg,real);
  return track;
 }
-md.getUserMedia=async c=>{const s=await G(c);
+U.realInputs=[];
+md.getUserMedia=async c=>{
+ if (CFG.incident && c?.video && !c.video?.mandatory?.chromeMediaSource && U.fault) {
+  const exact=c.video.deviceId?.exact;
+  if (U.fault!=='stale-device' || exact==='qa-stale-camera') {
+    U.faultSeen=U.fault;
+    const err=new DOMException('Synthetic device failure',U.fault==='stale-device'?'OverconstrainedError':U.fault);
+    if(err.name==='OverconstrainedError')Object.defineProperty(err,'constraint',{value:'deviceId'});
+    throw err;
+  }
+ }
+ const s=await G(c);
  const isDesktop=!!(c?.video&&(c.video.mandatory?.chromeMediaSource||c.video.chromeMediaSource));
  let vTracks=s.getVideoTracks();
  if(CFG.cam==='canvas'&&c?.video&&!isDesktop&&vTracks[0]){vTracks=[makeCanvasCam(vTracks[0])];}
  camInfo(new MediaStream(vTracks));
  if(!c||!c.audio)return new MediaStream([...s.getAudioTracks(),...vTracks]);
  const real=s.getAudioTracks()[0];if(!real)return new MediaStream(vTracks);U.gum++;
+ if(CFG.incident)U.realInputs.push(real);
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
  const t=M.out.stream.getAudioTracks()[0].clone();
  for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
