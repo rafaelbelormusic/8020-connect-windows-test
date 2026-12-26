@@ -193,6 +193,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-ready-${{ matrix.g.role }}-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
+        shell: bash
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
