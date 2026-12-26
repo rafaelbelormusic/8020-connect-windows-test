@@ -25,6 +25,7 @@ on:
       macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-26, kein Intel-Runner)
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
       external_safari: {type: boolean, default: false}
+      ready_sync: {type: boolean, default: false}
       synchronized_start: {default: ""}
       local_cloud_run: {default: ""}
       local_cloud_attempt: {default: "1"}
@@ -37,7 +38,7 @@ jobs:
     outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
     steps:
       - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
+        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", READY_SYNC: "${{ inputs.ready_sync }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
         run: |
           for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
             case "$r" in
@@ -46,10 +47,15 @@ jobs:
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           [[ "$LEAD" =~ ^[0-9]{1,4}$ ]]
+          if [ "$READY_SYNC" = true ]; then [ "$EXTERNAL_SAFARI" = true ]; fi
           if [ "$EXTERNAL_SAFARI" = true ]; then
             [ "$ONLY" = linux,windows,mac ]
-            [[ "$START_MS" =~ ^[0-9]{13}$ ]]
-            [ "$START_MS" -gt "$(date +%s)000" ]
+            if [ "$READY_SYNC" = true ]; then
+              [ -z "$START_MS" ]
+            else
+              [[ "$START_MS" =~ ^[0-9]{13}$ ]]
+              [ "$START_MS" -gt "$(date +%s)000" ]
+            fi
             ONLY=linux,windows
           else
             START_MS=$(( $(date +%s) * 1000 + LEAD * 1000 ))
@@ -57,9 +63,25 @@ jobs:
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
           echo "start=$START_MS" >> "$GITHUB_OUTPUT"
           echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
+  start-when-ready:
+    if: inputs.external_safari && inputs.ready_sync
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions: {contents: read, actions: read}
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Choose the common start after the hosted participants are ready
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          bash unterricht-start-sync.sh ready
+          echo "$(( ($(date +%s) + 150) * 1000 ))" > unterricht-start.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "ut-start-${{ github.run_attempt }}", path: unterricht-start.txt, if-no-files-found: error}
   host:
     needs: plan
     runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
+    permissions: {contents: read, actions: read}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -105,9 +127,16 @@ jobs:
           fs.writeFileSync(path.join(profile, 'recording-folder.json'),
             JSON.stringify({ version: 1, offered: true, folder }) + '\n', { flag: 'wx', mode: 0o600 });
           JS
+      - if: inputs.ready_sync
+        uses: actions/upload-artifact@v4
+        with: {name: "ut-ready-host-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
+      - if: inputs.ready_sync
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
         env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
-        run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
+        run: test -n "$ROOM_KEY" && export START="${READY_START:-$START}" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - name: App-Protokoll sichern
         if: always() && inputs.lehrer == 'app'
         run: |
@@ -118,6 +147,7 @@ jobs:
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   guest:
     needs: plan
+    permissions: {contents: read, actions: read}
     strategy:
       fail-fast: false
       matrix: {g: "${{ fromJSON(needs.plan.outputs.guests) }}"}
@@ -159,9 +189,16 @@ jobs:
       - if: matrix.g.browser == 'chrome'
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
+      - if: inputs.ready_sync
+        uses: actions/upload-artifact@v4
+        with: {name: "ut-ready-${{ matrix.g.role }}-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
+      - if: inputs.ready_sync
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
         env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
-        run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
+        run: test -n "$ROOM_KEY" && export START="${READY_START:-$START}" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
@@ -223,12 +260,16 @@ jobs:
         run: |
           [[ "$CLOUD_RUN" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN" | jq -e --arg sha "$GITHUB_SHA" --arg attempt "$ATTEMPT" '.head_sha == $sha and .name == "unterricht" and .event == "workflow_dispatch" and .conclusion == "success" and (.run_attempt|tostring) == $attempt' >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN/attempts/$ATTEMPT/jobs" | jq -e '[.jobs[]|select(.conclusion=="success")|.name]|sort == ["guest (linux, ubuntu-latest, firefox)","guest (windows, windows-2025, chrome)","host","plan"]' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN/attempts/$ATTEMPT/jobs" | jq -e '
+            ["guest (linux, ubuntu-latest, firefox)","guest (windows, windows-2025, chrome)","host","plan"] as $fixed
+            | [.jobs[]|select(.conclusion=="success")|.name] | sort
+            | . == $fixed or . == ($fixed+["start-when-ready"])
+          ' >/dev/null
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.local_cloud_run }}
-          pattern: ut-*-${{ inputs.local_cloud_attempt }}
+          pattern: ut-{host,linux,windows}-${{ inputs.local_cloud_attempt }}
           path: all
       - name: Join physical Safari measurements to the hosted lesson
         env:
