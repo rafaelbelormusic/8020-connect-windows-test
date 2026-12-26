@@ -6,11 +6,28 @@ name: unterricht
 #   als Artefakt; Hardware-H.264 der Freigabe). Android-Gast im Emulator: android in only aufnehmen (-f only=linux,windows,mac,android -f lead=480).
 # Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
 on:
+  pull_request:
+    branches: [unterricht-gesamt]
+    paths:
+      - ".github/workflows/unterricht.yml"
+      - ".github/workflows/e2e.yml"
+      - ".github/workflows/mobile-app-lesson.yml"
+      - "record-mobile-lesson.mjs"
+      - "lesson-*.mjs"
+      - "lesson-probe.js"
+      - "unterricht-*.js"
+      - "unterricht-*.mjs"
+      - "test/**"
   push:
     branches: [unterricht-gesamt]
     paths: [.github/workflows/unterricht.yml]
   workflow_dispatch:
     inputs:
+      candidate: {default: "", description: "Exact app build from build-commit.txt; required by the release gate"}
+      mobile_receipt_ref: {default: "", description: "Commit containing only the sanitized native measurement receipts"}
+      mobile_run: {default: "", description: "Successful mobile-app-lesson run for this candidate"}
+      download_package_digest: {default: "", description: "SHA-256 or SHA-512 of the intended user installer"}
+      download_run: {default: "", description: "Successful download-entries run for this candidate"}
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
       lehrer: {default: "chrome"}
@@ -26,13 +43,39 @@ on:
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
 permissions: {contents: read}
 jobs:
+  quality-self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node --test test/*.test.mjs
   plan:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
     steps:
+      - name: Require strict grading for a release candidate
+        if: inputs.candidate != ''
+        env:
+          CANDIDATE: "${{ inputs.candidate }}"
+          BASE: "${{ inputs.base }}"
+          ONLY: "${{ inputs.only }}"
+          STRICT: "${{ inputs.strict }}"
+          LEHRER: "${{ inputs.lehrer }}"
+          APP_URL: "${{ inputs.app_url }}"
+          PACKAGE_DIGEST: "${{ inputs.download_package_digest }}"
+        run: |
+          [[ "$CANDIDATE" =~ ^[a-f0-9]{7,40}$ && "$APP_URL" == https://* ]]
+          [[ "$PACKAGE_DIGEST" =~ ^([a-f0-9]{64}|[a-f0-9]{128})$ ]]
+          ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
+          [[ "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$CANDIDATE"* ]]
+          [[ "$STRICT" == 1 && "$LEHRER" == app ]]
+          for ROLE in linux windows mac android; do
+            [[ ",$ONLY," == *",$ROLE,"* ]]
+          done
       - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
+        env: {ONLY: "${{ inputs.only }}", LEAD: "${{ inputs.lead }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}"}
         run: |
           for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
             case "$r" in
@@ -41,7 +84,8 @@ jobs:
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
-          echo "start=$(( $(date +%s) * 1000 + ${{ inputs.lead }} * 1000 ))" >> "$GITHUB_OUTPUT"
+          [[ "$LEAD" =~ ^[0-9]{1,5}$ ]]
+          echo "start=$(( $(date +%s) * 1000 + 10#$LEAD * 1000 ))" >> "$GITHUB_OUTPUT"
           echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   host:
     needs: plan
@@ -55,7 +99,7 @@ jobs:
         run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && { [ "${{ inputs.lehrer }}" = app ] || google-chrome --version; }
       - name: Mac-App als Lehrer installieren (auf den Testdienst zeigen)
         if: inputs.lehrer == 'app'
-        env: {BASE: "${{ inputs.base }}"}
+        env: {BASE: "${{ inputs.base }}", APP_URL: "${{ inputs.app_url }}"}
         run: |
           set -e
           ARCH=$(uname -m)
@@ -67,7 +111,7 @@ jobs:
           sudo tmutil disable >/dev/null 2>&1 || true
           sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null || true
           sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService mds_stores photoanalysisd mediaanalysisd 2>/dev/null || true
-          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"
+          U="$APP_URL"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"
           ditto -x -k c.zip /Applications && rm c.zip
           A="/Applications/8020 Connect.app"; echo "APP $(defaults read "$A/Contents/Info" CFBundleShortVersionString)"
           # the packaged app reads its service from Resources/service-endpoint.json; point it at BASE (origin only), then sign ad hoc
@@ -83,11 +127,30 @@ jobs:
       - shell: bash
         env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
         run: test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
-      - name: App-Protokoll sichern
+      - name: Summarize screen encoding from the synthetic Mac lesson
         if: always() && inputs.lehrer == 'app'
         run: |
-          mkdir -p out/app-log; cp -R "$HOME/Library/Application Support/8020-connect/Pruefberichte/." out/app-log/ 2>/dev/null || true; find out/app-log -name '*-Verlauf.jsonl' | head
-          screencapture -x out/app-screen.png || true
+          mkdir -p out/app-log
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const folder=path.join(process.env.HOME,'Library/Application Support/8020-connect/Pruefberichte');
+          const file='out/app-log/synthetic-screen-Verlauf.jsonl';
+          if(!fs.existsSync(folder)) process.exit(0);
+          for(const input of fs.readdirSync(folder).filter(name=>name.endsWith('-Verlauf.jsonl'))) {
+            for(const line of fs.readFileSync(path.join(folder,input),'utf8').trim().split('\n')) {
+              let row;
+              try { row=JSON.parse(line); } catch { continue; }
+              const tx=(row.tx??[]).filter(v=>v.what==='screen').map(v=>({
+                what:'screen',mid:v.mid,codec:v.codec,enc:v.enc,encMs:v.encMs,
+              }));
+              if(tx.length) fs.appendFileSync(file,JSON.stringify({tx})+'\n');
+              if(row.e==='video-codec') fs.appendFileSync(file,JSON.stringify({
+                e:'video-codec',slot:row.slot,mid:row.mid,action:row.action,
+              })+'\n');
+            }
+          }
+          JS
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
@@ -179,7 +242,91 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
-      - run: set -o pipefail; node unterricht-report.mjs all "${{ inputs.strict }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - env:
+          STRICT: "${{ inputs.strict }}"
+        run: |
+          set -o pipefail
+          node unterricht-report.mjs all "$STRICT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lesson-report-${{ github.run_attempt }}
+          path: ergebnis.json
+          if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "unterricht-ergebnis-${{ github.run_attempt }}", path: "ergebnis.json\nall/", if-no-files-found: ignore}
+
+  incidents:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate != ''
+    needs: plan
+    uses: ./.github/workflows/e2e.yml
+    with:
+      candidate: "${{ inputs.candidate }}"
+      base: "${{ inputs.base }}"
+      app_url: "${{ inputs.app_url }}"
+    secrets:
+      ROOM_KEY: "${{ secrets.ROOM_KEY }}"
+  mobile-receipt:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate != '' && inputs.mobile_receipt_ref != ''
+    uses: ./.github/workflows/mobile-app-lesson.yml
+    with:
+      candidate: "${{ inputs.candidate }}"
+      receipt_ref: "${{ inputs.mobile_receipt_ref }}"
+
+  release-gate:
+    needs: [quality-self-test, host, guest, android, report, incidents, mobile-receipt]
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions: {contents: read, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Require all suite jobs
+        env:
+          RESULTS: "${{ needs.quality-self-test.result }},${{ needs.host.result }},${{ needs.guest.result }},${{ needs.android.result }},${{ needs.report.result }},${{ needs.incidents.result }}"
+        run: test "$RESULTS" = success,success,success,success,success,success
+      - uses: actions/download-artifact@v4
+        with:
+          name: lesson-report-${{ github.run_attempt }}
+          path: evidence/lesson
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: incident-*-${{ github.run_attempt }}
+          path: evidence
+      - name: Fetch candidate-bound native lesson and download receipts
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          MOBILE_RUN: "${{ inputs.mobile_run }}"
+          NATIVE_RECEIPT: "${{ inputs.mobile_receipt_ref }}"
+          NATIVE_RESULT: "${{ needs.mobile-receipt.result }}"
+          DOWNLOAD_RUN: "${{ inputs.download_run }}"
+        run: |
+          check_run() {
+            local id="$1" path="$2"
+            [[ "$id" =~ ^[1-9][0-9]*$ ]] || return 1
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" |
+              jq -er --arg path "$path" 'select(.status=="completed" and .conclusion=="success" and (.path|split("@")[0])==$path)|.run_attempt'
+          }
+          if [ -n "$NATIVE_RECEIPT" ]; then
+            test "$NATIVE_RESULT" = success
+            MOBILE_RUN="$GITHUB_RUN_ID"
+            M="$GITHUB_RUN_ATTEMPT"
+          else
+            M=$(check_run "$MOBILE_RUN" .github/workflows/mobile-app-lesson.yml)
+          fi
+          D=$(check_run "$DOWNLOAD_RUN" .github/workflows/download-entries.yml)
+          for os in ios android; do
+            gh run download "$MOBILE_RUN" -R "$GITHUB_REPOSITORY" -n "mobile-$os-$M" -D "evidence/mobile-$os"
+          done
+          gh run download "$DOWNLOAD_RUN" -R "$GITHUB_REPOSITORY" -n "download-gate-$D" -D evidence/downloads
+      - name: Grade the exact candidate
+        env:
+          CANDIDATE: "${{ inputs.candidate }}"
+          BASE: "${{ inputs.base }}"
+          PACKAGE_DIGEST: "${{ inputs.download_package_digest }}"
+        run: |
+          ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
+          [[ "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$CANDIDATE"* ]]
+          node lesson-release-gate.mjs "$CANDIDATE" evidence "$GITHUB_RUN_ATTEMPT" "$PACKAGE_DIGEST" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash

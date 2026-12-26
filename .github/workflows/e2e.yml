@@ -1,7 +1,25 @@
 name: e2e
 on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      app_url:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
+    secrets:
+      ROOM_KEY:
+        required: true
   workflow_dispatch:
     inputs:
+      candidate: {default: ""}
+      app_url: {default: ""}
+      incident_only: {type: boolean, default: false}
+      incident_profile: {default: '["sequence","safari-recovery","switching","faults","stress"]'}
       secs: {default: "45"}
       base: {default: "https://connect.8020musicschool.com:8443"}
       guest_base: {default: ""}
@@ -15,6 +33,7 @@ on:
 permissions: {contents: read}
 jobs:
   plan:
+    if: github.event_name == 'workflow_dispatch' && !inputs.incident_only
     runs-on: ubuntu-latest
     outputs: {lanes: "${{ steps.l.outputs.lanes }}"}
     steps:
@@ -60,9 +79,87 @@ jobs:
           sleep 2; echo "Rest: $(pgrep -l -f 'simdiskimaged|CoreSimulator' | tr '\n' ' ')"; exit 0
       - if: matrix.lane.guest == 'safari'
         run: sudo safaridriver --enable && safaridriver --version && defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString
+      - name: Require the expected service build
+        if: inputs.candidate != ''
+        shell: bash
+        env: {BASE: "${{ inputs.base }}", BUILD: "${{ inputs.candidate }}"}
+        run: |
+          ACTUAL=$(curl -fsS "$BASE/build-commit.txt")
+          [[ "$BUILD" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" =~ ^[a-f0-9]{7,40}$ && "$ACTUAL" == "$BUILD"* ]]
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", GUEST: "${{ matrix.lane.guest }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", GUEST_BASE: "${{ inputs.guest_base }}", PIN: "${{ inputs.pin }}", STRICT: "${{ inputs.strict }}", ADMIT_DELAY: "${{ inputs.admit_delay }}", MYVOL: "${{ inputs.myvol }}", HOST_SCALE: "${{ inputs.host_scale }}", H264: "${{ inputs.h264 }}"}
-        run: test -n "$ROOM_KEY" && node e2e.mjs "qa-e2e-$ROOM_KEY-${{ github.run_id }}-${{ strategy.job-index }}-${{ matrix.n }}-${{ github.run_attempt }}"
-      - if: always()
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", GUEST: "${{ matrix.lane.guest }}", SECS: "${{ inputs.secs || '45' }}", BASE: "${{ inputs.base }}", GUEST_BASE: "${{ inputs.guest_base }}", PIN: "${{ inputs.pin }}", STRICT: "${{ inputs.strict || '1' }}", ADMIT_DELAY: "${{ inputs.admit_delay }}", MYVOL: "${{ inputs.myvol }}", HOST_SCALE: "${{ inputs.host_scale }}", H264: "${{ inputs.h264 }}"}
+        run: |
+          test -n "$ROOM_KEY"
+          ROOM="qa-e2e-$ROOM_KEY-${{ github.run_id }}-${{ strategy.job-index }}-${{ matrix.n }}-${{ github.run_attempt }}"
+          echo "::add-mask::$ROOM"
+          node e2e.mjs "$ROOM"
+      - if: always() && inputs.candidate == ''
         uses: actions/upload-artifact@v4
         with: {name: "shots-${{ matrix.lane.os }}-${{ matrix.lane.guest }}-${{ matrix.n }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
+  incident:
+    if: inputs.candidate != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: "${{ fromJSON(inputs.incident_profile || '[\"sequence\",\"safari-recovery\",\"switching\",\"faults\",\"stress\"]') }}"
+    runs-on: ${{ (matrix.profile == 'sequence' || matrix.profile == 'safari-recovery' || matrix.profile == 'switching') && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Synthetic camera and tone
+        run: |
+          npm init -y >/dev/null
+          npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null
+          node gaeste-media.mjs media
+          node unterricht-media.mjs media/440 440
+          node unterricht-media.mjs media/660 660
+          if [ "$RUNNER_OS" = macOS ]; then
+            sudo safaridriver --enable
+            npx playwright install webkit
+          fi
+      - name: Install Mac candidate in disposable runner
+        if: inputs.app_url != '' && runner.os == 'macOS'
+        env:
+          APP_URL: "${{ inputs.app_url }}"
+          BASE: "${{ inputs.base }}"
+        run: |
+          case "$APP_URL" in https://*) ;; *) exit 2 ;; esac
+          archive="$RUNNER_TEMP/connect.zip"
+          curl -fsSL --proto '=https' -o "$archive" "$APP_URL"
+          ditto -x -k "$archive" "$RUNNER_TEMP"
+          app="$RUNNER_TEMP/8020 Connect.app"
+          node --input-type=module -e 'import { readFileSync, writeFileSync } from "node:fs"; const [file] = process.argv.slice(1); const origin = new URL(process.env.BASE).origin; const config = JSON.parse(readFileSync(file, "utf8")); writeFileSync(file, JSON.stringify({...config, origin, invitationOrigin: origin}));' "$app/Contents/Resources/service-endpoint.json"
+          codesign --force --deep --sign - "$app"
+          echo "HOST_APP=$app/Contents/MacOS/8020 Connect" >> "$GITHUB_ENV"
+      - name: Limit real UDP media on the disposable Linux runner
+        if: matrix.profile == 'stress'
+        run: |
+          sudo modprobe sch_netem
+          sudo tc qdisc add dev lo root handle 1: prio bands 4 priomap 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+          sudo tc qdisc add dev lo parent 1:4 handle 40: netem delay 35ms 15ms distribution normal loss 1% rate 1800kbit limit 400
+          sudo tc filter add dev lo parent 1: protocol ip prio 2 u32 match ip protocol 17 0xff flowid 1:4
+      - name: Run incident scenario
+        env:
+          ROOM_KEY: "${{ secrets.ROOM_KEY }}"
+          BASE: "${{ inputs.base }}"
+          BUILD: "${{ inputs.candidate }}"
+          INCIDENT_PROFILE: "${{ matrix.profile }}"
+          REQUIRE_MAC_APP: "${{ inputs.app_url != '' && runner.os == 'macOS' && '1' || '0' }}"
+        run: |
+          test -n "$ROOM_KEY"
+          export QA_ROOM="qa-incident-$ROOM_KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$INCIDENT_PROFILE"
+          echo "::add-mask::$QA_ROOM"
+          node lesson-incident.mjs
+      - name: Require evidence that the UDP shaper carried the media
+        if: always() && matrix.profile == 'stress'
+        run: |
+          sudo tc -s qdisc show dev lo
+          sudo tc -s qdisc show dev lo | awk '/^qdisc netem 40:/ { shaped=1; next } shaped && /^ Sent/ { if ($4 >= 2000) ok=1; shaped=0 } END { exit !ok }'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: incident-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: out/incident-${{ matrix.profile }}.json
+          if-no-files-found: error

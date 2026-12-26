@@ -17,14 +17,27 @@ addEventListener('error',e=>EV('fehler',String(e.message).slice(0,160)));
 addEventListener('unhandledrejection',e=>EV('abgelehnt',String(e.reason?.message??e.reason).slice(0,200)));
 // the app's own session log (issues, reported errors, recovery) joins the event list; the app creates it itself, possibly after this hook
 {let n=0;const w=setInterval(()=>{const l=globalThis.connectSessionLog;if(l&&typeof l.event==='function'&&!l.__ut){const f=l.event.bind(l);l.__ut=1;l.event=(k,v)=>{try{if(n++<500)EV('log',String(k).slice(0,40),JSON.stringify(v??null).slice(0,240));}catch{}return f(k,v);};}},500);setTimeout(()=>clearInterval(w),120000);}
+U.remoteSourceAvailability=new WeakMap();
+function observeCatalog(pc,channel){
+ if(!CFG.incident||channel?.label!=='control-v1')return;
+ channel.addEventListener('message',({data})=>{
+  if(typeof data!=='string'||data.length>4096)return;
+  try{
+   const value=JSON.parse(data);
+   if(value.type!=='audio-sources'||!Array.isArray(value.sources))return;
+   const microphone=value.sources.filter(source=>!source.program);
+   if(microphone.length)U.remoteSourceAvailability.set(pc,microphone.some(source=>source.unavailable===true));
+  }catch{}
+ });
+}
 // peer connections (prototype patch also catches connections made after a late install)
 for(const m of ['setLocalDescription','setRemoteDescription','addTrack','addTransceiver','removeTrack','createDataChannel','createOffer','createAnswer']){const f=RTCPeerConnection.prototype[m];if(!f)continue;
- RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));}catch{}}
+ RTCPeerConnection.prototype[m]=function(...a){if(!U.pcs.includes(this)){U.pcs.push(this);const i=U.pcs.length-1;EV('pc',i);try{this.addEventListener('negotiationneeded',()=>EV('nn',i,this.signalingState));this.addEventListener('datachannel',e=>observeCatalog(this,e.channel));}catch{}}
   // diagnosis 18.12.2026 (Safari guest sent no sound): which tracks reach the connection, and in which state
   if(m==='addTrack'||m==='addTransceiver'||m==='removeTrack'){const x=a[0],k=typeof x==='string'?x:x?.kind??x?.track?.kind??'?';EV('spur',U.pcs.indexOf(this),m,k,this.signalingState);}
   // offers and answers with the state they met: 'crossed' = the other side's offer while the own one is open (its application takes the own one back)
   if(/Description$/.test(m)){const t=a[0]?.type??'auto',st=this.signalingState;EV(m==='setLocalDescription'?'sld':'srd',U.pcs.indexOf(this),t,st);if(t==='rollback'||m==='setRemoteDescription'&&t==='offer'&&st==='have-local-offer')EV('zurueckgenommen',U.pcs.indexOf(this),t);}
-  return f.apply(this,a);};}
+  const result=f.apply(this,a);if(m==='createDataChannel')observeCatalog(this,result);return result;};}
 try{const rt=RTCRtpSender.prototype.replaceTrack;RTCRtpSender.prototype.replaceTrack=function(t){EV('ersetzt',this.track?.kind??null,t?.kind??null);return rt.call(this,t);};}catch{}
 // state of every connection: signalling, directions per media line, own track per sender, audio packets sent
 U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i,sig:pc.signalingState,conn:pc.connectionState,ice:pc.iceConnectionState,tr:[],ao:0};
@@ -32,10 +45,21 @@ U.dump=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){const o={pc:i
  try{if(pc.connectionState!=='closed'){const st=await pc.getStats();st.forEach(r=>{if(r.type==='outbound-rtp'&&(r.kind||r.mediaType)==='audio')o.ao+=r.packetsSent||0;});}}catch{}
  out.push(o);}return out;};
 const AC=window.AudioContext||window.webkitAudioContext;
-const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive'});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
+U.measuredAppContexts=[];
+if(CFG.rate){
+  const configure=Constructor=>new Proxy(Constructor,{construct(target,args,newTarget){
+    const c=Reflect.construct(target,[{...args[0],sampleRate:CFG.rate}],newTarget);
+    U.measuredAppContexts.push(c);
+    return c;
+  }});
+  if(window.AudioContext)window.AudioContext=configure(window.AudioContext);
+  if(window.webkitAudioContext)window.webkitAudioContext=configure(window.webkitAudioContext);
+}
+const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive',...(CFG.rate?{sampleRate:CFG.rate}:{})});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
+U.startProbeClock=()=>ac().state;
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
-const BUF=CFG.cam==='canvas'?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
+const BUF=CFG.cam==='canvas'||CFG.incident?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
 function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))return U.chs.get(key);
  const sp=c.createScriptProcessor(BUF,1,1),z=c.createGain();z.gain.value=0;node.connect(sp);sp.connect(z);z.connect(c.destination);
  const s={key,info,sp,rows:[],clicks:[],taken:0,takenC:0,n:0,q:0,pk:0,d2:0,prev:0,gap:0,gaps:0,lastPt:-1,jmp:0,lastJump:-9,armed:false,cnt:0,tf:-1,tl:-1,clk:0,lastClick:-9,dHist:[.01],pHist:[.05],g:0,onClick:null,stopped:false};
@@ -88,7 +112,7 @@ const camInfo=s=>{const v=s.getVideoTracks()[0];if(v){U.camLabel=v.label;try{con
 // drops to ~7 fps under macOS VM timer coalescing; a textured+moving 640x360@25 canvas keeps real encoder
 // load while leaving Electron desktop screen capture (chromeMediaSource) and real device track open.
 function makeCanvasCam(real){
- const W=640,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+ const W=640,H=CFG.dynamicCamera?480:360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bctx=bg.getContext('2d'),img=bctx.createImageData(W,H),d=img.data;
  let seed=12345;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.max(16,Math.min(235,(110+38*Math.sin(x/7.3)*Math.cos(y/10.7)+26*Math.sin((x+y)/31)+((rnd()*15)|0)-7)|0)),p=(y*W+x)*4;d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;}
@@ -96,16 +120,17 @@ function makeCanvasCam(real){
  for(let k=0;k<120;k++){const c=(40+rnd()*170)|0;bctx.fillStyle=`rgb(${c},${(c+30)&255},${(255-c)&255})`;bctx.fillRect((rnd()*W)|0,(rnd()*H)|0,8+((rnd()*36)|0),8+((rnd()*28)|0));}
  let f=0,stopped=false,last=0;
  const draw=()=>{if(stopped)return;const ph=2*Math.PI*(f%100)/100,bx=(W/2+W/4*Math.sin(ph))|0,by=(H/2+H/6*Math.cos(ph*2))|0;
-  ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.drawImage(bg,0,0);ctx.fillStyle=`rgb(${180+(f*7)%70},${140+(f*11)%90},${90+(f*13)%120})`;ctx.fillRect(bx-55,by-45,110,90);
   ctx.fillStyle='#111';ctx.fillRect(10,10,130,28);ctx.fillStyle='#fff';ctx.font='16px monospace';ctx.fillText('CAM #'+(f++),18,30);};
  draw();
  // 15 fps via setInterval avoids 60 Hz rAF main-thread wakeups on the 3-core cloud Mac VM
  // while staying comfortably above the >=10 fps camera requirement with realistic texture/motion.
  const iv=setInterval(()=>{if(!stopped)draw();},67);
  const track=cv.captureStream(15).getVideoTracks()[0];
- const settings={width:W,height:H,frameRate:15,aspectRatio:W/H,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'};
- Object.defineProperty(track,'getSettings',{configurable:true,value:()=>({...settings})});
- Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:W},height:{min:H,max:H},frameRate:{min:15,max:15},resizeMode:['none']})});
+ const settings=()=>({width:cv.width,height:cv.height,frameRate:15,aspectRatio:cv.width/cv.height,resizeMode:'none',deviceId:real.getSettings?.().deviceId||'canvas-cam'});
+ Object.defineProperty(track,'getSettings',{configurable:true,value:settings});
+ if(CFG.dynamicCamera)U.resizeCamera=()=>{cv.width=1280;cv.height=960;draw();return true;};
+ Object.defineProperty(track,'getCapabilities',{configurable:true,value:()=>({width:{min:W,max:CFG.dynamicCamera?1280:W},height:{min:H,max:CFG.dynamicCamera?960:H},frameRate:{min:15,max:15},resizeMode:['none']})});
  Object.defineProperty(track,'getConstraints',{configurable:true,value:()=>({width:W,height:H,frameRate:15})});
  Object.defineProperty(track,'applyConstraints',{configurable:true,value:async()=>undefined});
  Object.defineProperty(track,'label',{configurable:true,get:()=>real.label||'Canvas Test Camera 640x360'});
@@ -114,15 +139,40 @@ function makeCanvasCam(real){
  U.keep.push(cv,bg,real);
  return track;
 }
-md.getUserMedia=async c=>{const s=await G(c);
+U.realInputs=[];
+U.returnedInputs=[];
+U.endTestInputs=()=>{
+ const active=U.returnedInputs.filter(t=>t.readyState==='live');
+ for(const t of active){t.stop();t.dispatchEvent(new Event('ended'));}
+ return {ended:active.length,generation:U.gum};
+};
+if(CFG.initialFault)U.fault=CFG.initialFault;
+md.getUserMedia=async c=>{
+ if (CFG.incident && c?.video && !c.video?.mandatory?.chromeMediaSource && U.fault) {
+  if(U.fault==='stale-device'){
+   try{
+    const stale=await G({...c,video:{...c.video,deviceId:{exact:'qa-stale-camera'}}});
+    stale.getTracks().forEach(track=>track.stop());
+    throw Error('Stale camera ID was accepted');
+   }catch(error){if(error.name==='OverconstrainedError')U.faultSeen=U.fault;throw error;}
+  }else{
+   U.faultSeen=U.fault;
+   const err=new DOMException('Synthetic device failure',U.fault);
+   if(err.name==='OverconstrainedError')Object.defineProperty(err,'constraint',{value:'width'});
+   throw err;
+  }
+ }
+ const s=await G(c);
  const isDesktop=!!(c?.video&&(c.video.mandatory?.chromeMediaSource||c.video.chromeMediaSource));
  let vTracks=s.getVideoTracks();
  if(CFG.cam==='canvas'&&c?.video&&!isDesktop&&vTracks[0]){vTracks=[makeCanvasCam(vTracks[0])];}
  camInfo(new MediaStream(vTracks));
  if(!c||!c.audio)return new MediaStream([...s.getAudioTracks(),...vTracks]);
  const real=s.getAudioTracks()[0];if(!real)return new MediaStream(vTracks);U.gum++;
+ if(CFG.incident)U.realInputs.push(real);
  const M=mixer();if(CFG.source==='device'){const src=U.ctx.createMediaStreamSource(new MediaStream([real]));src.connect(M.dev);M.devSrc.push(src);real.addEventListener('ended',()=>{try{src.disconnect();}catch{}});}
  const t=M.out.stream.getAudioTracks()[0].clone();
+ if(CFG.incident)U.returnedInputs.push(t);
  for(const k of ['getSettings','getConstraints','getCapabilities'])if(real[k])Object.defineProperty(t,k,{configurable:true,value:()=>real[k]()});
  Object.defineProperty(t,'applyConstraints',{configurable:true,value:o=>real.applyConstraints(o)});Object.defineProperty(t,'label',{configurable:true,get:()=>real.label});
  const st=t.stop.bind(t);Object.defineProperty(t,'stop',{configurable:true,value:()=>{st();real.stop();}});
@@ -135,7 +185,7 @@ U.music=on=>{if(!U.mix)return false;U.mix.musicG.gain.value=on?.5:0;U.mix.dev.ga
 U.clicker=on=>{clearInterval(U.ci);if(on&&U.mix)U.ci=setInterval(()=>{U.mix.click();U.clicksSent.push(Date.now());},2000);return !!U.mix;};
 // guest: answer every click heard on the host's channel with an own click (reaction path for the round trip)
 U.respond=(key)=>{for(const s of U.chs.values())s.onClick=null;const s=U.chs.get(key);if(!s||!U.mix)return false;s.onClick=()=>{U.mix.click(.15);U.responses++;};return true;};
-U.take=()=>{const o={};for(const [k,s] of U.chs){o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
+U.take=pcIndex=>{const o={};for(const [k,s] of U.chs){if(Number.isInteger(pcIndex)&&s.info.pc!==pcIndex)continue;o[k]={info:s.info,rows:s.rows.slice(s.taken),clicks:s.clicks.slice(s.takenC)};s.taken=s.rows.length;s.takenC=s.clicks.length;}return o;};
 U.clock=()=>({perf:performance.now(),ctx:U.ctx?U.ctx.currentTime:null,app:U.appCtx.map(c=>c.currentTime),sr:U.sr,state:U.ctx?.state,appState:U.appCtx.map(c=>c.state)});
 U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connectionState!=='connected')continue;const o={pc:i,vi:[],vo:[],ai:0,codec:null};
  try{const st=await pc.getStats();// codec as 'H264 64001f' / 'VP8' (fields 4+ are new: older reports read only 0-3)
@@ -145,6 +195,6 @@ U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connec
   else if(r.type==='inbound-rtp'&&k==='audio'){o.ai+=r.packetsReceived||0;o.codec=(st.get(r.codecId)||{}).mimeType||o.codec;}});}catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
 U.state=()=>{let ss={};try{ss=JSON.parse(sessionStorage.getItem('8020-session')||'{}');}catch{}return {inCall:document.body.classList.contains('in-call'),waiting:ss.waiting===true,role:ss.role||null,mode:document.getElementById('mode')?.value??null,path:location.pathname,tap:!!document.querySelector('.tap-to-start-button')&&document.querySelector('.tap-to-start')?.hidden===false,status:(document.getElementById('app-status-message')?.textContent||'').slice(0,160),notice:[...document.querySelectorAll('#notice,[role=alert]')].map(n=>n.textContent.trim()).filter(Boolean).join(' | ').slice(0,200),ctx:U.ctx?.state||null};};
 // a real click target that (re)starts the audio contexts where the browser needs a gesture (Safari)
-const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>U.kick();document.body.append(b);};
+const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>CFG.incident?U.startProbeClock():U.kick();document.body.append(b);};
 if(document.body)addKick();else addEventListener('DOMContentLoaded',addKick);
 })();
