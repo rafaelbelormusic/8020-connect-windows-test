@@ -7,15 +7,23 @@ const sha = value => typeof value === 'string' && /^[a-f0-9]{7,40}$/.test(value)
 export const sameBuild = (candidate, actual) => sha(candidate) && sha(actual) &&
   (candidate.startsWith(actual) || actual.startsWith(candidate));
 
-export function gradeMobile(report, candidate, platform) {
+export function gradeMobile(report, candidate, platform, expectedDigest) {
   const issues = [];
   if (!report || !sameBuild(candidate, report.build) || report.platform !== platform ||
     report.runtime !== (platform === 'ios' ? 'simulator' : 'emulator') ||
     report.applicationId !== 'com.paparafa.connect' || !/^[a-f0-9]{64}$/.test(report.packageSha256 ?? '')) {
     return ['missing-or-wrong-package'];
   }
+  if (expectedDigest && report.packageSha256 !== expectedDigest) return ['wrong-mobile-package'];
+  const visibleCall = Array.isArray(report.hostToGuest) ?
+    report.hostToGuest.filter(sample => sample.inCall === true) : [];
+  const before = visibleCall.findIndex(sample => sample.fullscreen === false && sample.video?.width > 0);
+  const fullscreen = before < 0 ? -1 : visibleCall.findIndex((sample, index) =>
+    index > before && sample.fullscreen === true && sample.video?.width > 0);
+  const returned = fullscreen >= 0 && visibleCall.some((sample, index) =>
+    index > fullscreen && sample.fullscreen === false && sample.video?.width > 0);
   if (report.touch?.enteredFullscreen !== true || report.touch?.exitedFullscreen !== true ||
-      report.touch?.appAliveAfterFullscreen !== true || report.touch?.verifiedScreenshots !== true) issues.push('fullscreen');
+      report.touch?.appAliveAfterFullscreen !== true || report.touch?.verifiedScreenshots !== true || !returned) issues.push('fullscreen');
   for (const [direction, expectedHz] of [['hostToGuest', 440], ['guestToHost', 660]]) {
     const rows = report[direction];
     issues.push(...judgeLessonWindow({
@@ -86,11 +94,13 @@ export function gradeIncident(report, candidate, profile) {
 }
 
 async function main() {
-  const [candidate, workdir, attempt, expectedDigest] = process.argv.slice(2);
+  const [candidate, workdir, attempt, expectedDigest, mobileDigests] = process.argv.slice(2);
   if (!sha(candidate) || !workdir || !/^[1-9][0-9]*$/.test(attempt ?? '') ||
-      !/^([a-f0-9]{64}|[a-f0-9]{128})$/.test(expectedDigest ?? '')) {
-    throw Error('Expected candidate, evidence directory, run attempt and approved installer digest.');
+      !/^([a-f0-9]{64}|[a-f0-9]{128})$/.test(expectedDigest ?? '') ||
+      !/^[a-f0-9]{64},[a-f0-9]{64}$/.test(mobileDigests ?? '')) {
+    throw Error('Expected candidate, evidence directory, run attempt and approved desktop and mobile package digests.');
   }
+  const [iosDigest, androidDigest] = mobileDigests.split(',');
   const read = async (...path) => {
     try { return JSON.parse(await readFile(join(workdir, ...path), 'utf8')); }
     catch { return null; }
@@ -110,8 +120,8 @@ async function main() {
   }
   const ios = await read('mobile-ios', 'mobile-ios.json');
   const android = await read('mobile-android', 'mobile-android.json');
-  add('ios', gradeMobile(ios, candidate, 'ios'));
-  add('android', gradeMobile(android, candidate, 'android'));
+  add('ios', gradeMobile(ios, candidate, 'ios', iosDigest));
+  add('android', gradeMobile(android, candidate, 'android', androidDigest));
   add('mobile-overlap', gradeSharedMobileLesson(ios, android));
   add('downloads', gradeDownload(await read('downloads', 'download-gate.json'), candidate, expectedDigest));
   process.exitCode = Number(failed.length > 0);

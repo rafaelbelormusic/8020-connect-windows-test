@@ -35,7 +35,7 @@ test('download gate requires click, downloaded bytes, installation and room join
 
 const mobileRows = (durationS, hz) => Array.from({ length: durationS + 1 }, (_, second) => ({
   ms: second * 1000,
-  inCall: true, unavailable: false, bufferMs: 40, concealmentPct: 0,
+  inCall: true, fullscreen: second >= 30 && second <= 35, unavailable: false, bufferMs: 40, concealmentPct: 0,
   audio: [{ ms: second * 1000, hz, db: -16, peakDb: -12, gap: 0 }],
   probeClock: { id: 0, rate: 48000, state: 'running', time: second },
   appClock: { id: 0, rate: 48000, state: 'running', time: second },
@@ -48,8 +48,11 @@ for (const [platform, runtime] of [['ios', 'simulator'], ['android', 'emulator']
       touch: { enteredFullscreen: true, exitedFullscreen: true, appAliveAfterFullscreen: true, verifiedScreenshots: true },
       hostToGuest: mobileRows(2700, 440), guestToHost: mobileRows(2700, 660) };
     assert.deepEqual(gradeMobile(report, build, platform), []);
+    assert.deepEqual(gradeMobile(report, build, platform, '0'.repeat(64)), ['wrong-mobile-package']);
     assert.deepEqual(gradeMobile({ ...report, runtime: 'browser' }, build, platform), ['missing-or-wrong-package']);
     assert.ok(gradeMobile({ ...report, touch: {} }, build, platform).includes('fullscreen'));
+    const inlineOnly = report.hostToGuest.map(row => ({ ...row, fullscreen: false }));
+    assert.ok(gradeMobile({ ...report, hostToGuest: inlineOnly }, build, platform).includes('fullscreen'));
     assert.ok(gradeMobile({ ...report, guestToHost: report.guestToHost.slice(0, -1) }, build, platform).includes('guestToHost:duration'));
     for (const row of report.hostToGuest.slice(1990, 1996)) row.video = null;
     assert.ok(gradeMobile(report, build, platform).includes('hostToGuest:video-coverage'));

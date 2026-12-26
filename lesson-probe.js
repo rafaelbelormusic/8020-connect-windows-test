@@ -13,11 +13,14 @@
     return directions.get(index);
   }
 
-  function videoFor(peer) {
+  function peerVideos(peer) {
     const tracks = new Set(peer.getReceivers().filter(r => r.track?.kind === 'video').map(r => r.track));
-    return [...document.querySelectorAll('#videos video')].find(v =>
-      v.srcObject?.getVideoTracks().some(t => tracks.has(t)) &&
-      v.getClientRects().length && getComputedStyle(v).visibility !== 'hidden');
+    const ids = new Set([...tracks].map(track => track.id));
+    const mounted = [...document.querySelectorAll('.video-card video')];
+    const bound = mounted.filter(video =>
+      video.srcObject?.getVideoTracks().some(track => tracks.has(track) || ids.has(track.id)));
+    const visible = bound.filter(video => video.getClientRects().length && getComputedStyle(video).visibility === 'visible');
+    return { mounted, bound, visible };
   }
 
   function measureVideo(video, received) {
@@ -61,7 +64,7 @@
   setInterval(() => {
     for (const received of directions.values()) {
       try {
-        const video = received.peer && videoFor(received.peer);
+        const video = received.peer && peerVideos(received.peer).visible[0];
         if (video) measureVideo(video, received);
       } catch { /* Missing pixel access remains an unmeasured video window. */ }
     }
@@ -105,7 +108,7 @@
     },
     peers() {
       return U.pcs.map((pc, index) => {
-        const video = videoFor(pc);
+        const video = peerVideos(pc).visible[0];
         return { index, connected: pc.connectionState === 'connected',
           role: video?.closest('[data-role]')?.dataset.role ?? null,
           name: video?.closest('.video-card')?.querySelector('p')?.innerText ?? null };
@@ -169,7 +172,11 @@
         if (samples > 0 && Number.isFinite(concealment) && concealment >= 0 && concealment <= 100) measure.concealmentPct = Math.max(concealment, measure.concealmentPct ?? 0);
       }
       received.previousStats = next;
-      const video = videoFor(peer);
+      const { mounted, bound, visible } = peerVideos(peer);
+      const video = visible[0];
+      measure.videoBinding = { mounted: mounted.length, bound: bound.length, visible: visible.length };
+      measure.fullscreen = visible.some(element =>
+        Boolean(element.closest('.video-focused') || document.fullscreenElement?.contains(element) || element.webkitDisplayingFullscreen));
       if (video) measure.video = measureVideo(video, received);
       return measure;
     },

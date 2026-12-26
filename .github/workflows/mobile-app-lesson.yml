@@ -8,6 +8,9 @@ on:
       receipt_ref:
         required: true
         type: string
+      package_digests:
+        required: true
+        type: string
 permissions: {contents: read}
 jobs:
   grade:
@@ -31,11 +34,14 @@ jobs:
       - name: Grade the sanitized native evidence
         env:
           BUILD: "${{ inputs.candidate }}"
+          DIGESTS: "${{ inputs.package_digests }}"
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import { gradeMobile, gradeSharedMobileLesson } from './lesson-release-gate.mjs';
           import { sanitizeMobileWindow } from './record-mobile-lesson.mjs';
+          if (!/^[a-f0-9]{64},[a-f0-9]{64}$/.test(process.env.DIGESTS)) throw Error('Expected both mobile package digests');
+          const digests = process.env.DIGESTS.split(',');
           const reports = ['ios','android'].map(platform => {
             const raw = JSON.parse(fs.readFileSync(`receipts/mobile-${platform}.json`, 'utf8'));
             const { build, applicationId, lessonId, runtime, packageSha256, startedAtMs, endedAtMs, touch } = raw;
@@ -51,7 +57,7 @@ jobs:
             };
           });
           const errors = [...gradeSharedMobileLesson(...reports),
-            ...reports.flatMap((report, index) => gradeMobile(report, process.env.BUILD, ['ios','android'][index]))];
+            ...reports.flatMap((report, index) => gradeMobile(report, process.env.BUILD, ['ios','android'][index], digests[index]))];
           if (errors.length) {
             console.error(errors.join(', '));
             process.exitCode = 1;
