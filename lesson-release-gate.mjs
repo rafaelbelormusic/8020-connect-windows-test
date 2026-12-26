@@ -71,7 +71,7 @@ export function gradeIncident(report, candidate, profile) {
       rows, durationMs: safari || profile === 'stress' ? lessonLimits.safariDurationMs : lessonLimits.shortDurationMs,
       sampleRate: (safari || id === 'switch-safari') && i === 1 ? 44_100 : undefined, expectedHz: i === 0 ? 660 : 440, weak: profile === 'stress',
     }));
-    if (safari && (!judgeResolutionSwitch(c.rows[0], c.switchAt) ||
+    if (safari && (c.resizeApplied !== true || !judgeResolutionSwitch(c.rows[0], c.switchAt) ||
         !c.rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) failures.push('camera-resolution-transition');
     return [...new Set(failures)].map(code => `${id}:${code}`);
   });

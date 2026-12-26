@@ -176,12 +176,17 @@ async function join(d, guest = false) {
   if (guest && profile !== 'faults') await d.click('#ut-kick');
   await d.fill('#name', guest ? 'QA Test Gast' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
-  if (guest && await d.eval(() => Boolean(window.__ut.cfg.initialFault))) {
+  const setup = guest ? await d.eval(() => ({
+    fault: Boolean(window.__ut.cfg.initialFault), resize: Boolean(window.__ut.cfg.dynamicCamera),
+  })) : {};
+  if (setup.fault || setup.resize) {
     const toggle = '#prejoin-camera .prejoin-camera-toggle';
     const on = await d.eval(sel => document.querySelector(sel)?.getAttribute('aria-pressed') === 'true', toggle);
     if (on) await d.click(toggle);
     await d.click(toggle);
-    await waitFor(() => d.eval(() => Boolean(window.__ut.faultSeen)), 'Preview did not acquire the injected camera', 8000);
+    if (setup.fault) {
+      await waitFor(() => d.eval(() => Boolean(window.__ut.faultSeen)), 'Preview did not acquire the injected camera', 8000);
+    }
   }
   await d.click('#enter-room');
   if (!guest) {
@@ -260,13 +265,14 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
   const epoch = performance.now();
   let tick = 0;
   let switchAt;
+  let resizeApplied = false;
   do {
     const samples = await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.sample())));
     samples.forEach((value, i) => rows[i].push(value));
     tick++;
     if (resize && !switchAt && performance.now() - epoch >= 30_000) {
       switchAt = samples[0].ms;
-      if (!await guest.eval(() => window.__ut.resizeCamera?.())) throw Error('Camera profile did not change');
+      resizeApplied = Boolean(await guest.eval(() => window.__ut.resizeCamera?.()));
     }
     const observed = samples.every((sample, i) => sample.ms - rows[i][0].ms >= durationMs);
     if (observed) break;
@@ -276,11 +282,11 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
   const failures = rows.map((samples, i) => judgeLessonWindow({
     rows: samples, durationMs, sampleRate: i ? rate : undefined, expectedHz: i ? 440 : 660, weak,
   }));
-  if (resize && (!switchAt || !judgeResolutionSwitch(rows[0], switchAt) ||
+  if (resize && (!resizeApplied || !switchAt || !judgeResolutionSwitch(rows[0], switchAt) ||
       !rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) {
     failures[0].push('camera-resolution-transition');
   }
-  report.cases.push({ id, failures, rows, ...(switchAt ? { switchAt } : {}) });
+  report.cases.push({ id, failures, rows, ...(switchAt ? { switchAt, resizeApplied } : {}) });
 }
 
 async function fault(host, guest, kind) {
