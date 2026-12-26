@@ -43,6 +43,7 @@ if(CFG.rate){
   if(window.webkitAudioContext)window.webkitAudioContext=configure(window.webkitAudioContext);
 }
 const ac=()=>{if(!U.ctx){U.ctx=new AC({latencyHint:'interactive',...(CFG.rate?{sampleRate:CFG.rate}:{})});U.sr=U.ctx.sampleRate;EV('ctx',U.sr,U.ctx.state);}if(U.ctx.state!=='running')U.ctx.resume().catch(()=>{});return U.ctx;};
+U.startProbeClock=()=>ac().state;
 U.kick=()=>{ac();for(const c of U.appCtx)if(c.state!=='running')c.resume().catch(()=>{});return U.ctx.state;};
 // ---------- analysis channel: 1 s windows on the shared clock
 const BUF=CFG.cam==='canvas'||CFG.incident?4096:2048;// main-thread ScriptProcessor: a larger buffer drops fewer blocks under load; dropped blocks are detected (gap) and their window is not used
@@ -174,6 +175,6 @@ U.video=async()=>{const out=[];for(const [i,pc] of U.pcs.entries()){if(pc.connec
   else if(r.type==='inbound-rtp'&&k==='audio'){o.ai+=r.packetsReceived||0;o.codec=(st.get(r.codecId)||{}).mimeType||o.codec;}});}catch(e){o.err=String(e.message||e);}out.push(o);}return out;};
 U.state=()=>{let ss={};try{ss=JSON.parse(sessionStorage.getItem('8020-session')||'{}');}catch{}return {inCall:document.body.classList.contains('in-call'),waiting:ss.waiting===true,role:ss.role||null,mode:document.getElementById('mode')?.value??null,path:location.pathname,tap:!!document.querySelector('.tap-to-start-button')&&document.querySelector('.tap-to-start')?.hidden===false,status:(document.getElementById('app-status-message')?.textContent||'').slice(0,160),notice:[...document.querySelectorAll('#notice,[role=alert]')].map(n=>n.textContent.trim()).filter(Boolean).join(' | ').slice(0,200),ctx:U.ctx?.state||null};};
 // a real click target that (re)starts the audio contexts where the browser needs a gesture (Safari)
-const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>U.kick();document.body.append(b);};
+const addKick=()=>{if(document.getElementById('ut-kick')||!document.body)return;const b=document.createElement('button');b.id='ut-kick';b.textContent='•';b.style.cssText='position:fixed;right:2px;bottom:2px;width:24px;height:24px;z-index:2147483647;opacity:.4';b.onclick=()=>CFG.incident?U.startProbeClock():U.kick();document.body.append(b);};
 if(document.body)addKick();else addEventListener('DOMContentLoaded',addKick);
 })();

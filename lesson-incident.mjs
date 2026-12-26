@@ -132,6 +132,7 @@ async function web(kind, options) {
         await input.sendKeys(value);
       },
       close: quit,
+      needsProbeGesture: true,
     };
   }
   const mobile = ['iphone-webkit', 'ipad-webkit'].includes(kind);
@@ -142,7 +143,7 @@ async function web(kind, options) {
     permissions: ['camera', 'microphone'], viewport: { width: 1280, height: 900 },
   });
   await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile }));
-  return { ...pwPage(await ctx.newPage()), close: () => browser.close() };
+  return { ...pwPage(await ctx.newPage()), close: () => browser.close(), needsProbeGesture: mobile };
 }
 
 async function hostPage() {
@@ -167,13 +168,15 @@ async function hostPage() {
 
 const inCall = d => d.eval(() => document.body.classList.contains('in-call') &&
   JSON.parse(sessionStorage.getItem('8020-session') || '{}').waiting !== true);
+const startProbeClock = d => d.needsProbeGesture
+  ? d.click('#ut-kick') : d.eval(() => window.__ut.startProbeClock());
 const waiting = d => d.eval(() => JSON.parse(sessionStorage.getItem('8020-session') || '{}').waiting === true);
 
 async function join(d, guest = false) {
   await d.goto(new URL(guest ? `/room/${encodeURIComponent(room)}` : '/', base));
   await waitFor(() => d.eval(() => typeof document.querySelector('#room-form')?.onsubmit === 'function'
     && !document.querySelector('#enter-room')?.disabled), 'Join form not ready');
-  if (guest && profile !== 'faults') await d.click('#ut-kick');
+  if (guest && profile !== 'faults') await startProbeClock(d);
   await d.fill('#name', guest ? 'QA Test Gast' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
   const setup = guest ? await d.eval(() => ({
@@ -191,7 +194,7 @@ async function join(d, guest = false) {
   await d.click('#enter-room');
   if (!guest) {
     await waitFor(() => inCall(d), 'Host not in room');
-    if (profile !== 'faults') await d.click('#ut-kick');
+    if (profile !== 'faults') await startProbeClock(d);
   }
 }
 
@@ -234,7 +237,7 @@ async function admit(host, guest) {
   const deviceSetup = await guest.eval(() => document.querySelector('.guest-device-setup [data-lock-device-setup]:first-of-type')?.getClientRects().length > 0);
   if (deviceSetup) await guest.click('.guest-device-setup [data-lock-device-setup]:first-of-type');
   if (profile === 'faults') return;
-  await guest.click('#ut-kick');
+  await startProbeClock(guest);
   const tap = await guest.eval(() => document.querySelector('.tap-to-start-button')?.getClientRects().length > 0);
   if (tap) await guest.click('.tap-to-start-button');
 }
