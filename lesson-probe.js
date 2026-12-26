@@ -296,6 +296,19 @@
           pageVisible: document.visibilityState === 'visible', pageFocused: document.hasFocus(),
           route: { local: kind(local), remote: kind(remoteCandidate), protocol: ['udp', 'tcp'].includes(local?.protocol) ? local.protocol : null },
           elements: bound.map(element => videoDiagnostic(element, received, peer, element === video)),
+          signaling: {
+            state: peer.signalingState,
+            transceivers: peer.getTransceivers().filter(t=>t.receiver.track.kind==='video').map(t=>({
+              mid: t.mid, direction: t.direction, currentDirection: t.currentDirection,
+              sender: t.sender.track ? {state:t.sender.track.readyState,enabled:t.sender.track.enabled,muted:t.sender.track.muted} : null,
+              receiver: {state:t.receiver.track.readyState,muted:t.receiver.track.muted},
+              encodings: t.sender.getParameters().encodings.map(e=>({active:e.active,scale:e.scaleResolutionDownBy})),
+            })),
+            output: [...stats.values()].filter(row=>row.type==='outbound-rtp'&&(row.kind??row.mediaType)==='video').map(row=>({
+              frames:row.framesEncoded,packets:row.packetsSent,mid:row.mid,codec:stats.get(row.codecId)?.mimeType,limited:row.qualityLimitationReason,
+            })),
+            events: U.ev.filter(e=>['nn','sld','srd','spur','zurueckgenommen'].includes(e[1])&&e[2]===index).slice(-24).map(e=>e.slice(1,6)),
+          },
         };
       }
       return measure;
