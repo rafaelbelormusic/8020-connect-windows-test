@@ -174,7 +174,7 @@ async function join(d, guest = false) {
   await waitFor(() => d.eval(() => typeof document.querySelector('#room-form')?.onsubmit === 'function'
     && !document.querySelector('#enter-room')?.disabled), 'Join form not ready');
   if (guest) await d.click('#ut-kick');
-  await d.fill('#name', guest ? 'QA Test Guest' : 'QA Test Host');
+  await d.fill('#name', guest ? 'QA Test Gast' : 'QA Test Host');
   if (!guest) await d.fill('#room', room);
   if (guest && await d.eval(() => Boolean(window.__ut.cfg.initialFault))) {
     const toggle = '#prejoin-camera .prejoin-camera-toggle';
@@ -353,7 +353,7 @@ try {
         await join(chrome, true);
         await admit(host, chrome);
         await fault(host, chrome, kind);
-        await leave(chrome);
+        await closeGuestTab(chrome, host);
       } finally {
         await chrome.close();
       }

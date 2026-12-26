@@ -92,7 +92,7 @@
       U.take();
     },
     faultNotice(kind, host) {
-      const expected = host ? [/kamera|bild/i, /gast|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);
+      const expected = host ? [/kamera|bild/i, /gast|guest|schüler|teilnehmer/i, /kein|nicht|fehlt|ausgefallen|verweig/i] : faults.get(kind);
       return messages().some(message => expected.every(pattern => pattern.test(message)));
     },
     async sample() {
