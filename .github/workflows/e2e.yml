@@ -19,7 +19,7 @@ on:
       candidate: {default: ""}
       app_url: {default: ""}
       incident_only: {type: boolean, default: false}
-      incident_profile: {default: '["sequence","faults","stress"]'}
+      incident_profile: {default: '["sequence","switching","faults","stress"]'}
       secs: {default: "45"}
       base: {default: "https://connect.8020musicschool.com:8443"}
       guest_base: {default: ""}
@@ -80,7 +80,7 @@ jobs:
       - if: matrix.lane.guest == 'safari'
         run: sudo safaridriver --enable && safaridriver --version && defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString
       - shell: bash
-        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", GUEST: "${{ matrix.lane.guest }}", SECS: "${{ inputs.secs }}", BASE: "${{ inputs.base }}", GUEST_BASE: "${{ inputs.guest_base }}", PIN: "${{ inputs.pin }}", STRICT: "${{ inputs.strict }}", ADMIT_DELAY: "${{ inputs.admit_delay }}", MYVOL: "${{ inputs.myvol }}", HOST_SCALE: "${{ inputs.host_scale }}", H264: "${{ inputs.h264 }}"}
+        env: {ROOM_KEY: "${{ secrets.ROOM_KEY }}", GUEST: "${{ matrix.lane.guest }}", SECS: "${{ inputs.secs || '45' }}", BASE: "${{ inputs.base }}", GUEST_BASE: "${{ inputs.guest_base }}", PIN: "${{ inputs.pin }}", STRICT: "${{ inputs.strict || '1' }}", ADMIT_DELAY: "${{ inputs.admit_delay }}", MYVOL: "${{ inputs.myvol }}", HOST_SCALE: "${{ inputs.host_scale }}", H264: "${{ inputs.h264 }}"}
         run: test -n "$ROOM_KEY" && node e2e.mjs "qa-e2e-$ROOM_KEY-${{ github.run_id }}-${{ strategy.job-index }}-${{ matrix.n }}-${{ github.run_attempt }}"
       - if: always()
         uses: actions/upload-artifact@v4
@@ -90,8 +90,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: "${{ fromJSON(inputs.incident_profile || '[\"sequence\",\"faults\",\"stress\"]') }}"
-    runs-on: ${{ matrix.profile == 'sequence' && 'macos-15' || 'ubuntu-24.04' }}
+        profile: "${{ fromJSON(inputs.incident_profile || '[\"sequence\",\"switching\",\"faults\",\"stress\"]') }}"
+    runs-on: ${{ (matrix.profile == 'sequence' || matrix.profile == 'switching') && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +104,10 @@ jobs:
           node gaeste-media.mjs media
           node unterricht-media.mjs media/440 440
           node unterricht-media.mjs media/660 660
-          if [ "$RUNNER_OS" = macOS ]; then sudo safaridriver --enable; fi
+          if [ "$RUNNER_OS" = macOS ]; then
+            sudo safaridriver --enable
+            npx playwright install webkit
+          fi
       - name: Install Mac candidate in disposable runner
         if: inputs.app_url != '' && runner.os == 'macOS'
         env:

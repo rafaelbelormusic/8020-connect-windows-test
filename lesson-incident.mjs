@@ -17,7 +17,59 @@ if (!/^[\da-f]{7,40}$/i.test(live) || !live.startsWith(build)) throw Error('Unex
 
 const hook = await readFile(new URL('./unterricht-hook.js', import.meta.url), 'utf8');
 const probe = await readFile(new URL('./lesson-probe.js', import.meta.url), 'utf8');
-const source = options => `window.__utCfg=${JSON.stringify({ incident: true, ...options })};\n${hook}\n${probe}`;
+function syntheticWebkitDevices() {
+  const media = navigator.mediaDevices;
+  const sample = (kind, deviceId, label) => ({ kind, deviceId, label, groupId: 'qa-device' });
+  media.enumerateDevices = async () => [
+    sample('audioinput', 'qa-mic', 'Synthetic microphone'),
+    sample('videoinput', 'qa-camera', 'Synthetic camera'),
+    sample('audiooutput', 'default', 'Synthetic speaker'),
+  ];
+  media.getUserMedia = async constraints => {
+    const tracks = [];
+    if (constraints.audio) {
+      const context = new AudioContext();
+      const output = context.createMediaStreamDestination();
+      const oscillator = context.createOscillator();
+      oscillator.frequency.value = 660;
+      oscillator.connect(output);
+      oscillator.start();
+      void context.resume().catch(() => {});
+      const track = output.stream.getAudioTracks()[0];
+      track.getSettings = () => ({ deviceId: 'qa-mic', sampleRate: context.sampleRate, channelCount: 1 });
+      const stop = track.stop.bind(track);
+      track.stop = () => { stop(); void context.close().catch(() => {}); };
+      tracks.push(track);
+    }
+    if (constraints.video) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 480;
+      const paint = canvas.getContext('2d');
+      let tick = 0;
+      const draw = () => {
+        paint.fillStyle = '#12417a';
+        paint.fillRect(0, 0, 640, 480);
+        paint.fillStyle = '#e8b044';
+        paint.fillRect((tick++ * 24) % 550, 20, 90, 400);
+      };
+      draw();
+      const timer = setInterval(draw, 50);
+      const track = canvas.captureStream(20).getVideoTracks()[0];
+      track.getSettings = () => ({ deviceId: 'qa-camera', width: 640, height: 480, frameRate: 20 });
+      const stop = track.stop.bind(track);
+      track.stop = () => { clearInterval(timer); stop(); };
+      tracks.push(track);
+    }
+    return new MediaStream(tracks);
+  };
+  localStorage.setItem('8020-device-preferences-v1', JSON.stringify({
+    inputs: ['qa-mic'], camera: 'qa-camera', microphoneEnabled: true, cameraEnabled: true,
+  }));
+}
+const source = options => `window.__utCfg=${JSON.stringify({ incident: true, ...options })};\n` +
+  (options.syntheticWebkit ? `(${syntheticWebkitDevices})();\n` : '') + hook + '\n' + probe;
+
 const chromeArgs = frequency => [
   '--use-fake-device-for-media-stream',
   '--use-fake-ui-for-media-stream',
@@ -89,7 +141,7 @@ async function web(kind, options) {
   const ctx = await browser.newContext(mobile ? { ...model } : {
     permissions: ['camera', 'microphone'], viewport: { width: 1280, height: 900 },
   });
-  await ctx.addInitScript(source(options));
+  await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile }));
   return { ...pwPage(await ctx.newPage()), close: () => browser.close() };
 }
 
@@ -243,23 +295,44 @@ try {
   await configure(host);
   const chromeOptions = { role: 'guest', freq: 660, source: 'device' };
   const safariOptions = { role: 'guest', freq: 660, source: 'osc', rate: 44_100, cam: 'canvas', dynamicCamera: true };
-  if (profile === 'sequence') {
+  if (profile === 'sequence' || profile === 'switching') {
+    const mobileOptions = { role: 'guest', freq: 660, source: 'osc' };
+    if (profile === 'switching') {
+      const phone = await web('iphone-webkit', mobileOptions);
+      await join(phone, true);
+      await admit(host, phone);
+      await sleep(4000);
+      await observe(host, phone, 'iphone-webkit', lessonLimits.shortDurationMs);
+      await leave(phone);
+      await phone.close();
+    }
     const safari = await web('safari', safariOptions);
     await join(safari, true);
     await admit(host, safari);
     await sleep(4000);
-    await observe(host, safari, 'safari-44100', lessonLimits.safariDurationMs, { rate: 44_100, resize: true });
+    const full = profile === 'sequence';
+    await observe(host, safari, full ? 'safari-44100' : 'switch-safari',
+      full ? lessonLimits.safariDurationMs : lessonLimits.shortDurationMs, { rate: 44_100, resize: full });
     await leave(safari);
     await safari.close();
     const chrome = await web('chrome', chromeOptions);
-    for (let n = 1; n <= 3; n++) {
+    for (let n = 1; n <= (full ? 3 : 1); n++) {
       await join(chrome, true);
       await admit(host, chrome);
       await sleep(4000);
-      await observe(host, chrome, `chrome-join-${n}`, lessonLimits.shortDurationMs);
+      await observe(host, chrome, full ? `chrome-join-${n}` : 'switch-chrome', lessonLimits.shortDurationMs);
       await leave(chrome);
     }
     await chrome.close();
+    if (profile === 'switching') {
+      const tablet = await web('ipad-webkit', mobileOptions);
+      await join(tablet, true);
+      await admit(host, tablet);
+      await sleep(4000);
+      await observe(host, tablet, 'ipad-webkit', lessonLimits.shortDurationMs);
+      await leave(tablet);
+      await tablet.close();
+    }
   } else if (profile === 'stress') {
     const chrome = await web('chrome', chromeOptions);
     const cdp = await chrome.page.context().newCDPSession(chrome.page);
