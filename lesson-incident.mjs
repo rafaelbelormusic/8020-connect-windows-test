@@ -278,6 +278,8 @@ async function closeGuestTab(guest, host) {
 async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false, recover = false } = {}) {
   const rows = [[], []];
   await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.begin())));
+  // Capture past the deadline so the 1 s PCM window and following 1.5 s poll are both represented.
+  const captureMs = weak ? durationMs + 3000 : durationMs;
   const epoch = performance.now();
   let tick = 0;
   let switchAt;
@@ -295,9 +297,9 @@ async function observe(host, guest, id, durationMs, { rate, weak = false, resize
       switchAt = samples[0].ms;
       resizeApplied = Boolean(await guest.eval(() => window.__ut.resizeCamera?.()));
     }
-    const observed = samples.every((sample, i) => sample.ms - rows[i][0].ms >= durationMs);
+    const observed = samples.every((sample, i) => sample.ms - rows[i][0].ms >= captureMs);
     if (observed) break;
-    if (performance.now() - epoch > durationMs + 15_000) throw Error('Observation deadline exceeded');
+    if (performance.now() - epoch > captureMs + 15_000) throw Error('Observation deadline exceeded');
     await sleep(Math.max(0, epoch + 1500 * tick - performance.now()));
   } while (true);
   const failures = recover ? [judgeSafariRecovery(rows, injections)] : rows.map((samples, i) => judgeLessonWindow({
