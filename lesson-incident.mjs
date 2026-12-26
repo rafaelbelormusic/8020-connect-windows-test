@@ -245,6 +245,14 @@ async function leave(guest) {
   await waitFor(() => inCall(guest).then(v => !v).catch(() => false), 'Guest did not leave');
 }
 
+async function closeGuestTab(guest, host) {
+  // Closing the old tab is a real way to move to another device. Prove the old
+  // connection went away before measuring the next guest in the same room.
+  await guest.close();
+  await waitFor(() => host.eval(() => window.__ut.pcs.every(pc =>
+    ['closed', 'disconnected', 'failed'].includes(pc.connectionState))), 'Previous guest still connected');
+}
+
 async function observe(host, guest, id, durationMs, { rate, weak = false, resize = false } = {}) {
   const rows = [[], []];
   await Promise.all([host, guest].map(d => d.eval(() => window.__ut.probe.begin())));
@@ -302,8 +310,7 @@ try {
       await admit(host, phone);
       await sleep(4000);
       await observe(host, phone, 'iphone-webkit', lessonLimits.shortDurationMs);
-      await leave(phone);
-      await phone.close();
+      await closeGuestTab(phone, host);
     }
     const safari = await web('safari', safariOptions);
     await join(safari, true);
@@ -329,8 +336,7 @@ try {
       await admit(host, tablet);
       await sleep(4000);
       await observe(host, tablet, 'ipad-webkit', lessonLimits.shortDurationMs);
-      await leave(tablet);
-      await tablet.close();
+      await closeGuestTab(tablet, host);
     }
   } else if (profile === 'stress') {
     const chrome = await web('chrome', chromeOptions);

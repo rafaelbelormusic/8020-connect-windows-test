@@ -54,5 +54,5 @@ Die Schnittstelle für die Produzenten ist in `lesson-release-gate.mjs` und `tes
 
 - [Fünf Kamera-Fehler im Browser auf `595ef2e9`](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943388765). Die Fehler wurden beim tatsächlichen Gerätezugriff erzeugt. Die Testgäste wurden eingelassen. In allen fünf Fällen fehlte die erwartete Meldung auf beiden Seiten.
 - [Gedrosselter Browser auf `595ef2e9`](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943172592). Die 120-Sekunden-Messung lief durch. Beim Gast wurden 14 Signalsprünge in 119 Audiofenstern beobachtet. Das beweist keinen hörbaren Aussetzer auf einem realen Lautsprecher.
-- [Safari- und Wechselprobe](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943302112). Hosted Mac-Kapazität erforderlich.
+- [Safari- und Wechselprobe](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943302112). Der WebKit-Telefonlauf zeigte fehlende Empfangs- und Videobelege. Der Safari-Lauf benötigt noch Hosted-Mac-Kapazität.
 - [Unvollständige Freigabe mit fehlenden Pflichtteilen](https://github.com/rafaelbelormusic/8020-connect-windows-test/actions/runs/51943985423). Die Vorprüfung lehnt den unvollständigen Lauf bereits vor Start eines Unterrichtsraums ab.

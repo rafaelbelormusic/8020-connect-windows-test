@@ -109,7 +109,7 @@
         probeClock: clock(U.ctx, 0), appClock: currentAppClock(),
         unavailable: null, bufferMs: null, concealmentPct: null, video: null,
         sourceSize: null,
-        captureLost: U.realInputs.length > 0 && !U.realInputs.some(track => track.readyState === 'live' && !track.muted),
+        captureLost: !U.cfg.syntheticWebkit && U.realInputs.length > 0 && !U.realInputs.some(track => track.readyState === 'live' && !track.muted),
       };
       const camera = document.querySelector('#local-camera video');
       if (camera?.videoWidth) measure.sourceSize = [camera.videoWidth, camera.videoHeight];
