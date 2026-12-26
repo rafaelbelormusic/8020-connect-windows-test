@@ -76,9 +76,11 @@ async function unzip(f) { const dir = path.dirname(f), old = new Set(fs.readdirS
   let out = fresh.map(x => path.join(dir, x)); if (out.length === 1 && !/\.(app|component|vst3)$/.test(out[0])) out = fs.readdirSync(out[0]).filter(x => !x.startsWith('.')).map(x => path.join(out[0], x)); return out; }
 // Double click opens the disk image, then the app is dragged to the programs folder.
 async function mount(f, t, r) {
+  for (const v of fs.readdirSync('/Volumes').filter(v => /8020/.test(v))) sh('hdiutil', ['detach', '-force', '/Volumes/' + v]); // left over from a failed attempt
   const old = new Set(fs.readdirSync('/Volumes')); openFile(f); let vol; for (let i = 0; i < 60 && !vol; i++) { await wait(1500); const x = texts('CoreServicesUIAgent'); if (x) { seen(r, t, 'Datei öffnen', x); await press('CoreServicesUIAgent', /^(Öffnen|Open|OK)$/); } vol = fs.readdirSync('/Volumes').find(v => !old.has(v)); }
   if (!vol) throw new Error('DMG lässt sich nicht öffnen'); await wait(3000); r.shots.push(shot(t.id + '-dmg')); const dir = '/Volumes/' + vol, name = fs.readdirSync(dir).find(x => x.endsWith('.app')); if (!name) throw new Error('App fehlt im DMG');
-  await quit('/Applications/' + name); const m = sh('osascript', ['-e', `tell application "Finder" to duplicate (POSIX file "${dir}/${name}") to (POSIX file "/Applications" as alias) with replacing`], { timeout: 180000 }), to = '/Applications/' + name;
+  // The package of a newer version belongs to the system; a customer with an old Mac never had it, so it must not be in the way.
+  await quit('/Applications/' + name); sh('sudo', ['rm', '-rf', '/Applications/' + name]); const m = sh('osascript', ['-e', `tell application "Finder" to duplicate (POSIX file "${dir}/${name}") to (POSIX file "/Applications" as alias) with replacing`], { timeout: 180000 }), to = '/Applications/' + name;
   if (!fs.existsSync(to + '/Contents/Info.plist')) throw new Error('Kopieren nach Programme: ' + m); sh('hdiutil', ['detach', dir]); signature(to, r, 'exec'); r.installed = true; return to;
 }
 async function plugin(items, t, r) {
