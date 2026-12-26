@@ -23,7 +23,7 @@ on:
     inputs:
       candidate: {default: "", description: "Exact app build from build-commit.txt; required by the release gate"}
       mobile_run: {default: "", description: "Successful mobile-app-lesson run for this candidate"}
-      download_run: {default: "", description: "Successful download-acceptance run for this candidate"}
+      download_run: {default: "", description: "Successful download-entries run for this candidate"}
       base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
       only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
       lehrer: {default: "chrome"}
@@ -294,7 +294,7 @@ jobs:
               jq -er --arg path "$path" 'select(.status=="completed" and .conclusion=="success" and (.path|split("@")[0])==$path)|.run_attempt'
           }
           M=$(check_run "$MOBILE_RUN" .github/workflows/mobile-app-lesson.yml)
-          D=$(check_run "$DOWNLOAD_RUN" .github/workflows/download-acceptance.yml)
+          D=$(check_run "$DOWNLOAD_RUN" .github/workflows/download-entries.yml)
           for os in ios android; do
             gh run download "$MOBILE_RUN" -R "$GITHUB_REPOSITORY" -n "mobile-$os-$M" -D "evidence/mobile-$os"
           done

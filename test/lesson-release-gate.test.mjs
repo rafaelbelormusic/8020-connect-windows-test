@@ -22,6 +22,11 @@ test('download gate requires click, downloaded bytes, installation and room join
     assert.deepEqual(gradeDownload({ build, attempts: [attempts[0], { ...attempts[1], [step]: undefined }] }, build), ['chrome']);
   }
   assert.deepEqual(gradeDownload({ build, attempts: [...attempts, attempts[1]] }, build), ['chrome']);
+  assert.deepEqual(gradeDownload({ build, attempts: [attempts[0], { ...attempts[1], fileSha256: '0'.repeat(64) }] }, build),
+    ['package-bytes-differ']);
+  assert.deepEqual(gradeDownload({ build, attempts: attempts.map(({ fileSha256, ...rest }) => ({
+    ...rest, fileSha512: '5'.repeat(128),
+  })) }, build), []);
 });
 
 const mobileRows = (durationS, hz) => Array.from({ length: durationS + 1 }, (_, second) => ({

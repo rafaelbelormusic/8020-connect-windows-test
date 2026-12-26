@@ -39,11 +39,14 @@ export function gradeSharedMobileLesson(ios, android) {
 
 export function gradeDownload(report, candidate) {
   if (!report || !sameBuild(candidate, report.build)) return ['missing-or-wrong-build'];
-  return ['safari', 'chrome'].filter(browser => {
-    const attempts = report.attempts?.filter(a => a.browser === browser) ?? [];
-    return attempts.length !== 1 || attempts.some(a => a.clicked !== true || a.downloaded !== true ||
-      a.installed !== true || a.joined !== true || !/^[a-f0-9]{64}$/.test(a.fileSha256 ?? ''));
-  });
+  const browsers = ['safari', 'chrome'];
+  const results = browsers.map(browser => report.attempts?.filter(a => a.browser === browser) ?? []);
+  const errors = browsers.filter((browser, i) => results[i].length !== 1 || results[i].some(a =>
+    a.clicked !== true || a.downloaded !== true || a.installed !== true || a.joined !== true ||
+    !(/^[a-f0-9]{64}$/.test(a.fileSha256 ?? '') || /^[a-f0-9]{128}$/.test(a.fileSha512 ?? ''))));
+  if (errors.length) return errors;
+  const [safari, chrome] = results.map(([attempt]) => attempt);
+  return ['fileSha256', 'fileSha512'].some(key => safari[key] && safari[key] === chrome[key]) ? [] : ['package-bytes-differ'];
 }
 
 export function gradeIncident(report, candidate, profile) {
