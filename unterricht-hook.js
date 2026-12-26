@@ -83,13 +83,28 @@ function channel(key,node,info,stopWhen=null){const c=ac();if(U.chs.has(key))ret
  const connect=sp=>{s.sp=sp;node.connect(sp);sp.connect(z);z.connect(c.destination);};
  U.chs.set(key,s);EV('kanal',key);
  if(CFG.workletProbe&&info.remote){
-  workletReady??=c.audioWorklet.addModule('/__lesson-audio-probe.js');
+  workletReady??=c.audioWorklet.addModule('/capture-worklet.js');
   workletReady.then(()=>{
-   const sp=new AudioWorkletNode(c,'lesson-audio-probe',{channelCount:1,channelCountMode:'explicit'});
+   const sp=new AudioWorkletNode(c,'pcm-capture',{channelCount:1,channelCountMode:'explicit'});
    const clockAnchor=performance.timeOrigin+performance.now()-1000*c.currentTime;
+   const block=new Float32Array(BUF);
+   let used=0,nextFrame;
+   const emit=()=>{
+    const time=nextFrame/c.sampleRate;
+    examine(sp,block.subarray(0,used),time,clockAnchor+1000*time);
+    used=0;
+   };
    sp.port.onmessage=({data})=>{
-    const endTime=data.endFrame/c.sampleRate;
-    examine(sp,data.samples,endTime,clockAnchor+1000*endTime);
+    if(!(data.samples instanceof Float32Array)||data.channels!==1||data.rate!==c.sampleRate)return;
+    if(used&&data.frame!==nextFrame)emit();
+    nextFrame=data.frame;
+    let consumed=0;
+    while(consumed<data.samples.length){
+     const count=Math.min(block.length-used,data.samples.length-consumed);
+     block.set(data.samples.subarray(consumed,consumed+count),used);
+     consumed+=count;used+=count;nextFrame+=count;
+     if(used===block.length)emit();
+    }
    };
    connect(sp);s.worklet=true;
   }).catch(()=>EV('kanal-fehler','AudioWorklet test probe unavailable'));

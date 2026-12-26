@@ -146,11 +146,6 @@ async function web(kind, options) {
     ...(options.safariFixture ? { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15' } : {}),
   });
   const workletProbe = profile === 'stress';
-  if (workletProbe) {
-    const body = await readFile(new URL('./lesson-audio-probe.js', import.meta.url), 'utf8');
-    await ctx.route(new URL('/__lesson-audio-probe.js', base).href, route =>
-      route.fulfill({ contentType: 'text/javascript', body }));
-  }
   await ctx.addInitScript(source({ ...options, syntheticWebkit: mobile, workletProbe }));
   return { ...pwPage(await ctx.newPage()), close: () => browser.close(), needsProbeGesture: mobile };
 }
