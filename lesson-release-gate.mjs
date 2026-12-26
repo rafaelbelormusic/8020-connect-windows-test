@@ -1,0 +1,94 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { judgeLessonWindow, judgeMediaFault, judgeResolutionSwitch, lessonLimits } from './lesson-quality.mjs';
+
+const sha = value => typeof value === 'string' && /^[a-f0-9]{7,40}$/.test(value);
+export const sameBuild = (candidate, actual) => sha(candidate) && sha(actual) &&
+  (candidate.startsWith(actual) || actual.startsWith(candidate));
+
+export function gradeMobile(report, candidate, platform) {
+  const issues = [];
+  if (!report || !sameBuild(candidate, report.build) || report.platform !== platform ||
+    report.runtime !== (platform === 'ios' ? 'simulator' : 'emulator') ||
+    report.applicationId !== 'com.paparafa.connect' || !/^[a-f0-9]{64}$/.test(report.packageSha256 ?? '')) {
+    return ['missing-or-wrong-package'];
+  }
+  if (report.touch?.enteredFullscreen !== true || report.touch?.exitedFullscreen !== true ||
+      report.touch?.appAliveAfterFullscreen !== true || report.touch?.verifiedScreenshots !== true) issues.push('fullscreen');
+  for (const [direction, expectedHz] of [['hostToGuest', 440], ['guestToHost', 660]]) {
+    const rows = report[direction];
+    issues.push(...judgeLessonWindow({
+      rows, expectedHz, durationMs: lessonLimits.mobileDurationMs,
+    }).map(code => `${direction}:${code}`));
+  }
+  return issues;
+}
+
+export function gradeDownload(report, candidate) {
+  if (!report || !sameBuild(candidate, report.build)) return ['missing-or-wrong-build'];
+  return ['safari', 'chrome'].filter(browser => {
+    const attempts = report.attempts?.filter(a => a.browser === browser) ?? [];
+    return attempts.length !== 1 || attempts.some(a => a.clicked !== true || a.downloaded !== true ||
+      a.installed !== true || a.joined !== true || !/^[a-f0-9]{64}$/.test(a.fileSha256 ?? ''));
+  });
+}
+
+export function gradeIncident(report, candidate, profile) {
+  if (!report || !sameBuild(candidate, report.build) || report.infrastructure || report.profile !== profile) {
+    return ['missing-or-wrong-build'];
+  }
+  const ids = {
+    sequence: ['safari-44100', 'chrome-join-1', 'chrome-join-2', 'chrome-join-3'],
+    switching: ['iphone-webkit', 'switch-safari', 'switch-chrome', 'ipad-webkit'],
+    faults: ['NotAllowedError', 'NotFoundError', 'NotReadableError', 'OverconstrainedError', 'stale-device'],
+    stress: ['slow-cpu-and-weak-network'],
+  }[profile];
+  if (!ids || !Array.isArray(report.cases) || report.cases.length !== ids.length) return ['missing-case'];
+  return ids.flatMap(id => {
+    const checked = report.cases.filter(c => c.id === id);
+    if (checked.length !== 1) return [`${id}:missing-case`];
+    const c = checked[0];
+    if (profile === 'faults') return judgeMediaFault(id, c.evidence).map(code => `${id}:${code}`);
+    const safari = id === 'safari-44100';
+    if (!Array.isArray(c.rows) || c.rows.length !== 2) return [`${id}:missing-direction`];
+    const failures = c.rows.flatMap((rows, i) => judgeLessonWindow({
+      rows, durationMs: safari || profile === 'stress' ? lessonLimits.safariDurationMs : lessonLimits.shortDurationMs,
+      sampleRate: (safari || id === 'switch-safari') && i === 1 ? 44_100 : undefined, expectedHz: i === 0 ? 660 : 440, weak: profile === 'stress',
+    }));
+    if (safari && (!judgeResolutionSwitch(c.rows[0], c.switchAt) ||
+        !c.rows[1].slice(-5).every(row => row.sourceSize?.[0] === 1280 && row.sourceSize?.[1] === 960))) failures.push('camera-resolution-transition');
+    return [...new Set(failures)].map(code => `${id}:${code}`);
+  });
+}
+
+async function main() {
+  const [candidate, workdir, attempt] = process.argv.slice(2);
+  if (!sha(candidate) || !workdir || !/^[1-9][0-9]*$/.test(attempt ?? '')) throw Error('Expected candidate, evidence directory and run attempt.');
+  const read = async (...path) => {
+    try { return JSON.parse(await readFile(join(workdir, ...path), 'utf8')); }
+    catch { return null; }
+  };
+  const failed = [];
+  const add = (name, issues) => {
+    console.log(`${name}: ${issues.length ? issues.join(', ') : 'pass'}`);
+    if (issues.length) failed.push(name);
+  };
+  const lesson = await read('lesson', 'ergebnis.json');
+  add('lesson', !sameBuild(candidate, lesson?.build) || !lesson.bestanden ||
+    lesson.teilnehmer?.host?.browser !== 'mac-app' ||
+    ['linux', 'windows', 'mac', 'android'].some(role => !lesson.teilnehmer?.[role] ||
+      lesson.teilnehmer[role].ende !== 'ok') ? ['missing-or-failed-classroom'] : []);
+  for (const profile of ['sequence', 'switching', 'faults', 'stress']) {
+    add(profile, gradeIncident(await read(`incident-${profile}-${attempt}`, `incident-${profile}.json`), candidate, profile));
+  }
+  for (const platform of ['ios', 'android']) {
+    add(platform, gradeMobile(await read(`mobile-${platform}`, `mobile-${platform}.json`), candidate, platform));
+  }
+  add('downloads', gradeDownload(await read('downloads', 'download-gate.json'), candidate));
+  process.exitCode = Number(failed.length > 0);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => { console.error(error.message); process.exitCode = 2; });
+}
