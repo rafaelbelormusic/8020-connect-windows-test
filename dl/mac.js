@@ -16,7 +16,7 @@ function run(a) {
     const re = new RegExp(a[2], 'i'); let hit = null, n = 0; const p = se.processes.byName(a[1]);
     const walk = (e, d) => { if (hit || d > 30 || ++n > 1500) return; let k = []; try { k = e.uiElements(); } catch (x) {}
       for (const c of k) { if (hit) return; let r = ''; try { r = c.role(); } catch (x) { continue; } if (/AXToolbar|MenuBar/.test(r)) continue;
-        if (r === 'AXLink' || r === 'AXButton') { let s = ''; try { s = [c.name(), c.description(), c.title()].filter(Boolean).join(' '); } catch (x) {} if (!s) try { s = c.uiElements().map(x => x.value() || x.name() || '').join(' '); } catch (x) {}
+        if (r === 'AXLink' || r === 'AXButton' || r === 'AXDisclosureTriangle') { let s = ''; try { s = [c.name(), c.description(), c.title()].filter(Boolean).join(' '); } catch (x) {} if (!s) try { s = c.uiElements().map(x => x.value() || x.name() || '').join(' '); } catch (x) {}
           if (re.test(s)) { const q = c.position(), z = c.size(); if (z[0] > 5) { hit = { s: s.slice(0, 120), x: q[0] + z[0] / 2, y: q[1] + z[1] / 2 }; return; } } }
         walk(c, d + 1); } };
     try { walk(p.windows[0], 0); } catch (e) {} return JSON.stringify(hit); }

@@ -12,7 +12,7 @@ async function safari(t, r) {
   const find = re => J(js('link', 'Safari', re)); let l;
   for (let i = 0; i < 4 && !l; i++) { const n = find('^(Ablehnen|Nur notwendige|Nur essenzielle|Essential only)'); if (n) { mouse(n.x, n.y); await wait(1500); }
     if (t.legacy) { const o = find('.*(macOS 10|10\\.15).*'); if (!o) { sh('osascript', ['-e', 'tell application "System Events" to key code 119']); await wait(1200);
-      const e = J(js('ui', 'Safari'))?.find(x => /ältere|older/i.test(x.s)); if (e) { mouse(e.x, e.y); await wait(1200); } } l = find('(macOS 10|10\\.15)'); }
+      const e = find('(ltere|older)'); if (e) { mouse(e.x, e.y); await wait(1200); } } l = find('(macOS 10|10\\.15)'); }
     else l = find('Mac'); if (!l) await wait(3000); }
   r.shots.push(shot(t.id + '-seite')); if (!l) throw new Error('RUNNER: Safari-Knopf nicht gefunden');
   r.button = l.s; mouse(l.x, l.y); await wait(2500); r.clicked = true;
