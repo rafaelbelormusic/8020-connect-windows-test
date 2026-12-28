@@ -11,12 +11,13 @@ on:
       app_url: {description: 'Connect Mac zip (default: public stable)', default: ''}
       host_macos: {default: 'macos-15-intel'}
       guest_macos: {description: 'student: macos-15 (REAPER does not start on the intel runner)', default: 'macos-15'}
+      fresh_macos: {description: 'Mac for the permission check', type: choice, options: [macos-15, macos-15-intel, macos-26], default: macos-15}
       teil: {description: 'alle | messung | song', type: choice, options: [alle, messung, song, frische-freigaben], default: alle}
 permissions: {contents: read}
 jobs:
   fresh-permissions:
     if: inputs.teil == 'frische-freigaben'
-    runs-on: macos-15
+    runs-on: ${{ inputs.fresh_macos }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
