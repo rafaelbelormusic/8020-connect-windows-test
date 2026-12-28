@@ -17,11 +17,58 @@ async function packageDigest(path) {
   return sha.digest('hex');
 }
 
-export async function inspector(address, label) {
-  const url = new URL(address);
-  if (!['ws:', 'wss:'].includes(url.protocol) || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
+function loopbackInspector(address, label) {
+  let url;
+  try { url = new URL(address); } catch {}
+  if (!url || !['ws:', 'wss:'].includes(url.protocol) || url.username || url.password ||
+      !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
     throw Error(`${label}: use a loopback inspector endpoint`);
   }
+  return url.href;
+}
+
+const mobileRuntimes = { ios: 'simulator', android: 'emulator' };
+const sampleIntervalMs = 1500;
+
+function validateService(config) {
+  if (!/^[a-f0-9]{7,40}$/.test(config?.build)) throw Error('Supply the exact tested service build');
+  let service;
+  try { service = new URL(config.serviceOrigin); } catch {}
+  if (service?.protocol !== 'https:' || service.origin !== config.serviceOrigin) {
+    throw Error('Supply an HTTPS QA service origin');
+  }
+  return service;
+}
+
+export function mobileLessonPlan(config, diagnostic = false) {
+  validateService(config);
+  const platforms = diagnostic ? ['android'] : Object.keys(mobileRuntimes);
+  const inspectors = new Set([loopbackInspector(config.hostInspector, 'host')]);
+  const hostPeers = new Set();
+  for (const platform of platforms) {
+    const app = config[platform];
+    if (!app) throw Error(`${platform}: missing device configuration`);
+    if (app.build !== config.build) throw Error(`${platform}: expected candidate build`);
+    if (app.runtime !== mobileRuntimes[platform] || app.installedApplicationId !== 'com.paparafa.connect') {
+      throw Error(`${platform}: installed native Connect app required`);
+    }
+    const endpoint = loopbackInspector(app.inspector, platform);
+    if (inspectors.has(endpoint)) throw Error('Use distinct inspector endpoints for each device');
+    inspectors.add(endpoint);
+    for (const key of ['hostPeer', 'guestPeer']) {
+      if (!Number.isSafeInteger(app[key]) || app[key] < 0) throw Error(`${platform}: invalid ${key}`);
+    }
+    if (hostPeers.has(app.hostPeer)) throw Error('The host must receive two distinct device connections');
+    hostPeers.add(app.hostPeer);
+    for (const key of ['packageArchive', 'touchReceipt']) {
+      if (typeof app[key] !== 'string' || !app[key].trim()) throw Error(`${platform}: missing ${key}`);
+    }
+  }
+  return { durationMs: lessonLimits.mobileDurationMs, platforms, directions: platforms.length * 2, sampleIntervalMs };
+}
+
+export async function inspector(address, label) {
+  const url = loopbackInspector(address, label);
   const socket = new WebSocket(url);
   const pending = new Map();
   let next = 0;
@@ -148,16 +195,20 @@ async function prepareAndroid(config) {
 async function main() {
   const [configFile, out, mode] = process.argv.slice(2);
   const preparing = out === '--prepare-android' && !mode;
-  if (!configFile || !out || (mode && mode !== '--android-diagnostic')) {
-    throw Error('Usage: node record-mobile-lesson.mjs <private-config.json> <receipt-directory> [--android-diagnostic] or <private-config.json> --prepare-android');
+  const dryRun = out === '--dry-run' && !mode;
+  if (!configFile || !out || (mode && mode !== '--android-diagnostic') ||
+      (out.startsWith('--') && !preparing && !dryRun) || process.argv.length > 5) {
+    throw Error('Usage: node record-mobile-lesson.mjs <config.json> <--dry-run|--prepare-android|receipt-directory> [--android-diagnostic]');
   }
   const diagnostic = mode === '--android-diagnostic';
-  const config = await readJson(configFile);
-  if (!/^[a-f0-9]{7,40}$/.test(config.build)) throw Error('Supply the exact tested service build');
-  const service = new URL(config.serviceOrigin);
-  if (service.protocol !== 'https:' || service.origin !== config.serviceOrigin) throw Error('Supply an HTTPS QA service origin');
+  const config = await readJson(configFile).catch(() => { throw Error('Cannot read mobile lesson configuration'); });
+  const service = validateService(config);
   if (preparing) return prepareAndroid(config);
-  const runtimeOf = diagnostic ? { android: 'emulator' } : { ios: 'simulator', android: 'emulator' };
+  const plan = mobileLessonPlan(config, diagnostic);
+  if (dryRun) {
+    console.log(JSON.stringify(plan));
+    return;
+  }
   const owned = [];
   const reports = [];
   const lessons = [];
@@ -170,9 +221,9 @@ async function main() {
     const host = await open(config.hostInspector, 'host');
     await verifyBuild(host, service.origin, config.build);
     const room = await syntheticRoom(host);
-    if (!diagnostic && config.ios.hostPeer === config.android.hostPeer) throw Error('The host must receive two distinct device connections');
     const lessonId = randomBytes(16).toString('hex');
-    for (const [platform, expected] of Object.entries(runtimeOf)) {
+    for (const platform of plan.platforms) {
+      const expected = mobileRuntimes[platform];
       const app = config[platform];
       const endpoint = await open(app.inspector, platform);
       const native = await endpoint.evaluate(`(async()=>{
@@ -213,10 +264,10 @@ async function main() {
       tick++;
       const wall = performance.now() - first;
       const complete = reports.every(report => [report.hostToGuest, report.guestToHost].every(rows =>
-        rows.at(-1).ms - rows[0].ms >= lessonLimits.mobileDurationMs));
-      if (wall >= lessonLimits.mobileDurationMs && complete) break;
-      if (wall > lessonLimits.mobileDurationMs + 15_000) throw Error('Incomplete 45-minute measurement');
-      await sleep(Math.max(0, first + tick * 1500 - performance.now()));
+        rows.at(-1).ms - rows[0].ms >= plan.durationMs));
+      if (wall >= plan.durationMs && complete) break;
+      if (wall > plan.durationMs + 15_000) throw Error('Incomplete 45-minute measurement');
+      await sleep(Math.max(0, first + tick * plan.sampleIntervalMs - performance.now()));
     } while (true);
     const endedAtMs = Date.now();
     await verifyBuild(host, service.origin, config.build);
