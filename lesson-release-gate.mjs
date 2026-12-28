@@ -112,7 +112,7 @@ export function gradeClassroom(report, candidate) {
     issues.push('failed-or-unrated-check');
   }
   for (const phase of ['Warteraum', 'Ton', 'Tonhöhe', 'Latenz', 'Audiotakt', 'Echo', 'Video']) {
-    if (!checks.some(check => check?.gruppe === phase && check.ok === true && check.info !== true)) {
+    if (!checks.some(check => check?.gruppe === phase && check.info !== true)) {
       issues.push(`missing-phase:${phase}`);
     }
   }
