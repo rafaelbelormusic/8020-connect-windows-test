@@ -40,3 +40,31 @@ export function osDelivery(g){const lines=(g.input??[]).map(l=>l.split(' ')),ori
 export function rttSummary(probes,kind){const ok=(probes??[]).filter(p=>p.kind===kind&&Number.isFinite(p.rtt)),all=(probes??[]).filter(p=>p.kind===kind);
  return{n:all.length,ok:ok.length,medianMs:q(ok.map(p=>p.rtt),.5),p95Ms:q(ok.map(p=>p.rtt),.95),minMs:q(ok.map(p=>p.rtt),0),maxMs:q(ok.map(p=>p.rtt),1),
   empfangMedianMs:q(ok.map(p=>p.recv),.5),fehler:all.filter(p=>!Number.isFinite(p.rtt)).map(p=>p.err).slice(0,10)};}
+
+// Outbound rates come from byte-counter differences within the same RTP stream.
+export function screenSendSummary(rows){
+ const screen=(rows??[]).filter(row=>row[12]?.kind==='screen');
+ if(!screen.length)return null;
+ const count=values=>Object.fromEntries([...new Set(values)].map(value=>[value,values.filter(item=>item===value).length]));
+ const dimensions=(w,h)=>w>0&&h>0?w+'×'+h:'unbekannt';
+ const previous=new Map(),rates=[];
+ for(const row of screen){
+  const stream=row[12].stream;
+  const before=previous.get(stream);
+  previous.set(stream,row);
+  if(!before)continue;
+  const elapsed=row[0]-before[0],bytes=row[7]-before[7];
+  if(elapsed>0&&elapsed<=5000&&bytes>=0)rates.push(bytes*8/elapsed);
+ }
+ return {
+  samples:screen.length,
+  capture:count(screen.map(row=>dimensions(row[12].captureWidth,row[12].captureHeight))),
+  encoded:count(screen.map(row=>dimensions(row[2],row[3]))),
+  limitations:count(screen.map(row=>row[5]??'unbekannt')),
+  scales:count(screen.map(row=>row[12].scale??'unbekannt')),
+  maxKbps:count(screen.map(row=>row[12].maxBitrate==null?'unbekannt':Math.round(row[12].maxBitrate/1000))),
+  degradation:count(screen.map(row=>row[12].degradation??'unbekannt')),
+  targetKbpsMedian:r1(q(screen.map(row=>row[12].targetBitrate==null?null:row[12].targetBitrate/1000),.5)),
+  sentKbpsMedian:r1(q(rates,.5))
+ };
+}
