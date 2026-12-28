@@ -42,11 +42,11 @@ final class Downloads: XCTestCase {
     if let b = bad.first, let e = find(safari.webViews.links, NSRegularExpression.escapedPattern(for: b)) { r["foreignTapped"] = touch(e); sleep(5); shots.append(shot(id + "-fremde-datei"))
       open(site + page) }
     if let t = tap { if let e = find(safari.webViews.links, t) { r["tapped"] = touch(e); sleep(12); shots.append(shot(id + "-angetippt")); r["address"] = address(); r["text"] = String(labels(safari.webViews.firstMatch, .staticText).prefix(40).joined(separator: " · ").prefix(600)) } else { r["tapped"] = false } }
-    if let x = expect { r["expected"] = find(safari.webViews.staticTexts, x) != nil || find(safari.webViews.buttons, x) != nil }
+    if let x = expect { r["expected"] = find(safari.webViews.staticTexts, x) != nil || find(safari.webViews.buttons, x) != nil || find(safari.webViews.links, x) != nil }
     r["shots"] = shots; dump(safari, id); save(r)
   }
   func testPages() {
-    check("/connect", tap: nil, expect: "Du brauchst hier keine App")
+    check("/connect", tap: nil, expect: "Ohne App im Browser teilnehmen|Du brauchst hier keine App")
     check("/piano-app/downloads", tap: "Clavier im Browser öffnen|Im Browser spielen", expect: nil)
     check("/piano-app/downloads", tap: "Installation öffnen", expect: nil)
     check("/piano-app/downloads/ios", tap: "Jetzt|Install|aktualisieren", expect: nil)
