@@ -70,6 +70,9 @@ jobs:
             done
           done
           echo "helper probe: $("$H" --probe)"
+      - name: Screen lock fixture
+        if: inputs.teil == 'alle'
+        run: |
           # the student's login password (autologin user), for unlocking the screen like the student would
           P=$(sudo python3 -c "
           d=open('/etc/kcpassword','rb').read();k=[0x7D,0x89,0x52,0x23,0xD2,0xBC,0xDD,0xEA,0xA3,0xB9,0x1F];o=bytes(b^k[i%len(k)] for i,b in enumerate(d));print(o.split(b'\\0')[0].decode())")
@@ -213,5 +216,19 @@ jobs:
       - run: |
           node probe-daw/report.mjs lehrer schueler messung | tee report.txt
           { echo "### Messwerte (Lehrer + Schüler, ohne Uhrenabgleich)"; cat messung/messwerte.md; } >> $GITHUB_STEP_SUMMARY
-      - uses: actions/upload-artifact@v4
-        with: {name: messwerte, path: messung, if-no-files-found: ignore}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: messwerte, path: messung, if-no-files-found: error}
+      - name: Require captured sender and receiver values
+        if: inputs.teil == 'messung'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const {screenSend, video} = JSON.parse(readFileSync('messung/messwerte.json'));
+          assert(Object.keys(screenSend?.capture ?? {}).some(value => /^\d+×\d+$/.test(value)), 'No sender capture dimensions');
+          assert(Object.keys(screenSend?.encoded ?? {}).some(value => /^\d+×\d+$/.test(value)), 'No encoder dimensions');
+          assert(Object.keys(screenSend?.limitations ?? {}).some(value => value !== 'unbekannt'), 'No encoder limitation reasons');
+          assert(screenSend.sentKbpsMedian > 0, 'No measured encoder bitrate');
+          assert(video.gesamt?.kbps > 0 && video.gesamt?.aufloesung, 'No receiver dimensions or bitrate');
+          JS
