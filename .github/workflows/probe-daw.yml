@@ -35,16 +35,12 @@ jobs:
           ditto -x -k connect.zip /Applications
       - name: Read first-run permission panel
         run: |
-          # Electron shows a native recording-directory chooser before the permission panel.
-          # Try Cancel using the hosted desktop; never manipulate TCC or permission dialogs.
-          (
-            for attempt in {1..15}; do
-              if osascript -e 'tell application "System Events" to tell process "8020 Connect" to click button "Cancel" of sheet 1 of window 1' >/dev/null 2>&1; then
-                break
-              fi
-              sleep 1
-            done
-          ) &
+          # Isolate permission onboarding from the recording folder prompt.
+          # This is the stored result of cancelling the separate folder chooser.
+          profile="$HOME/Library/Application Support/8020-connect"
+          test ! -e "$profile/permission-setup.json"
+          mkdir -p "$profile"
+          (umask 077; set -o noclobber; printf '%s\n' '{"version":1,"offered":true,"folder":null}' > "$profile/recording-folder.json")
           node probe-daw/fresh-permissions.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" fresh
       - if: always()
         uses: actions/upload-artifact@v4
