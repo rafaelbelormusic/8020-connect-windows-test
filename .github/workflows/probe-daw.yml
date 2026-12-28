@@ -11,10 +11,45 @@ on:
       app_url: {description: 'Connect Mac zip (default: public stable)', default: ''}
       host_macos: {default: 'macos-15-intel'}
       guest_macos: {description: 'student: macos-15 (REAPER does not start on the intel runner)', default: 'macos-15'}
-      teil: {description: 'alle | messung | song', type: choice, options: [alle, messung, song], default: alle}
+      teil: {description: 'alle | messung | song', type: choice, options: [alle, messung, song, frische-freigaben], default: alle}
 permissions: {contents: read}
 jobs:
+  fresh-permissions:
+    if: inputs.teil == 'frische-freigaben'
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Install Connect without macOS permission preconfiguration
+        env: {APP_URL: "${{ inputs.app_url }}"}
+        run: |
+          zip_url="$APP_URL"
+          if [ -z "$zip_url" ]; then
+            feed=https://connect.8020musicschool.com/releases/stable
+            zip_url="$feed/$(curl -fsS "$feed/latest-mac.yml" | awk '/^path:/{print $2; exit}')"
+          fi
+          curl --proto '=https' -fsSLo connect.zip "$zip_url"
+          ditto -x -k connect.zip /Applications
+      - name: Read first-run permission panel
+        run: |
+          # Electron shows a native recording-directory chooser before the permission panel.
+          # Try Cancel using the hosted desktop; never manipulate TCC or permission dialogs.
+          (
+            for attempt in {1..15}; do
+              if osascript -e 'tell application "System Events" to tell process "8020 Connect" to click button "Cancel" of sheet 1 of window 1' >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+          ) &
+          node probe-daw/fresh-permissions.mjs "/Applications/8020 Connect.app/Contents/MacOS/8020 Connect" fresh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: frische-freigaben, path: fresh}
   host:
+    if: inputs.teil != 'frische-freigaben'
     runs-on: ${{ inputs.host_macos }}
     timeout-minutes: 95
     steps:
@@ -48,6 +83,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: lehrer, path: hout, if-no-files-found: ignore}
   guest:
+    if: inputs.teil != 'frische-freigaben'
     runs-on: ${{ inputs.guest_macos }}
     timeout-minutes: 95
     steps:
@@ -198,7 +234,7 @@ jobs:
         with: {name: schueler, path: gout, if-no-files-found: ignore}
   bericht:
     needs: [host, guest]
-    if: always()
+    if: always() && inputs.teil != 'frische-freigaben'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
