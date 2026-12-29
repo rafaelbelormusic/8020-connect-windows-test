@@ -71,7 +71,7 @@ const fill=(name,room)=>D.ev(([n,r])=>{const set=(k,v)=>{const e=document.getEle
 let pollN=0;const dump=async()=>{try{const v=await D.ev(()=>window.__ut?.dump());if(v)(res.dump??=[]).push([+rel(),v]);}catch{}};
 async function poll(){pollN++;if([2,5,12,30].includes(pollN)||pollN%45===0)await dump();try{const t=await D.ev(()=>window.__ut?.take());for(const [k,v] of Object.entries(t||{})){const c=res.chs[k]??={info:v.info,rows:[],clicks:[]};c.rows.push(...v.rows);c.clicks.push(...v.clicks);}}catch(e){}
  try{const v=await D.ev(()=>window.__ut?.video());if(v)res.video.push([Date.now(),v]);}catch{}
-try{const k=await D.ev(()=>window.__ut?.clock());if(k?.ctx!=null)res.last.push([+rel(),LOAD.recent(),+k.ctx.toFixed(3),Math.round(k.perf)]);}catch{}
+try{const k=await D.ev(()=>window.__ut?.clock());if(k?.ctx!=null)res.last.push([+rel(),LOAD.recent(),+k.ctx.toFixed(3),Math.round(k.perf),Array.isArray(k.app)?k.app.map(x=>x!=null?+x.toFixed(3):null):[]]);}catch{}
  const s=await st();if(s){res.states.push([+rel(),s.inCall,s.waiting,s.mode,s.ctx,s.status.slice(0,100),s.notice]);if(s.tap){say('tippt „Ton starten“');await D.click('.tap-to-start-button').catch(()=>{});}}}
 const clock=async label=>{try{const c=await D.ev(()=>window.__ut?.clock());res.clock.push({label,t:Date.now(),...c});}catch{}};
 let poller=null;const startPoll=()=>{if(poller)return;let busy=false;poller=setInterval(async()=>{if(busy)return;busy=true;try{await poll();}finally{busy=false;}},5000);};
