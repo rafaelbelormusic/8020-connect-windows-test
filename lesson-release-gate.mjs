@@ -98,6 +98,32 @@ export function gradeIncident(report, candidate, profile) {
   });
 }
 
+export function gradeClassroom(report, candidate) {
+  if (!sameBuild(candidate, report?.build) || report.bestanden !== true) return ['missing-or-failed-classroom'];
+  const issues = [];
+  const browsers = { host: 'mac-app', linux: 'firefox', windows: 'chrome', mac: 'safari', android: 'android' };
+  for (const [role, browser] of Object.entries(browsers)) {
+    const participant = report.teilnehmer?.[role];
+    if (participant?.browser !== browser || participant.ende !== 'ok') issues.push(`participant:${role}`);
+  }
+  if (!Array.isArray(report.checks) || !report.checks.length) return [...issues, 'missing-checks'];
+  const checks = report.checks;
+  if (checks.some(check => check?.ok !== true && !(check?.ok === null && check.info === true))) {
+    issues.push('failed-or-unrated-check');
+  }
+  for (const phase of ['Warteraum', 'Ton', 'Tonhöhe', 'Latenz', 'Audiotakt', 'Echo', 'Video']) {
+    if (!checks.some(check => check?.gruppe === phase && check.info !== true)) {
+      issues.push(`missing-phase:${phase}`);
+    }
+  }
+  for (const role of Object.keys(browsers)) {
+    const label = role === 'host' ? 'Gastgeber teilt den ganzen Bildschirm' : `Gastgeber→${role} Bildschirm`;
+    const matching = checks.filter(check => check?.gruppe === 'Freigabe' && check.was === label);
+    if (matching.length !== 1 || matching[0].ok !== true || matching[0].info === true) issues.push(`screen-share:${role}`);
+  }
+  return issues;
+}
+
 async function main() {
   const [candidate, workdir, attempt, expectedDigest, mobileDigests] = process.argv.slice(2);
   if (!sha(candidate) || !workdir || !/^[1-9][0-9]*$/.test(attempt ?? '') ||
@@ -116,10 +142,7 @@ async function main() {
     if (issues.length) failed.push(name);
   };
   const lesson = await read('lesson', 'ergebnis.json');
-  add('lesson', !sameBuild(candidate, lesson?.build) || !lesson.bestanden ||
-    lesson.teilnehmer?.host?.browser !== 'mac-app' ||
-    ['linux', 'windows', 'mac', 'android'].some(role => !lesson.teilnehmer?.[role] ||
-      lesson.teilnehmer[role].ende !== 'ok') ? ['missing-or-failed-classroom'] : []);
+  add('lesson', gradeClassroom(lesson, candidate));
   for (const profile of ['sequence', 'safari-recovery', 'switching', 'faults', 'stress', 'video-rejoins-control']) {
     add(profile, gradeIncident(await read(`incident-${profile}-${attempt}`, `incident-${profile}.json`), candidate, profile));
   }
