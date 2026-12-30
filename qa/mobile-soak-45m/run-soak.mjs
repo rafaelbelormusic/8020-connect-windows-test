@@ -712,7 +712,9 @@ async function main() {
             await takeDiagnosticScreenshot(page, `${platform}-after-fullscreen.png`);
             console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
           } catch (error) {
-            console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name})`);
+            console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name}) ${JSON.stringify(String(error.message).slice(0, 500))}`);
+            console.log(`[A884-SOAK] ${platform} fullscreen-state ${JSON.stringify(await page.evaluate(() => ({ inCall: document.body.classList.contains("in-call"), focused: [...document.querySelectorAll(".video-focused")].length, close: [...document.querySelectorAll("button.fullscreen-close")].map((b) => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }), open: [...document.querySelectorAll('button[aria-label="Vollbild"]')].map((b) => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }), view: [innerWidth, innerHeight] })).catch((e) => e.name))}`);
+            await takeDiagnosticScreenshot(page, `${platform}-fullscreen-failed.png`);
           }
           try {
             const rotation = await performRotation(page, opts.outDir, platform, null, device);

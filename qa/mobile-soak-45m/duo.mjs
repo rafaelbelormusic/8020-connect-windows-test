@@ -7,15 +7,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),res={base,expect,start:new Date
 const build=(await (await fetch(base+'/build-commit.txt',{cache:'no-store'})).text()).trim();res.build=build;if(build!==expect)throw Error('Build '+build);
 const room='test-a1512-'+randomBytes(8).toString('hex'),args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-background-timer-throttling','--disable-renderer-backgrounding','--mute-audio','--disable-features=WebRtcHideLocalIpsWithMdns'];
 const bs=[];let host,guest,ok=false;
-async function mk(cfg,ctxOpt){const b=await chromium.launch({channel:'chrome',headless:true,args});bs.push(b);const c=await b.newContext(ctxOpt);
+async function mk(cfg,ctxOpt){const p0=(res.alteDateien??={})[cfg.role]={};const b=await chromium.launch({channel:'chrome',headless:true,args});bs.push(b);const c=await b.newContext(ctxOpt);
  await c.route('**/*',r=>{const u=r.request().url();return u.startsWith('data:')||u.startsWith('blob:')||new URL(u).origin===origin?r.continue():r.abort();});
+ // Mixed pair: this side runs the files that are live on another address, like an app that still bundles the older client.
+ if(cfg.files)await c.route(u=>u.origin===origin&&!u.pathname.startsWith('/api')&&/(^\/$|\.(js|css|html|mjs|wasm|json))$/.test(u.pathname),async r=>{const u=new URL(r.request().url());const f=await fetch(cfg.files+u.pathname);if(!f.ok)return r.continue();p0.alt=(p0.alt||0)+1;const h=Object.fromEntries([...f.headers].filter(([k])=>!/^(content-encoding|content-length|content-security-policy|transfer-encoding|connection)$/i.test(k)));return r.fulfill({status:200,headers:h,body:Buffer.from(await f.arrayBuffer())});});
  await c.addInitScript(`window.__mobileSoakCfg=${JSON.stringify(cfg)};\n${probe}`);const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e.message).slice(0,200)));return p;}
 async function join(p,name){await p.goto(base+'/',{waitUntil:'domcontentloaded',timeout:45000});await p.locator('#name').waitFor({state:'visible',timeout:25000});await p.locator('#name').fill(name);await p.locator('#room').fill(room);await p.locator('#enter-room').click();}
 const inCall=(p,t=45000)=>p.waitForFunction(()=>document.body.classList.contains('in-call')&&!document.getElementById('session')?.hidden,null,{timeout:t});
 async function openChat(p){const t=p.locator('#chat-settings textarea[aria-label="Nachricht"]');if(!await t.isVisible())await p.locator('#quick-chat').click();await t.waitFor({state:'visible',timeout:8000});return t;}
 try{
- host=await mk({role:'host',freq:440,width:640,height:360,fps:12,color:'#1d4ed8',label:'HOST',fault:'none'},{viewport:{width:1280,height:800}});
- guest=await mk({role:'ios',freq:660,width:640,height:360,fps:12,color:'#c2410c',label:'GAST',fault:'none'},{viewport:{width:1280,height:800}});
+ host=await mk({role:'host',freq:440,width:640,height:360,fps:12,color:'#1d4ed8',label:'HOST',fault:'none',files:process.env.DUO_OLD==='host'?process.env.DUO_FILES:''},{viewport:{width:1280,height:800}});
+ guest=await mk({role:'ios',freq:660,width:640,height:360,fps:12,color:'#c2410c',label:'GAST',fault:'none',files:process.env.DUO_OLD==='guest'?process.env.DUO_FILES:''},{viewport:{width:1280,height:800}});
  await join(host,'TEST LehrerHost');await inCall(host);await join(guest,'TEST iPhone-Gast');
  const allow=host.locator('#waiting-dialog button').filter({hasText:/hereinlassen|einlassen|zulassen/i}).first();await allow.waitFor({state:'visible',timeout:30000});await allow.click();await inCall(guest);res.inCall=true;
  const s=()=>Promise.all([host,guest].map(p=>p.evaluate(()=>window.__mobileSoak.sampleAll())));
