@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: a884-browser-diagnostic-${{ inputs.profile }}
+  group: a884-browser-diagnostic-${{ inputs.profile }}-${{ startsWith(inputs.profile,'duo') && github.run_id || 'one' }}
   cancel-in-progress: false
 
 jobs:
@@ -92,7 +92,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install --no-audit --no-fund playwright@1.65.1
-      - run: PLAYWRIGHT_DIR="$PWD" node qa/mobile-soak-45m/duo.mjs "$DUO_BASE" "$DUO_BUILD" duo-out 60
+      - run: PLAYWRIGHT_DIR="$PWD" node qa/mobile-soak-45m/duo.mjs "$DUO_BASE" "$DUO_BUILD" duo-out 180
       - if: always()
         uses: actions/upload-artifact@v4
         with:
