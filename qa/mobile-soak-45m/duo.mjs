@@ -8,6 +8,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),res={base,expect,start:new Date
 const build=(await (await fetch(base+'/build-commit.txt',{cache:'no-store'})).text()).trim();res.build=build;if(build!==expect)throw Error('Build '+build);
 const room='test-a1512-'+randomBytes(8).toString('hex'),args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-background-timer-throttling','--disable-renderer-backgrounding','--mute-audio','--disable-features=WebRtcHideLocalIpsWithMdns'];
 const screenProof = process.env.DUO_SCREEN === '1';
+const reportProof = process.env.DUO_REPORT === '1';
 const screenTitle = 'A1532 Capture Fixture';
 const bs=[];let host,guest,ok=false;
 async function mk(cfg,ctxOpt){const p0=(res.alteDateien??={})[cfg.role]={};const captures = screenProof && cfg.role === 'host';
@@ -22,7 +23,7 @@ async function mk(cfg,ctxOpt){const p0=(res.alteDateien??={})[cfg.role]={};const
   await fixture.setContent(`<title>${screenTitle}</title><body style="background:#15d530;color:#111;font:42px sans-serif">A1532 Testbild <span id="counter"></span><script>let n=0;setInterval(()=>document.querySelector('#counter').textContent=++n,100)</script>`);
  }
  await c.addInitScript(`window.__mobileSoakCfg=${JSON.stringify(cfg)};\n${probe}`);const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(String(e.message).slice(0,200)));return p;}
-async function join(p,name){await p.goto(base+'/',{waitUntil:'domcontentloaded',timeout:45000});await p.locator('#name').waitFor({state:'visible',timeout:25000});await p.locator('#name').fill(name);await p.locator('#room').fill(room);await p.locator('#enter-room').click();}
+async function join(p,name){await p.goto(base+'/' + (reportProof ? '?audio-report=1' : ''),{waitUntil:'domcontentloaded',timeout:45000});await p.locator('#name').waitFor({state:'visible',timeout:25000});await p.locator('#name').fill(name);await p.locator('#room').fill(room);await p.locator('#enter-room').click();}
 const inCall=(p,t=45000)=>p.waitForFunction(()=>document.body.classList.contains('in-call')&&!document.getElementById('session')?.hidden,null,{timeout:t});
 async function screenFrames(page) {
  const cards = page.locator('#videos .video-card[data-role="host"] video:visible');
@@ -79,6 +80,23 @@ async function checkScreen() {
  assert.notEqual(res.screenSequence.resumed.source, res.screenSequence.camera.source);
 }
 
+async function checkReport() {
+ const reportButton = host.getByRole('button', {name:/Audio-Prüfbericht speichern/}).filter({visible:true}).first();
+ const [download] = await Promise.all([
+  host.waitForEvent('download', {timeout:20000}),
+  reportButton.click({timeout:15000})
+ ]);
+ const file = await download.path();
+ const report = JSON.parse(readFileSync(file, 'utf8'));
+ assert.equal(report.runtime.local.client, 'web');
+ assert.equal(report.runtime.local.webCommit, expect);
+ assert.ok(report.runtime.peers.some(peer => peer.builds.some(build => build.webCommit === expect)));
+ assert.ok(Array.isArray(report.audioRepairs.attempts) && Array.isArray(report.audioRepairs.remote.attempts));
+ res.export = {filename:download.suggestedFilename(), bytes:Buffer.byteLength(JSON.stringify(report)), runtime:report.runtime,
+  localRepairCount:report.audioRepairs.attempts.length, remoteRepairCount:report.audioRepairs.remote.attempts.length};
+ await host.screenshot({path:out+'/report-downloaded.png'});
+}
+
 async function openChat(p){const t=p.locator('#chat-settings textarea[aria-label="Nachricht"]');if(!await t.isVisible())await p.locator('#quick-chat').click();await t.waitFor({state:'visible',timeout:8000});return t;}
 try{
  host=await mk({role:'host',freq:440,width:640,height:360,fps:12,color:'#1d4ed8',label:'HOST',fault:'none',files:process.env.DUO_OLD==='host'?process.env.DUO_FILES:''},{viewport:{width:1280,height:800}});
@@ -96,6 +114,7 @@ try{
  for(const [von,nach,text,k] of [[host,guest,'Test vom Lehrer A1512','chatLehrerZuGast'],[guest,host,'Test vom Gast A1512','chatGastZuLehrer']]){const t=await openChat(von);await t.fill(text);await t.press('Enter');await openChat(nach);await nach.locator('#chat-settings .chat-history').getByText(text).first().waitFor({state:'visible',timeout:10000});res[k]=true;}
  await Promise.all([host.screenshot({path:out+'/lehrer.png'}),guest.screenshot({path:out+'/gast.png'})]);
  if(screenProof)await checkScreen();
+ if(reportProof)await checkReport();
  const g=res.gastZuLehrer,l=res.lehrerZuGast;ok=[g,l].every(x=>x.proben>=sec*.5&&x.tonhoeheOk>=x.proben*.98&&x.stumm===0&&x.bild[0]>=320&&x.bilder>sec*5&&x.bewegt>=x.proben*.9)&&res.chatLehrerZuGast&&res.chatGastZuLehrer;
 }catch(e){res.fehler=String(e.message).slice(0,400);for(const [n,p] of [['lehrer',host],['gast',guest]])await p?.screenshot({path:`${out}/${n}-fehler.png`}).catch(()=>{});}
 finally{res.seitenfehler=[host?.errs,guest?.errs];
