@@ -180,7 +180,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
   const duringBox = await videoEl.boundingBox();
   const fsShot = `${prefix}-fullscreen.png`;
-  await page.screenshot({ path: join(outDir, fsShot) });
+  await page.screenshot({ path: join(outDir, fsShot), timeout: 5000 });
   await sleep(900);
   if (tickFn) await tickFn();
 
@@ -227,7 +227,7 @@ async function performRotation(page, outDir, prefix, tickFn = null, device = nul
   maxOverflow = Math.max(maxOverflow, await page.evaluate(() => window.__mobileSoak.layoutOverflowPx()));
   const landscape = await size();
   const landShot = `${prefix}-landscape.png`;
-  await page.screenshot({ path: join(outDir, landShot) });
+  await page.screenshot({ path: join(outDir, landShot), timeout: 5000 });
   await sleep(900);
   if (tickFn) await tickFn();
   await sleep(600);
@@ -671,16 +671,26 @@ async function main() {
         await sleep(600);
       }
 
-      await Promise.all([
-        hostPage.screenshot({ path: join(opts.outDir, "host-start.png") }),
-        androidPage.screenshot({ path: join(opts.outDir, "android-start.png") }),
-        iosPage.screenshot({ path: join(opts.outDir, "ios-start.png") }),
+      async function takeDiagnosticScreenshot(page, name) {
+        try {
+          await page.screenshot({ path: join(opts.outDir, name), timeout: 5000 });
+          return name;
+        } catch {
+          console.log(`[A884-SOAK] Screenshot unavailable: ${name}`);
+          return null;
+        }
+      }
+
+      const [, androidStart, iosStart] = await Promise.all([
+        takeDiagnosticScreenshot(hostPage, "host-start.png"),
+        takeDiagnosticScreenshot(androidPage, "android-start.png"),
+        takeDiagnosticScreenshot(iosPage, "ios-start.png"),
       ]);
 
       directions = { hostToAndroid: [], androidToHost: [], hostToIos: [], iosToHost: [] };
       touchData = {
-        android: { joinedViaUi: true, enteredFullscreen: false, exitedFullscreen: false, appAliveAfterFullscreen: false, rotatedPortraitLandscape: false, maxHorizontalOverflowPx: 0, verifiedScreenshots: true, screenshots: ["android-start.png"] },
-        ios: { joinedViaUi: true, enteredFullscreen: false, exitedFullscreen: false, appAliveAfterFullscreen: false, rotatedPortraitLandscape: false, maxHorizontalOverflowPx: 0, verifiedScreenshots: true, screenshots: ["ios-start.png"] },
+        android: { joinedViaUi: true, verifiedScreenshots: false, screenshots: [androidStart].filter(Boolean) },
+        ios: { joinedViaUi: true, verifiedScreenshots: false, screenshots: [iosStart].filter(Boolean) },
       };
 
       if (opts.fault === "none") {
@@ -688,14 +698,23 @@ async function main() {
           ["android", androidPage, androidDevice],
           ["ios", iosPage, null],
         ]) {
-          const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
-          Object.assign(touchData[platform], fullscreen);
-          touchData[platform].screenshots.push(fullscreen.screenshot);
-          const rotation = await performRotation(page, opts.outDir, platform, null, device);
-          touchData[platform].rotatedPortraitLandscape = rotation.rotatedPortraitLandscape;
-          touchData[platform].maxHorizontalOverflowPx = rotation.maxHorizontalOverflowPx;
-          touchData[platform].screenshots.push(rotation.screenshot);
-          console.log(`[A884-SOAK] ${platform} touch ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}, rotation=${rotation.rotatedPortraitLandscape}, overflow=${rotation.maxHorizontalOverflowPx}px`);
+          try {
+            const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
+            Object.assign(touchData[platform], fullscreen);
+            touchData[platform].screenshots.push(fullscreen.screenshot);
+            console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
+          } catch (error) {
+            console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name})`);
+          }
+          try {
+            const rotation = await performRotation(page, opts.outDir, platform, null, device);
+            touchData[platform].rotatedPortraitLandscape = rotation.rotatedPortraitLandscape;
+            touchData[platform].maxHorizontalOverflowPx = rotation.maxHorizontalOverflowPx;
+            touchData[platform].screenshots.push(rotation.screenshot);
+            console.log(`[A884-SOAK] ${platform} rotation=${rotation.rotatedPortraitLandscape}, overflow=${rotation.maxHorizontalOverflowPx}px`);
+          } catch (error) {
+            console.log(`[A884-SOAK] ${platform} rotation did not complete (${error.name})`);
+          }
         }
         await sleep(6000);
       }
@@ -787,13 +806,13 @@ async function main() {
       console.log("[A884-SOAK] Android Chrome version:", JSON.stringify(androidVersion));
       androidTimes = { startedAtMs, endedAtMs };
       iosTimes = { startedAtMs, endedAtMs };
-      await Promise.all([
-        hostPage.screenshot({ path: join(opts.outDir, "host-end.png") }),
-        androidPage.screenshot({ path: join(opts.outDir, "android-end.png") }),
-        iosPage.screenshot({ path: join(opts.outDir, "ios-end.png") }),
+      const [, androidEnd, iosEnd] = await Promise.all([
+        takeDiagnosticScreenshot(hostPage, "host-end.png"),
+        takeDiagnosticScreenshot(androidPage, "android-end.png"),
+        takeDiagnosticScreenshot(iosPage, "ios-end.png"),
       ]);
-      touchData.android.screenshots.push("android-end.png");
-      touchData.ios.screenshots.push("ios-end.png");
+      if (androidEnd) touchData.android.screenshots.push(androidEnd);
+      if (iosEnd) touchData.ios.screenshots.push(iosEnd);
 
       const [hErrs, aErrs, iErrs] = await Promise.all([
         hostPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),

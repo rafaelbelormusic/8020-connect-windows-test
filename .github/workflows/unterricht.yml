@@ -8,7 +8,7 @@ on:
       profile:
         description: Browser run duration
         type: choice
-        options: [preflight, soak]
+        options: [preflight, comparison, soak]
         default: preflight
 permissions:
   contents: read
@@ -44,6 +44,7 @@ jobs:
           pactl load-module module-null-sink sink_name=a884 rate=48000
           pactl set-default-sink a884
           pactl info | grep "Default Sink"
+          pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -55,7 +56,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -cores 2 -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash -eu -c 'duration=30; limit=5m; if [ "$A884_PROFILE" = soak ]; then duration=2700; limit=55m; fi; adb shell svc power stayon true; timeout --kill-after=10s "$limit" node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
+          script: bash -eu -c 'duration=30; limit=5m; case "$A884_PROFILE" in comparison) duration=180; limit=8m;; soak) duration=2700; limit=55m;; esac; adb shell svc power stayon true; timeout --kill-after=10s "$limit" node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
