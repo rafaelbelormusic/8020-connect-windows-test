@@ -66,7 +66,7 @@ async function checkScreen() {
  res.screenSequence.camera = await screenPhase('camera', false);
  const share = host.locator('#quick-screen');
  await share.click();
- await host.locator('#quick-screen-menu').getByRole('button', {name:'＋ Quelle wählen'}).click();
+ await host.locator('#quick-screen-menu').getByText('Quelle wählen').click({timeout:10000});
  const audience = host.getByRole('dialog', {name:'Gästeansicht bei Bildschirmfreigabe'});
  await audience.getByRole('button', {name:'Nur Screenshare'}).click({timeout:20000});
  res.screenSequence.sharing = await screenPhase('sharing', true);
