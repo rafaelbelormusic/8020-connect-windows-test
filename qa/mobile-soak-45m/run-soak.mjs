@@ -100,15 +100,21 @@ async function joinRoom(page, { baseUrl, name, room, useTap }) {
     console.log(`[A884-SOAK] ${name} lobby HTTP ${response?.status() ?? "unknown"}`);
     phase = "name input";
     await page.locator("#name").waitFor({ state: "visible", timeout: 25_000 });
-    await page.locator("#name").fill(name, { timeout: 8000 });
+    if (androidTouchSessions.has(page)) await dismissAndroidOverlays();
+    await page.locator("#name").fill(name, { timeout: 15_000 });
     phase = "room input";
-    await page.locator("#room").fill(room, { timeout: 8000 });
+    await page.locator("#room").fill(room, { timeout: 15_000 });
+    if (androidTouchSessions.has(page)) {
+      await page.locator("#room").blur().catch(() => {});
+      await dismissAndroidOverlays();
+    }
     phase = "join control";
     const enterBtn = page.locator("#enter-room");
+    await enterBtn.scrollIntoViewIfNeeded({ timeout: 15_000 }).catch(() => {});
     if (useTap && !androidTouchSessions.has(page)) {
       await tap(page, enterBtn);
     } else {
-      await enterBtn.click({ timeout: 8000 });
+      await enterBtn.click({ timeout: 20_000 });
     }
   } catch (error) {
     const state = page ? await page.evaluate(() => ({
