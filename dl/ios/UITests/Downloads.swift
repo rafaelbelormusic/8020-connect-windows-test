@@ -36,21 +36,23 @@ final class Downloads: XCTestCase {
       f.midY > h / 2 ? safari.swipeUp(velocity: .slow) : safari.swipeDown(velocity: .slow) }
     return false
   }
-  func check(_ page: String, tap: String?, expect: String?) {
+  func check(_ page: String, reveal: String? = nil, tap: String?, expect: String?) {
     open(site + page); let id = page.dropFirst().replacingOccurrences(of: "/", with: "-"); var r: [String: Any] = ["page": page, "shots": [shot(id)]]
     let l = labels(safari.webViews.firstMatch, .link), bad = l.filter { m($0, foreign) }; r["links"] = l; r["foreign"] = bad; r["empty"] = labels(safari.webViews.firstMatch, .staticText).isEmpty; var shots = r["shots"] as! [String]
     if let b = bad.first, let e = find(safari.webViews.links, NSRegularExpression.escapedPattern(for: b)) { r["foreignTapped"] = touch(e); sleep(5); shots.append(shot(id + "-fremde-datei"))
       open(site + page) }
+    // Downloads for other systems sit in a closed section: open it like a visitor.
+    if let v = reveal { let q = safari.webViews.descendants(matching: .any); r["revealed"] = find(q, "^" + v + "$").map(touch) ?? false; sleep(2); shots.append(shot(id + "-aufgeklappt")) }
     if let t = tap { if let e = find(safari.webViews.links, t) { r["tapped"] = touch(e); sleep(12); shots.append(shot(id + "-angetippt")); r["address"] = address(); r["text"] = String(labels(safari.webViews.firstMatch, .staticText).prefix(40).joined(separator: " · ").prefix(600)) } else { r["tapped"] = false } }
     if let x = expect { r["expected"] = find(safari.webViews.staticTexts, x) != nil || find(safari.webViews.buttons, x) != nil }
     r["shots"] = shots; dump(safari, id); save(r)
   }
   func testPages() {
     check("/connect", tap: nil, expect: "Du brauchst hier keine App")
-    check("/piano-app/downloads", tap: "Clavier im Browser öffnen|Im Browser spielen", expect: nil)
-    check("/piano-app/downloads", tap: "Installation öffnen", expect: nil)
+    check("/piano-app/downloads", tap: "^Clavier öffnen$|Clavier im Browser öffnen|Im Browser spielen", expect: nil)
+    check("/piano-app/downloads", reveal: "Alle Downloads", tap: "Installation öffnen", expect: nil)
     check("/piano-app/downloads/ios", tap: "Jetzt|Install|aktualisieren", expect: nil)
-    check("/metronome/downloads", tap: "Metronom öffnen", expect: nil)
+    check("/metronome/downloads", tap: "Metronom öffnen|Metronom im Browser öffnen", expect: nil)
     check("/plugins", tap: "^Metronom$|Web-Metronom", expect: nil)
     check("/plugins/eq", tap: nil, expect: "läuft nur am Mac")
   }

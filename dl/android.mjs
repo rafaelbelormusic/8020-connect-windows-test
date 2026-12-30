@@ -21,6 +21,7 @@ const results = await each(list, async (t, r) => {
     const first = find(/^(Use without an account|Ohne Konto verwenden|Accept & continue|No thanks|Nein danke|Got it|Skip|Not now|Close app)$/i); if (first && !r.clicked) { await tap(first); continue; }
     if (!r.clicked) { const no = find(/^(Ablehnen|Nur (notwendige|essenzielle).*|Essential only)$/i), b = ns.filter(e => /Android.*(laden|APK|herunter)|APK/i.test(e.s) && e.h > 8 && e.pkg === 'com.android.chrome' && !/^http|8020musicschool/.test(e.s));
       if (no) { await tap(no); continue; } const H = Math.max(...ns.map(e => e.y + e.h / 2)); const v = b.find(e => e.y > H * .15 && e.y < H * .9);
+      const all = !r.opened && find(/^(Downloads anzeigen|Alle Downloads)$/i); if (!v && all) { r.opened = true; await tap(all); await wait(1200); continue; }
       if (v) { r.shots.push(pic(t.id + '-seite')); r.button = v.s; await tap(v); r.clicked = true; continue; }
       adb('input', 'swipe', '500', '1500', '500', '900', '400'); await wait(800); continue; }
     const act = [/^(Scan app|App scannen)$/i, /^(Download anyway|Trotzdem herunterladen)$/i, /^(Install without scanning|Ohne Scan installieren)$/i, /^(More details|Weitere Details|Mehr Details)$/i, /^(Install anyway|Trotzdem installieren)$/i, /^(Install|Installieren|Update)$/i, /^(Continue|Weiter)$/i, /^(Download|Herunterladen)$/i];
