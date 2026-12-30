@@ -8,16 +8,17 @@ on:
       profile:
         description: Browser run duration
         type: choice
-        options: [preflight, comparison, soak]
+        options: [preflight, comparison, soak, duo-staging, duo-live]
         default: preflight
 permissions:
   contents: read
 concurrency:
-  group: a884-browser-diagnostic
+  group: a884-browser-diagnostic-${{ inputs.profile }}
   cancel-in-progress: false
 
 jobs:
   mobile-browser:
+    if: ${{ !startsWith(inputs.profile, 'duo-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -73,3 +74,25 @@ jobs:
             soak-out/*.ndjson
             soak-out/*.png
           retention-days: 7
+
+  duo:
+    if: ${{ startsWith(inputs.profile, 'duo-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DUO_BASE: ${{ inputs.profile == 'duo-live' && 'https://connect.8020musicschool.com' || 'https://connect.8020musicschool.com:8443' }}
+      DUO_BUILD: ${{ inputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund playwright@1.65.1
+      - run: PLAYWRIGHT_DIR="$PWD" node qa/mobile-soak-45m/duo.mjs "$DUO_BASE" "$DUO_BUILD" duo-out 60
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: duo
+          path: duo-out
