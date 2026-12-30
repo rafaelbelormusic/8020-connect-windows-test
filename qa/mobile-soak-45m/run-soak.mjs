@@ -481,6 +481,7 @@ async function main() {
   const iosUA =
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
+  let cleanupHost = null;
   try {
     console.log(
       `[A884-SOAK] Start profile=${opts.profile} topology=${opts.topology} duration=${opts.durationSec}s iosEngine=${iosEngineUsed} fault=${opts.fault}`
@@ -601,6 +602,7 @@ async function main() {
       ]);
 
       await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
+      cleanupHost = hostPage;
       await waitForInCall(hostPage, "host");
       await Promise.all([
         joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true }),
@@ -842,6 +844,16 @@ async function main() {
 
     process.exitCode = evaluation.ok ? 0 : 1;
   } finally {
+    if (cleanupHost && await cleanupHost.locator("#end-room").isVisible().catch(() => false)) {
+      try {
+        await cleanupHost.locator("#end-room").click({ timeout: 3000 });
+        await cleanupHost.locator("#confirm-end-room").click({ timeout: 3000 });
+        await cleanupHost.locator("#session").waitFor({ state: "hidden", timeout: 5000 });
+        console.log("[A884-SOAK] Temporary room ended.");
+      } catch {
+        console.log("[A884-SOAK] Could not verify room termination through the host UI.");
+      }
+    }
     await Promise.all(ownedBrowsers.map((b) => b.close().catch(() => {})));
     if (localServer) await localServer.close();
   }
