@@ -708,6 +708,8 @@ async function main() {
             const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
             Object.assign(touchData[platform], fullscreen);
             touchData[platform].screenshots.push(fullscreen.screenshot);
+            console.log(`[A884-SOAK] ${platform} fullscreen-values ${JSON.stringify(fullscreen)}`);
+            await takeDiagnosticScreenshot(page, `${platform}-after-fullscreen.png`);
             console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
           } catch (error) {
             console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name})`);
@@ -776,8 +778,19 @@ async function main() {
         return elapsedMs;
       }
 
+      const rawAt = [0, 60, 120, 170];
+      async function collectRawAudio(elapsedSec) {
+        if (!rawAt.length || elapsedSec < rawAt[0]) return;
+        rawAt.shift();
+        for (const [index, page] of pages.entries()) {
+          const rows = await page.evaluate(() => window.__mobileSoak.rawAudio()).catch((error) => [{ error: error.name }]);
+          await appendFile(join(opts.outDir, "raw-audio.ndjson"), JSON.stringify({ role: labels[index], elapsedSec, rows }) + "\n");
+        }
+      }
+
       while (true) {
         const elapsedMs = await collectOneTick();
+        await collectRawAudio(elapsedMs / 1000);
         const elapsedSec = elapsedMs / 1000;
 
         if (opts.fault !== "none" && !didFault && elapsedSec >= opts.faultAfterSec) {

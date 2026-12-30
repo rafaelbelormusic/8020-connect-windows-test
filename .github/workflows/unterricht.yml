@@ -70,4 +70,6 @@ jobs:
             soak-out/summary.md
             soak-out/comparison-metrics.json
             soak-out/runner-cpu.txt
+            soak-out/*.ndjson
+            soak-out/*.png
           retention-days: 7

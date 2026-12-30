@@ -568,6 +568,22 @@
     triggerFault,
     pageErrors: () => [...pageErrors],
     layoutOverflowPx: () => Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth)),
+    // Raw receive counters per connection: shows whether sound arrives as RTP audio or over a data channel.
+    async rawAudio() {
+      const out = [];
+      for (const [i, pc] of pcs.entries()) {
+        if (pc.connectionState === "closed") continue;
+        const { card } = findVideoCardForPeer(pc);
+        const o = { pc: i, label: card?.querySelector("p")?.textContent?.trim() || null, state: pc.connectionState, atMs: Math.round(performance.now()), rtpAudio: [], channels: [] };
+        for (const row of (await pc.getStats()).values()) {
+          if (row.type === "inbound-rtp" && (row.kind || row.mediaType) === "audio")
+            o.rtpAudio.push({ mid: row.mid ?? null, packets: row.packetsReceived, lost: row.packetsLost, samples: row.totalSamplesReceived, concealed: row.concealedSamples, silentConcealed: row.silentConcealedSamples, delay: row.jitterBufferDelay, emitted: row.jitterBufferEmittedCount, energy: row.totalAudioEnergy });
+          if (row.type === "data-channel") o.channels.push({ label: row.label, state: row.state, messages: row.messagesReceived, bytes: row.bytesReceived });
+        }
+        out.push(o);
+      }
+      return out;
+    },
     async sampleAll() {
       const results = [];
       for (let i = 0; i < pcs.length; i++) {
