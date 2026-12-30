@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
+import { testFetchHeaders } from './no-tracking.mjs';
 // Public app downloads of www.8020musicschool.com. Versions are read live, never pinned here.
 export const SITE = 'https://www.8020musicschool.com';
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const CONNECT = 'https://connect.8020musicschool.com/releases/stable/';
 const get = async (url, o = {}) => {
+  const headers = { ...testFetchHeaders(String(url)), ...(o.headers ?? {}) };
   for (let i = 1; ; i++) try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(30000), ...o });
+    const r = await fetch(url, { signal: AbortSignal.timeout(30000), ...o, headers });
     if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`);
     return r;
   } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 4000)); }

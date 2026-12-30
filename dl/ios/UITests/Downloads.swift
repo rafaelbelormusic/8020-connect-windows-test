@@ -15,9 +15,21 @@ final class Downloads: XCTestCase {
   func dump(_ a: XCUIApplication, _ n: String) { try? a.debugDescription.write(toFile: out + "/\(n).txt", atomically: true, encoding: .utf8) }
   func find(_ q: XCUIElementQuery, _ re: String) -> XCUIElement? { let e = q.matching(NSPredicate(format: "label MATCHES[c] %@", ".*(" + re + ").*")).firstMatch; return e.exists ? e : nil }
   /** The first page after the simulator starts can take long: wait for real text, then load once more. */
+  // Test visits never count in analytics: the website recognises this marker and remembers it.
+  func testURL(_ url: String) -> URL {
+    guard var c = URLComponents(string: url) else { return URL(string: url)! }
+    let host = (c.host ?? "").lowercased()
+    let isSchool = (host == "8020musicschool.com" || host.hasSuffix(".8020musicschool.com")) && !host.hasPrefix("connect.")
+    if isSchool {
+      var items = (c.queryItems ?? []).filter { $0.name != "8020test" }
+      items.append(URLQueryItem(name: "8020test", value: "1"))
+      c.queryItems = items
+    }
+    return c.url ?? URL(string: url)!
+  }
   func open(_ url: String) {
     for _ in 0..<3 {
-      safari.terminate(); sleep(1); safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40)
+      safari.terminate(); sleep(1); safari.open(testURL(url)); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40)
       if safari.webViews.staticTexts.firstMatch.waitForExistence(timeout: 45) { break }
     }
     sleep(6)
