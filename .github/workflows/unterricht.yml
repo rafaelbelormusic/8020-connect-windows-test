@@ -99,7 +99,7 @@ jobs:
   webkit:
     needs: plan
     if: needs.plan.outputs.split == 'true'
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 95
     env:
       A884_SPLIT_ROLE: webkit
