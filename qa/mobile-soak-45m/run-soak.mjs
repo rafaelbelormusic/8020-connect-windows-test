@@ -191,7 +191,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
   console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
   await videoEl.waitFor({ state: "visible", timeout: 15_000 });
   // Wait for all 3 call tiles to settle before capturing baseline layout dimensions.
-  await page.waitForFunction(() => document.querySelectorAll("#videos .video-card").length >= 3, null, { timeout: 20_000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelectorAll("#videos .video-card").length >= 3, null, { timeout: 45_000 }).catch(() => {});
   await sleep(500);
   if (device) await dismissAndroidOverlays();
   const beforeBox = await videoEl.boundingBox();
