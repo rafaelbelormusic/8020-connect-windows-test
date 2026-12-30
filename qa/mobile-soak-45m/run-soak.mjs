@@ -63,7 +63,7 @@ function parseArgs(argv) {
 async function blockThirdParty(context, allowedOrigin) {
   await context.route("**/*", (route) => {
     const url = route.request().url();
-    if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith(allowedOrigin)) {
+    if (url.startsWith("data:") || url.startsWith("blob:") || new URL(url).origin === allowedOrigin) {
       return route.continue();
     }
     return route.abort();
@@ -400,15 +400,18 @@ async function main() {
   const baseUrl = opts.base;
   const allowedOrigin = "https://connect.8020musicschool.com:8443";
   if (baseUrl !== allowedOrigin) throw new Error("Only Connect staging is allowed.");
-  const buildResponse = await fetch(new URL("/build-commit.txt", allowedOrigin), {
-    redirect: "error", cache: "no-store",
-  });
-  const buildMarker = (await buildResponse.text()).trim();
   const buildSha = process.env.A884_EXPECTED_BUILD;
-  if (!buildResponse.ok || !/^[a-f0-9]{40}$/.test(buildSha || "") ||
-      (buildMarker !== buildSha && buildMarker !== buildSha.slice(0, 8))) {
-    throw new Error("Unexpected staging build.");
+  async function verifyStagingBuild() {
+    const buildResponse = await fetch(new URL("/build-commit.txt", allowedOrigin), {
+      redirect: "error", cache: "no-store",
+    });
+    const buildMarker = (await buildResponse.text()).trim();
+    if (!buildResponse.ok || !/^[a-f0-9]{40}$/.test(buildSha || "") ||
+        (buildMarker !== buildSha && buildMarker !== buildSha.slice(0, 8))) {
+      throw new Error("Unexpected staging build.");
+    }
   }
+  await verifyStagingBuild();
 
   const lessonId = randomBytes(16).toString("hex");
   const roomName = `qa-soak-${lessonId.slice(0, 10)}`;
@@ -638,8 +641,17 @@ async function main() {
       const pages = [hostPage, androidPage, iosPage];
       const startReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
         const clock = new AudioContext();
+        clock.__isSoakSynth = true;
+        const tone = clock.createOscillator();
+        const silent = clock.createGain();
+        silent.gain.value = 0;
+        tone.connect(silent).connect(clock.destination);
+        tone.start();
         window.__a884ReferenceClock = clock;
-        await clock.resume();
+        await Promise.race([
+          clock.resume(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Reference audio clock suspended")), 7000)),
+        ]);
         return [performance.now(), clock.currentTime];
       })));
 
@@ -758,6 +770,7 @@ async function main() {
     const report = {
       schemaVersion: 1,
       profile: opts.profile,
+      lessonId,
       topology: opts.topology,
       build: buildSha,
       baseUrl: opts.base === "local" ? "http://127.0.0.1" : allowedOrigin,
@@ -793,6 +806,7 @@ async function main() {
       directions,
     };
 
+    await verifyStagingBuild();
     const evaluation = evaluateSoakReport(report, {
       gate: opts.strictGate ? "release" : "diagnostic",
       expectedBuild: buildSha,
@@ -815,8 +829,12 @@ async function main() {
       "",
       "## Messwerte je Richtung",
       ...Object.entries(evaluation.directions).map(
-        ([k, m]) =>
-          `- **${k}**: ${m.samples} Samples (${m.durationSec}s, maxGap=${m.maxGapMs}ms), RMS min=${m.minRmsDb} / med=${m.medianRmsDb} dBFS, Peak=${m.maxPeakDb} dBFS, Pitch in Band=${m.pitchInBandPct}%, Jitter p95=${m.p95BufferMs}ms, Conceal p95=${m.p95ConcealmentPct}%, ClockDrift=${m.clockDriftPct}%, Video fps=${m.avgFps}, PixelDelta med=${m.medianPixelDelta}, Freeze max=${m.maxFreezeMs}ms`
+        ([k, m]) => {
+          const resolutions = [...new Set(directions[k].map(({ video }) =>
+            `${video?.width ?? 0}×${video?.height ?? 0}`
+          ))].sort().join(", ");
+          return `- **${k}**: ${m.samples} Samples (${m.durationSec}s, maxGap=${m.maxGapMs}ms), RMS min=${m.minRmsDb} / med=${m.medianRmsDb} dBFS, Peak=${m.maxPeakDb} dBFS, Pitch in Band=${m.pitchInBandPct}%, Jitter p95=${m.p95BufferMs}ms, Conceal p95=${m.p95ConcealmentPct}%, ClockDrift=${m.clockDriftPct}%, Video ${resolutions} px, fps=${m.avgFps}, PixelDelta med=${m.medianPixelDelta}, Freeze max=${m.maxFreezeMs}ms`;
+        }
       ),
     ];
     await writeFile(join(opts.outDir, "summary.md"), lines.join("\n") + "\n");

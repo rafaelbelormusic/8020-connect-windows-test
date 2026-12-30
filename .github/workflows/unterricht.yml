@@ -47,10 +47,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
-          script: |
-            duration=30
-            if [ "$A884_PROFILE" = soak ]; then duration=2700; fi
-            node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out
+          script: bash -eu -c 'duration=30; if [ "$A884_PROFILE" = soak ]; then duration=2700; fi; node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
