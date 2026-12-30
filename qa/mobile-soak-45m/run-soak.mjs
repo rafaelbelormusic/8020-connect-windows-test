@@ -497,7 +497,7 @@ async function main() {
     : randomBytes(16).toString("hex");
   const roomName = opts.room || `qa-soak-${lessonId.slice(0, 10)}`;
 
-  if (opts.splitRole === "host-webkit" || opts.splitRole === "android") {
+  if (["host", "webkit", "host-webkit", "android"].includes(opts.splitRole)) {
     await runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, verifyStagingBuild, lessonId, roomName });
     return;
   }
@@ -1042,7 +1042,7 @@ const SPLIT_INTERACTION_WINDOW_MS = 180_000;
 const SPLIT_MEASURE_CUSHION_SEC = 15;
 const SPLIT_WAIT_FOR_PEER_MS = 25 * 60_000;
 
-function checkSiblingJobFailed(siblingJobName) {
+function checkAnySiblingJobFailed(siblingJobNames) {
   const repo = process.env.GITHUB_REPOSITORY;
   const runId = process.env.GITHUB_RUN_ID;
   const attempt = process.env.GITHUB_RUN_ATTEMPT || "1";
@@ -1054,12 +1054,48 @@ function checkSiblingJobFailed(siblingJobName) {
       { encoding: "utf8", timeout: 10_000 }
     );
     const data = JSON.parse(raw);
-    const sibling = (data.jobs || []).find((job) => job.name === siblingJobName);
-    if (sibling && sibling.status === "completed" && sibling.conclusion !== "success") {
-      return `Sibling job ${siblingJobName} ended with ${sibling.conclusion}`;
+    for (const name of siblingJobNames) {
+      const sibling = (data.jobs || []).find((job) => job.name === name);
+      if (sibling && sibling.status === "completed" && sibling.conclusion !== "success") {
+        return `Sibling job ${name} ended with ${sibling.conclusion}`;
+      }
     }
   } catch {}
   return false;
+}
+
+function checkSiblingJobFailed(siblingJobName) {
+  return checkAnySiblingJobFailed([siblingJobName]);
+}
+
+async function waitForStagingConnected(allowedOrigin, minConnected, siblingJobs, label) {
+  const deadline = Date.now() + SPLIT_WAIT_FOR_PEER_MS;
+  let lastLog = 0;
+  let lastSiblingCheck = 0;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(new URL("/api/health", allowedOrigin), { redirect: "error", cache: "no-store" });
+      if (res.ok) {
+        const health = await res.json();
+        if (Number(health?.connected) >= minConnected) {
+          console.log(`[A884-SOAK] ${label}: staging connected=${health.connected} (>= ${minConnected})`);
+          return;
+        }
+      }
+    } catch {}
+    const now = Date.now();
+    if (now - lastLog >= 30_000) {
+      lastLog = now;
+      console.log(`[A884-SOAK] ${label}: waiting for staging connected >= ${minConnected}...`);
+    }
+    if (now - lastSiblingCheck >= 15_000) {
+      lastSiblingCheck = now;
+      const failure = checkAnySiblingJobFailed(siblingJobs);
+      if (failure) throw new Error(failure);
+    }
+    await sleep(3000);
+  }
+  throw new Error(`${label}: timed out waiting for staging connected >= ${minConnected}`);
 }
 
 async function startReferenceClocks(pages, labels) {
@@ -1116,6 +1152,350 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       console.log(`[A884-SOAK] Screenshot unavailable: ${name}`);
       return null;
     }
+  }
+
+  if (opts.splitRole === "host") {
+    const chromeArgs = [
+      "--autoplay-policy=no-user-gesture-required",
+      "--allow-loopback-in-peer-connection",
+      "--disable-features=WebRtcHideLocalIpsWithMdns",
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--use-mock-keychain",
+      "--password-store=basic",
+      "--disable-dev-shm-usage",
+      "--disable-gpu-compositing",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      ...(process.env.SOAK_REAL_AUDIO_CLOCK === "1" ? [] : ["--disable-audio-output"]),
+      ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+    ];
+    let hostBrowser;
+    try {
+      hostBrowser = await pw.chromium.launch({ channel: "chrome", headless: true, args: chromeArgs });
+    } catch {
+      hostBrowser = await pw.chromium.launch({ headless: true, args: chromeArgs });
+    }
+    let cleanupHost = null;
+    const ndjsonPath = join(opts.outDir, "host-samples.ndjson");
+    await writeFile(ndjsonPath, "");
+    try {
+      console.log(`[A884-SOAK] Split host start room=${roomName} duration=${opts.durationSec}s (+${SPLIT_MEASURE_CUSHION_SEC}s)`);
+      const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
+      await blockThirdParty(hostCtx, allowedOrigin);
+      if (opts.requireWebKitPcm) {
+        await hostCtx.addInitScript((origin) => {
+          if (location.origin === origin) localStorage.setItem("8020-auto-opus", "0");
+        }, allowedOrigin);
+      }
+      await hostCtx.addInitScript(
+        `window.__mobileSoakCfg = ${JSON.stringify({
+          role: "host",
+          freq: 440,
+          width: 480,
+          height: 270,
+          fps: 12,
+          color: "#1d4ed8",
+          label: "HOST",
+          fault: opts.faultTarget === "host" ? opts.fault : "none",
+        })};\n${probeSource}`
+      );
+      const hostPage = await hostCtx.newPage();
+      await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
+      cleanupHost = hostPage;
+      await waitForInCall(hostPage, "host");
+
+      const waitDeadline = Date.now() + SPLIT_WAIT_FOR_PEER_MS;
+      let admittedCount = 0;
+      let lastLog = 0;
+      let lastSiblingCheck = 0;
+      while (Date.now() < waitDeadline) {
+        const allowBtn = hostPage.locator("#waiting-dialog button").filter({ hasText: /hereinlassen|einlassen|zulassen|admit/i }).first();
+        if (await allowBtn.isVisible().catch(() => false)) {
+          await allowBtn.click();
+          admittedCount++;
+          console.log(`[A884-SOAK] Host admitted guest #${admittedCount}`);
+          await sleep(500);
+        }
+        const hPeers = await hostPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []);
+        const hAndroid = findByLabel(hPeers, "AndroidSchueler");
+        const hIos = findByLabel(hPeers, "iPhoneSchueler");
+        if (
+          hAndroid && hIos &&
+          hAndroid.connectionState === "connected" && hIos.connectionState === "connected" &&
+          hAndroid.video?.width >= 320 && hIos.video?.width >= 320 &&
+          hAndroid.audio?.rmsDb > -45 && hIos.audio?.rmsDb > -45
+        ) {
+          console.log("[A884-SOAK] Host sees both AndroidSchueler and iPhoneSchueler live with audio and video.");
+          break;
+        }
+        const now = Date.now();
+        if (now - lastLog >= 30_000) {
+          lastLog = now;
+          console.log(`[A884-SOAK] Host waiting for both guests live (admitted=${admittedCount}, android=${!!hAndroid}, ios=${!!hIos})...`);
+        }
+        if (now - lastSiblingCheck >= 15_000) {
+          lastSiblingCheck = now;
+          const failure = checkAnySiblingJobFailed(["webkit", "android-emulator"]);
+          if (failure) throw new Error(failure);
+        }
+        await sleep(500);
+      }
+      if (Date.now() >= waitDeadline) throw new Error("Timed out waiting for both guests to connect to host.");
+
+      const connectedAtMs = Date.now();
+      await takeDiagnosticScreenshot(hostPage, "host-start.png");
+      const waitUntilMs = connectedAtMs + SPLIT_INTERACTION_WINDOW_MS;
+      if (Date.now() < waitUntilMs) {
+        const remainingSec = Math.ceil((waitUntilMs - Date.now()) / 1000);
+        console.log(`[A884-SOAK] host waiting ${remainingSec}s for synchronized measurement window...`);
+        await sleep(waitUntilMs - Date.now());
+      }
+
+      const refClocks = await startReferenceClocks([hostPage], ["host"]);
+      const startedAtMs = Date.now();
+      const startPerf = performance.now();
+      const targetMs = measureDurationSec * 1000;
+      const intervalMs = opts.intervalSec * 1000;
+      const directions = { androidToHost: [], iosToHost: [] };
+      let lastLogSec = -60;
+      let tick = 0;
+
+      while (true) {
+        const elapsedMs = Math.round(performance.now() - startPerf);
+        const sampledAtMs = Date.now();
+        const sample = await hostPage.evaluate(async () => {
+          const probe = window.__mobileSoak;
+          return { source: probe.sampleSource(), appAudio: probe.sampleAppAudio(), peers: await probe.sampleAll() };
+        }).catch(() => null);
+        const hPeers = sample?.peers ?? [];
+        const androidToHost = normalizeSample(findByLabel(hPeers, "AndroidSchueler"), elapsedMs);
+        const iosToHost = normalizeSample(findByLabel(hPeers, "iPhoneSchueler"), elapsedMs);
+        const row = {
+          elapsedMs,
+          sampledAtMs,
+          endpoints: { host: sample ? { source: sample.source, appAudio: sample.appAudio } : null },
+          androidToHost,
+          iosToHost,
+        };
+        directions.androidToHost.push(androidToHost);
+        directions.iosToHost.push(iosToHost);
+        await appendFile(ndjsonPath, JSON.stringify(row) + "\n");
+
+        const elapsedSec = elapsedMs / 1000;
+        if (elapsedSec - lastLogSec >= 60) {
+          lastLogSec = elapsedSec;
+          console.log(`[A884-SOAK] t=${elapsedSec.toFixed(0)}s/${measureDurationSec}s | A->H ${androidToHost?.audio?.rmsDb}dBFS @${androidToHost?.audio?.freqHz}Hz v=${androidToHost?.video?.width}x${androidToHost?.video?.height} | I->H ${iosToHost?.audio?.rmsDb}dBFS @${iosToHost?.audio?.freqHz}Hz v=${iosToHost?.video?.width}x${iosToHost?.video?.height}`);
+        }
+        if (elapsedMs >= targetMs) break;
+        tick++;
+        const nextDue = startPerf + tick * intervalMs;
+        await sleep(Math.max(150, Math.min(intervalMs, nextDue - performance.now())));
+      }
+
+      const endedAtMs = Date.now();
+      await finishReferenceClocks([hostPage], ["host"], refClocks);
+      await takeDiagnosticScreenshot(hostPage, "host-end.png");
+      const hErrs = await hostPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []);
+      await verifyStagingBuild();
+
+      const part = {
+        role: "host",
+        profile: opts.profile,
+        requestedDurationSec: opts.durationSec,
+        lessonId,
+        roomName,
+        build: buildSha,
+        baseUrl: allowedOrigin,
+        sampleIntervalMs: opts.intervalSec * 1000,
+        fault: opts.fault,
+        startedAtMs,
+        endedAtMs,
+        errors: hErrs,
+        directions,
+      };
+      await writeFile(join(opts.outDir, "host-part.json"), JSON.stringify(part, null, 2));
+      console.log("[A884-SOAK] host measurement complete; waiting 25s before closing room so guests capture end screenshots.");
+      await sleep(25_000);
+    } finally {
+      if (cleanupHost && await cleanupHost.locator("#end-room").isVisible().catch(() => false)) {
+        try {
+          await cleanupHost.locator("#end-room").click({ timeout: 3000 });
+          await cleanupHost.locator("#confirm-end-room").click({ timeout: 3000 });
+          await cleanupHost.locator("#session").waitFor({ state: "hidden", timeout: 5000 });
+          console.log("[A884-SOAK] Temporary room ended.");
+        } catch {
+          console.log("[A884-SOAK] Could not verify room termination through the host UI.");
+        }
+      }
+      await hostBrowser.close().catch(() => {});
+    }
+    return;
+  }
+
+  if (opts.splitRole === "webkit") {
+    const iosEngineUsed = "webkit-ios-profile";
+    const iosBrowser = await pw.webkit.launch({ headless: process.env.A884_REQUIRE_WEBKIT !== "1" });
+    const ndjsonPath = join(opts.outDir, "webkit-samples.ndjson");
+    await writeFile(ndjsonPath, "");
+    try {
+      console.log(`[A884-SOAK] Split webkit start room=${roomName} duration=${opts.durationSec}s (+${SPLIT_MEASURE_CUSHION_SEC}s)`);
+      await waitForStagingConnected(allowedOrigin, 1, ["host", "android-emulator"], "webkit-join");
+
+      const iosCtx = await iosBrowser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        userAgent: iosUA,
+      });
+      await blockThirdParty(iosCtx, allowedOrigin);
+      await iosCtx.addInitScript(
+        `window.__mobileSoakCfg = ${JSON.stringify({
+          role: "ios",
+          freq: 660,
+          width: 320,
+          height: 240,
+          fps: 12,
+          color: "#c2410c",
+          label: "IPHONE",
+          fault: opts.faultTarget === "ios" ? opts.fault : "none",
+        })};\n${probeSource}`
+      );
+      const iosPage = await iosCtx.newPage();
+      await joinRoom(iosPage, { baseUrl, name: "iPhoneSchueler", room: roomName, useTap: true });
+      await waitForInCall(iosPage, "ios", 60_000);
+
+      // Wait until all 3 participants are in staging AND host media is live on WebKit.
+      await waitForStagingConnected(allowedOrigin, 3, ["host", "android-emulator"], "webkit-all-3");
+      const readyDeadline = Date.now() + 60_000;
+      while (Date.now() < readyDeadline) {
+        const iPeers = await iosPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []);
+        const iHost = findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null);
+        if (iHost && iHost.connectionState === "connected" && iHost.video?.width >= 320 && iHost.audio?.rmsDb > -45) {
+          break;
+        }
+        await sleep(600);
+      }
+
+      const connectedAtMs = Date.now();
+      const iosStart = await takeDiagnosticScreenshot(iosPage, "ios-start.png");
+      const iosTouch = { joinedViaUi: true, screenshots: [iosStart].filter(Boolean) };
+
+      if (opts.fault === "none") {
+        try {
+          const fullscreen = await performTouchFullscreen(iosPage, opts.outDir, "ios", null, null);
+          Object.assign(iosTouch, fullscreen);
+          iosTouch.screenshots.push(...fullscreen.fullscreenScreenshots);
+          console.log(`[A884-SOAK] ios fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
+        } catch (error) {
+          console.log(`[A884-SOAK] ios fullscreen did not complete (${error.name})`);
+        }
+        try {
+          const rotation = await performRotation(iosPage, opts.outDir, "ios", null, null);
+          iosTouch.rotatedPortraitLandscape = rotation.rotatedPortraitLandscape;
+          iosTouch.maxHorizontalOverflowPx = rotation.maxHorizontalOverflowPx;
+          iosTouch.screenshots.push(rotation.screenshot);
+          console.log(`[A884-SOAK] ios rotation=${rotation.rotatedPortraitLandscape}, overflow=${rotation.maxHorizontalOverflowPx}px`);
+        } catch (error) {
+          console.log(`[A884-SOAK] ios rotation did not complete (${error.name})`);
+        }
+      }
+
+      const visibilityBefore = await iosPage.evaluate(() => document.visibilityState);
+      let iosSwitch;
+      const otherTab = await iosCtx.newPage();
+      try {
+        await otherTab.bringToFront();
+        await sleep(2000);
+        iosSwitch = { visibilityBefore, visibilityDuring: await iosPage.evaluate(() => document.visibilityState) };
+      } finally {
+        await otherTab.close();
+        await iosPage.bringToFront();
+      }
+      iosSwitch.visibilityAfter = await iosPage.evaluate(() => document.visibilityState);
+      iosSwitch.inCallAfter = await iosPage.evaluate(() => document.body.classList.contains("in-call"));
+      console.log(`[A884-SOAK] ios background/foreground observation: ${JSON.stringify(iosSwitch)}`);
+
+      const waitUntilMs = connectedAtMs + SPLIT_INTERACTION_WINDOW_MS;
+      if (Date.now() < waitUntilMs) {
+        const remainingSec = Math.ceil((waitUntilMs - Date.now()) / 1000);
+        console.log(`[A884-SOAK] webkit waiting ${remainingSec}s for synchronized measurement window...`);
+        await sleep(waitUntilMs - Date.now());
+      }
+
+      const refClocks = await startReferenceClocks([iosPage], ["ios-profile"]);
+      const startedAtMs = Date.now();
+      const startPerf = performance.now();
+      const targetMs = measureDurationSec * 1000;
+      const intervalMs = opts.intervalSec * 1000;
+      const directions = { hostToIos: [] };
+      const senderModes = [];
+      let lastLogSec = -60;
+      let tick = 0;
+
+      while (true) {
+        const elapsedMs = Math.round(performance.now() - startPerf);
+        const sampledAtMs = Date.now();
+        const sample = await iosPage.evaluate(async () => {
+          const probe = window.__mobileSoak;
+          return { source: probe.sampleSource(), appAudio: probe.sampleAppAudio(), peers: await probe.sampleAll() };
+        }).catch(() => null);
+        const iPeers = sample?.peers ?? [];
+        const hostToIos = normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs);
+        const senderMode = sample?.appAudio?.mode ?? null;
+        senderModes.push(senderMode);
+        const row = {
+          elapsedMs,
+          sampledAtMs,
+          endpoints: { "ios-profile": sample ? { source: sample.source, appAudio: sample.appAudio } : null },
+          hostToIos,
+        };
+        directions.hostToIos.push(hostToIos);
+        await appendFile(ndjsonPath, JSON.stringify(row) + "\n");
+
+        const elapsedSec = elapsedMs / 1000;
+        if (elapsedSec - lastLogSec >= 60) {
+          lastLogSec = elapsedSec;
+          console.log(`[A884-SOAK] t=${elapsedSec.toFixed(0)}s/${measureDurationSec}s | H->I ${hostToIos?.audio?.rmsDb}dBFS @${hostToIos?.audio?.freqHz}Hz v=${hostToIos?.video?.width}x${hostToIos?.video?.height} mode=${senderMode}`);
+        }
+        if (elapsedMs >= targetMs) break;
+        tick++;
+        const nextDue = startPerf + tick * intervalMs;
+        await sleep(Math.max(150, Math.min(intervalMs, nextDue - performance.now())));
+      }
+
+      const endedAtMs = Date.now();
+      await finishReferenceClocks([iosPage], ["ios-profile"], refClocks);
+      const iosEnd = await takeDiagnosticScreenshot(iosPage, "ios-end.png");
+      if (iosEnd) iosTouch.screenshots.push(iosEnd);
+      const iErrs = await iosPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []);
+      await verifyStagingBuild();
+
+      const part = {
+        role: "webkit",
+        profile: opts.profile,
+        requestedDurationSec: opts.durationSec,
+        lessonId,
+        roomName,
+        build: buildSha,
+        baseUrl: allowedOrigin,
+        sampleIntervalMs: opts.intervalSec * 1000,
+        fault: opts.fault,
+        iosEngineUsed,
+        startedAtMs,
+        endedAtMs,
+        touch: iosTouch,
+        switches: iosSwitch,
+        errors: iErrs,
+        senderModes,
+        directions,
+      };
+      await writeFile(join(opts.outDir, "webkit-part.json"), JSON.stringify(part, null, 2));
+    } finally {
+      await iosBrowser.close().catch(() => {});
+    }
+    return;
   }
 
   if (opts.splitRole === "host-webkit") {
@@ -1432,36 +1812,8 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     console.log(
       `[A884-SOAK] Split android start room=${roomName} duration=${opts.durationSec}s (+${SPLIT_MEASURE_CUSHION_SEC}s)`
     );
-    // Wait until host-webkit has created the room and admitted iPhoneSchueler (connected >= 2).
-    const hostWaitDeadline = Date.now() + SPLIT_WAIT_FOR_PEER_MS;
-    let hostReady = false;
-    let lastLog = 0;
-    let lastSiblingCheck = 0;
-    while (Date.now() < hostWaitDeadline) {
-      try {
-        const res = await fetch(new URL("/api/health", allowedOrigin), { redirect: "error", cache: "no-store" });
-        if (res.ok) {
-          const health = await res.json();
-          if (Number(health?.connected) >= 2) {
-            hostReady = true;
-            console.log(`[A884-SOAK] Staging room ready (connected=${health.connected}); launching Android Chrome.`);
-            break;
-          }
-        }
-      } catch {}
-      const now = Date.now();
-      if (now - lastLog >= 30_000) {
-        lastLog = now;
-        console.log("[A884-SOAK] Waiting for host-webkit runner to open room (connected >= 2)...");
-      }
-      if (now - lastSiblingCheck >= 15_000) {
-        lastSiblingCheck = now;
-        const failure = checkSiblingJobFailed("host-webkit");
-        if (failure) throw new Error(failure);
-      }
-      await sleep(3000);
-    }
-    if (!hostReady) throw new Error("Timed out waiting for host-webkit room readiness.");
+    // Wait until host has created the room (connected >= 1), then join and wait for all 3 connected.
+    await waitForStagingConnected(allowedOrigin, 1, ["host", "webkit", "host-webkit"], "android-join");
 
     const androidCtx = await androidDevice.launchBrowser({
       permissions: ["camera", "microphone"],
@@ -1495,6 +1847,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     await joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true });
     await waitForInCall(androidPage, "android", 60_000);
     await dismissAndroidOverlays();
+    await waitForStagingConnected(allowedOrigin, 3, ["host", "webkit", "host-webkit"], "android-all-3");
 
     const readyDeadline = Date.now() + 60_000;
     while (Date.now() < readyDeadline) {

@@ -48,13 +48,13 @@ jobs:
           esac
           echo "duration=$dur" >> "$GITHUB_OUTPUT"
 
-  host-webkit:
+  host:
     needs: plan
     if: needs.plan.outputs.split == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 95
     env:
-      A884_SPLIT_ROLE: host-webkit
+      A884_SPLIT_ROLE: host
       A884_ANDROID_EMULATOR: 0
       A884_REQUIRE_WEBKIT: 1
       A884_EXPECTED_BUILD: ${{ inputs.build }}
@@ -70,10 +70,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Set up Chromium and WebKit
+      - name: Set up Chromium for host
         run: |
           npm install --no-audit --no-fund playwright@1.65.1
-          npx playwright install --with-deps chromium webkit
+          npx playwright install --with-deps chromium
           if ! command -v pulseaudio >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq pulseaudio pulseaudio-utils
@@ -83,17 +83,64 @@ jobs:
           pactl set-default-sink a884
           pactl info | grep "Default Sink"
           pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
-      - name: Run host and WebKit participant in shared room
+      - name: Run host participant in shared room
         run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: a884-part-host-webkit
+          name: a884-part-host
           path: |
-            soak-out/host-webkit-part.json
-            soak-out/host-webkit-samples.ndjson
-            soak-out/runner-cpu-host-webkit.txt
+            soak-out/host-part.json
+            soak-out/host-samples.ndjson
+            soak-out/runner-cpu-host.txt
             soak-out/host-*.png
+          retention-days: 7
+
+  webkit:
+    needs: plan
+    if: needs.plan.outputs.split == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    env:
+      A884_SPLIT_ROLE: webkit
+      A884_ANDROID_EMULATOR: 0
+      A884_REQUIRE_WEBKIT: 1
+      A884_EXPECTED_BUILD: ${{ inputs.build }}
+      A884_PROFILE: ${{ inputs.profile }}
+      A884_LESSON_ID: ${{ needs.plan.outputs.lesson_id }}
+      A884_ROOM_NAME: ${{ needs.plan.outputs.room_name }}
+      PLAYWRIGHT_MODULE_DIR: ${{ github.workspace }}/node_modules
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up WebKit for iOS profile
+        run: |
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps webkit
+          if ! command -v pulseaudio >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq pulseaudio pulseaudio-utils
+          fi
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=a884 rate=48000
+          pactl set-default-sink a884
+          pactl info | grep "Default Sink"
+          pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
+      - name: Run WebKit participant in shared room
+        run: bash qa/mobile-soak-45m/run-browser-ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a884-part-webkit
+          path: |
+            soak-out/webkit-part.json
+            soak-out/webkit-samples.ndjson
+            soak-out/runner-cpu-webkit.txt
             soak-out/ios-*.png
           retention-days: 7
 
@@ -147,13 +194,14 @@ jobs:
           retention-days: 7
 
   evaluate:
-    needs: [plan, host-webkit, android-emulator]
+    needs: [plan, host, webkit, android-emulator]
     if: always() && needs.plan.outputs.split == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       A884_EXPECTED_BUILD: ${{ inputs.build }}
-      HOST_RESULT: ${{ needs.host-webkit.result }}
+      HOST_RESULT: ${{ needs.host.result }}
+      WEBKIT_RESULT: ${{ needs.webkit.result }}
       ANDROID_RESULT: ${{ needs.android-emulator.result }}
       DURATION: ${{ needs.plan.outputs.duration }}
     steps:
@@ -165,7 +213,12 @@ jobs:
           node-version: 24
       - uses: actions/download-artifact@v4
         with:
-          name: a884-part-host-webkit
+          name: a884-part-host
+          path: soak-out
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: a884-part-webkit
           path: soak-out
         continue-on-error: true
       - uses: actions/download-artifact@v4
@@ -177,18 +230,18 @@ jobs:
         id: eval
         run: |
           status=0
-          if [[ -f soak-out/host-webkit-part.json && -f soak-out/android-part.json ]]; then
+          if [[ -f soak-out/host-part.json && -f soak-out/webkit-part.json && -f soak-out/android-part.json ]]; then
             node qa/mobile-soak-45m/merge-split.mjs \
               --out=soak-out \
               --expected-build="$A884_EXPECTED_BUILD" \
               --duration="$DURATION" || status=$?
           else
-            echo "Missing split runner part(s): host-webkit=$HOST_RESULT android-emulator=$ANDROID_RESULT" >&2
+            echo "Missing split runner part(s): host=$HOST_RESULT webkit=$WEBKIT_RESULT android=$ANDROID_RESULT" >&2
             status=1
           fi
           python3 qa/mobile-soak-45m/compare-metrics.py soak-out || true
-          if [[ "$HOST_RESULT" != "success" || "$ANDROID_RESULT" != "success" ]]; then
-            echo "Participant job failed: host-webkit=$HOST_RESULT android-emulator=$ANDROID_RESULT" >&2
+          if [[ "$HOST_RESULT" != "success" || "$WEBKIT_RESULT" != "success" || "$ANDROID_RESULT" != "success" ]]; then
+            echo "Participant job failed: host=$HOST_RESULT webkit=$WEBKIT_RESULT android=$ANDROID_RESULT" >&2
             status=1
           fi
           exit "$status"

@@ -294,13 +294,19 @@
 
     let bestF = centerHz;
     let bestMag = -1;
-    for (let f = centerHz - 48; f <= centerHz + 48; f += 4) {
+    for (let f = centerHz - 48; f <= centerHz + 48; f += 8) {
       const m = goertzelMag(windowed, sampleRate, f);
       if (m > bestMag) { bestMag = m; bestF = f; }
     }
-    let fineF = bestF;
-    let fineMag = bestMag;
-    for (let f = bestF - 4; f <= bestF + 4; f += 0.25) {
+    let midF = bestF;
+    let midMag = bestMag;
+    for (let f = Math.max(centerHz - 48, bestF - 8); f <= Math.min(centerHz + 48, bestF + 8); f += 2) {
+      const m = goertzelMag(windowed, sampleRate, f);
+      if (m > midMag) { midMag = m; midF = f; }
+    }
+    let fineF = midF;
+    let fineMag = midMag;
+    for (let f = midF - 2; f <= midF + 2; f += 0.25) {
       const m = goertzelMag(windowed, sampleRate, f);
       if (m > fineMag) { fineMag = m; fineF = f; }
     }
@@ -657,6 +663,12 @@
       for (let i = 0; i < pcs.length; i++) {
         const pc = pcs[i];
         if (pc.connectionState === "closed") continue;
+        // Guest runners only report hostToIos / hostToAndroid; skip Goertzel on guest-to-guest peer to avoid main-thread blocking.
+        if (cfg.role !== "host") {
+          const { card } = findVideoCardForPeer(pc);
+          const lbl = card?.querySelector("p")?.textContent?.trim() || null;
+          if (lbl && !lbl.includes("LehrerHost")) continue;
+        }
         results.push(await samplePeer(pc, i));
       }
       return results;

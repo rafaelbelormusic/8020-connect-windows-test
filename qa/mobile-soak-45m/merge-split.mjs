@@ -1,37 +1,51 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport } from "./evaluate.mjs";
 
 export function mergeSplitParts(hostPart, androidPart, {
+  webkitPart = null,
   expectedBuild,
   profile = "release-45m",
   minDurationSec,
   requireWebKitPcm = false,
 } = {}) {
-  if (!hostPart || !androidPart) {
-    throw new Error("Both host-webkit-part.json and android-part.json are required.");
+  const iosSource = webkitPart || hostPart;
+  if (!hostPart || !androidPart || !iosSource) {
+    throw new Error("All split runner part JSONs are required.");
   }
-  if (!hostPart.lessonId || hostPart.lessonId !== androidPart.lessonId) {
-    throw new Error(`Lesson ID mismatch: host=${hostPart.lessonId} android=${androidPart.lessonId}`);
-  }
-  if (!hostPart.roomName || hostPart.roomName !== androidPart.roomName) {
-    throw new Error(`Room mismatch: host=${hostPart.roomName} android=${androidPart.roomName}`);
-  }
-  if (!hostPart.build || hostPart.build !== androidPart.build) {
-    throw new Error(`Build mismatch: host=${hostPart.build} android=${androidPart.build}`);
+  const parts = webkitPart ? [hostPart, webkitPart, androidPart] : [hostPart, androidPart];
+  for (const part of parts) {
+    if (!part.lessonId || part.lessonId !== hostPart.lessonId) {
+      throw new Error(`Lesson ID mismatch: host=${hostPart.lessonId} other=${part.lessonId}`);
+    }
+    if (!part.roomName || part.roomName !== hostPart.roomName) {
+      throw new Error(`Room mismatch: host=${hostPart.roomName} other=${part.roomName}`);
+    }
+    if (!part.build || part.build !== hostPart.build) {
+      throw new Error(`Build mismatch: host=${hostPart.build} other=${part.build}`);
+    }
   }
 
-  const startedAtMs = Math.max(hostPart.startedAtMs ?? 0, androidPart.startedAtMs ?? 0);
-  const endedAtMs = Math.min(hostPart.endedAtMs ?? 0, androidPart.endedAtMs ?? 0);
+  const startedAtMs = Math.max(...parts.map((p) => p.startedAtMs ?? 0));
+  const endedAtMs = Math.min(...parts.map((p) => p.endedAtMs ?? 0));
   const overlapSec = Math.max(0, (endedAtMs - startedAtMs) / 1000);
+
+  // If webkit ran on its own runner, attach senderMode from webkit's samples onto host's iosToHost rows if missing.
+  const iosToHost = (hostPart.directions?.iosToHost ?? []).map((row, idx) => {
+    if (row?.audio && row.audio.senderMode == null && webkitPart?.senderModes?.[idx] != null) {
+      return { ...row, audio: { ...row.audio, senderMode: webkitPart.senderModes[idx] } };
+    }
+    return row;
+  });
 
   const directions = {
     hostToAndroid: androidPart.directions?.hostToAndroid ?? [],
     androidToHost: hostPart.directions?.androidToHost ?? [],
-    hostToIos: hostPart.directions?.hostToIos ?? [],
-    iosToHost: hostPart.directions?.iosToHost ?? [],
+    hostToIos: iosSource.directions?.hostToIos ?? [],
+    iosToHost,
   };
 
   const report = {
@@ -39,7 +53,7 @@ export function mergeSplitParts(hostPart, androidPart, {
     profile,
     lessonId: hostPart.lessonId,
     roomName: hostPart.roomName,
-    topology: "shared-split-runners",
+    topology: webkitPart ? "shared-three-runners" : "shared-split-runners",
     build: hostPart.build,
     baseUrl: hostPart.baseUrl,
     startedAtMs,
@@ -47,18 +61,18 @@ export function mergeSplitParts(hostPart, androidPart, {
     durationSec: Number(overlapSec.toFixed(2)),
     sampleIntervalMs: hostPart.sampleIntervalMs ?? 2000,
     fault: hostPart.fault ?? "none",
-    pageErrors: (hostPart.errors?.length ?? 0) + (androidPart.errors?.length ?? 0),
+    pageErrors: parts.reduce((sum, p) => sum + (p.errors?.length ?? 0), 0),
     platforms: {
       ios: {
         platform: "ios",
         runtime: "engine-simulation",
-        engine: hostPart.iosEngineUsed ?? "webkit-ios-profile",
+        engine: iosSource.iosEngineUsed ?? "webkit-ios-profile",
         applicationId: SOAK_LIMITS.requiredApplicationId,
-        build: hostPart.build,
+        build: iosSource.build,
         packageSha256: null,
-        startedAtMs: hostPart.startedAtMs,
-        endedAtMs: hostPart.endedAtMs,
-        touch: hostPart.touch,
+        startedAtMs: Math.max(hostPart.startedAtMs ?? 0, iosSource.startedAtMs ?? 0),
+        endedAtMs: Math.min(hostPart.endedAtMs ?? 0, iosSource.endedAtMs ?? 0),
+        touch: iosSource.touch,
       },
       android: {
         platform: "android",
@@ -68,8 +82,8 @@ export function mergeSplitParts(hostPart, androidPart, {
         applicationId: SOAK_LIMITS.requiredApplicationId,
         build: androidPart.build,
         packageSha256: null,
-        startedAtMs: androidPart.startedAtMs,
-        endedAtMs: androidPart.endedAtMs,
+        startedAtMs: Math.max(hostPart.startedAtMs ?? 0, androidPart.startedAtMs ?? 0),
+        endedAtMs: Math.min(hostPart.endedAtMs ?? 0, androidPart.endedAtMs ?? 0),
         touch: androidPart.touch,
       },
     },
@@ -86,35 +100,37 @@ export function mergeSplitParts(hostPart, androidPart, {
   const interactionReceipt = {
     touchData: {
       android: androidPart.touch,
-      ios: hostPart.touch,
+      ios: iosSource.touch,
     },
     switches: {
       android: androidPart.switches ?? null,
-      ios: hostPart.switches ?? null,
+      ios: iosSource.switches ?? null,
     },
   };
 
   return { report, evaluation, interactionReceipt };
 }
 
-function mergeSampleRows(hostRows, androidRows) {
-  const maxLen = Math.max(hostRows.length, androidRows.length);
+function mergeSampleRows(hostRows, webkitRows, androidRows) {
+  const maxLen = Math.max(hostRows.length, webkitRows.length, androidRows.length);
   const merged = [];
   for (let i = 0; i < maxLen; i++) {
     const h = hostRows[i] || null;
+    const w = webkitRows[i] || null;
     const a = androidRows[i] || null;
     merged.push({
-      elapsedMs: h?.elapsedMs ?? a?.elapsedMs ?? 0,
-      sampledAtMs: h?.sampledAtMs ?? a?.sampledAtMs ?? null,
+      elapsedMs: h?.elapsedMs ?? w?.elapsedMs ?? a?.elapsedMs ?? 0,
+      sampledAtMs: h?.sampledAtMs ?? w?.sampledAtMs ?? a?.sampledAtMs ?? null,
+      webkitSampledAtMs: w?.sampledAtMs ?? null,
       androidSampledAtMs: a?.sampledAtMs ?? null,
       endpoints: {
         host: h?.endpoints?.host ?? null,
-        "ios-profile": h?.endpoints?.["ios-profile"] ?? null,
+        "ios-profile": w?.endpoints?.["ios-profile"] ?? h?.endpoints?.["ios-profile"] ?? null,
         android: a?.endpoints?.android ?? null,
       },
       hostToAndroid: a?.hostToAndroid ?? null,
       androidToHost: h?.androidToHost ?? null,
-      hostToIos: h?.hostToIos ?? null,
+      hostToIos: w?.hostToIos ?? h?.hostToIos ?? null,
       iosToHost: h?.iosToHost ?? null,
     });
   }
@@ -143,20 +159,24 @@ async function cli() {
     else if (arg === "--require-webkit-pcm") requireWebKitPcm = true;
   }
 
-  const hostPart = JSON.parse(await readFile(join(outDir, "host-webkit-part.json"), "utf8"));
+  const threeWay = existsSync(join(outDir, "host-part.json")) && existsSync(join(outDir, "webkit-part.json"));
+  const hostPart = JSON.parse(await readFile(join(outDir, threeWay ? "host-part.json" : "host-webkit-part.json"), "utf8"));
+  const webkitPart = threeWay ? JSON.parse(await readFile(join(outDir, "webkit-part.json"), "utf8")) : null;
   const androidPart = JSON.parse(await readFile(join(outDir, "android-part.json"), "utf8"));
   const minDurationSec = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : hostPart.requestedDurationSec;
 
   const { report, evaluation, interactionReceipt } = mergeSplitParts(hostPart, androidPart, {
+    webkitPart,
     expectedBuild,
     profile: hostPart.profile ?? "release-45m",
     minDurationSec,
     requireWebKitPcm,
   });
 
-  const hostRows = await readNdjson(join(outDir, "host-webkit-samples.ndjson"));
+  const hostRows = await readNdjson(join(outDir, threeWay ? "host-samples.ndjson" : "host-webkit-samples.ndjson"));
+  const webkitRows = threeWay ? await readNdjson(join(outDir, "webkit-samples.ndjson")) : [];
   const androidRows = await readNdjson(join(outDir, "android-samples.ndjson"));
-  const mergedRows = mergeSampleRows(hostRows, androidRows);
+  const mergedRows = mergeSampleRows(hostRows, webkitRows, androidRows);
   await writeFile(join(outDir, "samples.ndjson"), mergedRows.map((r) => JSON.stringify(r)).join("\n") + (mergedRows.length ? "\n" : ""));
   await writeFile(join(outDir, "report.json"), JSON.stringify(report, null, 2));
   await writeFile(join(outDir, "evaluation.json"), JSON.stringify(evaluation, null, 2));

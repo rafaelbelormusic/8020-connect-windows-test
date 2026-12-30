@@ -144,4 +144,31 @@ test("mergeSplitParts enforces shared overlap, matching room/build, and unchange
 
   // Mismatched room must throw.
   assert.throws(() => mergeSplitParts(hostPart, { ...androidPart, roomName: "qa-soak-other" }));
+
+  // 3-way runner split (dedicated host, webkit, android runners).
+  const hostOnly = {
+    ...hostPart,
+    touch: undefined,
+    switches: undefined,
+    directions: { androidToHost: makeRows(550, 96), iosToHost: makeRows(660, 96) },
+  };
+  const webkitOnly = {
+    profile: "release-45m",
+    lessonId,
+    roomName: "qa-soak-aaaaaaaaaa",
+    build,
+    baseUrl: "https://connect.8020musicschool.com:8443",
+    startedAtMs: t0 + 2_000,
+    endedAtMs: t0 + 192_000,
+    iosEngineUsed: "webkit-ios-profile",
+    touch: okTouch("ios"),
+    switches: { visibilityBefore: "visible", visibilityDuring: "visible", visibilityAfter: "visible", inCallAfter: true },
+    errors: [],
+    senderModes: Array(96).fill("lossless"),
+    directions: { hostToIos: makeRows(440, 96) },
+  };
+  const threeWay = mergeSplitParts(hostOnly, androidPart, { webkitPart: webkitOnly, expectedBuild: build, minDurationSec: 180 });
+  assert.equal(threeWay.evaluation.ok, true, JSON.stringify(threeWay.evaluation.failures));
+  assert.equal(threeWay.report.topology, "shared-three-runners");
+  assert.equal(threeWay.report.durationSec, 186);
 });
