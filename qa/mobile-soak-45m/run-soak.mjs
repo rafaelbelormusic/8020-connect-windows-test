@@ -446,11 +446,20 @@ async function main() {
   const roomName = `qa-soak-${lessonId.slice(0, 10)}`;
   const androidDevice = androidEmulator ? (await pw._android.devices())[0] : null;
   if (androidEmulator && !androidDevice) throw new Error("Android emulator unavailable.");
+  const androidChromePackages = androidDevice
+    ? execFileSync("adb", ["shell", "pm", "path", "com.android.chrome"], { encoding: "utf8" })
+      .trim().split(/\r?\n/).map(line => line.replace(/^package:/, ""))
+    : [];
   const androidVersion = androidDevice ? {
     model: androidDevice.model(),
     system: execFileSync("adb", ["shell", "getprop", "ro.build.version.release"], { encoding: "utf8" }).trim(),
     chromium: execFileSync("adb", ["shell", "dumpsys", "package", "com.android.chrome"], { encoding: "utf8" })
       .match(/versionName=([^\s]+)/)?.[1],
+    packages: androidChromePackages.map(path => {
+      const digest = execFileSync("adb", ["shell", "sha256sum", path], { encoding: "utf8" })
+        .match(/^[0-9a-f]{64}/)?.[0];
+      return { file: path.split("/").at(-1), sha256: digest };
+    }),
   } : null;
 
   const chromeArgs = [
@@ -674,6 +683,23 @@ async function main() {
         ios: { joinedViaUi: true, enteredFullscreen: false, exitedFullscreen: false, appAliveAfterFullscreen: false, rotatedPortraitLandscape: false, maxHorizontalOverflowPx: 0, verifiedScreenshots: true, screenshots: ["ios-start.png"] },
       };
 
+      if (opts.fault === "none") {
+        for (const [platform, page, device] of [
+          ["android", androidPage, androidDevice],
+          ["ios", iosPage, null],
+        ]) {
+          const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
+          Object.assign(touchData[platform], fullscreen);
+          touchData[platform].screenshots.push(fullscreen.screenshot);
+          const rotation = await performRotation(page, opts.outDir, platform, null, device);
+          touchData[platform].rotatedPortraitLandscape = rotation.rotatedPortraitLandscape;
+          touchData[platform].maxHorizontalOverflowPx = rotation.maxHorizontalOverflowPx;
+          touchData[platform].screenshots.push(rotation.screenshot);
+          console.log(`[A884-SOAK] ${platform} touch ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}, rotation=${rotation.rotatedPortraitLandscape}, overflow=${rotation.maxHorizontalOverflowPx}px`);
+        }
+        await sleep(6000);
+      }
+
       const pages = [hostPage, androidPage, iosPage];
       const startReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
         const clock = new AudioContext();
@@ -695,8 +721,6 @@ async function main() {
       const startPerf = performance.now();
       const targetMs = opts.durationSec * 1000;
       const intervalMs = opts.intervalSec * 1000;
-      let didFullscreen = false;
-      let didRotate = false;
       let didFault = false;
       let lastLogSec = -60;
       let tick = 0;
@@ -732,30 +756,6 @@ async function main() {
           const targetPage = opts.faultTarget === "host" ? hostPage : opts.faultTarget === "ios" ? iosPage : androidPage;
           await targetPage.evaluate((f) => window.__mobileSoak.triggerFault(f), opts.fault);
           console.log(`[A884-SOAK] Fault injected at ${elapsedSec.toFixed(1)}s: ${opts.faultTarget}:${opts.fault}`);
-        }
-
-        if (!didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.25, 10_000)) {
-          didFullscreen = true;
-          const aFs = await performTouchFullscreen(androidPage, opts.outDir, "android", collectOneTick);
-          Object.assign(touchData.android, aFs);
-          touchData.android.screenshots.push(aFs.screenshot);
-          const iFs = await performTouchFullscreen(iosPage, opts.outDir, "ios", collectOneTick);
-          Object.assign(touchData.ios, iFs);
-          touchData.ios.screenshots.push(iFs.screenshot);
-          console.log(`[A884-SOAK] Touch-Vollbild: Android ${aFs.fullscreenWidthBefore}x${aFs.fullscreenHeightBefore}->${aFs.fullscreenWidthDuring}x${aFs.fullscreenHeightDuring}, iPhone ${iFs.fullscreenWidthBefore}x${iFs.fullscreenHeightBefore}->${iFs.fullscreenWidthDuring}x${iFs.fullscreenHeightDuring}`);
-        }
-
-        if (!didRotate && didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.55, 22_000)) {
-          didRotate = true;
-          const aRot = await performRotation(androidPage, opts.outDir, "android", collectOneTick, androidDevice);
-          touchData.android.rotatedPortraitLandscape = aRot.rotatedPortraitLandscape;
-          touchData.android.maxHorizontalOverflowPx = aRot.maxHorizontalOverflowPx;
-          touchData.android.screenshots.push(aRot.screenshot);
-          const iRot = await performRotation(iosPage, opts.outDir, "ios", collectOneTick);
-          touchData.ios.rotatedPortraitLandscape = iRot.rotatedPortraitLandscape;
-          touchData.ios.maxHorizontalOverflowPx = iRot.maxHorizontalOverflowPx;
-          touchData.ios.screenshots.push(iRot.screenshot);
-          console.log(`[A884-SOAK] Drehung Hoch<->Quer: Android overflow=${aRot.maxHorizontalOverflowPx}px, iPhone overflow=${iRot.maxHorizontalOverflowPx}px`);
         }
 
         if (elapsedSec - lastLogSec >= 60) {
