@@ -96,8 +96,11 @@ async function joinRoom(page, { baseUrl, name, room, useTap }) {
     await page.locator("#room").fill(room, { timeout: 8000 });
     phase = "join control";
     const enterBtn = page.locator("#enter-room");
-    if (useTap) await tap(page, enterBtn);
-    else await enterBtn.click({ timeout: 8000 });
+    if (useTap && !androidTouchSessions.has(page)) {
+      await tap(page, enterBtn);
+    } else {
+      await enterBtn.click({ timeout: 8000 });
+    }
   } catch (error) {
     const state = page ? await page.evaluate(() => ({
       title: (document.title || "").includes("Connect") ? "Connect" : "other",
