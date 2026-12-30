@@ -163,7 +163,16 @@ function normalizeSample(sample, elapsedMs) {
     : { tMs: elapsedMs, inCall: false, audio: { rmsDb: -150, peakDb: -150, freqHz: null }, video: null, heapMb: null };
 }
 
-async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
+async function captureScreen(page, path, device = null) {
+  if (device) {
+    // Capture the Android display independently of Chrome's page compositor.
+    await device.screenshot({ path });
+  } else {
+    await page.screenshot({ path, timeout: 5000 });
+  }
+}
+
+async function performTouchFullscreen(page, outDir, prefix, tickFn = null, device = null) {
   const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
   console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
@@ -171,7 +180,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const beforeBox = await videoEl.boundingBox();
   const beforeShot = `${prefix}-before-fullscreen.png`;
   console.log(`[A884-SOAK] ${prefix} fullscreen: capture teacher tile before fullscreen`);
-  await page.screenshot({ path: join(outDir, beforeShot), timeout: 5000 });
+  await captureScreen(page, join(outDir, beforeShot), device);
 
   console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video`);
   await tap(page, videoEl);
@@ -201,7 +210,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
     closeBox.y + closeBox.height / 2 < viewport[1];
   const fsShot = `${prefix}-fullscreen.png`;
   console.log(`[A884-SOAK] ${prefix} fullscreen: capture fullscreen`);
-  await page.screenshot({ path: join(outDir, fsShot), timeout: 5000 });
+  await captureScreen(page, join(outDir, fsShot), device);
   await sleep(900);
   if (tickFn) await tickFn();
 
@@ -216,7 +225,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const closeVisibleAfter = await closeBtn.isVisible();
   const afterShot = `${prefix}-after-fullscreen.png`;
   console.log(`[A884-SOAK] ${prefix} fullscreen: capture restored teacher tile`);
-  await page.screenshot({ path: join(outDir, afterShot), timeout: 5000 });
+  await captureScreen(page, join(outDir, afterShot), device);
   const alive = await page.evaluate(
     () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden
   );
@@ -253,7 +262,7 @@ async function performRotation(page, outDir, prefix, tickFn = null, device = nul
   maxOverflow = Math.max(maxOverflow, await page.evaluate(() => window.__mobileSoak.layoutOverflowPx()));
   const landscape = await size();
   const landShot = `${prefix}-landscape.png`;
-  await page.screenshot({ path: join(outDir, landShot), timeout: 5000 });
+  await captureScreen(page, join(outDir, landShot), device);
   await sleep(900);
   if (tickFn) await tickFn();
   await sleep(600);
@@ -708,9 +717,9 @@ async function main() {
         await sleep(600);
       }
 
-      async function takeDiagnosticScreenshot(page, name) {
+      async function takeDiagnosticScreenshot(page, name, device = null) {
         try {
-          await page.screenshot({ path: join(opts.outDir, name), timeout: 5000 });
+          await captureScreen(page, join(opts.outDir, name), device);
           return name;
         } catch {
           console.log(`[A884-SOAK] Screenshot unavailable: ${name}`);
@@ -720,7 +729,7 @@ async function main() {
 
       const [, androidStart, iosStart] = await Promise.all([
         takeDiagnosticScreenshot(hostPage, "host-start.png"),
-        takeDiagnosticScreenshot(androidPage, "android-start.png"),
+        takeDiagnosticScreenshot(androidPage, "android-start.png", androidDevice),
         takeDiagnosticScreenshot(iosPage, "ios-start.png"),
       ]);
 
@@ -736,7 +745,7 @@ async function main() {
           ["ios", iosPage, null],
         ]) {
           try {
-            const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
+            const fullscreen = await performTouchFullscreen(page, opts.outDir, platform, null, device);
             Object.assign(touchData[platform], fullscreen);
             touchData[platform].screenshots.push(...fullscreen.fullscreenScreenshots);
             console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
@@ -892,7 +901,7 @@ async function main() {
       iosTimes = { startedAtMs, endedAtMs };
       const [, androidEnd, iosEnd] = await Promise.all([
         takeDiagnosticScreenshot(hostPage, "host-end.png"),
-        takeDiagnosticScreenshot(androidPage, "android-end.png"),
+        takeDiagnosticScreenshot(androidPage, "android-end.png", androidDevice),
         takeDiagnosticScreenshot(iosPage, "ios-end.png"),
       ]);
       if (androidEnd) touchData.android.screenshots.push(androidEnd);
