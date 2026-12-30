@@ -45,6 +45,10 @@ if command -v vmstat >/dev/null; then
   stdbuf -oL vmstat -t 10 > "$cpu_log" &
   monitor_pid=$!
   trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+elif command -v iostat >/dev/null; then
+  iostat -w 10 > "$cpu_log" &
+  monitor_pid=$!
+  trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
 fi
 
 if [[ "${A884_ANDROID_EMULATOR:-0}" == 1 ]]; then
@@ -60,8 +64,19 @@ runner=(node qa/mobile-soak-45m/run-soak.mjs
   --profile=release-45m --duration="$duration" --ios-engine=webkit
   --base=https://connect.8020musicschool.com:8443 --out=soak-out "${probe_args[@]}")
 
-if [[ "$split_role" == "android" ]]; then
-  timeout --kill-after=10s "$limit" "${runner[@]}"
+run_with_limit() {
+  if command -v timeout >/dev/null; then
+    timeout --kill-after=10s "$limit" "$@"
+  elif command -v gtimeout >/dev/null; then
+    gtimeout --kill-after=10s "$limit" "$@"
+  else
+    local limit_sec=$(( ${limit%m} * 60 ))
+    perl -e 'my $s=shift; $SIG{ALRM}=sub{kill "TERM", $pid; sleep 5; kill "KILL", $pid; exit 124}; $pid=fork; if(!$pid){exec @ARGV; die $!;} alarm $s; waitpid($pid,0); exit($? >> 8);' "$limit_sec" "$@"
+  fi
+}
+
+if [[ "$split_role" == "android" ]] || [[ "$(uname -s)" == "Darwin" ]]; then
+  run_with_limit "${runner[@]}"
 else
-  timeout --kill-after=10s "$limit" xvfb-run -a "${runner[@]}"
+  run_with_limit xvfb-run -a "${runner[@]}"
 fi
