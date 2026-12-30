@@ -166,11 +166,14 @@ function normalizeSample(sample, elapsedMs) {
 async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
+  console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
   await videoEl.waitFor({ state: "visible", timeout: 10_000 });
   const beforeBox = await videoEl.boundingBox();
   const beforeShot = `${prefix}-before-fullscreen.png`;
+  console.log(`[A884-SOAK] ${prefix} fullscreen: capture teacher tile before fullscreen`);
   await page.screenshot({ path: join(outDir, beforeShot), timeout: 5000 });
 
+  console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video`);
   await tap(page, videoEl);
   await sleep(450);
   let fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
@@ -179,6 +182,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
     await sleep(450);
     fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
   }
+  console.log(`[A884-SOAK] ${prefix} fullscreen: wait for fullscreen control`);
   await fsBtn.waitFor({ state: "visible", timeout: 6_000 });
   await tap(page, fsBtn);
   await sleep(700);
@@ -187,6 +191,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
   const duringBox = await videoEl.boundingBox();
   const closeBtn = page.locator("button.fullscreen-close").first();
+  console.log(`[A884-SOAK] ${prefix} fullscreen: measure fullscreen and locate close control`);
   await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
   const closeBox = await closeBtn.boundingBox();
   const viewport = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
@@ -195,11 +200,13 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
     closeBox.y + closeBox.height / 2 >= 0 && closeBox.x + closeBox.width / 2 < viewport[0] &&
     closeBox.y + closeBox.height / 2 < viewport[1];
   const fsShot = `${prefix}-fullscreen.png`;
+  console.log(`[A884-SOAK] ${prefix} fullscreen: capture fullscreen`);
   await page.screenshot({ path: join(outDir, fsShot), timeout: 5000 });
   await sleep(900);
   if (tickFn) await tickFn();
 
   await sleep(900);
+  console.log(`[A884-SOAK] ${prefix} fullscreen: tap close control`);
   await tap(page, closeBtn);
   await sleep(900);
   if (tickFn) await tickFn();
@@ -208,6 +215,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const afterBox = await videoEl.boundingBox();
   const closeVisibleAfter = await closeBtn.isVisible();
   const afterShot = `${prefix}-after-fullscreen.png`;
+  console.log(`[A884-SOAK] ${prefix} fullscreen: capture restored teacher tile`);
   await page.screenshot({ path: join(outDir, afterShot), timeout: 5000 });
   const alive = await page.evaluate(
     () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden

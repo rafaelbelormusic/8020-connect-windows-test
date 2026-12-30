@@ -60,7 +60,8 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          # Use GLES for Android Chrome on the shared, software-rendered CI host.
+          emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash qa/mobile-soak-45m/run-browser-ci.sh
       - name: Summarize numeric samples
         if: always()
