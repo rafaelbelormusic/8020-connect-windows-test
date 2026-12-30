@@ -189,25 +189,34 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
   const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
   console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
-  await videoEl.waitFor({ state: "visible", timeout: 10_000 });
+  await videoEl.waitFor({ state: "visible", timeout: 15_000 });
+  // Wait for all 3 call tiles to settle before capturing baseline layout dimensions.
+  await page.waitForFunction(() => document.querySelectorAll("#videos .video-card").length >= 3, null, { timeout: 20_000 }).catch(() => {});
+  await sleep(500);
   if (device) await dismissAndroidOverlays();
   const beforeBox = await videoEl.boundingBox();
   const beforeShot = `${prefix}-before-fullscreen.png`;
   console.log(`[A884-SOAK] ${prefix} fullscreen: capture teacher tile before fullscreen`);
   await captureScreen(page, join(outDir, beforeShot), device);
 
-  console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video`);
-  await tap(page, videoEl);
-  await sleep(450);
-  let fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
-  if (!(await fsBtn.isVisible().catch(() => false))) {
+  const fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video (attempt ${attempt})`);
     await tap(page, videoEl);
-    await sleep(450);
-    fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
+    await sleep(500);
+    if (await fsBtn.isVisible().catch(() => false)) break;
   }
   console.log(`[A884-SOAK] ${prefix} fullscreen: wait for fullscreen control`);
-  await fsBtn.waitFor({ state: "visible", timeout: 6_000 });
-  await tap(page, fsBtn);
+  await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
+  try {
+    await tap(page, fsBtn);
+  } catch {
+    // Re-reveal controls if auto-hide closed the overlay before tap completed.
+    await tap(page, videoEl);
+    await sleep(400);
+    await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
+    await tap(page, fsBtn);
+  }
   await sleep(700);
   if (device) await dismissAndroidOverlays();
   if (tickFn) await tickFn();
@@ -1492,6 +1501,9 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         directions,
       };
       await writeFile(join(opts.outDir, "webkit-part.json"), JSON.stringify(part, null, 2));
+      // Keep the WebKit participant in the room for 15s so the host runner finishes its final sample cleanly.
+      console.log("[A884-SOAK] webkit measurement complete; staying in room 15s for host final tick.");
+      await sleep(15_000);
     } finally {
       await iosBrowser.close().catch(() => {});
     }
@@ -1981,6 +1993,9 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       directions,
     };
     await writeFile(join(opts.outDir, "android-part.json"), JSON.stringify(part, null, 2));
+    // Keep the Android participant in the room for 15s so the host runner finishes its final sample cleanly.
+    console.log("[A884-SOAK] android measurement complete; staying in room 15s for host final tick.");
+    await sleep(15_000);
   } finally {
     if (ownedAndroidContext) await ownedAndroidContext.close().catch(() => {});
     if (androidDevice) await androidDevice.close().catch(() => {});
