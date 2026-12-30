@@ -17,7 +17,15 @@ final class Downloads: XCTestCase {
   /** The first page after the simulator starts can take long: wait for real text, then load once more. */
   // Test visits never count in analytics: the website recognises this marker and remembers it.
   func testURL(_ url: String) -> URL {
-    var c = URLComponents(string: url)!; c.queryItems = (c.queryItems ?? []) + [URLQueryItem(name: "8020test", value: "1")]; return c.url!
+    guard var c = URLComponents(string: url) else { return URL(string: url)! }
+    let host = (c.host ?? "").lowercased()
+    let isSchool = (host == "8020musicschool.com" || host.hasSuffix(".8020musicschool.com")) && !host.hasPrefix("connect.")
+    if isSchool {
+      var items = (c.queryItems ?? []).filter { $0.name != "8020test" }
+      items.append(URLQueryItem(name: "8020test", value: "1"))
+      c.queryItems = items
+    }
+    return c.url ?? URL(string: url)!
   }
   func open(_ url: String) {
     for _ in 0..<3 {
