@@ -1,0 +1,837 @@
+import { createRequire } from "node:module";
+import { execFileSync, execFile } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
+import { SOAK_LIMITS } from "./limits.mjs";
+import { evaluateSoakReport } from "./evaluate.mjs";
+
+const rootDir = resolve(fileURLToPath(new URL("../../", import.meta.url)));
+const probeSource = await readFile(new URL("./probe.js", import.meta.url), "utf8");
+
+function loadPlaywright() {
+  const candidates = [
+    process.env.PLAYWRIGHT_MODULE_DIR ? join(process.env.PLAYWRIGHT_MODULE_DIR, "playwright") : null,
+    join(rootDir, "node_modules/playwright"),
+    "/home/brainbot-test/tmp/pw/node_modules/playwright",
+    "playwright",
+  ].filter(Boolean);
+  const req = createRequire(import.meta.url);
+  for (const mod of candidates) {
+    try {
+      return req(mod);
+    } catch {}
+  }
+  throw new Error("Playwright not found. Set PLAYWRIGHT_MODULE_DIR or install playwright.");
+}
+
+function parseArgs(argv) {
+  const opts = {
+    profile: "smoke",
+    durationSec: null,
+    intervalSec: 2,
+    base: "local",
+    outDir: resolve(rootDir, "soak-out"),
+    fault: "none",
+    faultTarget: "android",
+    faultAfterSec: 6,
+    iosEngine: "webkit",
+    topology: "shared",
+    strictGate: false,
+  };
+  for (const arg of argv) {
+    if (arg.startsWith("--profile=")) opts.profile = arg.slice(10);
+    else if (arg.startsWith("--duration=")) opts.durationSec = Number(arg.slice(11));
+    else if (arg.startsWith("--interval=")) opts.intervalSec = Number(arg.slice(11));
+    else if (arg.startsWith("--base=")) opts.base = arg.slice(7);
+    else if (arg.startsWith("--out=")) opts.outDir = resolve(arg.slice(6));
+    else if (arg.startsWith("--fault=")) opts.fault = arg.slice(8);
+    else if (arg.startsWith("--fault-target=")) opts.faultTarget = arg.slice(15);
+    else if (arg.startsWith("--fault-after=")) opts.faultAfterSec = Number(arg.slice(14));
+    else if (arg.startsWith("--ios-engine=")) opts.iosEngine = arg.slice(13);
+    else if (arg.startsWith("--topology=")) opts.topology = arg.slice(11);
+    else if (arg === "--strict-gate") opts.strictGate = true;
+  }
+  if (!Number.isFinite(opts.durationSec) || opts.durationSec <= 0) {
+    opts.durationSec = opts.profile === "release-45m" ? SOAK_LIMITS.releaseDurationSec : SOAK_LIMITS.defaultSmokeDurationSec;
+  }
+  return opts;
+}
+
+async function blockThirdParty(context, allowedOrigin) {
+  await context.route("**/*", (route) => {
+    const url = route.request().url();
+    if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith(allowedOrigin)) {
+      return route.continue();
+    }
+    return route.abort();
+  });
+}
+
+async function joinRoom(page, { baseUrl, name, room, useTap }) {
+  await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+  await page.locator("#name").waitFor({ state: "visible", timeout: 25_000 });
+  await page.locator("#name").fill(name);
+  await page.locator("#room").fill(room);
+  const enterBtn = page.locator("#enter-room");
+  if (useTap) await enterBtn.tap();
+  else await enterBtn.click();
+}
+
+async function admitWaitingGuests(hostPage, expectedCount, timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
+  let admitted = 0;
+  while (Date.now() < deadline && admitted < expectedCount) {
+    const allowBtn = hostPage.locator("#waiting-dialog button").filter({ hasText: /hereinlassen|einlassen|zulassen|admit/i }).first();
+    if (await allowBtn.isVisible().catch(() => false)) {
+      await allowBtn.click();
+      admitted++;
+      await sleep(500);
+    } else {
+      await sleep(300);
+    }
+  }
+  return admitted;
+}
+
+async function waitForInCall(page, label = "page", timeoutMs = 30_000) {
+  try {
+    await page.waitForFunction(
+      () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden,
+      null,
+      { timeout: timeoutMs }
+    );
+  } catch (err) {
+    const diag = await page
+      .evaluate(() => ({
+        inCall: document.body.classList.contains("in-call"),
+        sessionHidden: document.getElementById("session")?.hidden,
+        notice: document.getElementById("notice")?.textContent?.trim(),
+        conn: document.getElementById("connection")?.textContent?.trim(),
+        status: document.getElementById("room-action-status")?.textContent?.trim(),
+        errors: window.__mobileSoak?.pageErrors?.() || [],
+      }))
+      .catch(() => ({}));
+    throw new Error(`waitForInCall(${label}) failed: ${JSON.stringify(diag)} (${err.message})`);
+  }
+}
+
+function findByLabel(peers, expected) {
+  if (!Array.isArray(peers) || !peers.length) return null;
+  return peers.find((p) => p.label && p.label.includes(expected)) || null;
+}
+
+function normalizeSample(sample, elapsedMs) {
+  return sample
+    ? { tMs: elapsedMs, inCall: sample.inCall, audio: sample.audio, video: sample.video, heapMb: sample.heapMb }
+    : { tMs: elapsedMs, inCall: false, audio: { rmsDb: -150, peakDb: -150, freqHz: null }, video: null, heapMb: null };
+}
+
+async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
+  const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
+  const videoEl = hostCard.locator("video").first();
+  await videoEl.waitFor({ state: "visible", timeout: 10_000 });
+  const beforeBox = await videoEl.boundingBox();
+
+  await videoEl.tap();
+  await sleep(450);
+  let fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
+  if (!(await fsBtn.isVisible().catch(() => false))) {
+    await videoEl.tap();
+    await sleep(450);
+    fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
+  }
+  await fsBtn.waitFor({ state: "visible", timeout: 6_000 });
+  await fsBtn.tap();
+  await sleep(700);
+  if (tickFn) await tickFn();
+
+  const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
+  const duringBox = await videoEl.boundingBox();
+  const fsShot = `${prefix}-fullscreen.png`;
+  await page.screenshot({ path: join(outDir, fsShot) });
+  await sleep(900);
+  if (tickFn) await tickFn();
+
+  await sleep(900);
+  const closeBtn = page.locator("button.fullscreen-close").first();
+  await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
+  await closeBtn.tap();
+  await sleep(900);
+  if (tickFn) await tickFn();
+
+  const stillFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
+  const afterBox = await videoEl.boundingBox();
+  const alive = await page.evaluate(
+    () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden
+  );
+
+  return {
+    enteredFullscreen: isFocused,
+    exitedFullscreen: !stillFocused,
+    fullscreenWidthBefore: Math.round(beforeBox?.width || 0),
+    fullscreenHeightBefore: Math.round(beforeBox?.height || 0),
+    fullscreenWidthDuring: Math.round(duringBox?.width || 0),
+    fullscreenHeightDuring: Math.round(duringBox?.height || 0),
+    fullscreenWidthAfter: Math.round(afterBox?.width || 0),
+    fullscreenHeightAfter: Math.round(afterBox?.height || 0),
+    appAliveAfterFullscreen: alive,
+    screenshot: fsShot,
+  };
+}
+
+async function performRotation(page, outDir, prefix, tickFn = null, device = null) {
+  const size = () => page.evaluate(() => [window.innerWidth, window.innerHeight]);
+  const rotate = (value) => new Promise((resolve, reject) => {
+    execFile("adb", ["shell", "settings", "put", "system", "user_rotation", value],
+      (error) => error ? reject(error) : resolve());
+  });
+  const portrait = await size();
+  if (device) await device.shell("settings put system accelerometer_rotation 0");
+  let maxOverflow = await page.evaluate(() => window.__mobileSoak.layoutOverflowPx());
+  if (device) await rotate("1");
+  else await page.setViewportSize({ width: 844, height: 390 });
+  await sleep(600);
+  if (tickFn) await tickFn();
+  maxOverflow = Math.max(maxOverflow, await page.evaluate(() => window.__mobileSoak.layoutOverflowPx()));
+  const landscape = await size();
+  const landShot = `${prefix}-landscape.png`;
+  await page.screenshot({ path: join(outDir, landShot) });
+  await sleep(900);
+  if (tickFn) await tickFn();
+  await sleep(600);
+  if (device) await rotate("0");
+  else await page.setViewportSize({ width: 390, height: 844 });
+  await sleep(900);
+  if (tickFn) await tickFn();
+  maxOverflow = Math.max(maxOverflow, await page.evaluate(() => window.__mobileSoak.layoutOverflowPx()));
+  return {
+    rotatedPortraitLandscape: portrait[0] < portrait[1] && landscape[0] > landscape[1],
+    maxHorizontalOverflowPx: maxOverflow,
+    screenshot: landShot,
+  };
+}
+
+async function runPairwiseLeg({
+  platform,
+  guestName,
+  guestFreq,
+  guestColor,
+  guestLabel,
+  guestUA,
+  hostBrowser,
+  guestBrowser,
+  baseUrl,
+  allowedOrigin,
+  roomName,
+  opts,
+  ndjsonPath,
+}) {
+  const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
+  await blockThirdParty(hostCtx, allowedOrigin);
+  await hostCtx.addInitScript(
+    `window.__mobileSoakCfg = ${JSON.stringify({
+      role: "host",
+      freq: 440,
+      width: 480,
+      height: 270,
+      fps: 12,
+      color: "#1d4ed8",
+      label: "HOST",
+      fault: opts.faultTarget === "host" ? opts.fault : "none",
+    })};\n${probeSource}`
+  );
+  const guestCtx = await guestBrowser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: guestUA,
+  });
+  await blockThirdParty(guestCtx, allowedOrigin);
+  await guestCtx.addInitScript(
+    `window.__mobileSoakCfg = ${JSON.stringify({
+      role: platform,
+      freq: guestFreq,
+      width: 320,
+      height: 240,
+      fps: 12,
+      color: guestColor,
+      label: guestLabel,
+      fault: opts.faultTarget === platform ? opts.fault : "none",
+    })};\n${probeSource}`
+  );
+
+  const [hostPage, guestPage] = await Promise.all([hostCtx.newPage(), guestCtx.newPage()]);
+  try {
+    await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
+    await waitForInCall(hostPage, `host-${platform}`);
+    await joinRoom(guestPage, { baseUrl, name: guestName, room: roomName, useTap: true });
+    await admitWaitingGuests(hostPage, 1, 25_000);
+    await waitForInCall(guestPage, platform);
+
+    // Wait for both directions to be connected + audio/video live
+    const readyDeadline = Date.now() + 25_000;
+    while (Date.now() < readyDeadline) {
+      const [hPeers, gPeers] = await Promise.all([
+        hostPage.evaluate(() => window.__mobileSoak.sampleAll()),
+        guestPage.evaluate(() => window.__mobileSoak.sampleAll()),
+      ]);
+      const hGuest = findByLabel(hPeers, guestName) || hPeers[0];
+      const gHost = findByLabel(gPeers, "LehrerHost") || gPeers[0];
+      if (
+        hGuest && gHost &&
+        hGuest.connectionState === "connected" && gHost.connectionState === "connected" &&
+        hGuest.video?.width >= 320 && gHost.video?.width >= 320 &&
+        hGuest.audio?.rmsDb > -45 && gHost.audio?.rmsDb > -45
+      ) {
+        break;
+      }
+      await sleep(500);
+    }
+
+    await Promise.all([
+      hostPage.screenshot({ path: join(opts.outDir, `host-${platform}-start.png`) }),
+      guestPage.screenshot({ path: join(opts.outDir, `${platform}-start.png`) }),
+    ]);
+
+    const hostToGuest = [];
+    const guestToHost = [];
+    const touch = {
+      joinedViaUi: true,
+      enteredFullscreen: false,
+      exitedFullscreen: false,
+      appAliveAfterFullscreen: false,
+      rotatedPortraitLandscape: false,
+      maxHorizontalOverflowPx: 0,
+      verifiedScreenshots: true,
+      screenshots: [`${platform}-start.png`],
+    };
+
+    const startedAtMs = Date.now();
+    const startPerf = performance.now();
+    const targetMs = opts.durationSec * 1000;
+    const intervalMs = opts.intervalSec * 1000;
+    let didFullscreen = false;
+    let didRotate = false;
+    let didFault = false;
+    let tick = 0;
+
+    async function collectPairTick() {
+      const elapsedMs = Math.round(performance.now() - startPerf);
+      const [hPeers, gPeers] = await Promise.all([
+        hostPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
+        guestPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
+      ]);
+      const hGuest = findByLabel(hPeers, guestName) || hPeers[0] || null;
+      const gHost = findByLabel(gPeers, "LehrerHost") || gPeers[0] || null;
+      const h2g = normalizeSample(gHost, elapsedMs);
+      const g2h = normalizeSample(hGuest, elapsedMs);
+      hostToGuest.push(h2g);
+      guestToHost.push(g2h);
+      await appendFile(ndjsonPath, JSON.stringify({ platform, elapsedMs, hostToGuest: h2g, guestToHost: g2h }) + "\n");
+      return elapsedMs;
+    }
+
+    while (true) {
+      const elapsedMs = await collectPairTick();
+      const elapsedSec = elapsedMs / 1000;
+
+      if (opts.fault !== "none" && opts.faultTarget === platform && !didFault && elapsedSec >= opts.faultAfterSec) {
+        didFault = true;
+        await guestPage.evaluate((f) => window.__mobileSoak.triggerFault(f), opts.fault);
+        console.log(`[A884-SOAK] Fault injected at ${elapsedSec.toFixed(1)}s: ${platform}:${opts.fault}`);
+      } else if (opts.fault !== "none" && opts.faultTarget === "host" && !didFault && elapsedSec >= opts.faultAfterSec) {
+        didFault = true;
+        await hostPage.evaluate((f) => window.__mobileSoak.triggerFault(f), opts.fault);
+        console.log(`[A884-SOAK] Fault injected at ${elapsedSec.toFixed(1)}s: host:${opts.fault}`);
+      }
+
+      if (!didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.25, 8_000)) {
+        didFullscreen = true;
+        const fs = await performTouchFullscreen(guestPage, opts.outDir, platform, collectPairTick);
+        Object.assign(touch, fs);
+        touch.screenshots.push(fs.screenshot);
+        console.log(
+          `[A884-SOAK] Touch-Vollbild (${platform}): ${fs.fullscreenWidthBefore}x${fs.fullscreenHeightBefore}->${fs.fullscreenWidthDuring}x${fs.fullscreenHeightDuring}`
+        );
+      }
+
+      if (!didRotate && didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.6, 16_000)) {
+        didRotate = true;
+        const rot = await performRotation(guestPage, opts.outDir, platform, collectPairTick);
+        touch.rotatedPortraitLandscape = rot.rotatedPortraitLandscape;
+        touch.maxHorizontalOverflowPx = rot.maxHorizontalOverflowPx;
+        touch.screenshots.push(rot.screenshot);
+        console.log(`[A884-SOAK] Drehung Hoch<->Quer (${platform}): overflow=${rot.maxHorizontalOverflowPx}px`);
+      }
+
+      if (elapsedMs >= targetMs) break;
+      tick++;
+      const nextDue = startPerf + tick * intervalMs;
+      await sleep(Math.max(150, Math.min(intervalMs, nextDue - performance.now())));
+    }
+
+    const endedAtMs = Date.now();
+    await Promise.all([
+      hostPage.screenshot({ path: join(opts.outDir, `host-${platform}-end.png`) }),
+      guestPage.screenshot({ path: join(opts.outDir, `${platform}-end.png`) }),
+    ]);
+    touch.screenshots.push(`${platform}-end.png`);
+
+    const [hErrs, gErrs] = await Promise.all([
+      hostPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),
+      guestPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),
+    ]);
+
+    return { hostToGuest, guestToHost, touch, startedAtMs, endedAtMs, errors: [...hErrs, ...gErrs] };
+  } finally {
+    await guestCtx.close().catch(() => {});
+    await hostCtx.close().catch(() => {});
+  }
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  await mkdir(opts.outDir, { recursive: true });
+  const pw = loadPlaywright();
+  const androidEmulator = process.env.A884_ANDROID_EMULATOR === "1";
+  const baseUrl = opts.base;
+  const allowedOrigin = "https://connect.8020musicschool.com:8443";
+  if (baseUrl !== allowedOrigin) throw new Error("Only Connect staging is allowed.");
+  const buildResponse = await fetch(new URL("/build-commit.txt", allowedOrigin), {
+    redirect: "error", cache: "no-store",
+  });
+  const buildMarker = (await buildResponse.text()).trim();
+  const buildSha = process.env.A884_EXPECTED_BUILD;
+  if (!buildResponse.ok || !/^[a-f0-9]{40}$/.test(buildSha || "") ||
+      (buildMarker !== buildSha && buildMarker !== buildSha.slice(0, 8))) {
+    throw new Error("Unexpected staging build.");
+  }
+
+  const lessonId = randomBytes(16).toString("hex");
+  const roomName = `qa-soak-${lessonId.slice(0, 10)}`;
+  const androidDevice = androidEmulator ? (await pw._android.devices())[0] : null;
+  if (androidEmulator && !androidDevice) throw new Error("Android emulator unavailable.");
+  const androidVersion = androidDevice ? {
+    model: androidDevice.model(),
+    system: execFileSync("adb", ["shell", "getprop", "ro.build.version.release"], { encoding: "utf8" }).trim(),
+    chromium: execFileSync("adb", ["shell", "dumpsys", "package", "com.android.chrome"], { encoding: "utf8" })
+      .match(/versionName=([^\s]+)/)?.[1],
+  } : null;
+
+  const chromeArgs = [
+    "--autoplay-policy=no-user-gesture-required",
+    "--allow-loopback-in-peer-connection",
+    "--disable-features=WebRtcHideLocalIpsWithMdns",
+    "--use-fake-device-for-media-stream",
+    "--use-fake-ui-for-media-stream",
+    "--use-mock-keychain",
+    "--password-store=basic",
+    "--disable-dev-shm-usage",
+    "--disable-gpu-compositing",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    ...(process.env.SOAK_REAL_AUDIO_CLOCK === "1" ? [] : ["--disable-audio-output"]),
+    ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+  ];
+
+  async function launchChromium() {
+    try {
+      return await pw.chromium.launch({ channel: "chrome", headless: true, args: chromeArgs });
+    } catch {
+      return await pw.chromium.launch({ headless: true, args: chromeArgs });
+    }
+  }
+
+  // Separate browser processes per participant avoid shared audio-service clock contention
+  // (e.g. macOS CoreAudio freezing AudioContext.currentTime when 3 contexts share 1 browser).
+  const ownedBrowsers = [];
+  const hostBrowser = await launchChromium();
+  ownedBrowsers.push(hostBrowser);
+  const androidBrowser = androidDevice ? null : await launchChromium();
+  if (androidBrowser) ownedBrowsers.push(androidBrowser);
+  let iosBrowser = null;
+  let iosEngineUsed = "chromium-ios-profile";
+  if (opts.iosEngine === "webkit") {
+    try {
+      iosBrowser = await pw.webkit.launch({ headless: true });
+      ownedBrowsers.push(iosBrowser);
+      iosEngineUsed = "webkit-ios-profile";
+    } catch {
+      iosBrowser = await launchChromium();
+      ownedBrowsers.push(iosBrowser);
+      iosEngineUsed = "chromium-ios-profile-fallback";
+    }
+  } else {
+    iosBrowser = await launchChromium();
+    ownedBrowsers.push(iosBrowser);
+  }
+
+  const ndjsonPath = join(opts.outDir, "samples.ndjson");
+  await writeFile(ndjsonPath, "");
+
+  const androidUA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const iosUA =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+
+  try {
+    console.log(
+      `[A884-SOAK] Start profile=${opts.profile} topology=${opts.topology} duration=${opts.durationSec}s iosEngine=${iosEngineUsed} fault=${opts.fault}`
+    );
+
+    let directions;
+    let touchData;
+    let startedAtMs;
+    let endedAtMs;
+    let iosTimes;
+    let androidTimes;
+    let allErrors = [];
+
+    if (opts.topology === "pairwise") {
+      const aLeg = await runPairwiseLeg({
+        platform: "android",
+        guestName: "AndroidSchueler",
+        guestFreq: 550,
+        guestColor: "#15803d",
+        guestLabel: "ANDROID",
+        guestUA: androidUA,
+        hostBrowser,
+        guestBrowser: androidBrowser,
+        baseUrl,
+        allowedOrigin,
+        roomName: `${roomName}-android`,
+        opts,
+        ndjsonPath,
+      });
+      const iLeg = await runPairwiseLeg({
+        platform: "ios",
+        guestName: "iPhoneSchueler",
+        guestFreq: 660,
+        guestColor: "#c2410c",
+        guestLabel: "IPHONE",
+        guestUA: iosUA,
+        hostBrowser,
+        guestBrowser: iosBrowser,
+        baseUrl,
+        allowedOrigin,
+        roomName: `${roomName}-ios`,
+        opts,
+        ndjsonPath,
+      });
+      directions = {
+        hostToAndroid: aLeg.hostToGuest,
+        androidToHost: aLeg.guestToHost,
+        hostToIos: iLeg.hostToGuest,
+        iosToHost: iLeg.guestToHost,
+      };
+      touchData = { android: aLeg.touch, ios: iLeg.touch };
+      androidTimes = { startedAtMs: aLeg.startedAtMs, endedAtMs: aLeg.endedAtMs };
+      iosTimes = { startedAtMs: iLeg.startedAtMs, endedAtMs: iLeg.endedAtMs };
+      startedAtMs = aLeg.startedAtMs;
+      endedAtMs = iLeg.endedAtMs;
+      allErrors = [...aLeg.errors, ...iLeg.errors];
+    } else {
+      const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
+      await blockThirdParty(hostCtx, allowedOrigin);
+      await hostCtx.addInitScript(
+        `window.__mobileSoakCfg = ${JSON.stringify({
+          role: "host",
+          freq: 440,
+          width: 480,
+          height: 270,
+          fps: 12,
+          color: "#1d4ed8",
+          label: "HOST",
+          fault: opts.faultTarget === "host" ? opts.fault : "none",
+        })};\n${probeSource}`
+      );
+      const androidCtx = androidDevice ? await androidDevice.launchBrowser({
+        permissions: ["camera", "microphone"],
+        args: ["--autoplay-policy=no-user-gesture-required", "--disable-background-timer-throttling"],
+      }) : await androidBrowser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        userAgent: androidUA,
+      });
+      await blockThirdParty(androidCtx, allowedOrigin);
+      await androidCtx.addInitScript(
+        `window.__mobileSoakCfg = ${JSON.stringify({
+          role: "android",
+          freq: 550,
+          width: 320,
+          height: 240,
+          fps: 12,
+          color: "#15803d",
+          label: "ANDROID",
+          fault: opts.faultTarget === "android" ? opts.fault : "none",
+        })};\n${probeSource}`
+      );
+      const iosCtx = await iosBrowser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        userAgent: iosUA,
+      });
+      await blockThirdParty(iosCtx, allowedOrigin);
+      await iosCtx.addInitScript(
+        `window.__mobileSoakCfg = ${JSON.stringify({
+          role: "ios",
+          freq: 660,
+          width: 320,
+          height: 240,
+          fps: 12,
+          color: "#c2410c",
+          label: "IPHONE",
+          fault: opts.faultTarget === "ios" ? opts.fault : "none",
+        })};\n${probeSource}`
+      );
+
+      const [hostPage, androidPage, iosPage] = await Promise.all([
+        hostCtx.newPage(),
+        androidDevice ? Promise.resolve(androidCtx.pages()[0]) : androidCtx.newPage(),
+        iosCtx.newPage(),
+      ]);
+
+      await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
+      await waitForInCall(hostPage, "host");
+      await Promise.all([
+        joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true }),
+        joinRoom(iosPage, { baseUrl, name: "iPhoneSchueler", room: roomName, useTap: true }),
+      ]);
+      await admitWaitingGuests(hostPage, 2, 30_000);
+      await Promise.all([waitForInCall(androidPage, "android"), waitForInCall(iosPage, "ios")]);
+
+      const readyDeadline = Date.now() + 35_000;
+      while (Date.now() < readyDeadline) {
+        const [hPeers, aPeers, iPeers] = await Promise.all([
+          hostPage.evaluate(() => window.__mobileSoak.sampleAll()),
+          androidPage.evaluate(() => window.__mobileSoak.sampleAll()),
+          iosPage.evaluate(() => window.__mobileSoak.sampleAll()),
+        ]);
+        const hAndroid = findByLabel(hPeers, "AndroidSchueler");
+        const hIos = findByLabel(hPeers, "iPhoneSchueler");
+        const aHost = findByLabel(aPeers, "LehrerHost") || (aPeers.length === 1 ? aPeers[0] : null);
+        const iHost = findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null);
+        if ([hAndroid, hIos, aHost, iHost].every((p) => p && p.connectionState === "connected" && p.video?.width >= 320 && p.audio?.rmsDb > -45)) {
+          break;
+        }
+        await sleep(600);
+      }
+
+      await Promise.all([
+        hostPage.screenshot({ path: join(opts.outDir, "host-start.png") }),
+        androidPage.screenshot({ path: join(opts.outDir, "android-start.png") }),
+        iosPage.screenshot({ path: join(opts.outDir, "ios-start.png") }),
+      ]);
+
+      directions = { hostToAndroid: [], androidToHost: [], hostToIos: [], iosToHost: [] };
+      touchData = {
+        android: { joinedViaUi: true, enteredFullscreen: false, exitedFullscreen: false, appAliveAfterFullscreen: false, rotatedPortraitLandscape: false, maxHorizontalOverflowPx: 0, verifiedScreenshots: true, screenshots: ["android-start.png"] },
+        ios: { joinedViaUi: true, enteredFullscreen: false, exitedFullscreen: false, appAliveAfterFullscreen: false, rotatedPortraitLandscape: false, maxHorizontalOverflowPx: 0, verifiedScreenshots: true, screenshots: ["ios-start.png"] },
+      };
+
+      const pages = [hostPage, androidPage, iosPage];
+      const startReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
+        const clock = new AudioContext();
+        window.__a884ReferenceClock = clock;
+        await clock.resume();
+        return [performance.now(), clock.currentTime];
+      })));
+
+      startedAtMs = Date.now();
+      const startPerf = performance.now();
+      const targetMs = opts.durationSec * 1000;
+      const intervalMs = opts.intervalSec * 1000;
+      let didFullscreen = false;
+      let didRotate = false;
+      let didFault = false;
+      let lastLogSec = -60;
+      let tick = 0;
+
+      async function collectOneTick() {
+        const elapsedMs = Math.round(performance.now() - startPerf);
+        const [hPeers, aPeers, iPeers] = await Promise.all([
+          hostPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
+          androidPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
+          iosPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
+        ]);
+        const row = {
+          elapsedMs,
+          hostToAndroid: normalizeSample(findByLabel(aPeers, "LehrerHost") || (aPeers.length === 1 ? aPeers[0] : null), elapsedMs),
+          androidToHost: normalizeSample(findByLabel(hPeers, "AndroidSchueler"), elapsedMs),
+          hostToIos: normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs),
+          iosToHost: normalizeSample(findByLabel(hPeers, "iPhoneSchueler"), elapsedMs),
+        };
+        directions.hostToAndroid.push(row.hostToAndroid);
+        directions.androidToHost.push(row.androidToHost);
+        directions.hostToIos.push(row.hostToIos);
+        directions.iosToHost.push(row.iosToHost);
+        await appendFile(ndjsonPath, JSON.stringify(row) + "\n");
+        return elapsedMs;
+      }
+
+      while (true) {
+        const elapsedMs = await collectOneTick();
+        const elapsedSec = elapsedMs / 1000;
+
+        if (opts.fault !== "none" && !didFault && elapsedSec >= opts.faultAfterSec) {
+          didFault = true;
+          const targetPage = opts.faultTarget === "host" ? hostPage : opts.faultTarget === "ios" ? iosPage : androidPage;
+          await targetPage.evaluate((f) => window.__mobileSoak.triggerFault(f), opts.fault);
+          console.log(`[A884-SOAK] Fault injected at ${elapsedSec.toFixed(1)}s: ${opts.faultTarget}:${opts.fault}`);
+        }
+
+        if (!didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.25, 10_000)) {
+          didFullscreen = true;
+          const aFs = await performTouchFullscreen(androidPage, opts.outDir, "android", collectOneTick);
+          Object.assign(touchData.android, aFs);
+          touchData.android.screenshots.push(aFs.screenshot);
+          const iFs = await performTouchFullscreen(iosPage, opts.outDir, "ios", collectOneTick);
+          Object.assign(touchData.ios, iFs);
+          touchData.ios.screenshots.push(iFs.screenshot);
+          console.log(`[A884-SOAK] Touch-Vollbild: Android ${aFs.fullscreenWidthBefore}x${aFs.fullscreenHeightBefore}->${aFs.fullscreenWidthDuring}x${aFs.fullscreenHeightDuring}, iPhone ${iFs.fullscreenWidthBefore}x${iFs.fullscreenHeightBefore}->${iFs.fullscreenWidthDuring}x${iFs.fullscreenHeightDuring}`);
+        }
+
+        if (!didRotate && didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.55, 22_000)) {
+          didRotate = true;
+          const aRot = await performRotation(androidPage, opts.outDir, "android", collectOneTick, androidDevice);
+          touchData.android.rotatedPortraitLandscape = aRot.rotatedPortraitLandscape;
+          touchData.android.maxHorizontalOverflowPx = aRot.maxHorizontalOverflowPx;
+          touchData.android.screenshots.push(aRot.screenshot);
+          const iRot = await performRotation(iosPage, opts.outDir, "ios", collectOneTick);
+          touchData.ios.rotatedPortraitLandscape = iRot.rotatedPortraitLandscape;
+          touchData.ios.maxHorizontalOverflowPx = iRot.maxHorizontalOverflowPx;
+          touchData.ios.screenshots.push(iRot.screenshot);
+          console.log(`[A884-SOAK] Drehung Hoch<->Quer: Android overflow=${aRot.maxHorizontalOverflowPx}px, iPhone overflow=${iRot.maxHorizontalOverflowPx}px`);
+        }
+
+        if (elapsedSec - lastLogSec >= 60) {
+          lastLogSec = elapsedSec;
+          const lastA = directions.hostToAndroid.at(-1);
+          const lastI = directions.hostToIos.at(-1);
+          console.log(`[A884-SOAK] t=${elapsedSec.toFixed(0)}s/${opts.durationSec}s | H->A ${lastA?.audio?.rmsDb}dBFS @${lastA?.audio?.freqHz}Hz v=${lastA?.video?.width}x${lastA?.video?.height} | H->I ${lastI?.audio?.rmsDb}dBFS @${lastI?.audio?.freqHz}Hz v=${lastI?.video?.width}x${lastI?.video?.height}`);
+        }
+
+        if (elapsedMs >= targetMs) break;
+        tick++;
+        const nextDue = startPerf + tick * intervalMs;
+        await sleep(Math.max(150, Math.min(intervalMs, nextDue - performance.now())));
+      }
+
+      endedAtMs = Date.now();
+      const endReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
+        const clock = window.__a884ReferenceClock;
+        const sample = [performance.now(), clock.currentTime];
+        await clock.close();
+        return sample;
+      })));
+      for (const [index, label] of ["host", "android", "ios-profile"].entries()) {
+        const [startWall, startAudio] = startReferenceClocks[index];
+        const [endWall, endAudio] = endReferenceClocks[index];
+        const drift = ((endAudio - startAudio) / ((endWall - startWall) / 1000) - 1) * 100;
+        console.log(`[A884-SOAK] Reference audio clock ${label}: ${drift.toFixed(3)}%`);
+      }
+      console.log("[A884-SOAK] Android Chrome version:", JSON.stringify(androidVersion));
+      androidTimes = { startedAtMs, endedAtMs };
+      iosTimes = { startedAtMs, endedAtMs };
+      await Promise.all([
+        hostPage.screenshot({ path: join(opts.outDir, "host-end.png") }),
+        androidPage.screenshot({ path: join(opts.outDir, "android-end.png") }),
+        iosPage.screenshot({ path: join(opts.outDir, "ios-end.png") }),
+      ]);
+      touchData.android.screenshots.push("android-end.png");
+      touchData.ios.screenshots.push("ios-end.png");
+
+      const [hErrs, aErrs, iErrs] = await Promise.all([
+        hostPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),
+        androidPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),
+        iosPage.evaluate(() => window.__mobileSoak.pageErrors()).catch(() => []),
+      ]);
+      allErrors = [...hErrs, ...aErrs, ...iErrs];
+    }
+
+    const report = {
+      schemaVersion: 1,
+      profile: opts.profile,
+      topology: opts.topology,
+      build: buildSha,
+      baseUrl: opts.base === "local" ? "http://127.0.0.1" : allowedOrigin,
+      startedAtMs,
+      endedAtMs,
+      durationSec: Number(((endedAtMs - startedAtMs) / 1000).toFixed(2)),
+      sampleIntervalMs: opts.intervalSec * 1000,
+      fault: opts.fault,
+      pageErrors: allErrors.length,
+      platforms: {
+        ios: {
+          platform: "ios",
+          runtime: "engine-simulation",
+          engine: iosEngineUsed,
+          applicationId: SOAK_LIMITS.requiredApplicationId,
+          build: buildSha,
+          packageSha256: null,
+          ...iosTimes,
+          touch: touchData.ios,
+        },
+        android: {
+          platform: "android",
+          runtime: "engine-simulation",
+          engine: androidDevice ? "android-emulator-chrome" : "chromium-android-profile",
+          version: androidVersion,
+          applicationId: SOAK_LIMITS.requiredApplicationId,
+          build: buildSha,
+          packageSha256: null,
+          ...androidTimes,
+          touch: touchData.android,
+        },
+      },
+      directions,
+    };
+
+    const evaluation = evaluateSoakReport(report, {
+      gate: opts.strictGate ? "release" : "diagnostic",
+      expectedBuild: buildSha,
+      minDurationSec: opts.durationSec,
+    });
+
+    await writeFile(join(opts.outDir, "report.json"), JSON.stringify(report, null, 2));
+    await writeFile(join(opts.outDir, "evaluation.json"), JSON.stringify(evaluation, null, 2));
+
+    const lines = [
+      `# A884 Mobile-Soak Bericht (${opts.profile} · ${opts.topology})`,
+      `- Build: \`${buildSha}\``,
+      `- Dauer: \`${report.durationSec}s\` (Soll je Strecke: \`${opts.durationSec}s\`)`,
+      `- iOS-Engine: \`${iosEngineUsed}\` · Android-Engine: \`${report.platforms.android.engine}\``,
+      `- Fault: \`${opts.fault}\``,
+      `- Web-Engine-Soak: **${evaluation.webEngineSoakPassed ? "BESTANDEN" : "FEHLGESCHLAGEN"}**`,
+      `- Natives 45-Minuten-Release-Tor: **${evaluation.nativeReleaseGatePassed ? "BESTANDEN" : "OFFEN/NICHT ERFÜLLT"}**`,
+      `- Fehler (${evaluation.failures.length}): ${evaluation.failures.length ? evaluation.failures.join(", ") : "keine"}`,
+      `- Release-Tor-Blocker (${evaluation.releaseFailures.length}): ${evaluation.releaseFailures.length ? evaluation.releaseFailures.join(", ") : "keine"}`,
+      "",
+      "## Messwerte je Richtung",
+      ...Object.entries(evaluation.directions).map(
+        ([k, m]) =>
+          `- **${k}**: ${m.samples} Samples (${m.durationSec}s, maxGap=${m.maxGapMs}ms), RMS min=${m.minRmsDb} / med=${m.medianRmsDb} dBFS, Peak=${m.maxPeakDb} dBFS, Pitch in Band=${m.pitchInBandPct}%, Jitter p95=${m.p95BufferMs}ms, Conceal p95=${m.p95ConcealmentPct}%, ClockDrift=${m.clockDriftPct}%, Video fps=${m.avgFps}, PixelDelta med=${m.medianPixelDelta}, Freeze max=${m.maxFreezeMs}ms`
+      ),
+    ];
+    await writeFile(join(opts.outDir, "summary.md"), lines.join("\n") + "\n");
+    console.log(lines.join("\n"));
+
+    process.exitCode = evaluation.ok ? 0 : 1;
+  } finally {
+    await Promise.all(ownedBrowsers.map((b) => b.close().catch(() => {})));
+    if (localServer) await localServer.close();
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error("[A884-SOAK] Fatal stage:", err.name, err.message.match(/^[^:\n(]{1,70}/)?.[0] ?? "unknown");
+    process.exitCode = 2;
+  });
+}

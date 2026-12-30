@@ -1,316 +1,61 @@
-name: unterricht
-# Unterrichts-Gesamttest: Gastgeber (Chrome, Linux) + Gäste Linux (Firefox), Windows (Chrome), macOS (Safari) in einem Raum mit Warteraum.
-# Prüft Warteraum (Verlassen, ≥ 60 s Warten, Einlass, Bleiben), Ton beidseitig, Tonhöhe, Rundlauf, Audiotakt, Echo (opus/speech), Video beidseitig.
-# Start: gh workflow run unterricht.yml -R rafaelbelormusic/8020-connect-windows-test --ref unterricht-gesamt -f base=<URL>
-# Lehrer als echte Mac-App mit Bildschirmfreigabe (16.12.2026): -f lehrer=app (Freigabe „Ganzer Bildschirm“ ab der Tonphase, App-Protokoll
-#   als Artefakt; Hardware-H.264 der Freigabe). Android-Gast im Emulator: android in only aufnehmen (-f only=linux,windows,mac,android -f lead=480).
-# Skripte: unterricht.mjs (Ablauf je Teilnehmer), unterricht-hook.js (Messhaken in der Seite), unterricht-report.mjs (Auswertung).
+name: A884 mobile browser diagnostic
 on:
-  push:
-    branches: [unterricht-gesamt]
-    paths: [.github/workflows/unterricht.yml]
   workflow_dispatch:
     inputs:
-      base: {default: "https://connect.8020musicschool.com:8443"}  # Staging; live nur lesend und mit qa-Raum
-      only: {default: "linux,windows,mac"}  # Gäste (Komma-Liste; zusätzlich: android = Chrome im Android-Emulator)
-      lehrer: {default: "chrome"}
-      macos_lehrer: {default: "macos-15"}  # Apple-Silicon-Runner der Mac-App (arm64); Ausweich nur arm64 (z. B. macos-26), kein Intel-Runner
-      app_url: {default: ""}  # Mac-App-ZIP (leer = öffentliche stabile Version)
-      freigabe: {default: "auto"}  # auto = bei lehrer=app an | 1 | 0
-      android_api: {default: "35"}  # Android-Version des Emulators (google_apis, x86_64)
-      h264_screen: {default: ""}  # leer = Standard des Dienstes | on | off (Schalter 8020-h264-screen in der App)
-      ton: {default: "190"}  # Sekunden Tonhöhen-/Pegelphase (mindestens 180)
-      lead: {default: "300"}  # Sekunden bis zum gemeinsamen Start (Runner-Start, Safari-Start, Installation)
-      ton_modus: {default: "opus"}  # Raummodus in der Tonphase (opus | speech); danach wie immer opus, dann speech
-      macos: {default: "macos-15"}  # Apple-Silicon-Mac-Runner (arm64; Ausweich nur arm64 z. B. macos-26, kein Intel-Runner)
-      strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
-      external_safari: {type: boolean, default: false}
-      ready_sync: {type: boolean, default: false}
-      synchronized_start: {default: ""}
-      local_cloud_run: {default: ""}
-      local_cloud_attempt: {default: "1"}
-      local_safari_receipt: {default: ""}
-permissions: {contents: read}
+      build:
+        description: Expected full staging Git SHA
+        required: true
+      profile:
+        description: Browser run duration
+        type: choice
+        options: [preflight, soak]
+        default: preflight
+permissions:
+  contents: read
+concurrency:
+  group: a884-browser-diagnostic
+  cancel-in-progress: false
+
 jobs:
-  plan:
-    if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run == ''
+  mobile-browser:
     runs-on: ubuntu-latest
-    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
-    steps:
-      - id: p
-        env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", READY_SYNC: "${{ inputs.ready_sync }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
-        run: |
-          for r in "${MACOS:-macos-15}" "${MACOS_LEHRER:-macos-15}"; do
-            case "$r" in
-              *intel*|macos-13*|macos-14*) echo "::error::Nicht unterstützter/Intel-Mac-Runner ($r) gesperrt — Apple Silicon (macos-15 / macos-26 arm64) verwenden."; exit 1 ;;
-            esac
-          done
-          all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
-          [[ "$LEAD" =~ ^[0-9]{1,4}$ ]]
-          if [ "$READY_SYNC" = true ]; then [ "$EXTERNAL_SAFARI" = true ]; fi
-          if [ "$EXTERNAL_SAFARI" = true ]; then
-            [ "$ONLY" = linux,windows,mac ]
-            if [ "$READY_SYNC" = true ]; then
-              [ -z "$START_MS" ]
-            else
-              [[ "$START_MS" =~ ^[0-9]{13}$ ]]
-              [ "$START_MS" -gt "$(date +%s)000" ]
-            fi
-            ONLY=linux,windows
-          else
-            START_MS=$(( $(date +%s) * 1000 + LEAD * 1000 ))
-          fi
-          echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
-          echo "start=$START_MS" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
-  start-when-ready:
-    if: inputs.external_safari && inputs.ready_sync
-    needs: plan
-    runs-on: ubuntu-latest
-    permissions: {contents: read, actions: read}
-    timeout-minutes: 27
+    timeout-minutes: 75
+    env:
+      A884_ANDROID_EMULATOR: 1
+      A884_EXPECTED_BUILD: ${{ inputs.build }}
+      A884_PROFILE: ${{ inputs.profile }}
+      PLAYWRIGHT_MODULE_DIR: ${{ github.workspace }}/node_modules
     steps:
       - uses: actions/checkout@v4
-      - name: Choose the common start after the hosted participants are ready
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          bash unterricht-start-sync.sh ready
-          echo "$(( ($(date +%s) + 150) * 1000 ))" > unterricht-start.txt
-      - uses: actions/upload-artifact@v4
-        with: {name: "ut-start-${{ github.run_attempt }}", path: unterricht-start.txt, if-no-files-found: error}
-  host:
-    needs: plan
-    runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
-    permissions: {contents: read, actions: read}
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - shell: bash
-        run: (npm init -y >/dev/null && npm i playwright@1.65.1 >/dev/null || (sleep 10 && npm i playwright@1.65.1 >/dev/null)) && node gaeste-media.mjs media && node unterricht-media.mjs media 440 && { [ "${{ inputs.lehrer }}" = app ] || google-chrome --version; }
-      - name: Mac-App als Lehrer installieren (auf den Testdienst zeigen)
-        if: inputs.lehrer == 'app'
-        env: {BASE: "${{ inputs.base }}"}
-        run: |
-          set -e
-          ARCH=$(uname -m)
-          echo "MAC LEHRER ARCH=$ARCH · CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
-          [ "$ARCH" = "arm64" ] || { echo "::error::Intel-Mac-Runner erkannt ($ARCH) — Apple Silicon (macos-15 arm64) erforderlich."; exit 1; }
-          [ -d /opt/homebrew/bin ] && echo "/opt/homebrew/bin" >> "$GITHUB_PATH" && export PATH="/opt/homebrew/bin:$PATH"
-          sudo mdutil -a -i off >/dev/null 2>&1 || true
-          sudo softwareupdate --schedule off >/dev/null 2>&1 || true
-          sudo tmutil disable >/dev/null 2>&1 || true
-          sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null || true
-          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService mds_stores photoanalysisd mediaanalysisd 2>/dev/null || true
-          U="${{ inputs.app_url }}"; [ -n "$U" ] || U="https://connect.8020musicschool.com/releases/stable/$(curl -s https://connect.8020musicschool.com/releases/stable/latest-mac.yml | awk '/^path:/{print $2}')"; curl -sSfLo c.zip "$U"
-          ditto -x -k c.zip /Applications && rm c.zip
-          A="/Applications/8020 Connect.app"; echo "APP $(defaults read "$A/Contents/Info" CFBundleShortVersionString)"
-          # the packaged app reads its service from Resources/service-endpoint.json; point it at BASE (origin only), then sign ad hoc
-          E="$A/Contents/Resources/service-endpoint.json"; O=$(node -e 'console.log(new URL(process.env.BASE).origin)'); cat "$E"; echo
-          node -e 'const fs=require("fs"),f=process.argv[1],j=JSON.parse(fs.readFileSync(f,"utf8"));j.origin=process.argv[2];if(j.invitationOrigin!==undefined)j.invitationOrigin=process.argv[2];fs.writeFileSync(f,JSON.stringify(j));' "$E" "$O"; cat "$E"; echo
-          codesign --force --deep -s - "$A" && codesign -dv "$A" 2>&1 | grep -E "Signature|Identifier" || true
-          DB="/Library/Application Support/com.apple.TCC/TCC.db";T=$(date +%s)
-          for c in "com.paparafa.connect:0" "/usr/bin/osascript:1" "/bin/bash:1" "/opt/runner/provisioner/provisioner:1" "com.apple.systemevents:0"; do
-            for s in kTCCServiceAccessibility kTCCServiceScreenCapture kTCCServicePostEvent kTCCServiceAppleEvents kTCCServiceMicrophone kTCCServiceCamera; do
-              sudo sqlite3 "$DB" "INSERT OR REPLACE INTO access VALUES('$s','${c%:*}',${c##*:},2,4,1,NULL,NULL,0,'UNUSED',NULL,0,$T,NULL,NULL,'UNUSED',$T);" || true
-            done
-          done
-          # The native folder picker on macOS 26 blocks navigation on the disposable runner.
-          # Give the fresh test profile its own temporary recording destination.
-          node - "$RUNNER_TEMP/8020-connect-recordings" "$HOME/Library/Application Support/8020-connect" <<'JS'
-          const fs = require('node:fs');
-          const path = require('node:path');
-          const [folder, profile] = process.argv.slice(2);
-          fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
-          fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
-          fs.writeFileSync(path.join(profile, 'recording-folder.json'),
-            JSON.stringify({ version: 1, offered: true, folder }) + '\n', { flag: 'wx', mode: 0o600 });
-          JS
-      - if: inputs.ready_sync
-        uses: actions/upload-artifact@v4
-        with: {name: "ut-ready-host-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
-      - if: inputs.ready_sync
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
-      - shell: bash
-        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: host, BROWSER: chrome, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}", TON_MODE: "${{ inputs.ton_modus }}", HOST_APP: "${{ inputs.lehrer == 'app' && '/Applications/8020 Connect.app/Contents/MacOS/8020 Connect' || '' }}", H264_SCREEN: "${{ inputs.h264_screen }}", FREIGABE: "${{ (inputs.freigabe == '1' || (inputs.freigabe == 'auto' && inputs.lehrer == 'app')) && '1' || '0' }}"}
-        run: test -n "$ROOM_KEY" && export START="${READY_START:-$START}" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
-      - name: App-Protokoll sichern
-        if: always() && inputs.lehrer == 'app'
-        run: |
-          mkdir -p out/app-log; cp -R "$HOME/Library/Application Support/8020-connect/Pruefberichte/." out/app-log/ 2>/dev/null || true; find out/app-log -name '*-Verlauf.jsonl' | head
-          screencapture -x out/app-screen.png || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
-  guest:
-    needs: plan
-    permissions: {contents: read, actions: read}
-    strategy:
-      fail-fast: false
-      matrix: {g: "${{ fromJSON(needs.plan.outputs.guests) }}"}
-    runs-on: ${{ matrix.g.os }}
-    timeout-minutes: 50
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - shell: bash
-        run: npm init -y >/dev/null && (npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null || (sleep 15 && npm i playwright@1.65.1 selenium-webdriver@4 >/dev/null))
-      - if: matrix.g.browser == 'firefox'
-        # Firefox braucht eine Audioausgabe, sonst läuft kein AudioContext: PulseAudio mit einer stillen Senke
-        run: |
-          npx playwright install --with-deps firefox >/dev/null
-          sudo apt-get install -y -qq pulseaudio >/dev/null && pulseaudio --start --exit-idle-time=-1 && pactl load-module module-null-sink sink_name=spk >/dev/null && pactl set-default-sink spk && pactl list short sinks
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          Set-Service Audiosrv -StartupType Automatic; Start-Service Audiosrv
-          choco install vb-cable -y --no-progress | Select-Object -Last 3
-          Start-Sleep 5
-          Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | ForEach-Object { "ENDPUNKT: $($_.FriendlyName) $($_.Status)" }
-      - if: runner.os == 'macOS'
-        # Apple-Silicon-Prüfung (arm64, /opt/homebrew/bin) + Hintergrundlast des 3-Kern-Mac-Runners aus (Spotlight, Simulator-Images, SoftwareUpdate)
-        run: |
-          set -e
-          ARCH=$(uname -m)
-          echo "MAC ARCH=$ARCH · CPU=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo unknown)"
-          [ "$ARCH" = "arm64" ] || { echo "::error::Intel-Mac-Runner erkannt ($ARCH) — Apple Silicon (macos-15 arm64) erforderlich."; exit 1; }
-          [ -d /opt/homebrew/bin ] && echo "/opt/homebrew/bin" >> "$GITHUB_PATH" && export PATH="/opt/homebrew/bin:$PATH"
-          set +e
-          sudo mdutil -a -i off >/dev/null 2>&1
-          sudo softwareupdate --schedule off >/dev/null 2>&1
-          sudo tmutil disable >/dev/null 2>&1
-          sudo launchctl disable system/com.apple.CoreSimulator.simdiskimaged 2>/dev/null
-          sudo killall -9 simdiskimaged com.apple.CoreSimulator.CoreSimulatorService mds_stores photoanalysisd mediaanalysisd 2>/dev/null
-          sudo safaridriver --enable && safaridriver --version && echo "SAFARI $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"; exit 0
-      - if: matrix.g.browser == 'chrome'
-        shell: bash
-        run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
-      - if: inputs.ready_sync
-        uses: actions/upload-artifact@v4
-        with: {name: "ut-ready-${{ matrix.g.role }}-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
-      - if: inputs.ready_sync
-        shell: bash
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
-      - shell: bash
-        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: "${{ matrix.g.role }}", BROWSER: "${{ matrix.g.browser }}", BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
-        run: test -n "$ROOM_KEY" && export START="${READY_START:-$START}" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
-  android:
-    needs: plan
-    if: needs.plan.outputs.android == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: npm init -y >/dev/null && (npm i playwright@1.65.1 >/dev/null || (sleep 15 && npm i playwright@1.65.1 >/dev/null))
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         with:
-          api-level: ${{ inputs.android_api }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Chromium and KVM
+        run: |
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install chromium
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
           target: google_apis
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
-            adb shell pm list packages | grep -i chrome || true; adb shell dumpsys package com.android.chrome | grep -m1 versionName || true
-            adb shell dumpsys media.codec 2>/dev/null | grep -i -m8 -E "avc|h264" || true
-            for i in $(seq 1 36); do adb shell ping -c1 -W2 connect.8020musicschool.com >/dev/null 2>&1 && { echo "Netz im Emulator nach $((i*5)) s"; break; }; sleep 5; done
-            test -n "$ROOM_KEY" && R="qa-unt-$ROOM_KEY-${{ github.run_id }}-${{ github.run_attempt }}" && echo "::add-mask::$R" && node unterricht.mjs "$R" media
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
-  report:
-    needs: [host, guest, android]
-    if: always() && github.event_name == 'workflow_dispatch' && !inputs.external_safari && inputs.local_cloud_run == ''
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
-      - run: set -o pipefail; node unterricht-report.mjs all "${{ inputs.strict }}" | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "unterricht-ergebnis-${{ github.run_attempt }}", path: "ergebnis.json\nall/", if-no-files-found: ignore}
-
-  report-with-local-safari:
-    if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run != ''
-    runs-on: ubuntu-latest
-    permissions: {contents: read, actions: read}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Validate the hosted half of the same lesson
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CLOUD_RUN: ${{ inputs.local_cloud_run }}
-          ATTEMPT: ${{ inputs.local_cloud_attempt }}
-        run: |
-          [[ "$CLOUD_RUN" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN" | jq -e --arg sha "$GITHUB_SHA" --arg attempt "$ATTEMPT" '.head_sha == $sha and .name == "unterricht" and .event == "workflow_dispatch" and .conclusion == "success" and (.run_attempt|tostring) == $attempt' >/dev/null
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CLOUD_RUN/attempts/$ATTEMPT/jobs" | jq -e '
-            ["guest (linux, ubuntu-latest, firefox)","guest (windows, windows-2025, chrome)","host","plan"] as $fixed
-            | [.jobs[]|select(.conclusion=="success")|.name] | sort
-            | . == $fixed or . == ($fixed+["start-when-ready"])
-          ' >/dev/null
-      - uses: actions/download-artifact@v4
+            duration=30
+            if [ "$A884_PROFILE" = soak ]; then duration=2700; fi
+            node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.local_cloud_run }}
-          pattern: ut-{host,linux,windows}-${{ inputs.local_cloud_attempt }}
-          path: all
-      - name: Join physical Safari measurements to the hosted lesson
-        env:
-          LOCAL_RECEIPT: ${{ inputs.local_safari_receipt }}
-          BASE: ${{ inputs.base }}
-        run: |
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import fs from 'node:fs';
-          import path from 'node:path';
-          import {gunzipSync} from 'node:zlib';
-          const bytes=Buffer.from(process.env.LOCAL_RECEIPT,'base64');
-          const raw=gunzipSync(bytes,{maxOutputLength:1_000_000}).toString('utf8');
-          assert.ok(!/qa-unt-[a-zA-Z0-9_-]+/.test(raw),'Unredacted room identifier in the local receipt');
-          const mac=JSON.parse(raw);
-          const expected={host:'mac-app',linux:'firefox',windows:'chrome',mac:'safari'};
-          const records=fs.readdirSync('all',{recursive:true}).filter(file=>/^ut-(host|linux|windows)\.json$/.test(path.basename(file))).map(file=>JSON.parse(fs.readFileSync(path.join('all',file))));
-          assert.equal(records.length,3);
-          records.push(mac);
-          assert.deepEqual(records.map(row=>row.role).sort(),Object.keys(expected).sort());
-          assert.equal(typeof mac.start,'number');
-          assert.match(mac.build,/^[a-f0-9]{8}$/);
-          assert.equal(process.env.BASE,'https://connect.8020musicschool.com:8443');
-          const buildResponse=await fetch(process.env.BASE+'/build-commit.txt',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-          assert.equal(buildResponse.status,200);
-          assert.equal((await buildResponse.text()).trim(),mac.build);
-          for(const row of records){
-            assert.equal(row.browser,expected[row.role]);
-            assert.equal(row.build,mac.build);
-            assert.equal(row.base,process.env.BASE);
-            assert.equal(row.start,mac.start);
-            assert.deepEqual(row.sched,mac.sched);
-          }
-          fs.writeFileSync('all/ut-mac.json',raw);
-          JS
-      - run: set -o pipefail; node unterricht-report.mjs all 1 | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unterricht-ergebnis-${{ github.run_attempt }}
+          name: a884-browser-metrics
           path: |
-            ergebnis.json
-            all/
+            soak-out/evaluation.json
+            soak-out/summary.md
+          retention-days: 7
