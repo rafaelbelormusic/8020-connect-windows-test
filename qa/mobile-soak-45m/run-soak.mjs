@@ -501,10 +501,14 @@ async function main() {
   let iosEngineUsed = "chromium-ios-profile";
   if (opts.iosEngine === "webkit") {
     try {
-      iosBrowser = await pw.webkit.launch({ headless: true });
+      iosBrowser = await pw.webkit.launch({ headless: process.env.A884_REQUIRE_WEBKIT !== "1" });
       ownedBrowsers.push(iosBrowser);
       iosEngineUsed = "webkit-ios-profile";
-    } catch {
+    } catch (error) {
+      if (process.env.A884_REQUIRE_WEBKIT === "1") {
+        await Promise.all(ownedBrowsers.map((browser) => browser.close()));
+        throw new Error("Required WebKit engine could not start", { cause: error });
+      }
       iosBrowser = await launchChromium();
       ownedBrowsers.push(iosBrowser);
       iosEngineUsed = "chromium-ios-profile-fallback";
@@ -723,6 +727,37 @@ async function main() {
           }
         }
         await sleep(6000);
+      }
+
+      const switches = {};
+      if (process.env.A884_REQUIRE_WEBKIT === "1" && androidDevice) {
+        const activity = () => execFileSync("adb", ["shell", "dumpsys", "activity", "activities"], { encoding: "utf8" })
+          .split("\n").find((line) => /topResumedActivity=/.test(line))?.includes("com.android.chrome") ?? null;
+        const adb = (...args) => execFileSync("adb", args, { stdio: "ignore", timeout: 8000 });
+        const chromeBefore = activity();
+        adb("shell", "input", "keyevent", "KEYCODE_HOME");
+        await sleep(2500);
+        const chromeInBackground = activity();
+        adb("shell", "monkey", "-p", "com.android.chrome", "-c", "android.intent.category.LAUNCHER", "1");
+        await sleep(2500);
+        switches.android = { chromeBefore, chromeInBackground, chromeAfter: activity() };
+
+        const visibilityBefore = await iosPage.evaluate(() => document.visibilityState);
+        const otherTab = await iosCtx.newPage();
+        try {
+          await otherTab.bringToFront();
+          await sleep(2000);
+          switches.ios = { visibilityBefore, visibilityDuring: await iosPage.evaluate(() => document.visibilityState) };
+        } finally {
+          await otherTab.close();
+          await iosPage.bringToFront();
+        }
+        switches.ios.visibilityAfter = await iosPage.evaluate(() => document.visibilityState);
+        for (const [platform, page] of [["android", androidPage], ["ios", iosPage]]) {
+          switches[platform].inCallAfter = await page.evaluate(() => document.body.classList.contains("in-call"));
+        }
+        await writeFile(join(opts.outDir, "interaction-receipt.json"), JSON.stringify({ touchData, switches }, null, 2));
+        console.log(`[A884-SOAK] Browser background/foreground observations: ${JSON.stringify(switches)}`);
       }
 
       const pages = [hostPage, androidPage, iosPage];
