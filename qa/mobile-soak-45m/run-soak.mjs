@@ -70,6 +70,19 @@ async function blockThirdParty(context, allowedOrigin) {
   });
 }
 
+const androidTouchSessions = new WeakMap();
+
+async function tap(page, locator) {
+  const session = androidTouchSessions.get(page);
+  if (!session) return locator.tap({ timeout: 8000 });
+  await locator.scrollIntoViewIfNeeded({ timeout: 8000 });
+  const box = await locator.boundingBox({ timeout: 8000 });
+  if (!box || box.width <= 0 || box.height <= 0) throw new Error("Android touch target is not visible");
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
 async function joinRoom(page, { baseUrl, name, room, useTap }) {
   let phase = "open page";
   try {
@@ -82,7 +95,7 @@ async function joinRoom(page, { baseUrl, name, room, useTap }) {
     await page.locator("#room").fill(room, { timeout: 8000 });
     phase = "join control";
     const enterBtn = page.locator("#enter-room");
-    if (useTap) await enterBtn.tap({ timeout: 8000 });
+    if (useTap) await tap(page, enterBtn);
     else await enterBtn.click({ timeout: 8000 });
   } catch (error) {
     const state = page ? await page.evaluate(() => ({
@@ -151,16 +164,16 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   await videoEl.waitFor({ state: "visible", timeout: 10_000 });
   const beforeBox = await videoEl.boundingBox();
 
-  await videoEl.tap();
+  await tap(page, videoEl);
   await sleep(450);
   let fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
   if (!(await fsBtn.isVisible().catch(() => false))) {
-    await videoEl.tap();
+    await tap(page, videoEl);
     await sleep(450);
     fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
   }
   await fsBtn.waitFor({ state: "visible", timeout: 6_000 });
-  await fsBtn.tap();
+  await tap(page, fsBtn);
   await sleep(700);
   if (tickFn) await tickFn();
 
@@ -174,7 +187,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   await sleep(900);
   const closeBtn = page.locator("button.fullscreen-close").first();
   await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
-  await closeBtn.tap();
+  await tap(page, closeBtn);
   await sleep(900);
   if (tickFn) await tickFn();
 
@@ -619,6 +632,9 @@ async function main() {
         iosCtx.newPage(),
       ]);
 
+      if (androidDevice) {
+        androidTouchSessions.set(androidPage, await androidCtx.newCDPSession(androidPage));
+      }
       await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
       cleanupHost = hostPage;
       await waitForInCall(hostPage, "host");
