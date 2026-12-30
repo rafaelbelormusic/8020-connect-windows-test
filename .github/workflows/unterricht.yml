@@ -12,20 +12,57 @@ on:
         default: preflight
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: a884-browser-diagnostic
   cancel-in-progress: false
 
 jobs:
-  mobile-browser:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    outputs:
+      split: ${{ steps.p.outputs.split }}
+      lesson_id: ${{ steps.p.outputs.lesson_id }}
+      room_name: ${{ steps.p.outputs.room_name }}
+      duration: ${{ steps.p.outputs.duration }}
+    steps:
+      - id: p
+        env:
+          PROFILE: ${{ inputs.profile }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          if [[ "$PROFILE" == *-no-emulator ]]; then
+            echo "split=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "split=true" >> "$GITHUB_OUTPUT"
+          fi
+          lesson_id=$(printf 'a884:%s:%s' "$RUN_ID" "$RUN_ATTEMPT" | sha256sum | cut -c1-32)
+          echo "lesson_id=$lesson_id" >> "$GITHUB_OUTPUT"
+          echo "room_name=qa-soak-${lesson_id:0:10}" >> "$GITHUB_OUTPUT"
+          case "$PROFILE" in
+            preflight) dur=30 ;;
+            comparison*) dur=180 ;;
+            soak) dur=2700 ;;
+            *) dur=180 ;;
+          esac
+          echo "duration=$dur" >> "$GITHUB_OUTPUT"
+
+  host-webkit:
+    needs: plan
+    if: needs.plan.outputs.split == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
     env:
-      A884_ANDROID_EMULATOR: ${{ endsWith(inputs.profile, '-no-emulator') && '0' || '1' }}
+      A884_SPLIT_ROLE: host-webkit
+      A884_ANDROID_EMULATOR: 0
       A884_REQUIRE_WEBKIT: 1
       A884_EXPECTED_BUILD: ${{ inputs.build }}
       A884_PROFILE: ${{ inputs.profile }}
+      A884_LESSON_ID: ${{ needs.plan.outputs.lesson_id }}
+      A884_ROOM_NAME: ${{ needs.plan.outputs.room_name }}
       PLAYWRIGHT_MODULE_DIR: ${{ github.workspace }}/node_modules
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +70,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Set up Chromium, WebKit, and KVM
+      - name: Set up Chromium and WebKit
         run: |
           npm install --no-audit --no-fund playwright@1.65.1
           npx playwright install --with-deps chromium webkit
@@ -46,23 +83,165 @@ jobs:
           pactl set-default-sink a884
           pactl info | grep "Default Sink"
           pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
+      - name: Run host and WebKit participant in shared room
+        run: bash qa/mobile-soak-45m/run-browser-ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a884-part-host-webkit
+          path: |
+            soak-out/host-webkit-part.json
+            soak-out/host-webkit-samples.ndjson
+            soak-out/runner-cpu-host-webkit.txt
+            soak-out/host-*.png
+            soak-out/ios-*.png
+          retention-days: 7
+
+  android-emulator:
+    needs: plan
+    if: needs.plan.outputs.split == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    env:
+      A884_SPLIT_ROLE: android
+      A884_ANDROID_EMULATOR: 1
+      A884_REQUIRE_WEBKIT: 1
+      A884_EXPECTED_BUILD: ${{ inputs.build }}
+      A884_PROFILE: ${{ inputs.profile }}
+      A884_LESSON_ID: ${{ needs.plan.outputs.lesson_id }}
+      A884_ROOM_NAME: ${{ needs.plan.outputs.room_name }}
+      PLAYWRIGHT_MODULE_DIR: ${{ github.workspace }}/node_modules
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Playwright client and KVM
+        run: |
+          npm install --no-audit --no-fund playwright@1.65.1
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run comparison with Chromium Android profile
-        if: endsWith(inputs.profile, '-no-emulator')
-        run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - uses: reactivecircus/android-emulator-runner@v2
-        if: ${{ !endsWith(inputs.profile, '-no-emulator') }}
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
-          # Use GLES for Android Chrome on the shared, software-rendered CI host.
+          # Dedicated runner for Android Emulator with GLES software renderer.
           emulator-options: -no-window -gpu swiftshader -feature -Vulkan -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash qa/mobile-soak-45m/run-browser-ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a884-part-android
+          path: |
+            soak-out/android-part.json
+            soak-out/android-samples.ndjson
+            soak-out/runner-cpu-android.txt
+            soak-out/android-*.png
+          retention-days: 7
+
+  evaluate:
+    needs: [plan, host-webkit, android-emulator]
+    if: always() && needs.plan.outputs.split == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      A884_EXPECTED_BUILD: ${{ inputs.build }}
+      HOST_RESULT: ${{ needs.host-webkit.result }}
+      ANDROID_RESULT: ${{ needs.android-emulator.result }}
+      DURATION: ${{ needs.plan.outputs.duration }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: a884-part-host-webkit
+          path: soak-out
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: a884-part-android
+          path: soak-out
+        continue-on-error: true
+      - name: Merge and evaluate split-runner measurements
+        id: eval
+        run: |
+          status=0
+          if [[ -f soak-out/host-webkit-part.json && -f soak-out/android-part.json ]]; then
+            node qa/mobile-soak-45m/merge-split.mjs \
+              --out=soak-out \
+              --expected-build="$A884_EXPECTED_BUILD" \
+              --duration="$DURATION" || status=$?
+          else
+            echo "Missing split runner part(s): host-webkit=$HOST_RESULT android-emulator=$ANDROID_RESULT" >&2
+            status=1
+          fi
+          python3 qa/mobile-soak-45m/compare-metrics.py soak-out || true
+          if [[ "$HOST_RESULT" != "success" || "$ANDROID_RESULT" != "success" ]]; then
+            echo "Participant job failed: host-webkit=$HOST_RESULT android-emulator=$ANDROID_RESULT" >&2
+            status=1
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a884-browser-metrics
+          path: |
+            soak-out/samples.ndjson
+            soak-out/report.json
+            soak-out/evaluation.json
+            soak-out/summary.md
+            soak-out/comparison-metrics.json
+            soak-out/interaction-receipt.json
+            soak-out/runner-cpu-*.txt
+            soak-out/host-*.png
+            soak-out/android-*.png
+            soak-out/ios-*.png
+          retention-days: 7
+
+  mobile-browser:
+    needs: plan
+    if: needs.plan.outputs.split == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      A884_ANDROID_EMULATOR: 0
+      A884_REQUIRE_WEBKIT: 1
+      A884_EXPECTED_BUILD: ${{ inputs.build }}
+      A884_PROFILE: ${{ inputs.profile }}
+      PLAYWRIGHT_MODULE_DIR: ${{ github.workspace }}/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Chromium and WebKit
+        run: |
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps chromium webkit
+          if ! command -v pulseaudio >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq pulseaudio pulseaudio-utils
+          fi
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=a884 rate=48000
+          pactl set-default-sink a884
+          pactl info | grep "Default Sink"
+          pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
+      - name: Run comparison with Chromium Android profile
+        run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - name: Summarize numeric samples
         if: always()
         run: python3 qa/mobile-soak-45m/compare-metrics.py soak-out

@@ -1,0 +1,147 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { findDismissibleOverlayTarget } from "./android-overlays.mjs";
+import { mergeSplitParts } from "./merge-split.mjs";
+
+test("findDismissibleOverlayTarget locates Chrome notification promo and immersive-mode overlay", () => {
+  const notifXml = `
+    <hierarchy rotation="0">
+      <node index="0" text="Chrome notifications make things easier" class="android.widget.TextView" package="com.android.chrome" clickable="false" bounds="[48,540][672,620]" />
+      <node index="1" text="No thanks" resource-id="com.android.chrome:id/negative_button" class="android.widget.Button" package="com.android.chrome" clickable="true" bounds="[100,800][300,880]" />
+      <node index="2" text="Continue" resource-id="com.android.chrome:id/positive_button" class="android.widget.Button" package="com.android.chrome" clickable="true" bounds="[340,800][620,880]" />
+    </hierarchy>`;
+  const target1 = findDismissibleOverlayTarget(notifXml);
+  assert.deepEqual(target1, {
+    text: "No thanks",
+    pkg: "com.android.chrome",
+    resourceId: "com.android.chrome:id/negative_button",
+    x: 200,
+    y: 840,
+  });
+
+  const immersiveXml = `
+    <hierarchy rotation="0">
+      <node index="0" text="Viewing full screen" class="android.widget.TextView" package="android" clickable="false" bounds="[120,100][600,160]" />
+      <node index="1" text="Got it" resource-id="android:id/ok" class="android.widget.Button" package="android" clickable="true" bounds="[420,300][620,380]" />
+    </hierarchy>`;
+  const target2 = findDismissibleOverlayTarget(immersiveXml);
+  assert.deepEqual(target2, {
+    text: "Got it",
+    pkg: "android",
+    resourceId: "android:id/ok",
+    x: 520,
+    y: 340,
+  });
+
+  const webContentXml = `
+    <hierarchy rotation="0">
+      <node index="0" text="No thanks" resource-id="" class="android.widget.TextView" package="com.android.chrome" clickable="true" bounds="[10,10][100,50]" />
+    </hierarchy>`;
+  assert.equal(findDismissibleOverlayTarget(webContentXml), null);
+});
+
+function makeRows(freq, count = 91) {
+  const rows = [];
+  for (let i = 0; i < count; i++) {
+    rows.push({
+      tMs: i * 2000,
+      inCall: true,
+      audio: {
+        rmsDb: -20,
+        peakDb: -12,
+        freqHz: freq,
+        clockSec: i * 2,
+        clockState: "running",
+        pagePerfMs: 1000 + i * 2000,
+        bufferMs: 40,
+        concealmentPct: 0,
+      },
+      video: {
+        width: 480,
+        height: 270,
+        presentedFrames: 10 + i * 20,
+        pixelDelta: 12,
+        fullscreen: false,
+      },
+      heapMb: 25,
+    });
+  }
+  return rows;
+}
+
+const okTouch = (prefix) => ({
+  joinedViaUi: true,
+  enteredFullscreen: true,
+  exitedFullscreen: true,
+  fullscreenWidthBefore: 220,
+  fullscreenHeightBefore: 100,
+  fullscreenWidthDuring: 320,
+  fullscreenHeightDuring: 640,
+  fullscreenWidthAfter: 220,
+  fullscreenHeightAfter: 100,
+  appAliveAfterFullscreen: true,
+  closeVisibleDuring: true,
+  closeVisibleAfter: false,
+  fullscreenScreenshots: [
+    `${prefix}-before-fullscreen.png`,
+    `${prefix}-fullscreen.png`,
+    `${prefix}-after-fullscreen.png`,
+  ],
+  rotatedPortraitLandscape: true,
+  maxHorizontalOverflowPx: 0,
+});
+
+test("mergeSplitParts enforces shared overlap, matching room/build, and unchanged limits", () => {
+  const build = "d327b10c2a8f42aecedc1d2ab3fc1fb6c12df250";
+  const lessonId = "a".repeat(32);
+  const t0 = 1_700_000_000_000;
+  const hostPart = {
+    profile: "release-45m",
+    lessonId,
+    roomName: "qa-soak-aaaaaaaaaa",
+    build,
+    baseUrl: "https://connect.8020musicschool.com:8443",
+    startedAtMs: t0,
+    endedAtMs: t0 + 190_000,
+    iosEngineUsed: "webkit-ios-profile",
+    touch: okTouch("ios"),
+    switches: { visibilityBefore: "visible", visibilityDuring: "visible", visibilityAfter: "visible", inCallAfter: true },
+    errors: [],
+    directions: {
+      androidToHost: makeRows(550, 96),
+      hostToIos: makeRows(440, 96),
+      iosToHost: makeRows(660, 96),
+    },
+  };
+  const androidPart = {
+    profile: "release-45m",
+    lessonId,
+    roomName: "qa-soak-aaaaaaaaaa",
+    build,
+    baseUrl: "https://connect.8020musicschool.com:8443",
+    startedAtMs: t0 + 4_000,
+    endedAtMs: t0 + 194_000,
+    androidEngine: "android-emulator-chrome",
+    touch: okTouch("android"),
+    switches: { chromeBefore: true, chromeInBackground: false, chromeAfter: true, inCallAfter: true },
+    errors: [],
+    directions: {
+      hostToAndroid: makeRows(440, 96),
+    },
+  };
+
+  const ok = mergeSplitParts(hostPart, androidPart, { expectedBuild: build, minDurationSec: 180 });
+  assert.equal(ok.evaluation.ok, true, JSON.stringify(ok.evaluation.failures));
+  assert.equal(ok.report.durationSec, 186);
+
+  // Non-overlapping timestamps must fail the shared-overlap check.
+  const disjoint = mergeSplitParts(hostPart, { ...androidPart, startedAtMs: t0 + 150_000, endedAtMs: t0 + 340_000 }, {
+    expectedBuild: build,
+    minDurationSec: 180,
+  });
+  assert.equal(disjoint.evaluation.ok, false);
+  assert.ok(disjoint.evaluation.failures.some((f) => f.startsWith("shared-overlap-too-short:")));
+
+  // Mismatched room must throw.
+  assert.throws(() => mergeSplitParts(hostPart, { ...androidPart, roomName: "qa-soak-other" }));
+});
