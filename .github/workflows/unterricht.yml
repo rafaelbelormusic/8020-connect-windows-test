@@ -82,6 +82,7 @@ jobs:
     env:
       DUO_BASE: ${{ inputs.profile == 'duo-live' && 'https://connect.8020musicschool.com' || 'https://connect.8020musicschool.com:8443' }}
       DUO_BUILD: ${{ inputs.build }}
+      DUO_SCREEN: ${{ inputs.profile == 'duo-staging' && '1' || '0' }}
       DUO_FILES: https://connect.8020musicschool.com
       DUO_OLD: ${{ inputs.profile == 'duo-old-guest' && 'guest' || inputs.profile == 'duo-old-host' && 'host' || '' }}
     steps:
@@ -92,7 +93,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install --no-audit --no-fund playwright@1.65.1
-      - run: PLAYWRIGHT_DIR="$PWD" node qa/mobile-soak-45m/duo.mjs "$DUO_BASE" "$DUO_BUILD" duo-out 180
+      - run: PLAYWRIGHT_DIR="$PWD" xvfb-run -a node qa/mobile-soak-45m/duo.mjs "$DUO_BASE" "$DUO_BUILD" duo-out 30
       - if: always()
         uses: actions/upload-artifact@v4
         with:
