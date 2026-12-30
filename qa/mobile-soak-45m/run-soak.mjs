@@ -71,13 +71,29 @@ async function blockThirdParty(context, allowedOrigin) {
 }
 
 async function joinRoom(page, { baseUrl, name, room, useTap }) {
-  await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
-  await page.locator("#name").waitFor({ state: "visible", timeout: 25_000 });
-  await page.locator("#name").fill(name);
-  await page.locator("#room").fill(room);
-  const enterBtn = page.locator("#enter-room");
-  if (useTap) await enterBtn.tap();
-  else await enterBtn.click();
+  let phase = "open page";
+  try {
+    const response = await page.goto(baseUrl + "/", { waitUntil: "domcontentloaded", timeout: 45_000 });
+    console.log(`[A884-SOAK] ${name} lobby HTTP ${response?.status() ?? "unknown"}`);
+    phase = "name input";
+    await page.locator("#name").waitFor({ state: "visible", timeout: 25_000 });
+    await page.locator("#name").fill(name, { timeout: 8000 });
+    phase = "room input";
+    await page.locator("#room").fill(room, { timeout: 8000 });
+    phase = "join control";
+    const enterBtn = page.locator("#enter-room");
+    if (useTap) await enterBtn.tap({ timeout: 8000 });
+    else await enterBtn.click({ timeout: 8000 });
+  } catch (error) {
+    const state = page ? await page.evaluate(() => ({
+      title: (document.title || "").includes("Connect") ? "Connect" : "other",
+      hasName: !!document.querySelector("#name"),
+      ready: !!document.querySelector("#room-form")?.onsubmit,
+      errors: window.__mobileSoak?.pageErrors()?.length ?? 0,
+    })).catch(() => null) : null;
+    console.log(`[A884-SOAK] ${name} lobby ${phase} failed (${error.name}) ${JSON.stringify(state)}`);
+    throw new Error(`${name} lobby ${phase}`);
+  }
 }
 
 async function admitWaitingGuests(hostPage, expectedCount, timeoutMs = 30_000) {
@@ -482,6 +498,7 @@ async function main() {
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
   let cleanupHost = null;
+  let ownedAndroidContext = null;
   try {
     console.log(
       `[A884-SOAK] Start profile=${opts.profile} topology=${opts.topology} duration=${opts.durationSec}s iosEngine=${iosEngineUsed} fault=${opts.fault}`
@@ -562,6 +579,7 @@ async function main() {
         isMobile: true,
         userAgent: androidUA,
       });
+      if (androidDevice) ownedAndroidContext = androidCtx;
       await blockThirdParty(androidCtx, allowedOrigin);
       await androidCtx.addInitScript(
         `window.__mobileSoakCfg = ${JSON.stringify({
@@ -855,13 +873,14 @@ async function main() {
       }
     }
     await Promise.all(ownedBrowsers.map((b) => b.close().catch(() => {})));
-    if (localServer) await localServer.close();
+    if (ownedAndroidContext) await ownedAndroidContext.close().catch(() => {});
+    if (androidDevice) await androidDevice.close().catch(() => {});
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     console.error("[A884-SOAK] Fatal stage:", err.name, err.message.match(/^[^:\n(]{1,70}/)?.[0] ?? "unknown");
-    process.exitCode = 2;
+    process.exit(2);
   });
 }
