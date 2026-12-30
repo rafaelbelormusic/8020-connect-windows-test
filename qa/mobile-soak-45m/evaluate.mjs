@@ -292,7 +292,7 @@ function evaluatePlatform(platform, info, report, { strictRelease, expectedBuild
 }
 
 export function evaluateSoakReport(report, options = {}) {
-  const { gate = "release", expectedBuild = null, expectedDigests = null, minDurationSec = null } = options;
+  const { gate = "release", expectedBuild = null, expectedDigests = null, minDurationSec = null, requireWebKitPcm = false } = options;
   const strictRelease = gate === "release";
   const failures = [];
   const releaseFailures = [];
@@ -318,6 +318,15 @@ export function evaluateSoakReport(report, options = {}) {
   if (!isHexSha(report.build)) add("invalid-build-sha");
   if (expectedBuild && !sameBuild(expectedBuild, report.build)) add("build-mismatch");
   if (isNum(report.pageErrors) && report.pageErrors > 0) add(`page-errors:${report.pageErrors}`);
+  if (requireWebKitPcm) {
+    const rows = report.directions?.iosToHost ?? [];
+    const hasPcmSample = ({ audio }) => audio?.senderMode === "lossless" &&
+      audio.statsAvailable === true &&
+      audio.pcm?.some(({ state }) => state === "open") &&
+      !audio.rtp?.some(({ type, packetsReceived }) => type === "inbound-rtp" && packetsReceived > 0);
+    const invalidSamples = rows.filter((row) => !hasPcmSample(row)).length;
+    if (!rows.length || invalidSamples) add(`iosToHost:pcm-transport-unverified:${invalidSamples}/${rows.length}`);
+  }
 
   if (report.profile !== "release-45m") {
     add(`non-release-profile:${report.profile ?? "unknown"}`, true);

@@ -528,6 +528,7 @@
     const debug = window.connectAudioDebug?.();
     if (!Array.isArray(debug?.peers)) return null;
     return {
+      mode: ["lossless", "opus", "speech"].includes(debug.mode) ? debug.mode : null,
       contextState: debug.ctx,
       peers: debug.peers.map((peer) => ({
         role: peer.role,

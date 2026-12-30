@@ -6,9 +6,9 @@ on:
         description: Expected full staging Git SHA
         required: true
       profile:
-        description: Browser run profile (comparison-no-emulator is diagnostic only)
+        description: Browser run profile (no-emulator profiles are diagnostic only)
         type: choice
-        options: [preflight, comparison, comparison-no-emulator, soak]
+        options: [preflight, comparison, comparison-no-emulator, comparison-pcm-no-emulator, soak]
         default: preflight
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
-      A884_ANDROID_EMULATOR: ${{ inputs.profile == 'comparison-no-emulator' && '0' || '1' }}
+      A884_ANDROID_EMULATOR: ${{ endsWith(inputs.profile, '-no-emulator') && '0' || '1' }}
       A884_REQUIRE_WEBKIT: 1
       A884_EXPECTED_BUILD: ${{ inputs.build }}
       A884_PROFILE: ${{ inputs.profile }}
@@ -50,10 +50,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Run comparison with Chromium Android profile
-        if: inputs.profile == 'comparison-no-emulator'
+        if: endsWith(inputs.profile, '-no-emulator')
         run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - uses: reactivecircus/android-emulator-runner@v2
-        if: inputs.profile != 'comparison-no-emulator'
+        if: ${{ !endsWith(inputs.profile, '-no-emulator') }}
         with:
           api-level: 35
           target: google_apis

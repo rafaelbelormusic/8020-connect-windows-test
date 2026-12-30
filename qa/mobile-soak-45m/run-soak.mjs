@@ -40,6 +40,7 @@ function parseArgs(argv) {
     iosEngine: "webkit",
     topology: "shared",
     strictGate: false,
+    requireWebKitPcm: false,
   };
   for (const arg of argv) {
     if (arg.startsWith("--profile=")) opts.profile = arg.slice(10);
@@ -53,6 +54,7 @@ function parseArgs(argv) {
     else if (arg.startsWith("--ios-engine=")) opts.iosEngine = arg.slice(13);
     else if (arg.startsWith("--topology=")) opts.topology = arg.slice(11);
     else if (arg === "--strict-gate") opts.strictGate = true;
+    else if (arg === "--require-webkit-pcm") opts.requireWebKitPcm = true;
   }
   if (!Number.isFinite(opts.durationSec) || opts.durationSec <= 0) {
     opts.durationSec = opts.profile === "release-45m" ? SOAK_LIMITS.releaseDurationSec : SOAK_LIMITS.defaultSmokeDurationSec;
@@ -599,6 +601,11 @@ async function main() {
     } else {
       const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
       await blockThirdParty(hostCtx, allowedOrigin);
+      if (opts.requireWebKitPcm) {
+        await hostCtx.addInitScript((origin) => {
+          if (location.origin === origin) localStorage.setItem("8020-auto-opus", "0");
+        }, allowedOrigin);
+      }
       await hostCtx.addInitScript(
         `window.__mobileSoakCfg = ${JSON.stringify({
           role: "host",
@@ -768,9 +775,9 @@ async function main() {
         for (const [platform, page] of [["android", androidPage], ["ios", iosPage]]) {
           switches[platform].inCallAfter = await page.evaluate(() => document.body.classList.contains("in-call"));
         }
-        await writeFile(join(opts.outDir, "interaction-receipt.json"), JSON.stringify({ touchData, switches }, null, 2));
         console.log(`[A884-SOAK] Browser background/foreground observations: ${JSON.stringify(switches)}`);
       }
+      await writeFile(join(opts.outDir, "interaction-receipt.json"), JSON.stringify({ touchData, switches }, null, 2));
 
       const pages = [hostPage, androidPage, iosPage];
       const labels = ["host", "android", "ios-profile"];
@@ -821,6 +828,7 @@ async function main() {
           hostToIos: normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs),
           iosToHost: normalizeSample(findByLabel(hPeers, "iPhoneSchueler"), elapsedMs),
         };
+        row.iosToHost.audio.senderMode = row.endpoints["ios-profile"]?.appAudio?.mode ?? null;
         directions.hostToAndroid.push(row.hostToAndroid);
         directions.androidToHost.push(row.androidToHost);
         directions.hostToIos.push(row.hostToIos);
@@ -934,6 +942,7 @@ async function main() {
       gate: opts.strictGate ? "release" : "diagnostic",
       expectedBuild: buildSha,
       minDurationSec: opts.durationSec,
+      requireWebKitPcm: opts.requireWebKitPcm,
     });
 
     await writeFile(join(opts.outDir, "report.json"), JSON.stringify(report, null, 2));
