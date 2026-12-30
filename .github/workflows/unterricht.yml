@@ -56,7 +56,11 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash -eu -c 'duration=30; limit=5m; case "$A884_PROFILE" in comparison) duration=180; limit=8m;; soak) duration=2700; limit=55m;; esac; adb shell svc power stayon true; timeout --kill-after=10s "$limit" node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
+          script: >-
+            bash -eu -c 'duration=30; limit=5m; case "$A884_PROFILE" in comparison) duration=180; limit=8m;; soak) duration=2700; limit=55m;; esac; mkdir -p soak-out; if command -v vmstat >/dev/null; then stdbuf -oL vmstat -t 10 > soak-out/runner-cpu.txt & trap "kill $! 2>/dev/null || true" EXIT; fi; adb shell svc power stayon true; timeout --kill-after=10s "$limit" node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
+      - name: Summarize numeric samples
+        if: always()
+        run: python3 qa/mobile-soak-45m/compare-metrics.py soak-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,4 +68,6 @@ jobs:
           path: |
             soak-out/evaluation.json
             soak-out/summary.md
+            soak-out/comparison-metrics.json
+            soak-out/runner-cpu.txt
           retention-days: 7
