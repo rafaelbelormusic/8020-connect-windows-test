@@ -55,7 +55,7 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -cores 2 -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash -eu -c 'duration=30; limit=5m; case "$A884_PROFILE" in comparison) duration=180; limit=8m;; soak) duration=2700; limit=55m;; esac; adb shell svc power stayon true; timeout --kill-after=10s "$limit" node qa/mobile-soak-45m/run-soak.mjs --profile=release-45m --duration="$duration" --ios-engine=chromium --base=https://connect.8020musicschool.com:8443 --out=soak-out'
       - uses: actions/upload-artifact@v4
         if: always()

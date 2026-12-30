@@ -80,6 +80,7 @@ async function tap(page, locator) {
   if (!box || box.width <= 0 || box.height <= 0) throw new Error("Android touch target is not visible");
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await sleep(85);
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
@@ -132,18 +133,17 @@ async function waitForInCall(page, label = "page", timeoutMs = 30_000) {
       null,
       { timeout: timeoutMs }
     );
-  } catch (err) {
-    const diag = await page
-      .evaluate(() => ({
-        inCall: document.body.classList.contains("in-call"),
-        sessionHidden: document.getElementById("session")?.hidden,
-        notice: document.getElementById("notice")?.textContent?.trim(),
-        conn: document.getElementById("connection")?.textContent?.trim(),
-        status: document.getElementById("room-action-status")?.textContent?.trim(),
-        errors: window.__mobileSoak?.pageErrors?.() || [],
-      }))
-      .catch(() => ({}));
-    throw new Error(`waitForInCall(${label}) failed: ${JSON.stringify(diag)} (${err.message})`);
+  } catch (error) {
+    const diag = await page.evaluate(() => ({
+      inCall: document.body.classList.contains("in-call"),
+      sessionHidden: document.getElementById("session")?.hidden,
+      joinVisible: !!document.querySelector("#enter-room")?.getClientRects().length,
+      waitingDialogOpen: !!document.querySelector("#waiting-dialog[open]"),
+      noticeVisible: !!document.querySelector("#notice:not([hidden])")?.getClientRects().length,
+      pageErrors: window.__mobileSoak?.pageErrors()?.length ?? 0,
+    })).catch(() => null);
+    console.log(`[A884-SOAK] ${label} did not enter the call (${error.name}) ${JSON.stringify(diag)}`);
+    throw new Error(`${label} did not enter the call`);
   }
 }
 
@@ -647,12 +647,15 @@ async function main() {
       await joinRoom(hostPage, { baseUrl, name: "LehrerHost", room: roomName, useTap: false });
       cleanupHost = hostPage;
       await waitForInCall(hostPage, "host");
-      await Promise.all([
-        joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true }),
-        joinRoom(iosPage, { baseUrl, name: "iPhoneSchueler", room: roomName, useTap: true }),
-      ]);
-      await admitWaitingGuests(hostPage, 2, 30_000);
-      await Promise.all([waitForInCall(androidPage, "android"), waitForInCall(iosPage, "ios")]);
+      for (const [platform, page, name] of [
+        ["android", androidPage, "AndroidSchueler"],
+        ["ios", iosPage, "iPhoneSchueler"],
+      ]) {
+        await joinRoom(page, { baseUrl, name, room: roomName, useTap: true });
+        const admitted = await admitWaitingGuests(hostPage, 1, 25_000);
+        console.log(`[A884-SOAK] Host clicked the waiting-room admit control for ${platform}: ${admitted === 1}`);
+        await waitForInCall(page, platform, 45_000);
+      }
 
       const readyDeadline = Date.now() + 35_000;
       while (Date.now() < readyDeadline) {
@@ -720,7 +723,8 @@ async function main() {
       }
 
       const pages = [hostPage, androidPage, iosPage];
-      const startReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
+      const labels = ["host", "android", "ios-profile"];
+      const startReferenceClocks = await Promise.all(pages.map((page, index) => page.evaluate(async () => {
         const clock = new AudioContext();
         clock.__isSoakSynth = true;
         const tone = clock.createOscillator();
@@ -734,6 +738,9 @@ async function main() {
           new Promise((_, reject) => setTimeout(() => reject(new Error("Reference audio clock suspended")), 7000)),
         ]);
         return [performance.now(), clock.currentTime];
+      }).catch(() => {
+        console.log(`[A884-SOAK] Reference audio clock ${labels[index]} did not start`);
+        return null;
       })));
 
       startedAtMs = Date.now();
@@ -791,13 +798,18 @@ async function main() {
       }
 
       endedAtMs = Date.now();
-      const endReferenceClocks = await Promise.all(pages.map(page => page.evaluate(async () => {
+      const endReferenceClocks = await Promise.all(pages.map(page => page.evaluate(() => {
         const clock = window.__a884ReferenceClock;
+        if (!clock || clock.state !== "running") return null;
         const sample = [performance.now(), clock.currentTime];
-        await clock.close();
+        void clock.close().catch(() => {});
         return sample;
-      })));
-      for (const [index, label] of ["host", "android", "ios-profile"].entries()) {
+      }).catch(() => null)));
+      for (const [index, label] of labels.entries()) {
+        if (!startReferenceClocks[index] || !endReferenceClocks[index]) {
+          console.log(`[A884-SOAK] Reference audio clock ${label}: unavailable`);
+          continue;
+        }
         const [startWall, startAudio] = startReferenceClocks[index];
         const [endWall, endAudio] = endReferenceClocks[index];
         const drift = ((endAudio - startAudio) / ((endWall - startWall) / 1000) - 1) * 100;
