@@ -49,7 +49,7 @@ while (( SECONDS < deadline )); do
     *) exit 2 ;;
   esac
   failed=$(gh api "repos/$repo/actions/runs/$run/attempts/$attempt/jobs?per_page=100" --jq '
-    [.jobs[] | select(.name == "host" or .name == "start-when-ready" or .name == "android"
+    [.jobs[] | select(.name == "host" or .name == "start-when-ready" or .name == "wait-for-host" or .name == "android"
       or (.name | startswith("guest ("))) | select(.status == "completed" and .conclusion != "success" and .conclusion != "skipped")]
     | length
   ') || failed=0

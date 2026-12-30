@@ -26,6 +26,8 @@ on:
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
       external_safari: {type: boolean, default: false}
       ready_sync: {type: boolean, default: false}
+      host_first: {type: boolean, default: false}
+      expected_build: {default: ""}
       clock_precheck: {type: boolean, default: true}  # kurze AudioContext-Uhrmessung (10 s, ±0,3 %) auf Cloud-Macs vor Unterrichtsbeginn; Abbruch zählt nie als grün
       synchronized_start: {default: ""}
       local_cloud_run: {default: ""}
@@ -72,25 +74,45 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     permissions: {contents: read, actions: read}
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Choose the common start after all hosted participants are ready
         env:
           GH_TOKEN: "${{ github.token }}"
           READY_ROLES: "${{ needs.plan.outputs.ready_roles }}"
-          READY_WAIT_SEC: "2100"
+          READY_WAIT_SEC: "${{ inputs.host_first && '2700' || '2100' }}"
           SYNC_LEAD: "${{ inputs.external_safari && '150' || '90' }}"
         run: |
           bash unterricht-start-sync.sh ready
           echo "$(( ($(date +%s) + SYNC_LEAD) * 1000 ))" > unterricht-start.txt
       - uses: actions/upload-artifact@v4
         with: {name: "ut-start-${{ github.run_attempt }}", path: unterricht-start.txt, if-no-files-found: error}
+  wait-for-host:
+    if: inputs.host_first
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions: {contents: read, actions: read}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the installed teacher app before requesting guest runners
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          READY_SYNC: "${{ inputs.ready_sync }}"
+          TEACHER: "${{ inputs.lehrer }}"
+          EXTERNAL_SAFARI: "${{ inputs.external_safari }}"
+          EXPECTED_BUILD: "${{ inputs.expected_build }}"
+          READY_ROLES: host
+          READY_WAIT_SEC: "2100"
+        run: |
+          [[ "$READY_SYNC" = true && "$TEACHER" = app && "$EXTERNAL_SAFARI" = false && "$EXPECTED_BUILD" =~ ^([a-f0-9]{8}|[a-f0-9]{40})$ ]]
+          bash unterricht-start-sync.sh ready
   host:
     needs: plan
     runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
     permissions: {contents: read, actions: read}
-    timeout-minutes: 65
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -144,7 +166,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-ready-host-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
-        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "${{ inputs.host_first && '2700' || '2100' }}"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
@@ -159,13 +181,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   guest:
-    needs: plan
+    needs: [plan, wait-for-host]
+    if: always() && needs.plan.result == 'success' && (needs.wait-for-host.result == 'success' || (!inputs.host_first && needs.wait-for-host.result == 'skipped'))
     permissions: {contents: read, actions: read}
     strategy:
       fail-fast: false
       matrix: {g: "${{ fromJSON(needs.plan.outputs.guests) }}"}
     runs-on: ${{ matrix.g.os }}
-    timeout-minutes: 65
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -210,7 +233,7 @@ jobs:
         with: {name: "ut-ready-${{ matrix.g.role }}-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
         shell: bash
-        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "${{ inputs.host_first && '2700' || '2100' }}"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
@@ -220,11 +243,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-${{ matrix.g.role }}-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   android:
-    needs: plan
-    if: needs.plan.outputs.android == 'true'
+    needs: [plan, wait-for-host]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.android == 'true' && (needs.wait-for-host.result == 'success' || (!inputs.host_first && needs.wait-for-host.result == 'skipped'))
     runs-on: ubuntu-latest
     permissions: {contents: read, actions: read}
-    timeout-minutes: 70
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -238,7 +261,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-ready-android-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
-        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "${{ inputs.host_first && '2700' || '2100' }}"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@v2
@@ -267,6 +290,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
       - run: set -o pipefail; node unterricht-report.mjs all "${{ inputs.strict }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Require each requested participant on the measured staging build
+        if: always() && inputs.host_first
+        env:
+          EXPECTED_BUILD: "${{ inputs.expected_build }}"
+          BASE: "${{ inputs.base }}"
+          ONLY: "${{ inputs.only }}"
+        run: node verify-hosted-lesson.mjs all
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "unterricht-ergebnis-${{ github.run_attempt }}", path: "ergebnis.json\nall/", if-no-files-found: ignore}
