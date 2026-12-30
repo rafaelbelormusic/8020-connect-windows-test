@@ -215,6 +215,23 @@ function hasFullscreenTransition(rows) {
   return visible.some((r, idx) => idx > during && r.video.fullscreen === false);
 }
 
+function hasBrowserFullscreenEvidence(touch) {
+  const before = [touch.fullscreenWidthBefore, touch.fullscreenHeightBefore];
+  const during = [touch.fullscreenWidthDuring, touch.fullscreenHeightDuring];
+  const after = [touch.fullscreenWidthAfter, touch.fullscreenHeightAfter];
+  const screenshots = touch.fullscreenScreenshots;
+  return (
+    [...before, ...during, ...after].every((value) => isNum(value) && value > 0) &&
+    during[0] * during[1] > before[0] * before[1] &&
+    after.every((value, index) => Math.abs(value - before[index]) <= 2) &&
+    touch.closeVisibleDuring === true &&
+    touch.closeVisibleAfter === false &&
+    Array.isArray(screenshots) && screenshots.length === 3 &&
+    screenshots.every((file) => typeof file === "string" && file.endsWith(".png")) &&
+    new Set(screenshots).size === 3
+  );
+}
+
 function evaluatePlatform(platform, info, report, { strictRelease, expectedBuild, expectedDigest, hostToPlatformRows }) {
   const failures = [];
   const add = (code) => {
@@ -249,12 +266,14 @@ function evaluatePlatform(platform, info, report, { strictRelease, expectedBuild
     ? touch.fullscreenWidthDuring * touch.fullscreenHeightDuring > touch.fullscreenWidthBefore * touch.fullscreenHeightBefore
     : hasFullscreenTransition(hostToPlatformRows);
 
+  const fullscreenEvidence = info.runtime === "engine-simulation"
+    ? hasBrowserFullscreenEvidence(touch)
+    : touch.verifiedScreenshots === true && areaGrew;
   if (
     touch.enteredFullscreen !== true ||
     touch.exitedFullscreen !== true ||
     touch.appAliveAfterFullscreen !== true ||
-    touch.verifiedScreenshots !== true ||
-    !areaGrew
+    !fullscreenEvidence
   ) {
     add("touch-fullscreen-unverified");
   }
@@ -273,7 +292,7 @@ function evaluatePlatform(platform, info, report, { strictRelease, expectedBuild
 }
 
 export function evaluateSoakReport(report, options = {}) {
-  const { gate = "release", expectedBuild = null, expectedDigests = null, minDurationSec = null } = options;
+  const { gate = "release", expectedBuild = null, expectedDigests = null, minDurationSec = null, requireWebKitPcm = false } = options;
   const strictRelease = gate === "release";
   const failures = [];
   const releaseFailures = [];
@@ -299,6 +318,15 @@ export function evaluateSoakReport(report, options = {}) {
   if (!isHexSha(report.build)) add("invalid-build-sha");
   if (expectedBuild && !sameBuild(expectedBuild, report.build)) add("build-mismatch");
   if (isNum(report.pageErrors) && report.pageErrors > 0) add(`page-errors:${report.pageErrors}`);
+  if (requireWebKitPcm) {
+    const rows = report.directions?.iosToHost ?? [];
+    const hasPcmSample = ({ audio }) => audio?.senderMode === "lossless" &&
+      audio.statsAvailable === true &&
+      audio.pcm?.some(({ state }) => state === "open") &&
+      !audio.rtp?.some(({ type, packetsReceived }) => type === "inbound-rtp" && packetsReceived > 0);
+    const invalidSamples = rows.filter((row) => !hasPcmSample(row)).length;
+    if (!rows.length || invalidSamples) add(`iosToHost:pcm-transport-unverified:${invalidSamples}/${rows.length}`);
+  }
 
   if (report.profile !== "release-45m") {
     add(`non-release-profile:${report.profile ?? "unknown"}`, true);
