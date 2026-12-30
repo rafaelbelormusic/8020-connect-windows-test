@@ -14,7 +14,7 @@
   let faultActive = false;
   let videoFrozen = false;
   let outCtx = null;
-  const micNodes = []; // { osc, gain, dest, track }
+  const micNodes = [];
   const camTracks = []; // { track }
   const pcs = [];
   const rtpAudioMonitors = new Map(); // track.id -> monitor
@@ -135,6 +135,9 @@
     const dest = outCtx.createMediaStreamDestination();
     origConnect.call(osc, gain);
     origConnect.call(gain, dest);
+    const analyser = outCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    origConnect.call(gain, analyser);
     osc.start();
     const track = dest.stream.getAudioTracks()[0];
     const settings = {
@@ -166,7 +169,7 @@
         },
       });
     } catch {}
-    micNodes.push({ osc, gain, dest, track });
+    micNodes.push({ osc, gain, track, analyser, timeBuf: new Float32Array(analyser.fftSize) });
     keepAlive.push(dest);
     return track;
   }
@@ -454,11 +457,14 @@
     const clockState = primaryCtx ? primaryCtx.state : null;
 
     let best = { rmsDb: -150, peakDb: -150, freqHz: null, clockSec, clockState, pagePerfMs };
+    const appPlayback = [];
+    const rtpPlayback = [];
     for (const tap of appAudioTaps) {
       if (tap.ctx.state === "closed") continue;
       try {
         tap.analyser.getFloatTimeDomainData(tap.timeBuf);
         const r = measureSingleBand(tap.timeBuf, tap.ctx.sampleRate, targetHz);
+        appPlayback.push({ ...r, clockState: tap.ctx.state });
         if (r.rmsDb > best.rmsDb) {
           best = { ...r, clockSec, clockState, pagePerfMs };
         }
@@ -472,43 +478,109 @@
         try {
           mon.analyser.getFloatTimeDomainData(mon.timeBuf);
           const m = measureSingleBand(mon.timeBuf, mon.ctx.sampleRate, targetHz);
+          rtpPlayback.push({ ...m, clockState: mon.ctx.state, muted: mon.track.muted });
           if (m.rmsDb > best.rmsDb) {
             best = { ...m, clockSec, clockState, pagePerfMs };
           }
         } catch {}
       }
     }
-    return best;
+    return { ...best, appPlayback, rtpPlayback };
+  }
+
+  function numericFields(object, fields) {
+    return Object.fromEntries(fields.filter((name) => Number.isFinite(object?.[name]))
+      .map((name) => [name, object[name]]));
+  }
+
+  const rtpFields = [
+    "timestamp", "ssrc", "packetsReceived", "packetsSent", "packetsLost", "bytesReceived", "bytesSent",
+    "jitter", "jitterBufferDelay", "jitterBufferEmittedCount", "jitterBufferTargetDelay", "jitterBufferMinimumDelay",
+    "totalSamplesReceived", "concealedSamples", "silentConcealedSamples", "concealmentEvents",
+    "insertedSamplesForDeceleration", "removedSamplesForAcceleration", "audioLevel", "totalAudioEnergy",
+    "totalSamplesDuration", "roundTripTime", "packetsDiscarded", "fractionLost",
+  ];
+  const dataChannelFields = [
+    "timestamp", "dataChannelIdentifier", "messagesSent", "messagesReceived", "bytesSent", "bytesReceived",
+  ];
+
+  function sampleSource() {
+    const capturedAtMs = Date.now();
+    const tracks = micNodes.filter(({ track }) => track.readyState === "live").map(({ track, gain, analyser, timeBuf }) => {
+      analyser.getFloatTimeDomainData(timeBuf);
+      return {
+        enabled: track.enabled,
+        muted: track.muted,
+        configuredGain: gain.gain.value,
+        ...measureSingleBand(timeBuf, outCtx.sampleRate, cfg.freq),
+      };
+    });
+    return {
+      capturedAtMs,
+      clockState: outCtx?.state ?? null,
+      clockSec: outCtx?.currentTime ?? null,
+      tracks,
+    };
+  }
+
+  // PCM uses an RTC data channel, so this path may legitimately have no audio RTP counters.
+  function sampleAppAudio() {
+    const debug = window.connectAudioDebug?.();
+    if (!Array.isArray(debug?.peers)) return null;
+    return {
+      contextState: debug.ctx,
+      peers: debug.peers.map((peer) => ({
+        role: peer.role,
+        pcmState: peer.pcm,
+        linkOpus: peer.fast?.linkOpus ?? null,
+        tx: numericFields(peer.tx, ["accepted", "requested", "skipped", "blocked", "buffered", "backlog", "rttMs"]),
+        worker: numericFields(peer.workerStats, ["received", "waiting", "prerollDropped", "ageMs"]),
+        sources: peer.sources.map((source) => ({
+          mode: source.mode, muted: source.muted, player: source.player, peak: source.peak ?? null,
+        })),
+      })),
+    };
   }
 
   async function samplePeer(pc, index) {
     const { card, video } = findVideoCardForPeer(pc);
     const label = card?.querySelector("p")?.textContent?.trim() || null;
     const targetHz = expectedFreqForLabel(label);
+    const sampledAtMs = Date.now();
     const audioReading = measureAudioNow(pc, targetHz);
 
     let bufferMs = null;
     let concealmentPct = null;
     let packetsReceived = null;
     let framesDecoded = null;
+    const rtp = [];
+    const pcm = [];
+    let statsAvailable = false;
     try {
       const stats = await pc.getStats();
+      statsAvailable = true;
       const prevMap = prevRtpStats.get(pc) || new Map();
       const nextMap = new Map();
       for (const [id, row] of stats) {
-        if (row.type !== "inbound-rtp") continue;
         const kind = row.kind || row.mediaType;
+        if (row.type === "data-channel" && row.label === "pcm-v3") {
+          pcm.push({ state: row.state, ...numericFields(row, dataChannelFields) });
+        }
+        if (kind === "audio" && ["inbound-rtp", "remote-inbound-rtp", "outbound-rtp", "remote-outbound-rtp", "media-source"].includes(row.type)) {
+          rtp.push({ type: row.type, ...numericFields(row, rtpFields) });
+        }
+        if (row.type !== "inbound-rtp") continue;
         if (kind === "video") framesDecoded = (framesDecoded ?? 0) + (row.framesDecoded || 0);
         if (kind !== "audio") continue;
         nextMap.set(id, row);
         packetsReceived = (packetsReceived ?? 0) + (row.packetsReceived || 0);
         const prev = prevMap.get(id);
         if (prev && row.packetsReceived > prev.packetsReceived) {
-          const dEmit = (row.jitterBufferEmittedCount || 0) - (prev.jitterBufferEmittedCount || 0);
-          const dDelay = (row.jitterBufferDelay || 0) - (prev.jitterBufferDelay || 0);
+          const dEmit = row.jitterBufferEmittedCount - prev.jitterBufferEmittedCount;
+          const dDelay = row.jitterBufferDelay - prev.jitterBufferDelay;
           if (dEmit > 0 && dDelay >= 0) bufferMs = Number(((1000 * dDelay) / dEmit).toFixed(1));
-          const dSamples = (row.totalSamplesReceived || 0) - (prev.totalSamplesReceived || 0);
-          const dConc = (row.concealedSamples || 0) - (prev.concealedSamples || 0);
+          const dSamples = row.totalSamplesReceived - prev.totalSamplesReceived;
+          const dConc = row.concealedSamples - prev.concealedSamples;
           if (dSamples > 0 && dConc >= 0) concealmentPct = Number(((100 * dConc) / dSamples).toFixed(2));
         }
       }
@@ -545,6 +617,10 @@
       inCall: document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden,
       audio: {
         ...audioReading,
+        sampledAtMs,
+        statsAvailable,
+        rtp,
+        pcm,
         bufferMs,
         concealmentPct,
         packetsReceived,
@@ -567,6 +643,8 @@
   window.__mobileSoak = {
     triggerFault,
     pageErrors: () => [...pageErrors],
+    sampleSource,
+    sampleAppAudio,
     layoutOverflowPx: () => Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth)),
     async sampleAll() {
       const results = [];

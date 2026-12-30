@@ -166,6 +166,8 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
   const videoEl = hostCard.locator("video").first();
   await videoEl.waitFor({ state: "visible", timeout: 10_000 });
   const beforeBox = await videoEl.boundingBox();
+  const beforeShot = `${prefix}-before-fullscreen.png`;
+  await page.screenshot({ path: join(outDir, beforeShot), timeout: 5000 });
 
   await tap(page, videoEl);
   await sleep(450);
@@ -182,20 +184,29 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
 
   const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
   const duringBox = await videoEl.boundingBox();
+  const closeBtn = page.locator("button.fullscreen-close").first();
+  await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
+  const closeBox = await closeBtn.boundingBox();
+  const viewport = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
+  const closeVisibleDuring = closeBox !== null && await closeBtn.isEnabled() &&
+    closeBox.width > 0 && closeBox.height > 0 && closeBox.x + closeBox.width / 2 >= 0 &&
+    closeBox.y + closeBox.height / 2 >= 0 && closeBox.x + closeBox.width / 2 < viewport[0] &&
+    closeBox.y + closeBox.height / 2 < viewport[1];
   const fsShot = `${prefix}-fullscreen.png`;
   await page.screenshot({ path: join(outDir, fsShot), timeout: 5000 });
   await sleep(900);
   if (tickFn) await tickFn();
 
   await sleep(900);
-  const closeBtn = page.locator("button.fullscreen-close").first();
-  await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
   await tap(page, closeBtn);
   await sleep(900);
   if (tickFn) await tickFn();
 
   const stillFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
   const afterBox = await videoEl.boundingBox();
+  const closeVisibleAfter = await closeBtn.isVisible();
+  const afterShot = `${prefix}-after-fullscreen.png`;
+  await page.screenshot({ path: join(outDir, afterShot), timeout: 5000 });
   const alive = await page.evaluate(
     () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden
   );
@@ -210,7 +221,9 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null) {
     fullscreenWidthAfter: Math.round(afterBox?.width || 0),
     fullscreenHeightAfter: Math.round(afterBox?.height || 0),
     appAliveAfterFullscreen: alive,
-    screenshot: fsShot,
+    closeVisibleDuring,
+    closeVisibleAfter,
+    fullscreenScreenshots: [beforeShot, fsShot, afterShot],
   };
 }
 
@@ -337,7 +350,6 @@ async function runPairwiseLeg({
       appAliveAfterFullscreen: false,
       rotatedPortraitLandscape: false,
       maxHorizontalOverflowPx: 0,
-      verifiedScreenshots: true,
       screenshots: [`${platform}-start.png`],
     };
 
@@ -384,7 +396,7 @@ async function runPairwiseLeg({
         didFullscreen = true;
         const fs = await performTouchFullscreen(guestPage, opts.outDir, platform, collectPairTick);
         Object.assign(touch, fs);
-        touch.screenshots.push(fs.screenshot);
+        touch.screenshots.push(...fs.fullscreenScreenshots);
         console.log(
           `[A884-SOAK] Touch-Vollbild (${platform}): ${fs.fullscreenWidthBefore}x${fs.fullscreenHeightBefore}->${fs.fullscreenWidthDuring}x${fs.fullscreenHeightDuring}`
         );
@@ -699,8 +711,8 @@ async function main() {
 
       directions = { hostToAndroid: [], androidToHost: [], hostToIos: [], iosToHost: [] };
       touchData = {
-        android: { joinedViaUi: true, verifiedScreenshots: false, screenshots: [androidStart].filter(Boolean) },
-        ios: { joinedViaUi: true, verifiedScreenshots: false, screenshots: [iosStart].filter(Boolean) },
+        android: { joinedViaUi: true, screenshots: [androidStart].filter(Boolean) },
+        ios: { joinedViaUi: true, screenshots: [iosStart].filter(Boolean) },
       };
 
       if (opts.fault === "none") {
@@ -711,7 +723,7 @@ async function main() {
           try {
             const fullscreen = await performTouchFullscreen(page, opts.outDir, platform);
             Object.assign(touchData[platform], fullscreen);
-            touchData[platform].screenshots.push(fullscreen.screenshot);
+            touchData[platform].screenshots.push(...fullscreen.fullscreenScreenshots);
             console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
           } catch (error) {
             console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name})`);
@@ -791,13 +803,19 @@ async function main() {
 
       async function collectOneTick() {
         const elapsedMs = Math.round(performance.now() - startPerf);
-        const [hPeers, aPeers, iPeers] = await Promise.all([
-          hostPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
-          androidPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
-          iosPage.evaluate(() => window.__mobileSoak.sampleAll()).catch(() => []),
-        ]);
+        const sampledAtMs = Date.now();
+        const evidence = await Promise.all(pages.map(page => page.evaluate(async () => {
+          const probe = window.__mobileSoak;
+          return { source: probe.sampleSource(), appAudio: probe.sampleAppAudio(), peers: await probe.sampleAll() };
+        }).catch(() => null)));
+        const [hPeers, aPeers, iPeers] = evidence.map(sample => sample?.peers ?? []);
         const row = {
           elapsedMs,
+          sampledAtMs,
+          endpoints: Object.fromEntries(labels.map((label, index) => {
+            const sample = evidence[index];
+            return [label, sample ? { source: sample.source, appAudio: sample.appAudio } : null];
+          })),
           hostToAndroid: normalizeSample(findByLabel(aPeers, "LehrerHost") || (aPeers.length === 1 ? aPeers[0] : null), elapsedMs),
           androidToHost: normalizeSample(findByLabel(hPeers, "AndroidSchueler"), elapsedMs),
           hostToIos: normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs),

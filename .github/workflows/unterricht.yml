@@ -67,6 +67,7 @@ jobs:
         with:
           name: a884-browser-metrics
           path: |
+            soak-out/samples.ndjson
             soak-out/evaluation.json
             soak-out/summary.md
             soak-out/comparison-metrics.json
