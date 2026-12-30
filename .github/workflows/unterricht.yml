@@ -99,7 +99,7 @@ jobs:
   webkit:
     needs: plan
     if: needs.plan.outputs.split == 'true'
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 95
     env:
       A884_SPLIT_ROLE: webkit
@@ -118,10 +118,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Set up Apple WebKit for iOS profile
+      - name: Set up WebKit for iOS profile
         run: |
           npm install --no-audit --no-fund playwright@1.65.1
-          npx playwright install webkit
+          npx playwright install --with-deps webkit
+          if ! command -v pulseaudio >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq pulseaudio pulseaudio-utils
+          fi
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=a884 rate=48000
+          pactl set-default-sink a884
+          pactl info | grep "Default Sink"
+          pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
       - name: Run WebKit participant in shared room
         run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - uses: actions/upload-artifact@v4

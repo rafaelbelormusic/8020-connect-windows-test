@@ -133,6 +133,10 @@
     const gain = outCtx.createGain();
     gain.gain.value = faultActive && cfg.fault === "silent-audio" ? 0 : 0.22; // ~ -16 dBFS RMS, clean headroom
     const dest = outCtx.createMediaStreamDestination();
+    try {
+      dest.channelCount = 1;
+      dest.channelCountMode = "explicit";
+    } catch {}
     origConnect.call(osc, gain);
     origConnect.call(gain, dest);
     const analyser = outCtx.createAnalyser();
@@ -390,8 +394,14 @@
   }
 
   setInterval(() => {
-    const videos = document.querySelectorAll("#videos .video-card video");
-    for (const video of videos) {
+    const cards = document.querySelectorAll("#videos .video-card");
+    for (const card of cards) {
+      if (cfg.role !== "host") {
+        const lbl = card.querySelector("p")?.textContent?.trim() || "";
+        if (lbl && !lbl.includes("LehrerHost")) continue;
+      }
+      const video = card.querySelector("video");
+      if (!video) continue;
       const mon = getOrAttachVideoMonitor(video);
       if (!video.videoWidth || video.readyState < 2) continue;
       try {
