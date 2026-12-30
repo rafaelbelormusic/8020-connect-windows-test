@@ -534,7 +534,12 @@
         pcmState: peer.pcm,
         linkOpus: peer.fast?.linkOpus ?? null,
         tx: numericFields(peer.tx, ["accepted", "requested", "skipped", "blocked", "buffered", "backlog", "rttMs"]),
-        worker: numericFields(peer.workerStats, ["received", "waiting", "prerollDropped", "ageMs"]),
+        worker: numericFields(peer.workerStats, ["received", "waiting", "prerollDropped", "blocked", "ageMs"]),
+        receive: numericFields(peer.fast?.rx, ["orig", "gaps", "late", "stale", "staleMs", "wrongRev", "reorderStale", "opus", "f32"]),
+        playout: numericFields(peer.workerStats?.playout, [
+          "targetMs", "reserveMs", "queuedMs", "underrunMs", "underrunEpisodes", "renderedAudioMs",
+          "renderedGapMs", "maxForwardGapMs", "maxArrivalRenderGapMs", "dispatchDelayedPackets",
+        ]),
         sources: peer.sources.map((source) => ({
           mode: source.mode, muted: source.muted, player: source.player, peak: source.peak ?? null,
         })),
