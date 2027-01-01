@@ -16,9 +16,9 @@ const FIXED = [
   { id: 'connect-windows', app: '8020 Connect', platform: 'windows', level: 'full', page: '/connect', sel: '#download-windows', manifest: 'windows' },
   { id: 'connect-mac-old', app: '8020 Connect (macOS 10.15–12)', platform: 'mac', level: 'full', page: '/connect', open: 'summary', sel: '#download-mac-legacy, a[href$=".dmg"]', manifest: 'mac-legacy' },
   { id: 'connect-windows-old', app: '8020 Connect (Windows 7/8)', platform: 'windows', level: 'load', page: '/connect', open: 'summary', sel: '#download-windows-legacy, a[href$="universal.exe"]', manifest: 'windows-legacy' },
-  { id: 'clavier-mac', app: 'Clavier', platform: 'mac', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/macos"]' },
-  { id: 'clavier-windows', app: 'Clavier', platform: 'windows', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/windows"]' },
-  { id: 'clavier-android', app: 'Clavier', platform: 'android', level: 'full', page: '/piano-app/downloads', sel: 'a[href="/piano-app/downloads/android"]' },
+  { id: 'clavier-mac', app: 'Clavier', platform: 'mac', level: 'full', page: '/piano-app/downloads', open: '#clavier-platforms:not([open]) > summary', sel: 'a[href="/piano-app/downloads/macos"]' },
+  { id: 'clavier-windows', app: 'Clavier', platform: 'windows', level: 'full', page: '/piano-app/downloads', open: '#clavier-platforms:not([open]) > summary', sel: 'a[href="/piano-app/downloads/windows"]' },
+  { id: 'clavier-android', app: 'Clavier', platform: 'android', level: 'full', page: '/piano-app/downloads', open: '#clavier-platforms:not([open]) > summary', sel: 'a[href="/piano-app/downloads/android"]' },
   { id: 'metronome-mac', app: '8020 Metronome', platform: 'mac', level: 'full', page: '/metronome/downloads', sel: 'a[href$=".zip"]' },
 ];
 // One broken link must not stop the test of all other downloads.
