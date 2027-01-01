@@ -266,7 +266,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
-      - run: set -o pipefail; node unterricht-report.mjs all "${{ inputs.strict }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - env: {STRICT: "${{ inputs.strict }}", PLANNED: "${{ inputs.only }}"}
+        run: set -o pipefail; node unterricht-report.mjs all "$STRICT" "$PLANNED" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "unterricht-ergebnis-${{ github.run_attempt }}", path: "ergebnis.json\nall/", if-no-files-found: ignore}
@@ -330,7 +331,7 @@ jobs:
           }
           fs.writeFileSync('all/ut-mac.json',raw);
           JS
-      - run: set -o pipefail; node unterricht-report.mjs all 1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: set -o pipefail; node unterricht-report.mjs all 1 linux,windows,mac | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

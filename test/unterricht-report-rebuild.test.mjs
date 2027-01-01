@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,6 +73,24 @@ function baseParticipant(role) {
   };
 }
 
+// A1822: a planned guest whose record never arrived used to drop out of every check and the report stayed green.
+function checkRequiredGuests(dir) {
+  const run = (roles, strict = '1') => spawnSync(process.execPath, [REPORT, dir, strict, roles], { cwd: dir, encoding: 'utf8' });
+  const passed = () => JSON.parse(fs.readFileSync(path.join(dir, 'ergebnis.json'), 'utf8')).bestanden;
+  assert.equal(run('mac').status, 0, 'all planned guests present');
+  const missing = run('linux,mac');
+  assert.equal(missing.status, 1, 'missing linux record must fail');
+  assert.match(missing.stdout, /linux: Messbericht vorhanden/);
+  assert.equal(passed(), false);
+  run('linux,mac', '0');
+  assert.equal(passed(), false, 'strict=0 still reports the missing guest');
+  assert.equal(run('mcc').status, 1, 'a misspelled guest must fail');
+  assert.equal(run('').status, 1, 'an empty guest plan must fail');
+  fs.mkdirSync(path.join(dir, 'again'));
+  fs.copyFileSync(path.join(dir, 'ut-mac.json'), path.join(dir, 'again', 'ut-mac.json'));
+  assert.equal(run('mac').status, 1, 'two records for one guest must fail');
+}
+
 function runReport(hostData, macData) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ut-rebuild-'));
   try {
@@ -80,6 +98,7 @@ function runReport(hostData, macData) {
     fs.writeFileSync(path.join(dir, 'ut-mac.json'), JSON.stringify(macData));
     const md = execFileSync(process.execPath, [REPORT, dir, '1'], { cwd: dir, encoding: 'utf8' });
     const ergebnis = JSON.parse(fs.readFileSync(path.join(dir, 'ergebnis.json'), 'utf8'));
+    checkRequiredGuests(dir);
     return { md, ergebnis };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
