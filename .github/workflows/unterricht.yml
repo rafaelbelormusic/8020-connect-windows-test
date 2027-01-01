@@ -35,7 +35,7 @@ jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
-    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
+    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}", planned: "${{ steps.p.outputs.planned }}"}
     steps:
       - id: p
         env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", READY_SYNC: "${{ inputs.ready_sync }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
@@ -60,9 +60,20 @@ jobs:
           else
             START_MS=$(( $(date +%s) * 1000 + LEAD * 1000 ))
           fi
-          echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
+          node - "$ONLY" "$all" <<'JS' >> "$GITHUB_OUTPUT"
+          const [only, matrix] = process.argv.slice(2);
+          const roles = only.split(',').map(role => role.trim());
+          const platforms = JSON.parse(matrix);
+          const allowed = new Set([...platforms.map(platform => platform.role), 'android']);
+          if (roles.some(role => !allowed.has(role)) || new Set(roles).size !== roles.length) {
+            console.error('::error::Ungültiger Gästeplan. Erlaubt sind linux, windows, mac und android, jede Rolle höchstens einmal.');
+            process.exit(1);
+          }
+          console.log('guests=' + JSON.stringify(platforms.filter(platform => roles.includes(platform.role))));
+          console.log('android=' + roles.includes('android'));
+          console.log('planned=' + roles.join(','));
+          JS
           echo "start=$START_MS" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
   start-when-ready:
     if: inputs.external_safari && inputs.ready_sync
     needs: plan
@@ -147,6 +158,7 @@ jobs:
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   guest:
     needs: plan
+    if: needs.plan.outputs.guests != '[]'
     permissions: {contents: read, actions: read}
     strategy:
       fail-fast: false
@@ -235,14 +247,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   report:
-    needs: [host, guest, android]
+    needs: [plan, host, guest, android]
     if: always() && github.event_name == 'workflow_dispatch' && !inputs.external_safari && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        id: report-source
       - uses: actions/download-artifact@v4
         with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
-      - env: {STRICT: "${{ inputs.strict }}", PLANNED: "${{ inputs.only }}"}
+      - if: always() && steps.report-source.outcome == 'success'
+        env: {STRICT: "${{ inputs.strict }}", PLANNED: "${{ needs.plan.outputs.planned }}"}
         run: set -o pipefail; node unterricht-report.mjs all "$STRICT" "$PLANNED" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
@@ -283,13 +297,40 @@ jobs:
           import fs from 'node:fs';
           import path from 'node:path';
           import {gunzipSync} from 'node:zlib';
+          function parseReport(role, raw) {
+            assert.ok(raw.trim(), `${role}: Messbericht ist leer.`);
+            try {
+              return JSON.parse(raw);
+            } catch {
+              throw new Error(`${role}: Messbericht enthält ungültiges JSON.`);
+            }
+          }
+          function readHostedReport(role, files) {
+            const matches = files.filter(file => path.basename(file) === `ut-${role}.json`);
+            assert.ok(matches.length, `${role}: Messbericht fehlt.`);
+            assert.equal(matches.length, 1, `${role}: Messbericht liegt doppelt vor.`);
+            let raw;
+            try {
+              raw = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(path.join('all', matches[0])));
+            } catch {
+              throw new Error(`${role}: Messbericht ist nicht lesbar.`);
+            }
+            return parseReport(role, raw);
+          }
           const bytes=Buffer.from(process.env.LOCAL_RECEIPT,'base64');
-          const raw=gunzipSync(bytes,{maxOutputLength:1_000_000}).toString('utf8');
+          assert.ok(bytes.length, 'mac: Messbericht fehlt.');
+          let raw;
+          try {
+            raw = new TextDecoder('utf-8', { fatal: true }).decode(gunzipSync(bytes, { maxOutputLength: 1_000_000 }));
+          } catch {
+            throw new Error('mac: Messbericht ist nicht lesbar.');
+          }
           assert.ok(!/qa-unt-[a-zA-Z0-9_-]+/.test(raw),'Unredacted room identifier in the local receipt');
-          const mac=JSON.parse(raw);
+          const mac=parseReport('mac', raw);
           const expected={host:'mac-app',linux:'firefox',windows:'chrome',mac:'safari'};
-          const records=fs.readdirSync('all',{recursive:true}).filter(file=>/^ut-(host|linux|windows)\.json$/.test(path.basename(file))).map(file=>JSON.parse(fs.readFileSync(path.join('all',file))));
-          assert.equal(records.length,3);
+          const files=fs.existsSync('all') ? fs.readdirSync('all',{recursive:true}) : [];
+          assert.ok(!files.some(file => path.basename(file) === 'ut-mac.json'), 'mac: Messbericht liegt doppelt vor.');
+          const records=['host','linux','windows'].map(role => readHostedReport(role, files));
           records.push(mac);
           assert.deepEqual(records.map(row=>row.role).sort(),Object.keys(expected).sort());
           assert.equal(typeof mac.start,'number');

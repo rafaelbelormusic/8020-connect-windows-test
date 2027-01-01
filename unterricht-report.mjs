@@ -1,11 +1,103 @@
-// Evaluates out/ut-*.json of unterricht.mjs: node unterricht-report.mjs <dir> [strict] [planned guests, e.g. linux,windows,mac]  -> Markdown on stdout, ergebnis.json
-// Every check carries Soll and Ist; strict=1 makes the job fail when one is not met.
-import fs from 'node:fs';import path from 'node:path';
-const dir=process.argv[2]||'all',STRICT=process.argv[3]==='1',PLAN=process.argv[4]?.split(',').map(g=>g.trim());
-const files=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(/^ut-\w+\.json$/.test(f.name))files.push(p);}};walk(dir);
-const R={},records={};for(const f of files){const j=JSON.parse(fs.readFileSync(f,'utf8'));R[j.role]=j;records[j.role]=(records[j.role]||0)+1;}
-const H=R.host,GUESTS=['linux','windows','mac','android'].filter(g=>R[g]);
-if(!H){console.log('## Unterrichts-Gesamttest\n\nKein Ergebnis vom Gastgeber.');process.exit(1);}
+// Usage: node unterricht-report.mjs <dir> [strict] [planned guests, e.g. linux,windows,mac]
+// Missing or invalid reports always fail. strict=1 also fails on unmet measurements.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const dir = process.argv[2] || 'all';
+const STRICT = process.argv[3] === '1';
+const standardGuests = ['linux', 'windows', 'mac'];
+const knownGuests = [...standardGuests, 'android'];
+const plan = process.argv[4] ?? standardGuests.join(',');
+const requested = plan.split(',').map(role => role.trim());
+const planned = ['host', ...knownGuests.filter(role => requested.includes(role))];
+const GUESTS = planned.slice(1);
+const fullRun = standardGuests.every(role => planned.includes(role));
+const title = fullRun ? 'Unterrichts-Gesamttest' : 'Unterrichts-Teillauf';
+const coverage = {
+  geplanteRollen: planned,
+  vollstaendig: fullRun,
+  strikt: STRICT,
+};
+const errors = [];
+const files = new Map(planned.map(role => [role, []]));
+
+function collectReports(directory) {
+  let entries;
+  try {
+    entries = fs.readdirSync(directory, { withFileTypes: true });
+  } catch (error) {
+    errors.push(`Berichtsordner nicht lesbar: ${path.relative(dir, directory) || '.'} (${error.code})`);
+    return;
+  }
+  for (const entry of entries) {
+    const file = path.join(directory, entry.name);
+    const match = /^ut-(\w+)\.json$/.exec(entry.name);
+    if (match) {
+      const role = match[1];
+      if (files.has(role)) files.get(role).push({ file, regular: entry.isFile() });
+      else errors.push(`${role}: Messbericht für diese Rolle war nicht geplant.`);
+    } else if (entry.isDirectory()) {
+      collectReports(file);
+    }
+  }
+}
+
+function readReport(role, { file, regular }) {
+  let raw;
+  try {
+    if (!regular) throw new Error('not a regular file');
+    raw = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(file));
+  } catch {
+    errors.push(`${role}: Messbericht ist nicht lesbar (${path.relative(dir, file)}).`);
+    return;
+  }
+  if (!raw.trim()) {
+    errors.push(`${role}: Messbericht ist leer.`);
+    return;
+  }
+
+  let record;
+  try {
+    record = JSON.parse(raw);
+  } catch {
+    errors.push(`${role}: Messbericht enthält ungültiges JSON.`);
+    return;
+  }
+  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (!object(record) || record.role !== role || !object(record.chs)
+      || (role === 'host' && (!object(record.sched) || !object(record.freq)
+        || !Number.isFinite(record.start) || !Array.isArray(record.sched.ton)
+        || !Array.isArray(record.sched.lat)
+        || GUESTS.some(guest => !Array.isArray(record.sched.echoOpus?.[guest])
+          || !Array.isArray(record.sched.echoSpeech?.[guest]))))) {
+    errors.push(`${role}: Messbericht hat kein gültiges Format oder meldet die falsche Rolle.`);
+    return;
+  }
+  return record;
+}
+
+const R = {};
+if (requested.some(role => !knownGuests.includes(role)) || new Set(requested).size !== requested.length) {
+  errors.push('Ungültiger Gästeplan: Erlaubt sind linux, windows, mac und android, jede Rolle höchstens einmal.');
+} else {
+  collectReports(dir);
+  for (const [role, reports] of files) {
+    if (reports.length === 0) errors.push(`${role}: Messbericht fehlt.`);
+    else if (reports.length > 1) errors.push(`${role}: Messbericht liegt doppelt vor (${reports.length} Dateien).`);
+    else {
+      const report = readReport(role, reports[0]);
+      if (report) R[role] = report;
+    }
+  }
+}
+
+if (errors.length) {
+  const out = { ...coverage, bestanden: false, pruefungenBestanden: false, berichtsfehler: errors };
+  fs.writeFileSync('ergebnis.json', JSON.stringify(out, null, 1));
+  console.log(`## ${title} · Messberichte unvollständig oder ungültig\n\n${errors.map(error => '- ' + error).join('\n')}`);
+  process.exit(1);
+}
+const H = R.host;
 const S=H.sched,START=H.start,FREQ=H.freq,T=s=>START+s*1000;
 const med=a=>{const s=a.filter(x=>x!=null&&Number.isFinite(x)).sort((x,y)=>x-y);return s.length?s[s.length>>1]:null;};
 const sd=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));};
@@ -22,9 +114,7 @@ const chanOf0=(J,peer,a=S.ton[0],b=S.ton[1])=>{let best=null;for(const [k,c] of 
 // without a screen share), so 100 valid windows of about 146 are asked there instead of 120
 const MINWIN=H.browser==='mac-app'?100:120;
 const checks=[],add=(gruppe,was,soll,ist,ok,info=false)=>checks.push({gruppe,was,soll,ist,ok:ok===null?null:!!ok,info});
-// A guest that never delivered a record must not silently drop out of all checks below.
-if(PLAN)for(const g of ['host',...PLAN])add('Teilnehmer',`${g||'(leer)'}: Messbericht vorhanden`,'genau 1',records[g]||0,records[g]===1);
-const out={build:H.build,base:H.base,start:new Date(START).toISOString(),sched:S,teilnehmer:{},ergebnisse:{}};
+const out={...coverage,build:H.build,base:H.base,start:new Date(START).toISOString(),sched:S,teilnehmer:{},ergebnisse:{}};
 for(const [k,J] of Object.entries(R))out.teilnehmer[k]={browser:J.browser,ua:J.ua,cpuModel:J.cpuModel??null,quelle:J.quelle,haken:J.hook,ende:J.ende,fehler:J.fehler?.slice(0,5)};
 // ---------- 1 waiting room
 for(const g of GUESTS){const W=R[g].warteraum||{},st=(R[g].states||[]).filter(s=>s[0]>=S.ton[0]&&s[0]<=S.end),drops=st.filter(s=>!s[1]||s[2]).length;
@@ -113,8 +203,8 @@ for(const c of checks){if(c.ok!==false||!['Video','Tonhöhe','Nahton'].includes(
  const who=GUESTS.filter(g=>new RegExp('(^|PFLICHT |→)'+g+'(→| |$)').test(c.was)).concat(H.browser==='mac-app'?[]:['host']),hit=who.filter(k=>k in skewed);
  if(hit.length){c.ungueltig=true;c.ist=`ungültig (Runner-Takt ${hit.map(k=>k+' '+skewed[k]+' %').join(', ')}): `+c.ist;}}
 // Every mandatory check (including Mac-App host tone, pitch, round trip, echo and clock) is graded strictly.
-out.checks=checks;const bad=checks.filter(c=>c.ok===false),unrated=checks.filter(c=>!c.info&&c.ok===null),failN=bad.length+unrated.length;out.unbewertet=unrated.length;out.bestanden=failN===0;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
-const md=[`## Unterrichts-Gesamttest ${failN?'· '+bad.length+' nicht erfüllt'+(unrated.length?', '+unrated.length+' Pflichtprüfungen unbewertet':'')+' (von '+checks.length+')':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
+out.checks=checks;const bad=checks.filter(c=>c.ok===false),unrated=checks.filter(c=>!c.info&&c.ok===null),failN=bad.length+unrated.length;out.unbewertet=unrated.length;out.pruefungenBestanden=failN===0;out.bestanden=fullRun&&STRICT&&out.pruefungenBestanden;fs.writeFileSync('ergebnis.json',JSON.stringify(out,null,1));
+const md=[`## ${title}${STRICT ? '' : ' (Diagnose)'} ${failN?'· '+bad.length+' nicht erfüllt'+(unrated.length?', '+unrated.length+' Pflichtprüfungen unbewertet':'')+' (von '+checks.length+')':'· alle '+checks.length+' Prüfungen erfüllt'}`,'',`Geplante Rollen: ${planned.join(', ')}`,'',`Ziel ${H.base} · Stand \`${H.build}\` · Start ${out.start}`,'',
  '| Teilnehmer | Browser | Ton | Kamera | Mikrofonhaken |','|---|---|---|---|---|',...Object.entries(R).map(([k,J])=>`| ${k} | ${(J.ua||J.browser||'').replace(/^Mozilla\/5\.0 /,'').slice(0,90)}${J.cpuModel?' · '+J.cpuModel.slice(0,48):''} | ${J.quelle?.ton||''} | ${J.quelle?.kamera||''}${J.hook?.cam!=null?' – gemeldet: „'+J.hook.cam.slice(0,40)+'“'+(J.hook.camSettings?' '+J.hook.camSettings.join('/'):''):''} | Gerät „${(J.hook?.mic||'?').slice(0,40)}“, gUM ${J.hook?.gum??'?'}, Lautsprecher ${J.hook?.spk??'?'}${J.cpu?', CPU '+JSON.stringify(J.cpu).slice(0,60):''} |`),'',
  '| | Prüfung | Soll | Ist |','|---|---|---|---|',...checks.map(c=>`| ${c.ok===null?'–':c.ok?'✅':c.ungueltig?'⚠️':'❌'} | **${c.gruppe}** ${c.was} | ${c.soll} | ${c.ist} |`),'',
  (H.browser==='mac-app'?'Gastgeber: echte 8020-Connect-Mac-App auf einem Cloud-Mac (VM), über CDP bedient; Freigabe „Ganzer Bildschirm“ über das eigene Quellenmenü der App. ':'')+(R.android?'Android: Chrome im Android-Emulator (Cloud, x86_64, Software-/Emulator-Decoder). ':'')+'Echt: Browser (Chrome Linux/Windows, Firefox Linux, Safari macOS), Kamera-Testgeräte der Browser, WebRTC über den echten Raumdienst, App-Echofilter, Moduswechsel per Raumregel, Warteraum-Bedienung per Klick.',
