@@ -1,5 +1,5 @@
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-import { targets, SITE } from './targets.mjs'; import { each, sh, say, wait, OUT } from './browser.mjs';
+import { targets, SITE } from './targets.mjs'; import { testUrl } from './no-tracking.mjs'; import { each, sh, say, wait, OUT } from './browser.mjs';
 const adb = (...a) => sh('adb', ['shell', ...a]); let n = 0;
 const pic = name => { const f = `${String(++n).padStart(3, '0')}-${name}.png`; try { fs.writeFileSync(path.join(OUT, f), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 })); } catch {} say('Bild', f); return f; };
 const un = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#10;/g, ' ');
@@ -11,7 +11,7 @@ const PKGOF = () => adb('pm', 'list', 'packages', '-3').split('\n').map(x => x.r
 const results = await each(list, async (t, r) => {
   r.system = 'Android ' + adb('getprop', 'ro.build.version.release'); const before = new Set(PKGOF());
   for (const p of before) if (/clavier|8020/i.test(p)) { sh('adb', ['uninstall', p]); before.delete(p); }
-  adb('rm', '-f', '/sdcard/Download/Clavier*'); adb('am', 'start', '-a', 'android.intent.action.VIEW', '-d', SITE + t.page, 'com.android.chrome'); await wait(9000);
+  adb('rm', '-f', '/sdcard/Download/Clavier*'); adb('am', 'start', '-a', 'android.intent.action.VIEW', '-d', testUrl(SITE + t.page), 'com.android.chrome'); await wait(9000);
   const WARN = /schädlich|harmful|Sicherheit|unbekannt|unknown|not allowed|Play Protect|nicht berechtigt|scan/i; let last = '', pkg, idle = 0;
   for (let i = 0; i < 110; i++) {
     const ns = nodes(), find = re => ns.find(e => e.on && e.h > 8 && re.test(e.s)), text = ns.map(e => e.s).filter(Boolean).join(' · '), top = ns[0]?.pkg ?? '';

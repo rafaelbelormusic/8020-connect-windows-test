@@ -1,11 +1,12 @@
 // One download in the real Safari: click with the system mouse, answer Safari's own question, complete file, checksum.
+import { testUrl } from './no-tracking.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process';
 import { sh, say, wait, shot, mouse, downloads, checksum } from './browser.mjs';
 const js = (...a) => sh('osascript', ['-l', 'JavaScript', 'dl/mac.js', ...a]), J = s => { try { return JSON.parse(s); } catch { say('js', s.slice(0, 300)); return null; } };
 const bytes = f => { try { const s = fs.statSync(f); return s.isDirectory() ? Math.max(0, ...fs.readdirSync(f).map(x => bytes(path.join(f, x)))) : s.size; } catch { return 0; } };
 export async function safari(t, r) {
   sh('pkill', ['-x', 'Safari']); await wait(1500); const old = new Set(fs.readdirSync(downloads));
-  spawn('open', ['-a', 'Safari', t.page], { stdio: 'ignore', detached: true }).unref(); await wait(12000); sh('osascript', ['-e', 'tell application "Safari" to activate']); await wait(1500);
+  spawn('open', ['-a', 'Safari', testUrl(t.page)], { stdio: 'ignore', detached: true }).unref(); await wait(12000); sh('osascript', ['-e', 'tell application "Safari" to activate']); await wait(1500);
   const find = re => J(js('link', 'Safari', re)); let l;
   for (let i = 0; i < 4 && !l; i++) { const n = find('^(Ablehnen|Nur notwendige|Nur essenzielle|Essential only)'); if (n) { mouse(n.x, n.y); await wait(1500); }
     if (t.legacy) { const o = find('.*(macOS 10|10\\.15).*'); if (!o) { sh('osascript', ['-e', 'tell application "System Events" to key code 119']); await wait(1200);

@@ -15,9 +15,13 @@ final class Downloads: XCTestCase {
   func dump(_ a: XCUIApplication, _ n: String) { try? a.debugDescription.write(toFile: out + "/\(n).txt", atomically: true, encoding: .utf8) }
   func find(_ q: XCUIElementQuery, _ re: String) -> XCUIElement? { let e = q.matching(NSPredicate(format: "label MATCHES[c] %@", ".*(" + re + ").*")).firstMatch; return e.exists ? e : nil }
   /** The first page after the simulator starts can take long: wait for real text, then load once more. */
+  // Test visits never count in analytics: the website recognises this marker and remembers it.
+  func testURL(_ url: String) -> URL {
+    var c = URLComponents(string: url)!; c.queryItems = (c.queryItems ?? []) + [URLQueryItem(name: "8020test", value: "1")]; return c.url!
+  }
   func open(_ url: String) {
     for _ in 0..<3 {
-      safari.terminate(); sleep(1); safari.open(URL(string: url)!); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40)
+      safari.terminate(); sleep(1); safari.open(testURL(url)); _ = safari.webViews.firstMatch.waitForExistence(timeout: 40)
       if safari.webViews.staticTexts.firstMatch.waitForExistence(timeout: 45) { break }
     }
     sleep(6)
