@@ -26,6 +26,7 @@ on:
       strict: {default: "1"}  # 1 = Job rot, wenn eine Prüfung ihr Soll verfehlt
       external_safari: {type: boolean, default: false}
       ready_sync: {type: boolean, default: false}
+      clock_precheck: {type: boolean, default: true}  # kurze AudioContext-Uhrmessung (10 s, ±0,3 %) auf Cloud-Macs vor Unterrichtsbeginn; Abbruch zählt nie als grün
       synchronized_start: {default: ""}
       local_cloud_run: {default: ""}
       local_cloud_attempt: {default: "1"}
@@ -35,7 +36,7 @@ jobs:
   plan:
     if: github.event_name == 'workflow_dispatch' && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
-    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}"}
+    outputs: {guests: "${{ steps.p.outputs.guests }}", start: "${{ steps.p.outputs.start }}", android: "${{ steps.p.outputs.android }}", planned: "${{ steps.p.outputs.planned }}", ready_roles: "${{ steps.p.outputs.ready_roles }}"}
     steps:
       - id: p
         env: {ONLY: "${{ inputs.only }}", MACOS: "${{ inputs.macos }}", MACOS_LEHRER: "${{ inputs.macos_lehrer }}", EXTERNAL_SAFARI: "${{ inputs.external_safari }}", READY_SYNC: "${{ inputs.ready_sync }}", START_MS: "${{ inputs.synchronized_start }}", LEAD: "${{ inputs.lead }}"}
@@ -47,7 +48,6 @@ jobs:
           done
           all='[{"role":"linux","os":"ubuntu-latest","browser":"firefox"},{"role":"windows","os":"windows-2025","browser":"chrome"},{"role":"mac","os":"MACOS_OS","browser":"safari"}]'; all=${all/MACOS_OS/${MACOS:-macos-15}}
           [[ "$LEAD" =~ ^[0-9]{1,4}$ ]]
-          if [ "$READY_SYNC" = true ]; then [ "$EXTERNAL_SAFARI" = true ]; fi
           if [ "$EXTERNAL_SAFARI" = true ]; then
             [ "$ONLY" = linux,windows,mac ]
             if [ "$READY_SYNC" = true ]; then
@@ -57,32 +57,51 @@ jobs:
               [ "$START_MS" -gt "$(date +%s)000" ]
             fi
             ONLY=linux,windows
+          elif [ "$READY_SYNC" = true ]; then
+            [ -z "$START_MS" ]
           else
             START_MS=$(( $(date +%s) * 1000 + LEAD * 1000 ))
           fi
-          echo "guests=$(jq -c --arg o "$ONLY" 'map(select(.role as $r|($o|split(",")|index($r))))' <<<"$all")" >> "$GITHUB_OUTPUT"
+          READY_ROLES=$(jq -nr --arg o "$ONLY" '(["host"] + ($o | split(",") | map(select(. != "")))) | unique | join(",")')
+          node - "$ONLY" "$all" <<'JS' >> "$GITHUB_OUTPUT"
+          const [only, matrix] = process.argv.slice(2);
+          const roles = only.split(',').map(role => role.trim());
+          const platforms = JSON.parse(matrix);
+          const allowed = new Set([...platforms.map(platform => platform.role), 'android']);
+          if (roles.some(role => !allowed.has(role)) || new Set(roles).size !== roles.length) {
+            console.error('::error::Ungültiger Gästeplan. Erlaubt sind linux, windows, mac und android, jede Rolle höchstens einmal.');
+            process.exit(1);
+          }
+          console.log('guests=' + JSON.stringify(platforms.filter(platform => roles.includes(platform.role))));
+          console.log('android=' + roles.includes('android'));
+          console.log('planned=' + roles.join(','));
+          JS
           echo "start=$START_MS" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -nr --arg o "$ONLY" '$o|split(",")|index("android")!=null')" >> "$GITHUB_OUTPUT"
+          echo "ready_roles=$READY_ROLES" >> "$GITHUB_OUTPUT"
   start-when-ready:
-    if: inputs.external_safari && inputs.ready_sync
+    if: inputs.ready_sync && inputs.local_cloud_run == ''
     needs: plan
     runs-on: ubuntu-latest
     permissions: {contents: read, actions: read}
-    timeout-minutes: 27
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Choose the common start after the hosted participants are ready
-        env: {GH_TOKEN: "${{ github.token }}"}
+      - name: Choose the common start after all hosted participants are ready
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          READY_ROLES: "${{ needs.plan.outputs.ready_roles }}"
+          READY_WAIT_SEC: "2100"
+          SYNC_LEAD: "${{ inputs.external_safari && '150' || '90' }}"
         run: |
           bash unterricht-start-sync.sh ready
-          echo "$(( ($(date +%s) + 150) * 1000 ))" > unterricht-start.txt
+          echo "$(( ($(date +%s) + SYNC_LEAD) * 1000 ))" > unterricht-start.txt
       - uses: actions/upload-artifact@v4
         with: {name: "ut-start-${{ github.run_attempt }}", path: unterricht-start.txt, if-no-files-found: error}
   host:
     needs: plan
     runs-on: ${{ inputs.lehrer == 'app' && inputs.macos_lehrer || 'ubuntu-latest' }}
     permissions: {contents: read, actions: read}
-    timeout-minutes: 50
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -127,11 +146,16 @@ jobs:
           fs.writeFileSync(path.join(profile, 'recording-folder.json'),
             JSON.stringify({ version: 1, offered: true, folder }) + '\n', { flag: 'wx', mode: 0o600 });
           JS
+      - name: Vorab-Uhrmessung Mac-Gastgeber (Infrastruktur-Schutz, ±0,3 %)
+        if: inputs.lehrer == 'app' && inputs.clock_precheck
+        run: |
+          [ -d "/Applications/Google Chrome.app" ] || npx playwright install chromium >/dev/null
+          node clock-precheck.mjs chrome 10 0.3
       - if: inputs.ready_sync
         uses: actions/upload-artifact@v4
         with: {name: "ut-ready-host-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
@@ -147,12 +171,13 @@ jobs:
         with: {name: "ut-host-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   guest:
     needs: plan
+    if: needs.plan.outputs.guests != '[]'
     permissions: {contents: read, actions: read}
     strategy:
       fail-fast: false
       matrix: {g: "${{ fromJSON(needs.plan.outputs.guests) }}"}
     runs-on: ${{ matrix.g.os }}
-    timeout-minutes: 50
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -189,12 +214,15 @@ jobs:
       - if: matrix.g.browser == 'chrome'
         shell: bash
         run: node gaeste-media.mjs media && node unterricht-media.mjs media 660
+      - name: Vorab-Uhrmessung Mac-Safari-Gast (Infrastruktur-Schutz, ±0,3 %)
+        if: runner.os == 'macOS' && inputs.clock_precheck
+        run: node clock-precheck.mjs safari 10 0.3
       - if: inputs.ready_sync
         uses: actions/upload-artifact@v4
         with: {name: "ut-ready-${{ matrix.g.role }}-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
       - if: inputs.ready_sync
         shell: bash
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
         run: |
           start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - shell: bash
@@ -207,7 +235,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.android == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    permissions: {contents: read, actions: read}
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -217,8 +246,15 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - if: inputs.ready_sync
+        uses: actions/upload-artifact@v4
+        with: {name: "ut-ready-android-${{ github.run_attempt }}", path: unterricht-start-sync.sh, if-no-files-found: error}
+      - if: inputs.ready_sync
+        env: {GH_TOKEN: "${{ github.token }}", READY_WAIT_SEC: "2100"}
+        run: |
+          start=$(bash unterricht-start-sync.sh start) && echo "READY_START=$start" >> "$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@v2
-        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
+        env: {ROOM_KEY: "${{ inputs.external_safari && secrets.QA_LOCAL_ROOM_KEY || !inputs.external_safari && secrets.ROOM_KEY }}", ROLE: android, BROWSER: android, BASE: "${{ inputs.base }}", START: "${{ env.READY_START || needs.plan.outputs.start }}", TON: "${{ inputs.ton }}"}
         with:
           api-level: ${{ inputs.android_api }}
           target: google_apis
@@ -235,14 +271,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: "ut-android-${{ github.run_attempt }}", path: out/, if-no-files-found: ignore}
   report:
-    needs: [host, guest, android]
+    needs: [plan, host, guest, android]
     if: always() && github.event_name == 'workflow_dispatch' && !inputs.external_safari && inputs.local_cloud_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        id: report-source
       - uses: actions/download-artifact@v4
         with: {path: all, pattern: "ut-*-${{ github.run_attempt }}"}
-      - env: {STRICT: "${{ inputs.strict }}", PLANNED: "${{ inputs.only }}"}
+      - if: always() && steps.report-source.outcome == 'success'
+        env: {STRICT: "${{ inputs.strict }}", PLANNED: "${{ needs.plan.outputs.planned }}"}
         run: set -o pipefail; node unterricht-report.mjs all "$STRICT" "$PLANNED" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
@@ -283,13 +321,40 @@ jobs:
           import fs from 'node:fs';
           import path from 'node:path';
           import {gunzipSync} from 'node:zlib';
+          function parseReport(role, raw) {
+            assert.ok(raw.trim(), `${role}: Messbericht ist leer.`);
+            try {
+              return JSON.parse(raw);
+            } catch {
+              throw new Error(`${role}: Messbericht enthält ungültiges JSON.`);
+            }
+          }
+          function readHostedReport(role, files) {
+            const matches = files.filter(file => path.basename(file) === `ut-${role}.json`);
+            assert.ok(matches.length, `${role}: Messbericht fehlt.`);
+            assert.equal(matches.length, 1, `${role}: Messbericht liegt doppelt vor.`);
+            let raw;
+            try {
+              raw = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(path.join('all', matches[0])));
+            } catch {
+              throw new Error(`${role}: Messbericht ist nicht lesbar.`);
+            }
+            return parseReport(role, raw);
+          }
           const bytes=Buffer.from(process.env.LOCAL_RECEIPT,'base64');
-          const raw=gunzipSync(bytes,{maxOutputLength:1_000_000}).toString('utf8');
+          assert.ok(bytes.length, 'mac: Messbericht fehlt.');
+          let raw;
+          try {
+            raw = new TextDecoder('utf-8', { fatal: true }).decode(gunzipSync(bytes, { maxOutputLength: 1_000_000 }));
+          } catch {
+            throw new Error('mac: Messbericht ist nicht lesbar.');
+          }
           assert.ok(!/qa-unt-[a-zA-Z0-9_-]+/.test(raw),'Unredacted room identifier in the local receipt');
-          const mac=JSON.parse(raw);
+          const mac=parseReport('mac', raw);
           const expected={host:'mac-app',linux:'firefox',windows:'chrome',mac:'safari'};
-          const records=fs.readdirSync('all',{recursive:true}).filter(file=>/^ut-(host|linux|windows)\.json$/.test(path.basename(file))).map(file=>JSON.parse(fs.readFileSync(path.join('all',file))));
-          assert.equal(records.length,3);
+          const files=fs.existsSync('all') ? fs.readdirSync('all',{recursive:true}) : [];
+          assert.ok(!files.some(file => path.basename(file) === 'ut-mac.json'), 'mac: Messbericht liegt doppelt vor.');
+          const records=['host','linux','windows'].map(role => readHostedReport(role, files));
           records.push(mac);
           assert.deepEqual(records.map(row=>row.role).sort(),Object.keys(expected).sort());
           assert.equal(typeof mac.start,'number');
