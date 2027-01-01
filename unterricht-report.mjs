@@ -1,9 +1,9 @@
-// Evaluates out/ut-*.json of unterricht.mjs: node unterricht-report.mjs <dir> [strict]  -> Markdown on stdout, ergebnis.json
+// Evaluates out/ut-*.json of unterricht.mjs: node unterricht-report.mjs <dir> [strict] [planned guests, e.g. linux,windows,mac]  -> Markdown on stdout, ergebnis.json
 // Every check carries Soll and Ist; strict=1 makes the job fail when one is not met.
 import fs from 'node:fs';import path from 'node:path';
-const dir=process.argv[2]||'all',STRICT=process.argv[3]==='1';
+const dir=process.argv[2]||'all',STRICT=process.argv[3]==='1',PLAN=process.argv[4]?.split(',').map(g=>g.trim());
 const files=[];const walk=d=>{for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(/^ut-\w+\.json$/.test(f.name))files.push(p);}};walk(dir);
-const R={};for(const f of files){const j=JSON.parse(fs.readFileSync(f,'utf8'));R[j.role]=j;}
+const R={},records={};for(const f of files){const j=JSON.parse(fs.readFileSync(f,'utf8'));R[j.role]=j;records[j.role]=(records[j.role]||0)+1;}
 const H=R.host,GUESTS=['linux','windows','mac','android'].filter(g=>R[g]);
 if(!H){console.log('## Unterrichts-Gesamttest\n\nKein Ergebnis vom Gastgeber.');process.exit(1);}
 const S=H.sched,START=H.start,FREQ=H.freq,T=s=>START+s*1000;
@@ -22,6 +22,8 @@ const chanOf0=(J,peer,a=S.ton[0],b=S.ton[1])=>{let best=null;for(const [k,c] of 
 // without a screen share), so 100 valid windows of about 146 are asked there instead of 120
 const MINWIN=H.browser==='mac-app'?100:120;
 const checks=[],add=(gruppe,was,soll,ist,ok,info=false)=>checks.push({gruppe,was,soll,ist,ok:ok===null?null:!!ok,info});
+// A guest that never delivered a record must not silently drop out of all checks below.
+if(PLAN)for(const g of ['host',...PLAN])add('Teilnehmer',`${g||'(leer)'}: Messbericht vorhanden`,'genau 1',records[g]||0,records[g]===1);
 const out={build:H.build,base:H.base,start:new Date(START).toISOString(),sched:S,teilnehmer:{},ergebnisse:{}};
 for(const [k,J] of Object.entries(R))out.teilnehmer[k]={browser:J.browser,ua:J.ua,cpuModel:J.cpuModel??null,quelle:J.quelle,haken:J.hook,ende:J.ende,fehler:J.fehler?.slice(0,5)};
 // ---------- 1 waiting room
