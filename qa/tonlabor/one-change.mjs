@@ -83,7 +83,7 @@ const audioSdp = (sdp) => sdp.split(/(?=^m=)/m).filter((s) => s.startsWith("m=au
 
 // Both ends sit on this machine: every candidate points to ADDR. On Linux the LAN address, as in opus-ton.mjs, which connected there.
 const ADDR = process.env.ADDR || (process.platform === "linux" ? ip : "127.0.0.1");
-const here = (sdp) => sdp.replace(/^(a=candidate:\S+ \d+ udp \d+ )\S+/gm, `$1${ADDR}`);
+const here = (sdp) => sdp.replace(/^(a=candidate:\S+ \d+ udp \d+ )\S+/gim, `$1${ADDR}`);
 async function measure(name, flip) {
   const o = { ...base, ...flip };
   const args = ["--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns", "--mute-audio"];
