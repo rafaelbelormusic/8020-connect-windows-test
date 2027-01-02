@@ -9,7 +9,7 @@ import { captureBuckets, fullscreenSnapshot, installDiagnostic, instrumentModule
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport } from "./evaluate.mjs";
 import { measureSettledTile } from "./tile-baseline.mjs";
-import { AndroidAnrError, assertAndroidErrorState, dismissAndroidOverlays, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
+import { AndroidAnrError, assertAndroidErrorState, dismissAndroidOverlays, prepareAndroidEmulatorForChrome, settleAndroidBeforeJoin } from "./android-overlays.mjs";
 
 const rootDir = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 const probeSource = `const soakRtpWindow = ${rtpWindow.toString()};\n` +
@@ -2002,6 +2002,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         "--disable-fre",
       ],
     };
+    await settleAndroidBeforeJoin();
     const launched = await launchAndroidChrome(pw, androidDevice, launchOptions);
     androidDevice = launched.device;
     const androidCtx = launched.context;
@@ -2023,7 +2024,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     const androidPage = androidCtx.pages()[0];
     androidTouchSessions.set(androidPage, await androidCtx.newCDPSession(androidPage));
 
-    await dismissAndroidOverlays();
+    await settleAndroidBeforeJoin();
     console.log("[A884-SOAK] android joining room...");
     await joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true });
     await waitForInCall(androidPage, "android", 60_000);

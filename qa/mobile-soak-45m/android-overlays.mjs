@@ -30,6 +30,7 @@ export class AndroidAnrError extends Error {
     super(`${code} at ${atMs}: ${detail}`);
     this.name = "AndroidAnrError";
     this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -178,4 +179,27 @@ export async function dismissAndroidOverlays({
     await sleep(settleMs);
   }
   return dismissed;
+}
+
+const LAUNCHER_ANR = /^(?:com\.google\.android\.apps\.nexuslauncher\b|Pixel Launcher\b)/i;
+
+/**
+ * Clears a hung home-screen app left over from the emulator boot. Call only BEFORE the guest joins.
+ * Anything else (Chrome, Connect, another system app, or a launcher that keeps hanging) still fails,
+ * and after the join dismissAndroidOverlays treats every ANR as a failure.
+ */
+export async function settleAndroidBeforeJoin({ maxRecoveries = 3, recoverMs = 5_000, adbRun = runAdb, ...options } = {}) {
+  for (let recoveries = 0; ; recoveries++) {
+    try {
+      await dismissAndroidOverlays({ ...options, adbRun });
+      return recoveries;
+    } catch (error) {
+      const launcherHung = error instanceof AndroidAnrError && error.code === "foreign-anr-dialog"
+        && LAUNCHER_ANR.test(error.detail);
+      if (!launcherHung || recoveries >= maxRecoveries) throw error;
+      console.log(`[A884-SOAK] Launcher hung before the join, restarting it (${recoveries + 1}/${maxRecoveries}): ${error.detail}`);
+      adbRun(["shell", "am", "force-stop", "com.google.android.apps.nexuslauncher"]);
+      await sleep(recoverMs);
+    }
+  }
 }

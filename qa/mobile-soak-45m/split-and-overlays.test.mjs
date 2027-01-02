@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { dismissAndroidOverlays, findDismissibleOverlayTarget, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
+import { dismissAndroidOverlays, findDismissibleOverlayTarget, prepareAndroidEmulatorForChrome,
+  settleAndroidBeforeJoin } from "./android-overlays.mjs";
 import { mergeSplitParts } from "./merge-split.mjs";
 
 test("findDismissibleOverlayTarget locates Chrome notification promo and immersive-mode overlay", () => {
@@ -205,4 +206,34 @@ test("mergeSplitParts enforces shared overlap, matching room/build, and unchange
   assert.equal(threeWay.evaluation.ok, true, JSON.stringify(threeWay.evaluation.failures));
   assert.equal(threeWay.report.topology, "shared-three-runners");
   assert.equal(threeWay.report.durationSec, 186);
+});
+
+test("before the join a hung launcher is restarted, everything else still fails", async () => {
+  const device = (title, hungDumps) => {
+    const commands = [];
+    let dumps = 0;
+    const adbRun = (args) => {
+      commands.push(args.join(" "));
+      if (args.includes("+%s")) return "1798868960\n";
+      if (args.includes("cat") && dumps++ < hungDumps) return `<node package="android" text="${title} isn&apos;t responding" />`;
+      return "";
+    };
+    prepareAndroidEmulatorForChrome(adbRun);
+    return { adbRun, stops: () => commands.filter((c) => c.includes("force-stop")) };
+  };
+  const quick = { settleMs: 0, recoverMs: 0 };
+
+  const once = device("Pixel Launcher", 1);
+  assert.equal(await settleAndroidBeforeJoin({ ...quick, adbRun: once.adbRun }), 1);
+  assert.deepEqual(once.stops(), ["shell am force-stop com.google.android.apps.nexuslauncher"]);
+
+  const stuck = device("Pixel Launcher", Infinity);
+  await assert.rejects(settleAndroidBeforeJoin({ ...quick, adbRun: stuck.adbRun }), { code: "foreign-anr-dialog" });
+  assert.equal(stuck.stops().length, 3);
+
+  for (const [title, code] of [["Chrome", "tested-app-anr"], ["8020 Connect", "tested-app-anr"], ["System UI", "foreign-anr-dialog"]]) {
+    const other = device(title, 1);
+    await assert.rejects(settleAndroidBeforeJoin({ ...quick, adbRun: other.adbRun }), { code });
+    assert.equal(other.stops().length, 0);
+  }
 });
