@@ -1,0 +1,91 @@
+import { strict as assert } from "node:assert";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import vm from "node:vm";
+
+const read = (name) => readFile(new URL(name, import.meta.url), "utf8");
+
+// The measurement window starts 180 s after the connection. AutoOpus gives HD up after about ten seconds, so the
+// HD phase and the moment of the fallback were invisible (run 53181781953).
+async function startProbe({ appTone = 0 } = {}) {
+  const timers = [];
+  const param = () => ({ value: 0 });
+  const node = (extra = {}) => ({ gain: param(), frequency: param(), connect() {}, start() {}, ...extra });
+  class AudioNode { connect() {} }
+  class AudioContext {
+    constructor() { this.state = "running"; this.sampleRate = 48000; this.currentTime = 1; this.destination = {}; }
+    async resume() {}
+    createGain() { return node(); }
+    createOscillator() { return node(); }
+    createMediaStreamSource() { return node(); }
+    createAnalyser() {
+      return node({
+        fftSize: 4096, frequencyBinCount: 2048,
+        getFloatTimeDomainData(buf) { for (let i = 0; i < buf.length; i++) buf[i] = 0.2 * Math.sin((2 * Math.PI * appTone * i) / 48000); },
+        getFloatFrequencyData(buf) { buf.fill(-120); buf[Math.round((appTone * 4096) / 48000)] = -20; },
+      });
+    }
+  }
+  class NativePC {
+    constructor() { this.handlers = {}; this.connectionState = "connected"; }
+    addEventListener(name, fn) { this.handlers[name] = fn; }
+    createDataChannel(label, options = {}) { return { label, maxPacketLifeTime: options.maxPacketLifeTime ?? null, maxRetransmits: null }; }
+    getReceivers() { return []; }
+    getSenders() { return []; }
+    async getStats() {
+      return new Map([
+        ["t", { type: "transport", selectedCandidatePairId: "p" }],
+        ["p", { type: "candidate-pair", localCandidateId: "l", remoteCandidateId: "r", currentRoundTripTime: 0.297 }],
+        ["l", { type: "local-candidate", candidateType: "relay", protocol: "udp", address: "203.0.113.7" }],
+        ["r", { type: "remote-candidate", candidateType: "srflx", protocol: "udp", address: "203.0.113.8" }],
+      ]);
+    }
+  }
+  const debug = { mode: "lossless", ctx: "running", peers: [] };
+  const window = { __mobileSoakCfg: { role: "host", freq: 440, label: "HOST", fault: "none" }, addEventListener() {}, AudioContext, RTCPeerConnection: NativePC, connectAudioDebug: () => debug };
+  const element = () => ({ getContext: () => ({}), style: {}, play: async () => {} });
+  const sandbox = vm.createContext({
+    window, navigator: { mediaDevices: {} }, AudioNode, AudioContext, MediaStream: class { addTrack() {} }, performance, console,
+    document: { createElement: element, querySelectorAll: () => [], body: { appendChild() {}, classList: { contains: () => true } } },
+    setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearInterval() {},
+  });
+  vm.runInContext(await read("./probe.js"), sandbox);
+  const tick = async () => { for (const timer of timers.filter((t) => t.ms === 1000)) await timer.fn(); };
+  return { window, debug, tick, AudioNode, AudioContext };
+}
+
+test("the trace starts with the call and shows mode, tone, message lifetime and route", async () => {
+  const { window, debug, tick, AudioNode, AudioContext } = await startProbe({ appTone: 550 });
+  await tick();
+  assert.equal(window.__mobileSoak.joinTrace().rows.length, 0, "nothing is recorded before there is a peer");
+
+  const pc = new window.RTCPeerConnection();
+  assert.equal(pc.createDataChannel("pcm-v3", { ordered: false, maxPacketLifeTime: 60 }).label, "pcm-v3");
+  pc.handlers.datachannel({ channel: { label: "pcm-v3", maxPacketLifeTime: 250, maxRetransmits: null } });
+  const ctx = new AudioContext();
+  const player = Object.assign(new AudioNode(), { context: ctx });
+  player.connect(ctx.destination);
+  await tick();
+  debug.mode = "opus";
+  await tick();
+
+  const { rows } = window.__mobileSoak.joinTrace();
+  assert.deepEqual([...rows.map((row) => row.appAudio.mode)], ["lossless", "opus"]);
+  assert.ok(rows[0].atMs > 1e12, "absolute time, so that the three machines can be compared");
+  assert.ok(Math.abs(rows[0].app[0].tones["550"].freqHz - 550) < 1);
+  assert.deepEqual([...rows[0].peers[0].channels.map((c) => c.maxPacketLifeTime)], [60, 250]);
+  assert.deepEqual({ ...rows[0].peers[0].route }, { local: "relay", remote: "srflx", protocol: "udp", rttMs: 297 });
+  assert.ok(!JSON.stringify(rows).includes("203.0.113"), "no addresses in the artifact");
+});
+
+test("the trace is bounded", async () => {
+  const { window, tick } = await startProbe();
+  new window.RTCPeerConnection();
+  for (let i = 0; i < 400; i++) await tick();
+  assert.equal(window.__mobileSoak.joinTrace().rows.length, 300);
+});
+
+test("each of the three machines stores its trace in its part file", async () => {
+  const runner = await read("./run-soak.mjs");
+  assert.equal(runner.match(/^ {6,8}joinTrace: await readJoinTrace\((?:hostPage|iosPage|androidPage)\),$/gm)?.length, 3);
+});

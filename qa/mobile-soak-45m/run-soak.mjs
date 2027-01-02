@@ -1106,6 +1106,10 @@ async function waitForStagingConnected(allowedOrigin, minConnected, siblingJobs,
   throw new Error(`${label}: timed out waiting for staging connected >= ${minConnected}`);
 }
 
+async function readJoinTrace(page) {
+  return page.evaluate(() => window.__mobileSoak.joinTrace()).catch(() => null);
+}
+
 async function startReferenceClocks(pages, labels) {
   return Promise.all(pages.map((page, index) => page.evaluate(async () => {
     const clock = new AudioContext();
@@ -1321,6 +1325,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         startedAtMs,
         endedAtMs,
         errors: hErrs,
+        joinTrace: await readJoinTrace(hostPage),
         directions,
       };
       await writeFile(join(opts.outDir, "host-part.json"), JSON.stringify(part, null, 2));
@@ -1496,6 +1501,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         touch: iosTouch,
         switches: iosSwitch,
         errors: iErrs,
+        joinTrace: await readJoinTrace(iosPage),
         senderModes,
         directions,
       };
@@ -1989,6 +1995,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       touch: androidTouch,
       switches: androidSwitch,
       errors: aErrs,
+      joinTrace: await readJoinTrace(androidPage),
       directions,
     };
     await writeFile(join(opts.outDir, "android-part.json"), JSON.stringify(part, null, 2));

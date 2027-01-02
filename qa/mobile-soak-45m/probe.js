@@ -432,12 +432,29 @@
     }
   }, 400);
 
+  // Message lifetime as the browser confirms it: HD packets older than this are given up by the sender.
+  const dataChannels = new WeakMap(); // pc -> [channel]
+  function watchDataChannels(pc) {
+    const list = [];
+    dataChannels.set(pc, list);
+    try {
+      const create = pc.createDataChannel.bind(pc);
+      pc.createDataChannel = (...args) => {
+        const channel = create(...args);
+        list.push(channel);
+        return channel;
+      };
+      pc.addEventListener("datachannel", (ev) => list.push(ev.channel));
+    } catch {}
+  }
+
   // ---- Wrap RTCPeerConnection ----
   const NativePC = window.RTCPeerConnection;
   if (typeof NativePC === "function") {
     function WrappedPC(...args) {
       const pc = new NativePC(...args);
       pcs.push(pc);
+      watchDataChannels(pc);
       pc.addEventListener("track", (ev) => {
         if (ev.track?.kind === "audio") attachRtpRemoteAudio(ev.track);
       });
@@ -671,7 +688,105 @@
     };
   }
 
+  // ---- Trace from the first connection on: HD phase, moment of the fallback, route, and what the tones really are ----
+  const JOIN_TRACE_ROWS = 300;
+  const TRACE_TONES = { host: [440, 550, 660], android: [440], ios: [440] };
+  const joinTrace = [];
+  let tracing = false;
+
+  // Strongest lines of the whole spectrum, so an unexpected tone is not squeezed into the expected band.
+  function spectrumPeaks(analyser, sampleRate) {
+    const bins = new Float32Array(analyser.frequencyBinCount);
+    analyser.getFloatFrequencyData(bins);
+    const peaks = [];
+    for (let i = 2; i < bins.length - 1; i++) {
+      if (bins[i] > -80 && bins[i] >= bins[i - 1] && bins[i] > bins[i + 1]) {
+        peaks.push([Math.round((i * sampleRate) / analyser.fftSize), Math.round(bins[i])]);
+      }
+    }
+    return peaks.sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }
+
+  function readTap({ ctx, analyser, timeBuf }) {
+    analyser.getFloatTimeDomainData(timeBuf);
+    const tones = {};
+    for (const hz of TRACE_TONES[cfg.role] || [440]) tones[hz] = measureSingleBand(timeBuf, ctx.sampleRate, hz);
+    return { clockState: ctx.state, sampleRate: ctx.sampleRate, tones, peaks: spectrumPeaks(analyser, ctx.sampleRate) };
+  }
+
+  async function traceRoute(pc) {
+    const stats = new Map(await pc.getStats());
+    const rows = [...stats.values()];
+    const pair = stats.get(rows.find((row) => row.type === "transport" && row.selectedCandidatePairId)?.selectedCandidatePairId) ||
+      rows.find((row) => row.type === "candidate-pair" && row.nominated && row.state === "succeeded");
+    if (!pair) return null;
+    const local = stats.get(pair.localCandidateId);
+    // Types only: addresses never leave the page.
+    return {
+      local: local?.candidateType ?? null,
+      remote: stats.get(pair.remoteCandidateId)?.candidateType ?? null,
+      protocol: local?.protocol ?? null,
+      rttMs: Number.isFinite(pair.currentRoundTripTime) ? Math.round(pair.currentRoundTripTime * 1000) : null,
+    };
+  }
+
+  async function tracePeer(pc) {
+    const monitors = [];
+    for (const receiver of pc.getReceivers()) {
+      if (receiver.track?.kind !== "audio") continue;
+      attachRtpRemoteAudio(receiver.track);
+      const mon = rtpAudioMonitors.get(receiver.track.id);
+      if (mon) monitors.push({ direction: "in", muted: receiver.track.muted, ...readTap(mon) });
+    }
+    for (const sender of pc.getSenders()) {
+      if (sender.track?.kind !== "audio") continue;
+      attachRtpRemoteAudio(sender.track); // the track Connect really hands to WebRTC
+      const mon = rtpAudioMonitors.get(sender.track.id);
+      if (mon) monitors.push({ direction: "out", muted: sender.track.muted, enabled: sender.track.enabled, ...readTap(mon) });
+    }
+    return {
+      label: findVideoCardForPeer(pc).card?.querySelector("p")?.textContent?.trim() || null,
+      connectionState: pc.connectionState,
+      channels: (dataChannels.get(pc) || []).map((channel) => ({
+        label: channel.label, maxPacketLifeTime: channel.maxPacketLifeTime ?? null, maxRetransmits: channel.maxRetransmits ?? null,
+      })),
+      route: await traceRoute(pc).catch(() => null),
+      rtp: monitors,
+    };
+  }
+
+  function traceFallback() {
+    const debug = window.connectAudioDebug?.();
+    return (Array.isArray(debug?.peers) ? debug.peers : []).map((peer) => ({
+      role: peer.role, lifetime: peer.lifetime ?? null, peerAccepts: peer.peerAccepts ?? null, health: peer.health ?? null,
+    }));
+  }
+
+  async function traceOnce() {
+    const open = pcs.filter((pc) => pc.connectionState !== "closed");
+    if (tracing || !open.length || joinTrace.length >= JOIN_TRACE_ROWS) return;
+    tracing = true;
+    try {
+      const row = {
+        atMs: Date.now(),
+        source: sampleSource(),
+        appAudio: sampleAppAudio(),
+        fallback: traceFallback(),
+        app: appAudioTaps.filter((tap) => tap.ctx.state !== "closed").map(readTap),
+        peers: [],
+      };
+      joinTrace.push(row);
+      for (const pc of open) row.peers.push(await tracePeer(pc));
+    } catch (error) {
+      pageErrors.push("join-trace: " + String(error?.name || error));
+    } finally {
+      tracing = false;
+    }
+  }
+  setInterval(traceOnce, 1000);
+
   window.__mobileSoak = {
+    joinTrace: () => ({ rows: joinTrace }),
     triggerFault,
     pageErrors: () => [...pageErrors],
     sampleSource,
