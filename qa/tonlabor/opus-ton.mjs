@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { networkInterfaces } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -15,6 +16,8 @@ if (!outDir) {
   process.exit(2);
 }
 const HZ = 660;
+// Browsers hide their address behind a .local name; cloud Macs cannot resolve it. Both ends are on this machine.
+const ip = Object.values(networkInterfaces()).flat().find((net) => net.family === "IPv4" && !net.internal)?.address ?? "127.0.0.1";
 const seconds = Number(secondsArg);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 mkdirSync(outDir, { recursive: true });
@@ -140,7 +143,7 @@ async function measure(name, { engine, chain, ptime, load }) {
   }
 }
 
-// Sender and receiver in one page of the same browser: on macOS WebKit hides its addresses from other browsers.
+// Sender and receiver in one page of the same browser.
 async function measureInside(name, { engine, ptime }) {
   const browser = await engine.launch(engine === chromium ? { args: ["--autoplay-policy=no-user-gesture-required"] } : {});
   try {
@@ -148,7 +151,9 @@ async function measureInside(name, { engine, ptime }) {
     await page.goto(origin);
     await page.evaluate(tools);
     await page.click("button");
-    await page.evaluate(async ({ hz, packet }) => {
+    await page.evaluate(async ({ hz, packet, address }) => {
+      const open = (candidate) => ({ candidate: candidate.candidate.replace(/\S+\.local/, address), sdpMid: candidate.sdpMid, sdpMLineIndex: candidate.sdpMLineIndex });
+      window.candidates = [];
       const ctx = new AudioContext();
       await ctx.resume();
       const tone = ctx.createOscillator();
@@ -162,8 +167,16 @@ async function measureInside(name, { engine, ptime }) {
       window.meters = { source: meter(ctx, gain) };
       const a = new RTCPeerConnection();
       const b = window.pc = new RTCPeerConnection();
-      a.onicecandidate = ({ candidate }) => candidate && b.addIceCandidate(candidate);
-      b.onicecandidate = ({ candidate }) => candidate && a.addIceCandidate(candidate);
+      a.onicecandidate = ({ candidate }) => candidate?.candidate && (window.candidates.push(candidate.candidate), b.addIceCandidate(open(candidate)));
+      b.onicecandidate = ({ candidate }) => candidate?.candidate && a.addIceCandidate(open(candidate));
+      const early = b.addIceCandidate.bind(b);
+      let ready;
+      const described = new Promise((done) => { ready = done; });
+      b.addIceCandidate = (candidate) => described.then(() => early(candidate));
+      const back = a.addIceCandidate.bind(a);
+      let answered;
+      const complete = new Promise((done) => { answered = done; });
+      a.addIceCandidate = (candidate) => complete.then(() => back(candidate));
       b.ontrack = async ({ track }) => {
         const stream = new MediaStream([track]);
         const element = window.element = new Audio();
@@ -175,11 +188,13 @@ async function measureInside(name, { engine, ptime }) {
       a.addTrack(dest.stream.getAudioTracks()[0], dest.stream);
       await a.setLocalDescription(await a.createOffer());
       await b.setRemoteDescription(a.localDescription);
+      ready();
       await b.setLocalDescription(await b.createAnswer());
       await a.setRemoteDescription({ type: "answer", sdp: b.localDescription.sdp.replace(/a=ptime:\d+\r\n/g, "").replace(/(a=fmtp:111 [^\r]*)/, `$1;stereo=1;sprop-stereo=1\r\na=ptime:${packet}`) });
-    }, { hz: HZ, packet: ptime });
+      answered();
+    }, { hz: HZ, packet: ptime, address: ip });
     for (let i = 0; (await page.evaluate(() => pc.connectionState)) !== "connected"; i++) {
-      if (i === 60) throw new Error(`not connected (${await page.evaluate(() => pc.connectionState)})`);
+      if (i === 60) throw new Error(`not connected (${await page.evaluate(() => `${pc.connectionState}, ${window.candidates.length} candidates`)})`);
       await sleep(250);
     }
     await sleep(2000);
