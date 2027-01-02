@@ -590,6 +590,8 @@
     };
   }
 
+  const prevDiagnosticRtp = new WeakMap();
+
   async function samplePeer(pc, index) {
     const { card, video } = findVideoCardForPeer(pc);
     const label = card?.querySelector("p")?.textContent?.trim() || null;
@@ -603,9 +605,11 @@
     let framesDecoded = null;
     const rtp = [];
     const pcm = [];
+    const rtpWindows = [];
     let statsAvailable = false;
     try {
       const stats = await pc.getStats();
+      const statsAtMs = performance.timeOrigin + performance.now();
       statsAvailable = true;
       const prevMap = prevRtpStats.get(pc) || new Map();
       const nextMap = new Map();
@@ -616,6 +620,16 @@
         }
         if (kind === "audio" && ["inbound-rtp", "remote-inbound-rtp", "outbound-rtp", "remote-outbound-rtp", "media-source"].includes(row.type)) {
           rtp.push({ type: row.type, ...numericFields(row, rtpFields) });
+          if (["inbound-rtp", "outbound-rtp", "remote-outbound-rtp"].includes(row.type)) {
+            const current = { ...numericFields(row, rtpFields), sampledAtMs: statsAtMs };
+            const windows = prevDiagnosticRtp.get(pc) ?? new Map();
+            prevDiagnosticRtp.set(pc, windows);
+            const previous = windows.get(id);
+            rtpWindows.push({ id, type: row.type, ssrc: row.ssrc ?? null,
+              localId: row.localId ?? null, ...soakRtpWindow(previous, current),
+              packetsSentTotal: current.packetsSent ?? null });
+            windows.set(id, current);
+          }
         }
         if (row.type !== "inbound-rtp") continue;
         if (kind === "video") framesDecoded = (framesDecoded ?? 0) + (row.framesDecoded || 0);
@@ -668,6 +682,7 @@
         sampledAtMs,
         statsAvailable,
         rtp,
+        rtpWindows,
         pcm,
         bufferMs,
         concealmentPct,

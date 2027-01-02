@@ -5,13 +5,15 @@ import { mkdir, readFile, writeFile, appendFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
+import { captureBuckets, fullscreenSnapshot, installDiagnostic, instrumentModule, rtpWindow, teacherCaption } from "./diagnostics.mjs";
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport } from "./evaluate.mjs";
 import { measureSettledTile } from "./tile-baseline.mjs";
 import { dismissAndroidOverlays, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
 
 const rootDir = resolve(fileURLToPath(new URL("../../", import.meta.url)));
-const probeSource = await readFile(new URL("./probe.js", import.meta.url), "utf8");
+const probeSource = `const soakRtpWindow = ${rtpWindow.toString()};\n` +
+  await readFile(new URL("./probe.js", import.meta.url), "utf8");
 
 function loadPlaywright() {
   const candidates = [
@@ -70,25 +72,66 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function blockThirdParty(context, allowedOrigin) {
-  await context.route("**/*", (route) => {
+async function blockThirdParty(context, allowedOrigin, diagnosticRole = null) {
+  const modules = {};
+  if (diagnosticRole) {
+    await context.addInitScript(`(() => {
+      const captureBuckets = ${captureBuckets.toString()};
+      (${installDiagnostic.toString()})(${JSON.stringify(diagnosticRole)});
+    })();`);
+  }
+  await context.route("**/*", async (route) => {
     const url = route.request().url();
+    if (diagnosticRole && url.startsWith(allowedOrigin + "/")) {
+      const file = new URL(url).pathname.split("/").pop();
+      const names = diagnosticRole === "android"
+        ? ["app.js", "auto-opus.js", "session-audio-mode.js", "capture-worklet.js", "channel-worker-core.js", "channel-bridge.js"]
+        : ["app.js", "auto-opus.js", "session-audio-mode.js"];
+      if (names.includes(file)) {
+        let response;
+        try {
+          response = await route.fetch({ maxRedirects: 0 });
+        } catch (error) {
+          modules[file] = `fetch: ${error.name}`;
+          return route.continue();
+        }
+        if (!response.ok()) {
+          modules[file] = `HTTP ${response.status()}`;
+          return route.fulfill({ response });
+        }
+        let body;
+        const headers = response.headers();
+        try {
+          body = instrumentModule(file, await response.text());
+        } catch (error) {
+          modules[file] = error.message;
+          console.warn("[A884-SOAK] Diagnostic instrumentation:", error.message);
+          return route.fulfill({ response });
+        }
+        for (const name of ["content-length", "content-encoding", "etag"]) delete headers[name];
+        await route.fulfill({ response, headers, body });
+        modules[file] = "instrumented";
+        return;
+      }
+    }
     if (url.startsWith("data:") || url.startsWith("blob:") || new URL(url).origin === allowedOrigin) {
       return route.continue();
     }
     return route.abort();
   });
+  return modules;
 }
 
 const androidTouchSessions = new WeakMap();
 
-async function tap(page, locator) {
+async function tap(page, locator, pointKnown) {
   const session = androidTouchSessions.get(page);
   if (!session) return locator.tap({ timeout: 8000 });
   await locator.scrollIntoViewIfNeeded({ timeout: 8000 });
   const box = await locator.boundingBox({ timeout: 8000 });
   if (!box || box.width <= 0 || box.height <= 0) throw new Error("Android touch target is not visible");
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  pointKnown?.(point);
   await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
   await sleep(85);
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -187,87 +230,144 @@ async function captureScreen(page, path, device = null) {
 }
 
 async function performTouchFullscreen(page, outDir, prefix, tickFn = null, device = null, tiles = 3) {
-  const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
+  const androidDiagnostics = prefix === "android";
+  const hostCard = androidDiagnostics
+    ? page.locator("#videos .video-card").filter({
+        has: page.locator("p").filter({ hasText: teacherCaption }),
+      }).filter({ has: page.locator("video") })
+    : page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
-  console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
-  await videoEl.waitFor({ state: "visible", timeout: 15_000 });
-  if (device) await dismissAndroidOverlays();
-  const { box: beforeBox, tilesReady: tilesReadyBefore } = await measureSettledTile(page, videoEl, { tiles });
-  const beforeShot = `${prefix}-before-fullscreen.png`;
-  console.log(`[A884-SOAK] ${prefix} fullscreen: capture teacher tile before fullscreen`);
-  await captureScreen(page, join(outDir, beforeShot), device);
-
-  const fsBtn = page.locator('button[aria-label="Vollbild"]:visible').first();
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video (attempt ${attempt})`);
-    await tap(page, videoEl);
-    await sleep(500);
-    if (await fsBtn.isVisible().catch(() => false)) break;
+  const fsBtn = (androidDiagnostics ? hostCard : page).locator('button[aria-label="Vollbild"]:visible').first();
+  let point = null;
+  let diagnosticIndex = 0;
+  let tapEvents = [];
+  async function record(phase) {
+    if (!androidDiagnostics) return;
+    const screenshot = `${prefix}-fullscreen-diagnostic-${++diagnosticIndex}.png`;
+    const snapshot = await page.evaluate(`(${fullscreenSnapshot.toString()})(document, ${JSON.stringify(point)})`).catch((error) => ({ error: error.name, point, atMs: Date.now() }));
+    const screenshotRequestedAtMs = Date.now();
+    let screenshotError = null;
+    try {
+      await captureScreen(page, join(outDir, screenshot), device);
+    } catch (error) {
+      screenshotError = error.name;
+    }
+    await appendFile(join(outDir, "android-fullscreen-diagnostic.ndjson"),
+      JSON.stringify({ phase, ...snapshot, tapEvents, screenshotRequestedAtMs, screenshot: screenshotError ? null : screenshot, screenshotError }) + "\n");
   }
-  console.log(`[A884-SOAK] ${prefix} fullscreen: wait for fullscreen control`);
-  await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
+  async function observedTap(locator, phase) {
+    point = null;
+    tapEvents = [];
+    if (!androidDiagnostics || !androidTouchSessions.has(page)) return tap(page, locator);
+    await page.evaluate(() => {
+      const events = [];
+      const controller = new AbortController();
+      const observe = (event) => {
+        const card = event.target.closest?.(".video-card");
+        events.push({
+          type: event.type, atMs: performance.timeOrigin + performance.now(),
+          x: event.clientX, y: event.clientY, trusted: event.isTrusted,
+          tag: event.target.tagName, classes: event.target.getAttribute?.("class"),
+          card: card?.id ?? null, member: card?.dataset.member ?? null,
+        });
+      };
+      for (const type of ["pointerdown", "pointerup", "click"]) {
+        document.addEventListener(type, observe, { capture: true, signal: controller.signal });
+      }
+      window.__soakTouchReceipt = () => {
+        controller.abort();
+        delete window.__soakTouchReceipt;
+        return events;
+      };
+    });
+    try {
+      await tap(page, locator, (value) => { point = value; });
+    } finally {
+      tapEvents = await page.evaluate(() => window.__soakTouchReceipt?.() ?? []).catch(() => []);
+      if (point) await record(phase);
+    }
+  }
   try {
-    await tap(page, fsBtn);
-  } catch {
-    // Re-reveal controls if auto-hide closed the overlay before tap completed.
-    await tap(page, videoEl);
-    await sleep(400);
+    console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
+    await videoEl.waitFor({ state: "visible", timeout: 15_000 });
+    if (device) await dismissAndroidOverlays();
+    const { box: beforeBox, tilesReady: tilesReadyBefore } = await measureSettledTile(page, videoEl, { tiles });
+    const beforeShot = `${prefix}-before-fullscreen.png`;
+    await captureScreen(page, join(outDir, beforeShot), device);
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video (attempt ${attempt})`);
+      await observedTap(videoEl, `teacher-tap-${attempt}`);
+      await sleep(500);
+      if (await fsBtn.isVisible().catch(() => false)) break;
+    }
     await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
-    await tap(page, fsBtn);
+    try {
+      await observedTap(fsBtn, "fullscreen-button");
+    } catch {
+      // Re-reveal controls if auto-hide closed the overlay before tap completed.
+      await observedTap(videoEl, "teacher-tap-reveal");
+      await sleep(400);
+      await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
+      await observedTap(fsBtn, "fullscreen-button-retry");
+    }
+    await sleep(700);
+    if (device) await dismissAndroidOverlays();
+    if (tickFn) await tickFn();
+
+    const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
+    const duringBox = await videoEl.boundingBox();
+    const closeBtn = (androidDiagnostics ? hostCard : page).locator("button.fullscreen-close").first();
+    console.log(`[A884-SOAK] ${prefix} fullscreen: measure fullscreen and locate close control`);
+    await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
+    const closeBox = await closeBtn.boundingBox();
+    const viewport = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
+    const closeVisibleDuring = closeBox !== null && await closeBtn.isEnabled() &&
+      closeBox.width > 0 && closeBox.height > 0 && closeBox.x + closeBox.width / 2 >= 0 &&
+      closeBox.y + closeBox.height / 2 >= 0 && closeBox.x + closeBox.width / 2 < viewport[0] &&
+      closeBox.y + closeBox.height / 2 < viewport[1];
+    const fsShot = `${prefix}-fullscreen.png`;
+    console.log(`[A884-SOAK] ${prefix} fullscreen: capture fullscreen`);
+    await captureScreen(page, join(outDir, fsShot), device);
+    await sleep(900);
+    if (tickFn) await tickFn();
+
+    await sleep(900);
+    console.log(`[A884-SOAK] ${prefix} fullscreen: tap close control`);
+    await observedTap(closeBtn, "close-button");
+    await sleep(900);
+    if (device) await dismissAndroidOverlays();
+    if (tickFn) await tickFn();
+
+    const stillFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
+    const afterBox = await videoEl.boundingBox();
+    const closeVisibleAfter = await closeBtn.isVisible();
+    const afterShot = `${prefix}-after-fullscreen.png`;
+    console.log(`[A884-SOAK] ${prefix} fullscreen: capture restored teacher tile`);
+    await captureScreen(page, join(outDir, afterShot), device);
+    const alive = await page.evaluate(
+      () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden
+    );
+
+    return {
+      enteredFullscreen: isFocused,
+      exitedFullscreen: !stillFocused,
+      tilesReadyBefore,
+      fullscreenWidthBefore: Math.round(beforeBox?.width || 0),
+      fullscreenHeightBefore: Math.round(beforeBox?.height || 0),
+      fullscreenWidthDuring: Math.round(duringBox?.width || 0),
+      fullscreenHeightDuring: Math.round(duringBox?.height || 0),
+      fullscreenWidthAfter: Math.round(afterBox?.width || 0),
+      fullscreenHeightAfter: Math.round(afterBox?.height || 0),
+      appAliveAfterFullscreen: alive,
+      closeVisibleDuring,
+      closeVisibleAfter,
+      fullscreenScreenshots: [beforeShot, fsShot, afterShot],
+    };
+  } catch (error) {
+    await record(error.name === "TimeoutError" ? "timeout" : "failure");
+    throw error;
   }
-  await sleep(700);
-  if (device) await dismissAndroidOverlays();
-  if (tickFn) await tickFn();
-
-  const isFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
-  const duringBox = await videoEl.boundingBox();
-  const closeBtn = page.locator("button.fullscreen-close").first();
-  console.log(`[A884-SOAK] ${prefix} fullscreen: measure fullscreen and locate close control`);
-  await closeBtn.waitFor({ state: "visible", timeout: 5_000 });
-  const closeBox = await closeBtn.boundingBox();
-  const viewport = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
-  const closeVisibleDuring = closeBox !== null && await closeBtn.isEnabled() &&
-    closeBox.width > 0 && closeBox.height > 0 && closeBox.x + closeBox.width / 2 >= 0 &&
-    closeBox.y + closeBox.height / 2 >= 0 && closeBox.x + closeBox.width / 2 < viewport[0] &&
-    closeBox.y + closeBox.height / 2 < viewport[1];
-  const fsShot = `${prefix}-fullscreen.png`;
-  console.log(`[A884-SOAK] ${prefix} fullscreen: capture fullscreen`);
-  await captureScreen(page, join(outDir, fsShot), device);
-  await sleep(900);
-  if (tickFn) await tickFn();
-
-  await sleep(900);
-  console.log(`[A884-SOAK] ${prefix} fullscreen: tap close control`);
-  await tap(page, closeBtn);
-  await sleep(900);
-  if (device) await dismissAndroidOverlays();
-  if (tickFn) await tickFn();
-
-  const stillFocused = await hostCard.evaluate((el) => el.classList.contains("video-focused"));
-  const afterBox = await videoEl.boundingBox();
-  const closeVisibleAfter = await closeBtn.isVisible();
-  const afterShot = `${prefix}-after-fullscreen.png`;
-  console.log(`[A884-SOAK] ${prefix} fullscreen: capture restored teacher tile`);
-  await captureScreen(page, join(outDir, afterShot), device);
-  const alive = await page.evaluate(
-    () => document.body.classList.contains("in-call") && !document.getElementById("session")?.hidden
-  );
-
-  return {
-    enteredFullscreen: isFocused,
-    exitedFullscreen: !stillFocused,
-    tilesReadyBefore,
-    fullscreenWidthBefore: Math.round(beforeBox?.width || 0),
-    fullscreenHeightBefore: Math.round(beforeBox?.height || 0),
-    fullscreenWidthDuring: Math.round(duringBox?.width || 0),
-    fullscreenHeightDuring: Math.round(duringBox?.height || 0),
-    fullscreenWidthAfter: Math.round(afterBox?.width || 0),
-    fullscreenHeightAfter: Math.round(afterBox?.height || 0),
-    appAliveAfterFullscreen: alive,
-    closeVisibleDuring,
-    closeVisibleAfter,
-    fullscreenScreenshots: [beforeShot, fsShot, afterShot],
-  };
 }
 
 async function performRotation(page, outDir, prefix, tickFn = null, device = null) {
@@ -1106,6 +1206,21 @@ async function waitForStagingConnected(allowedOrigin, minConnected, siblingJobs,
   throw new Error(`${label}: timed out waiting for staging connected >= ${minConnected}`);
 }
 
+async function sampleRtpClock(page) {
+  const before = Date.now();
+  const pageMs = await page.evaluate(() => performance.timeOrigin + performance.now()).catch(() => null);
+  const after = Date.now();
+  return pageMs === null ? null : {
+    offsetMs: (before + after) / 2 - pageMs,
+    uncertaintyMs: (after - before) / 2,
+  };
+}
+
+async function readDiagnostics(page, modules) {
+  const state = await page.evaluate(() => window.__soakDiagnostic?.state ?? null).catch(() => null);
+  return { modules, state };
+}
+
 async function readJoinTrace(page) {
   return page.evaluate(() => window.__mobileSoak.joinTrace()).catch(() => null);
 }
@@ -1195,7 +1310,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     try {
       console.log(`[A884-SOAK] Split host start room=${roomName} duration=${opts.durationSec}s (+${SPLIT_MEASURE_CUSHION_SEC}s)`);
       const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
-      await blockThirdParty(hostCtx, allowedOrigin);
+      const hostDiagnosticModules = await blockThirdParty(hostCtx, allowedOrigin, "host");
       if (opts.requireWebKitPcm) {
         await hostCtx.addInitScript((origin) => {
           if (location.origin === origin) localStorage.setItem("8020-auto-opus", "0");
@@ -1277,6 +1392,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       while (true) {
         const elapsedMs = Math.round(performance.now() - startPerf);
         const sampledAtMs = Date.now();
+        const clock = await sampleRtpClock(hostPage);
         const sample = await hostPage.evaluate(async () => {
           const probe = window.__mobileSoak;
           return { source: probe.sampleSource(), appAudio: probe.sampleAppAudio(), peers: await probe.sampleAll() };
@@ -1287,6 +1403,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         const row = {
           elapsedMs,
           sampledAtMs,
+          clock,
           endpoints: { host: sample ? { source: sample.source, appAudio: sample.appAudio } : null },
           androidToHost,
           iosToHost,
@@ -1328,6 +1445,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         joinTrace: await readJoinTrace(hostPage),
         directions,
       };
+      part.diagnostics = await readDiagnostics(hostPage, hostDiagnosticModules);
       await writeFile(join(opts.outDir, "host-part.json"), JSON.stringify(part, null, 2));
       console.log("[A884-SOAK] host measurement complete; waiting 25s before closing room so guests capture end screenshots.");
       await sleep(25_000);
@@ -1559,7 +1677,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         `[A884-SOAK] Split host-webkit start room=${roomName} duration=${opts.durationSec}s (+${SPLIT_MEASURE_CUSHION_SEC}s) iosEngine=${iosEngineUsed}`
       );
       const hostCtx = await hostBrowser.newContext({ viewport: { width: 1280, height: 800 } });
-      await blockThirdParty(hostCtx, allowedOrigin);
+      const hostDiagnosticModules = await blockThirdParty(hostCtx, allowedOrigin, "host");
       if (opts.requireWebKitPcm) {
         await hostCtx.addInitScript((origin) => {
           if (location.origin === origin) localStorage.setItem("8020-auto-opus", "0");
@@ -1784,6 +1902,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         errors: [...hErrs, ...iErrs],
         directions,
       };
+      part.diagnostics = await readDiagnostics(hostPage, hostDiagnosticModules);
       await writeFile(join(opts.outDir, "host-webkit-part.json"), JSON.stringify(part, null, 2));
       console.log("[A884-SOAK] host-webkit measurement complete; waiting 25s before closing room so Android captures end screenshot.");
       await sleep(25_000);
@@ -1843,7 +1962,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       ],
     });
     ownedAndroidContext = androidCtx;
-    await blockThirdParty(androidCtx, allowedOrigin);
+    const androidDiagnosticModules = await blockThirdParty(androidCtx, allowedOrigin, "android");
     await androidCtx.addInitScript(
       `window.__mobileSoakCfg = ${JSON.stringify({
         role: "android",
@@ -1939,6 +2058,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     while (true) {
       const elapsedMs = Math.round(performance.now() - startPerf);
       const sampledAtMs = Date.now();
+      const clock = await sampleRtpClock(androidPage);
       const sample = await androidPage.evaluate(async () => {
         const probe = window.__mobileSoak;
         return { source: probe.sampleSource(), appAudio: probe.sampleAppAudio(), peers: await probe.sampleAll() };
@@ -1948,6 +2068,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       const row = {
         elapsedMs,
         sampledAtMs,
+        clock,
         endpoints: {
           android: sample ? { source: sample.source, appAudio: sample.appAudio } : null,
         },
@@ -1998,6 +2119,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       joinTrace: await readJoinTrace(androidPage),
       directions,
     };
+    part.diagnostics = await readDiagnostics(androidPage, androidDiagnosticModules);
+    const fullscreenRows = await readFile(join(opts.outDir, "android-fullscreen-diagnostic.ndjson"), "utf8")
+      .catch((error) => { if (error.code === "ENOENT") return ""; throw error; });
+    part.diagnostics.fullscreen = fullscreenRows.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
     await writeFile(join(opts.outDir, "android-part.json"), JSON.stringify(part, null, 2));
     // Keep the Android participant in the room for 15s so the host runner finishes its final sample cleanly.
     console.log("[A884-SOAK] android measurement complete; staying in room 15s for host final tick.");

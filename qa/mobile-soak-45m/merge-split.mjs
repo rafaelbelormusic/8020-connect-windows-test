@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { androidSenderIndex, matchAndroidWindows } from "./diagnostics.mjs";
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport, sourcesFromRows } from "./evaluate.mjs";
 
@@ -116,6 +117,7 @@ export function mergeSplitParts(hostPart, androidPart, {
 function mergeSampleRows(hostRows, webkitRows, androidRows) {
   const maxLen = Math.max(hostRows.length, webkitRows.length, androidRows.length);
   const merged = [];
+  const senderWindows = androidSenderIndex(androidRows);
   for (let i = 0; i < maxLen; i++) {
     const h = hostRows[i] || null;
     const w = webkitRows[i] || null;
@@ -132,6 +134,7 @@ function mergeSampleRows(hostRows, webkitRows, androidRows) {
       },
       hostToAndroid: a?.hostToAndroid ?? null,
       androidToHost: h?.androidToHost ?? null,
+      androidToHostRtpDiagnostics: matchAndroidWindows(h, senderWindows),
       hostToIos: w?.hostToIos ?? h?.hostToIos ?? null,
       iosToHost: h?.iosToHost ?? null,
     });
