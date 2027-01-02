@@ -62,6 +62,7 @@ function evaluateDirection(name, rows, { expectedHz, requiredDurationSec }) {
   let maxSilentRunMs = 0;
   let audibleCount = 0;
   let pitchInBandCount = 0;
+  let noiseCount = 0;
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
@@ -79,12 +80,13 @@ function evaluateDirection(name, rows, { expectedHz, requiredDurationSec }) {
     if (isNum(audio.concealmentPct)) concealmentValues.push(audio.concealmentPct);
 
     const isAudible = isNum(rms) && rms >= L.minAudioRmsDb;
+    const inBand = isAudible && centsDiff(freq, expectedHz) <= L.pitchToleranceCents;
+    // Most energy is no participant's tone and no other single clean tone either.
+    if (!inBand && audio.overallRmsDb >= L.minAudioRmsDb && audio.noiseShare >= 0.5 && audio.lineShare < 0.8) noiseCount++;
     if (isAudible) {
       audibleCount++;
       silentStartMs = null;
-      if (centsDiff(freq, expectedHz) <= L.pitchToleranceCents) {
-        pitchInBandCount++;
-      }
+      if (inBand) pitchInBandCount++;
     } else {
       if (silentStartMs === null) silentStartMs = i > 0 ? rows[i - 1].tMs : row.tMs;
       const silentRun = row.tMs - silentStartMs;
@@ -95,7 +97,8 @@ function evaluateDirection(name, rows, { expectedHz, requiredDurationSec }) {
 
   const pitchInBandRatio = rows.length ? pitchInBandCount / rows.length : 0;
   if (audibleCount === 0 || pitchInBandRatio < L.minPitchInBandRatio) {
-    add("audio-pitch-out-of-band");
+    // Same limit, same failure; only the name says whether a tone is wrong or there is no tone at all.
+    add(noiseCount * 2 > rows.length - pitchInBandCount ? "audio-noise" : "audio-pitch-out-of-band");
   }
 
   const maxBufferMs = bufferValues.length ? Math.max(...bufferValues) : null;

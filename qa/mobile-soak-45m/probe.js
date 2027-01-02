@@ -282,6 +282,22 @@
     return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - coeff * s1 * s2));
   }
 
+  // Part of all energy held by the strongest single line: ~1 for any clean tone, whatever its pitch.
+  function strongestLineShare(windowed) {
+    const N = windowed.length;
+    let energy = 0;
+    for (const v of windowed) energy += v * v;
+    let [a, b, best] = [0, 0, 0];
+    for (let k = 1; k < N / 2; k++) {
+      const c = goertzelMag(windowed, N, k) ** 2;
+      best = Math.max(best, a + b + c);
+      [a, b] = [b, c];
+    }
+    return (2 * best) / (N * energy);
+  }
+
+  const PARTICIPANT_TONES = [440, 550, 660];
+
   // Non-overlapping bands: 440 +/- 48 [392..488], 550 +/- 48 [502..598], 660 +/- 48 [612..708]
   function measureSingleBand(timeBuf, sampleRate, centerHz) {
     let sumSq = 0;
@@ -323,7 +339,14 @@
     }
     const rms = (2 * Math.SQRT2 * fineMag) / N;
     const rmsDb = rms > 1e-8 ? Number((20 * Math.log10(rms)).toFixed(2)) : -150;
+    // Energy that belongs to no participant's tone. The app tap mixes all of them, so one band alone proves nothing.
+    let tonal = rms * rms;
+    for (const hz of PARTICIPANT_TONES) if (hz !== centerHz) tonal += ((2 * Math.SQRT2 * goertzelMag(windowed, sampleRate, hz)) / N) ** 2;
+    const noiseShare = Number(Math.max(0, 1 - tonal / (overallRms * overallRms)).toFixed(3));
     return {
+      noiseShare,
+      // Only worth the work when something else dominates.
+      ...(noiseShare >= 0.5 ? { lineShare: Number(strongestLineShare(timeBuf.slice(0, 2048).map((v, i) => v * getHann(2048)[i])).toFixed(3)) } : {}),
       rmsDb,
       overallRmsDb: Number(overallRmsDb.toFixed(2)),
       peakDb,
