@@ -123,6 +123,16 @@ jobs:
         run: |
           npm install --no-audit --no-fund playwright@1.65.1
           npx playwright install webkit
+      - name: Let the fresh Mac settle
+        # Right after boot Spotlight and setup push the load to 60-90, which stalls the page itself.
+        run: |
+          sudo mdutil -a -i off || true
+          for i in $(seq 1 18); do
+            load=$(sysctl -n vm.loadavg | awk '{print $2}')
+            echo "load $load"
+            awk -v l="$load" 'BEGIN{exit !(l<5)}' && break
+            sleep 10
+          done
       - name: Run WebKit participant in shared room
         run: bash qa/mobile-soak-45m/run-browser-ci.sh
       - uses: actions/upload-artifact@v4
