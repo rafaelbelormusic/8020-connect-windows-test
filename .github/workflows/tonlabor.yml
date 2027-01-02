@@ -9,7 +9,12 @@ permissions:
   contents: read
 jobs:
   opus-ton:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS uses Apple's own WebKit audio, as Safari does; Linux uses a different one.
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -18,10 +23,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Set up browsers and sound
+      - name: Set up browsers
         run: |
           npm install --no-audit --no-fund playwright@1.65.1
           npx playwright install --with-deps webkit chromium
+      - name: Set up sound
+        if: runner.os == 'Linux'
+        run: |
           if ! command -v pulseaudio >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq pulseaudio pulseaudio-utils
@@ -35,6 +43,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: tonlabor
+          name: tonlabor-${{ matrix.os }}
           path: lab-out
           retention-days: 7
