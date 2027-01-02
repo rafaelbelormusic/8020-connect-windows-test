@@ -146,6 +146,7 @@ test("mergeSplitParts enforces shared overlap, matching room/build, and unchange
       androidToHost: makeRows(550, 96),
       hostToIos: makeRows(440, 96),
       iosToHost: makeRows(660, 96),
+      androidToIos: makeRows(550, 96),
     },
   };
   const androidPart = {
@@ -162,6 +163,7 @@ test("mergeSplitParts enforces shared overlap, matching room/build, and unchange
     errors: [],
     directions: {
       hostToAndroid: makeRows(440, 96),
+      iosToAndroid: makeRows(660, 96),
     },
   };
 
@@ -200,12 +202,20 @@ test("mergeSplitParts enforces shared overlap, matching room/build, and unchange
     switches: { visibilityBefore: "visible", visibilityDuring: "visible", visibilityAfter: "visible", inCallAfter: true },
     errors: [],
     senderModes: Array(96).fill("lossless"),
-    directions: { hostToIos: makeRows(440, 96) },
+    directions: { hostToIos: makeRows(440, 96), androidToIos: makeRows(550, 96) },
   };
   const threeWay = mergeSplitParts(hostOnly, androidPart, { webkitPart: webkitOnly, expectedBuild: build, minDurationSec: 180 });
   assert.equal(threeWay.evaluation.ok, true, JSON.stringify(threeWay.evaluation.failures));
   assert.equal(threeWay.report.topology, "shared-three-runners");
   assert.equal(threeWay.report.durationSec, 186);
+
+  // Sound between the guests counts like every other direction: silent, wrong tone or never measured is red.
+  const withGuest = (iosToAndroid) => mergeSplitParts(hostOnly, { ...androidPart, directions: { ...androidPart.directions, iosToAndroid } }, { webkitPart: webkitOnly, expectedBuild: build, minDurationSec: 180 }).evaluation.failures;
+  const silent = makeRows(660, 96).map((row) => ({ ...row, audio: { ...row.audio, rmsDb: -76, freqHz: null } }));
+  assert.ok(withGuest(silent).includes("iosToAndroid:audio-silent-run"));
+  assert.deepEqual(withGuest(makeRows(550, 96)), ["iosToAndroid:audio-pitch-out-of-band"]);
+  assert.deepEqual(withGuest(undefined), ["iosToAndroid:missing-samples"]);
+  assert.deepEqual(withGuest(makeRows(660, 96).map((row) => ({ ...row, video: null }))), [], "only sound is scored between guests");
 });
 
 test("before the join a hung launcher is restarted, everything else still fails", async () => {

@@ -28,4 +28,9 @@ export const SOAK_LIMITS = Object.freeze({
     hostToIos: Object.freeze({ expectedHz: 440, label: "Lehrer -> iPhone" }),
     iosToHost: Object.freeze({ expectedHz: 660, label: "iPhone -> Lehrer" }),
   }),
+  // Sound between the two guests, same limits. Required whenever all three share one room.
+  guestDirections: Object.freeze({
+    iosToAndroid: Object.freeze({ expectedHz: 660, label: "iPhone -> Android", audioOnly: true }),
+    androidToIos: Object.freeze({ expectedHz: 550, label: "Android -> iPhone", audioOnly: true }),
+  }),
 });

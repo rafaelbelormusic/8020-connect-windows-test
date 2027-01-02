@@ -48,6 +48,8 @@ export function mergeSplitParts(hostPart, androidPart, {
     androidToHost: hostPart.directions?.androidToHost ?? [],
     hostToIos: iosSource.directions?.hostToIos ?? [],
     iosToHost,
+    iosToAndroid: androidPart.directions?.iosToAndroid ?? [],
+    androidToIos: iosSource.directions?.androidToIos ?? [],
   };
 
   const report = {

@@ -26,9 +26,10 @@ function centsDiff(actualHz, expectedHz) {
   return Math.abs(1200 * Math.log2(actualHz / expectedHz));
 }
 
-function evaluateDirection(name, rows, { expectedHz, requiredDurationSec }) {
+function evaluateDirection(name, rows, { expectedHz, requiredDurationSec, audioOnly = false }) {
   const failures = [];
   const add = (code) => {
+    if (audioOnly && code.startsWith("video-")) return; // still measured and listed in the metrics
     const full = `${name}:${code}`;
     if (!failures.includes(full)) failures.push(full);
   };
@@ -384,10 +385,12 @@ export function evaluateSoakReport(report, options = {}) {
   }
 
   const directionResults = {};
-  for (const [dirName, cfg] of Object.entries(L.directions)) {
+  const sharedRoom = String(report.topology ?? "").startsWith("shared");
+  for (const [dirName, cfg] of Object.entries(sharedRoom ? { ...L.directions, ...L.guestDirections } : L.directions)) {
     const rows = report.directions?.[dirName];
     const diagEval = evaluateDirection(dirName, rows, {
       expectedHz: cfg.expectedHz,
+      audioOnly: cfg.audioOnly,
       requiredDurationSec,
     });
     directionResults[dirName] = diagEval.metrics;
@@ -396,6 +399,7 @@ export function evaluateSoakReport(report, options = {}) {
     if (!strictRelease) {
       const relEval = evaluateDirection(dirName, rows, {
         expectedHz: cfg.expectedHz,
+        audioOnly: cfg.audioOnly,
         requiredDurationSec: L.releaseDurationSec,
       });
       for (const f of relEval.failures) add(f, true);

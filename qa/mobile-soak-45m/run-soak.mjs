@@ -882,7 +882,7 @@ async function main() {
         takeDiagnosticScreenshot(iosPage, "ios-start.png"),
       ]);
 
-      directions = { hostToAndroid: [], androidToHost: [], hostToIos: [], iosToHost: [] };
+      directions = { hostToAndroid: [], androidToHost: [], hostToIos: [], iosToHost: [], iosToAndroid: [], androidToIos: [] };
       touchData = {
         android: { joinedViaUi: true, screenshots: [androidStart].filter(Boolean) },
         ios: { joinedViaUi: true, screenshots: [iosStart].filter(Boolean) },
@@ -994,8 +994,12 @@ async function main() {
           androidToHost: normalizeSample(findByLabel(hPeers, "AndroidSchueler"), elapsedMs),
           hostToIos: normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs),
           iosToHost: normalizeSample(findByLabel(hPeers, "iPhoneSchueler"), elapsedMs),
+          iosToAndroid: normalizeSample(findByLabel(aPeers, "iPhoneSchueler"), elapsedMs),
+          androidToIos: normalizeSample(findByLabel(iPeers, "AndroidSchueler"), elapsedMs),
         };
         row.iosToHost.audio.senderMode = row.endpoints["ios-profile"]?.appAudio?.mode ?? null;
+        directions.iosToAndroid.push(row.iosToAndroid);
+        directions.androidToIos.push(row.androidToIos);
         directions.hostToAndroid.push(row.hostToAndroid);
         directions.androidToHost.push(row.androidToHost);
         directions.hostToIos.push(row.hostToIos);
@@ -1601,7 +1605,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       const startPerf = performance.now();
       const targetMs = measureDurationSec * 1000;
       const intervalMs = opts.intervalSec * 1000;
-      const directions = { hostToIos: [] };
+      const directions = { hostToIos: [], androidToIos: [] };
       const senderModes = [];
       let lastLogSec = -60;
       let tick = 0;
@@ -1622,8 +1626,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
           sampledAtMs,
           endpoints: { "ios-profile": sample ? { source: sample.source, appAudio: sample.appAudio } : null },
           hostToIos,
+          androidToIos: normalizeSample(findByLabel(iPeers, "AndroidSchueler"), elapsedMs),
         };
         directions.hostToIos.push(hostToIos);
+        directions.androidToIos.push(row.androidToIos);
         await appendFile(ndjsonPath, JSON.stringify(row) + "\n");
 
         const elapsedSec = elapsedMs / 1000;
@@ -1867,7 +1873,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
       const startPerf = performance.now();
       const targetMs = measureDurationSec * 1000;
       const intervalMs = opts.intervalSec * 1000;
-      const directions = { androidToHost: [], hostToIos: [], iosToHost: [] };
+      const directions = { androidToHost: [], hostToIos: [], iosToHost: [], androidToIos: [] };
       let lastLogSec = -60;
       let tick = 0;
 
@@ -1889,8 +1895,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
           androidToHost: normalizeSample(findByLabel(hPeers, "AndroidSchueler"), elapsedMs),
           hostToIos: normalizeSample(findByLabel(iPeers, "LehrerHost") || (iPeers.length === 1 ? iPeers[0] : null), elapsedMs),
           iosToHost: normalizeSample(findByLabel(hPeers, "iPhoneSchueler"), elapsedMs),
+          androidToIos: normalizeSample(findByLabel(iPeers, "AndroidSchueler"), elapsedMs),
         };
         row.iosToHost.audio.senderMode = row.endpoints["ios-profile"]?.appAudio?.mode ?? null;
+        directions.androidToIos.push(row.androidToIos);
         directions.androidToHost.push(row.androidToHost);
         directions.hostToIos.push(row.hostToIos);
         directions.iosToHost.push(row.iosToHost);
@@ -2099,7 +2107,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     const startPerf = performance.now();
     const targetMs = measureDurationSec * 1000;
     const intervalMs = opts.intervalSec * 1000;
-    const directions = { hostToAndroid: [] };
+    const directions = { hostToAndroid: [], iosToAndroid: [] };
     let lastLogSec = -60;
     let tick = 0;
 
@@ -2121,8 +2129,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
           android: sample ? { source: sample.source, appAudio: sample.appAudio } : null,
         },
         hostToAndroid,
+        iosToAndroid: normalizeSample(findByLabel(aPeers, "iPhoneSchueler"), elapsedMs),
       };
       directions.hostToAndroid.push(hostToAndroid);
+      directions.iosToAndroid.push(row.iosToAndroid);
       await appendFile(ndjsonPath, JSON.stringify(row) + "\n");
 
       const elapsedSec = elapsedMs / 1000;
