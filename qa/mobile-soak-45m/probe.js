@@ -506,6 +506,19 @@
     return { card: null, video: null };
   }
 
+  function cardLabel(pc) {
+    return findVideoCardForPeer(pc).card?.querySelector("p")?.textContent?.trim() || null;
+  }
+
+  // The other student may have no picture here and so no name. Next to the named teacher that place is unambiguous.
+  function peerLabel(pc) {
+    const label = cardLabel(pc);
+    if (label || cfg.role === "host") return label;
+    const open = pcs.filter((p) => p.connectionState !== "closed");
+    if (open.length !== 2 || !open.some((p) => p !== pc && cardLabel(p)?.includes("LehrerHost"))) return null;
+    return cfg.role === "android" ? "iPhoneSchueler" : "AndroidSchueler";
+  }
+
   function expectedFreqForLabel(label) {
     if (!label) return 440;
     if (label.includes("Android")) return 550;
@@ -620,7 +633,7 @@
 
   async function samplePeer(pc, index) {
     const { card, video } = findVideoCardForPeer(pc);
-    const label = card?.querySelector("p")?.textContent?.trim() || null;
+    const label = peerLabel(pc);
     const targetHz = expectedFreqForLabel(label);
     const sampledAtMs = Date.now();
     const audioReading = measureAudioNow(pc, targetHz);
@@ -853,12 +866,6 @@
       for (let i = 0; i < pcs.length; i++) {
         const pc = pcs[i];
         if (pc.connectionState === "closed") continue;
-        // Guest runners only report hostToIos / hostToAndroid; skip Goertzel on guest-to-guest peer to avoid main-thread blocking.
-        if (cfg.role !== "host") {
-          const { card } = findVideoCardForPeer(pc);
-          const lbl = card?.querySelector("p")?.textContent?.trim() || null;
-          if (lbl && !lbl.includes("LehrerHost")) continue;
-        }
         results.push(await samplePeer(pc, i));
       }
       return results;

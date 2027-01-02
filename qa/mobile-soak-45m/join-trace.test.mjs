@@ -7,7 +7,7 @@ const read = (name) => readFile(new URL(name, import.meta.url), "utf8");
 
 // The measurement window starts 180 s after the connection. AutoOpus gives HD up after about ten seconds, so the
 // HD phase and the moment of the fallback were invisible (run 53181781953).
-async function startProbe({ appTone = 0, role = "host", freq = 440 } = {}) {
+async function startProbe({ appTone = 0, role = "host", freq = 440, cards = [] } = {}) {
   const timers = [];
   const param = () => ({ value: 0 });
   const node = (extra = {}) => ({ gain: param(), frequency: param(), connect() {}, start() {}, ...extra });
@@ -30,7 +30,7 @@ async function startProbe({ appTone = 0, role = "host", freq = 440 } = {}) {
     constructor() { this.handlers = {}; this.connectionState = "connected"; }
     addEventListener(name, fn) { this.handlers[name] = fn; }
     createDataChannel(label, options = {}) { return { label, maxPacketLifeTime: options.maxPacketLifeTime ?? null, maxRetransmits: null }; }
-    getReceivers() { return []; }
+    getReceivers() { return this.receivers ?? []; }
     getSenders() { return this.senders ?? []; }
     async getStats() {
       return new Map([
@@ -47,7 +47,7 @@ async function startProbe({ appTone = 0, role = "host", freq = 440 } = {}) {
   const element = () => ({ getContext: () => ({}), style: {}, play: async () => {} });
   const sandbox = vm.createContext({
     window, navigator: { mediaDevices: {} }, AudioNode, AudioContext, MediaStream: class { addTrack() {} }, performance, console,
-    document: { createElement: element, querySelectorAll: () => [], querySelector: (q) => (q === "#metrics" ? metrics : null), body: { appendChild() {}, classList: { contains: () => true } } },
+    document: { createElement: element, querySelectorAll: () => cards, getElementById: () => ({ hidden: false }), querySelector: (q) => (q === "#metrics" ? metrics : null), body: { appendChild() {}, classList: { contains: () => true } } },
     setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearInterval() {},
   });
   vm.runInContext(await read("./probe.js"), sandbox);
@@ -102,6 +102,29 @@ test("the WebKit sender trace identifies the RTP track and measures its own tone
   assert.equal(out.sampleRate, 48000);
   assert.ok(Math.abs(out.tones[660].freqHz - 700) < 1);
   assert.ok(Math.abs(out.tones[660].overallRmsDb - (-17)) < 0.2);
+});
+
+// Run 53287274867: the probe skipped the other student, and the empty place was reported as 45 minutes of silence.
+for (const named of [true, false]) test(`a student measures the other student (${named ? "with" : "without"} a named picture)`, async () => {
+  const video = (id) => ({ kind: "video", id });
+  const card = (id, name) => ({ classList: { contains: () => false }, querySelector: (q) => (q === "p" ? { textContent: name } : { srcObject: { getVideoTracks: () => [video(id)] }, videoWidth: 0, getBoundingClientRect: () => ({ width: 320, height: 180 }) }) });
+  for (const [role, other, hz] of [["android", "iPhoneSchueler", 660], ["ios", "AndroidSchueler", 550]]) {
+    const cards = [card("v-host", "LehrerHost"), ...(named ? [card("v-guest", other)] : [])];
+    const { window, AudioNode, AudioContext } = await startProbe({ role, appTone: hz, cards });
+    for (const id of ["v-host", "v-guest"]) new window.RTCPeerConnection().receivers = [{ track: video(id) }];
+    const ctx = new AudioContext();
+    Object.assign(new AudioNode(), { context: ctx }).connect(ctx.destination);
+    const peers = await window.__mobileSoak.sampleAll();
+    assert.deepEqual([...peers.map((p) => p.label)], ["LehrerHost", other]);
+    assert.equal(peers[1].inCall, true);
+    assert.ok(Math.abs(peers[1].audio.freqHz - hz) < 1, "measured at the tone of the other student");
+  }
+});
+
+test("a lone unnamed connection is not taken for the other student", async () => {
+  const { window } = await startProbe({ role: "ios" });
+  new window.RTCPeerConnection();
+  assert.deepEqual([...(await window.__mobileSoak.sampleAll()).map((p) => p.label)], [null]);
 });
 
 test("the trace is bounded", async () => {
