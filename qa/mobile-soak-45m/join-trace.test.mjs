@@ -121,6 +121,15 @@ for (const named of [true, false]) test(`a student measures the other student ($
   }
 });
 
+test("the teacher without a picture is still found next to the named student", async () => {
+  const video = { kind: "video", id: "v-guest" };
+  const cards = [{ classList: { contains: () => false }, querySelector: (q) => (q === "p" ? { textContent: "AndroidSchueler" } : { srcObject: { getVideoTracks: () => [video] }, videoWidth: 0, getBoundingClientRect: () => ({ width: 320, height: 180 }) }) }];
+  const { window } = await startProbe({ role: "ios", cards });
+  new window.RTCPeerConnection();
+  new window.RTCPeerConnection().receivers = [{ track: video }];
+  assert.deepEqual([...(await window.__mobileSoak.sampleAll()).map((p) => p.label)], ["LehrerHost", "AndroidSchueler"]);
+});
+
 test("a lone unnamed connection is not taken for the other student", async () => {
   const { window } = await startProbe({ role: "ios" });
   new window.RTCPeerConnection();

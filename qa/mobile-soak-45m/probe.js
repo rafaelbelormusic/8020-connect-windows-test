@@ -510,13 +510,14 @@
     return findVideoCardForPeer(pc).card?.querySelector("p")?.textContent?.trim() || null;
   }
 
-  // The other student may have no picture here and so no name. Next to the named teacher that place is unambiguous.
+  // A tile without a picture carries no name for us. Next to the one named place the other one is unambiguous.
   function peerLabel(pc) {
     const label = cardLabel(pc);
     if (label || cfg.role === "host") return label;
     const open = pcs.filter((p) => p.connectionState !== "closed");
-    if (open.length !== 2 || !open.some((p) => p !== pc && cardLabel(p)?.includes("LehrerHost"))) return null;
-    return cfg.role === "android" ? "iPhoneSchueler" : "AndroidSchueler";
+    const other = open.length === 2 ? cardLabel(open.find((p) => p !== pc)) : null;
+    if (!other) return null;
+    return !other.includes("LehrerHost") ? "LehrerHost" : cfg.role === "android" ? "iPhoneSchueler" : "AndroidSchueler";
   }
 
   function expectedFreqForLabel(label) {
