@@ -1,0 +1,40 @@
+# Diagnosis: 660 Hz from WebKit over Opus to Chromium, without Connect. Runs only when the lab itself changes.
+name: tonlabor
+on:
+  push:
+    paths:
+      - qa/tonlabor/**
+      - .github/workflows/tonlabor.yml
+permissions:
+  contents: read
+jobs:
+  opus-ton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up browsers and sound
+        run: |
+          npm install --no-audit --no-fund playwright@1.65.1
+          npx playwright install --with-deps webkit chromium
+          if ! command -v pulseaudio >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq pulseaudio pulseaudio-utils
+          fi
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=lab rate=48000
+          pactl set-default-sink lab
+          pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
+      - name: Measure
+        run: node qa/tonlabor/opus-ton.mjs node_modules/playwright-core lab-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tonlabor
+          path: lab-out
+          retention-days: 7
