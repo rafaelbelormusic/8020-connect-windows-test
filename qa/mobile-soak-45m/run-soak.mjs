@@ -9,7 +9,7 @@ import { captureBuckets, fullscreenSnapshot, installDiagnostic, instrumentModule
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport } from "./evaluate.mjs";
 import { measureSettledTile } from "./tile-baseline.mjs";
-import { dismissAndroidOverlays, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
+import { AndroidAnrError, assertAndroidErrorState, dismissAndroidOverlays, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
 
 const rootDir = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 const probeSource = `const soakRtpWindow = ${rtpWindow.toString()};\n` +
@@ -161,6 +161,7 @@ async function joinRoom(page, { baseUrl, name, room, useTap }) {
       await enterBtn.click({ timeout: 20_000 });
     }
   } catch (error) {
+    if (error instanceof AndroidAnrError) throw error;
     const state = page ? await page.evaluate(() => ({
       title: (document.title || "").includes("Connect") ? "Connect" : "other",
       hasName: !!document.querySelector("#name"),
@@ -237,7 +238,9 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
       }).filter({ has: page.locator("video") })
     : page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
-  const fsBtn = (androidDiagnostics ? hostCard : page).locator('button[aria-label="Vollbild"]:visible').first();
+  const fsBtn = androidDiagnostics
+    ? page.locator('.guest-own-controls .guest-presentation-controls button[aria-label="Vollbild"]:visible')
+    : page.locator('button[aria-label="Vollbild"]:visible').first();
   let point = null;
   let diagnosticIndex = 0;
   let tapEvents = [];
@@ -286,6 +289,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
       tapEvents = await page.evaluate(() => window.__soakTouchReceipt?.() ?? []).catch(() => []);
       if (point) await record(phase);
     }
+    if (device) assertAndroidErrorState();
   }
   try {
     console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
@@ -295,16 +299,21 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
     const beforeShot = `${prefix}-before-fullscreen.png`;
     await captureScreen(page, join(outDir, beforeShot), device);
 
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    const revealAttempts = androidDiagnostics ? 1 : 3;
+    for (let attempt = 1; attempt <= revealAttempts; attempt++) {
       console.log(`[A884-SOAK] ${prefix} fullscreen: tap teacher video (attempt ${attempt})`);
       await observedTap(videoEl, `teacher-tap-${attempt}`);
       await sleep(500);
       if (await fsBtn.isVisible().catch(() => false)) break;
     }
     await fsBtn.waitFor({ state: "visible", timeout: 10_000 });
+    if (androidDiagnostics) {
+      await hostCard.and(page.locator(".controls-visible")).waitFor({ state: "visible", timeout: 1000 });
+    }
     try {
       await observedTap(fsBtn, "fullscreen-button");
-    } catch {
+    } catch (error) {
+      if (androidDiagnostics) throw error;
       // Re-reveal controls if auto-hide closed the overlay before tap completed.
       await observedTap(videoEl, "teacher-tap-reveal");
       await sleep(400);
@@ -366,6 +375,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
     };
   } catch (error) {
     await record(error.name === "TimeoutError" ? "timeout" : "failure");
+    if (device && !(error instanceof AndroidAnrError)) assertAndroidErrorState();
     throw error;
   }
 }
@@ -889,6 +899,7 @@ async function main() {
             touchData[platform].screenshots.push(...fullscreen.fullscreenScreenshots);
             console.log(`[A884-SOAK] ${platform} fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
           } catch (error) {
+            if (error instanceof AndroidAnrError) throw error;
             console.log(`[A884-SOAK] ${platform} fullscreen did not complete (${error.name})`);
           }
           try {
@@ -2007,6 +2018,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         androidTouch.screenshots.push(...fullscreen.fullscreenScreenshots);
         console.log(`[A884-SOAK] android fullscreen ${fullscreen.fullscreenWidthBefore}×${fullscreen.fullscreenHeightBefore} → ${fullscreen.fullscreenWidthDuring}×${fullscreen.fullscreenHeightDuring}`);
       } catch (error) {
+        if (error instanceof AndroidAnrError) throw error;
         console.log(`[A884-SOAK] android fullscreen did not complete (${error.name})`);
       }
       try {
@@ -2017,6 +2029,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         androidTouch.screenshots.push(rotation.screenshot);
         console.log(`[A884-SOAK] android rotation=${rotation.rotatedPortraitLandscape}, overflow=${rotation.maxHorizontalOverflowPx}px`);
       } catch (error) {
+        if (error instanceof AndroidAnrError) throw error;
         console.log(`[A884-SOAK] android rotation did not complete (${error.name})`);
       }
     }
@@ -2135,7 +2148,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
-    console.error("[A884-SOAK] Fatal stage:", err.name, err.message.match(/^[^:\n(]{1,70}/)?.[0] ?? "unknown");
+    const detail = err instanceof AndroidAnrError
+      ? err.message
+      : err.message.match(/^[^:\n(]{1,70}/)?.[0] ?? "unknown";
+    console.error("[A884-SOAK] Fatal stage:", err.name, detail);
     process.exit(2);
   });
 }

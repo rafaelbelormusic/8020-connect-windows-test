@@ -296,7 +296,7 @@
     const overallRmsDb = overallRms > 1e-8 ? 20 * Math.log10(overallRms) : -150;
     const peakDb = peak > 1e-8 ? Number((20 * Math.log10(peak)).toFixed(2)) : -150;
     if (overallRmsDb <= -70) {
-      return { rmsDb: -150, peakDb, freqHz: null };
+      return { rmsDb: -150, overallRmsDb: Number(overallRmsDb.toFixed(2)), peakDb, freqHz: null };
     }
     const N = timeBuf.length;
     const hann = getHann(N);
@@ -325,6 +325,7 @@
     const rmsDb = rms > 1e-8 ? Number((20 * Math.log10(rms)).toFixed(2)) : -150;
     return {
       rmsDb,
+      overallRmsDb: Number(overallRmsDb.toFixed(2)),
       peakDb,
       freqHz: rmsDb >= -52 ? Number(fineF.toFixed(2)) : null,
     };
@@ -549,6 +550,8 @@
     const tracks = micNodes.filter(({ track }) => track.readyState === "live").map(({ track, gain, analyser, timeBuf }) => {
       analyser.getFloatTimeDomainData(timeBuf);
       return {
+        trackId: track.id,
+        sampleRate: outCtx.sampleRate,
         enabled: track.enabled,
         muted: track.muted,
         configuredGain: gain.gain.value,
@@ -722,10 +725,10 @@
     return peaks.sort((a, b) => b[1] - a[1]).slice(0, 8);
   }
 
-  function readTap({ ctx, analyser, timeBuf }) {
+  function readTap({ ctx, analyser, timeBuf }, frequencies = TRACE_TONES[cfg.role] || [440]) {
     analyser.getFloatTimeDomainData(timeBuf);
     const tones = {};
-    for (const hz of TRACE_TONES[cfg.role] || [440]) tones[hz] = measureSingleBand(timeBuf, ctx.sampleRate, hz);
+    for (const hz of frequencies) tones[hz] = measureSingleBand(timeBuf, ctx.sampleRate, hz);
     return { clockState: ctx.state, sampleRate: ctx.sampleRate, tones, peaks: spectrumPeaks(analyser, ctx.sampleRate) };
   }
 
@@ -757,7 +760,15 @@
       if (sender.track?.kind !== "audio") continue;
       attachRtpRemoteAudio(sender.track); // the track Connect really hands to WebRTC
       const mon = rtpAudioMonitors.get(sender.track.id);
-      if (mon) monitors.push({ direction: "out", muted: sender.track.muted, enabled: sender.track.enabled, ...readTap(mon) });
+      monitors.push({
+        direction: "out",
+        trackId: sender.track.id,
+        directSynthTrack: micNodes.some(({ track }) => track === sender.track),
+        trackSampleRate: sender.track.getSettings?.()?.sampleRate ?? null,
+        muted: sender.track.muted,
+        enabled: sender.track.enabled,
+        ...(mon ? readTap(mon, [cfg.freq || 440]) : {}),
+      });
     }
     return {
       label: findVideoCardForPeer(pc).card?.querySelector("p")?.textContent?.trim() || null,
@@ -794,7 +805,7 @@
         appAudio: sampleAppAudio(),
         capture: traceCapture(),
         fallback: traceFallback(),
-        app: appAudioTaps.filter((tap) => tap.ctx.state !== "closed").map(readTap),
+        app: appAudioTaps.filter((tap) => tap.ctx.state !== "closed").map((tap) => readTap(tap)),
         peers: [],
       };
       joinTrace.push(row);

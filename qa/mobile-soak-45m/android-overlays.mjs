@@ -22,6 +22,17 @@ const DISMISS_BUTTON_PATTERNS = [
   /^verstanden$/i,
 ];
 
+const TESTED_PROCESS = /^(?:com\.android\.chrome|com\.paparafa\.connect)(?::|$)/;
+let monitorSinceSec = null;
+
+export class AndroidAnrError extends Error {
+  constructor(code, detail, atMs) {
+    super(`${code} at ${atMs}: ${detail}`);
+    this.name = "AndroidAnrError";
+    this.code = code;
+  }
+}
+
 function decodeXmlAttr(value) {
   return value
     .replace(/&amp;/g, "&")
@@ -39,6 +50,40 @@ function parseAttrs(tag) {
     attrs[m[1]] = decodeXmlAttr(m[2]);
   }
   return attrs;
+}
+
+function visibleAnr(xml) {
+  for (const tag of xml.matchAll(/<node\b[^>]*>/g)) {
+    const attrs = parseAttrs(tag[0]);
+    if (attrs.package !== "android") continue;
+    const title = attrs.text?.trim();
+    if (!title || !/(?:isn['’]t responding|is not responding|reagiert nicht)$/i.test(title)) continue;
+    return {
+      code: /chrome|8020 connect/i.test(title) ? "tested-app-anr" : "foreign-anr-dialog",
+      title,
+    };
+  }
+  return null;
+}
+
+const runAdb = (args) => execFileSync("adb", args, { encoding: "utf8", timeout: 10_000 });
+
+export function assertAndroidErrorState(adbRun = runAdb) {
+  if (monitorSinceSec === null) return;
+  const log = adbRun(["logcat", "-b", "events", "-d", "-v", "epoch", "-s", "am_anr"]);
+  for (const line of log.split("\n")) {
+    const entry = /^(\d+\.\d+)\s+.*\bam_anr\s*:\s*\[\d+,\d+,([^,\]]+),/.exec(line.trim());
+    if (entry && Number(entry[1]) >= monitorSinceSec && TESTED_PROCESS.test(entry[2])) {
+      throw new AndroidAnrError("tested-app-anr", entry[2], Number(entry[1]) * 1000);
+    }
+  }
+  const windows = adbRun(["shell", "dumpsys", "window", "windows"]);
+  const focusedAnr = /mCurrentFocus=.*?Application Not Responding:\s+([^\s}]+)/.exec(windows);
+  if (focusedAnr) {
+    const processName = focusedAnr[1];
+    const code = TESTED_PROCESS.test(processName) ? "tested-app-anr" : "foreign-anr-dialog";
+    throw new AndroidAnrError(code, processName, Date.now());
+  }
 }
 
 function parseBounds(bounds) {
@@ -82,7 +127,11 @@ export function findDismissibleOverlayTarget(xml) {
   return null;
 }
 
-export function prepareAndroidEmulatorForChrome(adbRun = (args) => execFileSync("adb", args, { encoding: "utf8", timeout: 10_000 })) {
+export function prepareAndroidEmulatorForChrome(adbRun = runAdb) {
+  const deviceTime = adbRun(["shell", "date", "+%s"]).trim();
+  if (!/^\d+$/.test(deviceTime)) throw new Error("Android ANR monitor could not read device time");
+  monitorSinceSec = Number(deviceTime);
+  adbRun(["shell", "settings", "put", "global", "hide_error_dialogs", "1"]);
   const cmds = [
     ["shell", "svc", "power", "stayon", "true"],
     ["shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"],
@@ -105,6 +154,7 @@ export async function dismissAndroidOverlays({
   maxAttempts = 5,
   settleMs = 550,
 } = {}) {
+  assertAndroidErrorState(adbRun);
   const dismissed = [];
   for (let i = 0; i < maxAttempts; i++) {
     let xml = "";
@@ -114,6 +164,8 @@ export async function dismissAndroidOverlays({
     } catch {
       break;
     }
+    const anr = visibleAnr(xml);
+    if (anr) throw new AndroidAnrError(anr.code, anr.title, Date.now());
     const target = findDismissibleOverlayTarget(xml);
     if (!target) break;
     try {

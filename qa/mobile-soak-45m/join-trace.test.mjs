@@ -7,7 +7,7 @@ const read = (name) => readFile(new URL(name, import.meta.url), "utf8");
 
 // The measurement window starts 180 s after the connection. AutoOpus gives HD up after about ten seconds, so the
 // HD phase and the moment of the fallback were invisible (run 53181781953).
-async function startProbe({ appTone = 0 } = {}) {
+async function startProbe({ appTone = 0, role = "host", freq = 440 } = {}) {
   const timers = [];
   const param = () => ({ value: 0 });
   const node = (extra = {}) => ({ gain: param(), frequency: param(), connect() {}, start() {}, ...extra });
@@ -31,7 +31,7 @@ async function startProbe({ appTone = 0 } = {}) {
     addEventListener(name, fn) { this.handlers[name] = fn; }
     createDataChannel(label, options = {}) { return { label, maxPacketLifeTime: options.maxPacketLifeTime ?? null, maxRetransmits: null }; }
     getReceivers() { return []; }
-    getSenders() { return []; }
+    getSenders() { return this.senders ?? []; }
     async getStats() {
       return new Map([
         ["t", { type: "transport", selectedCandidatePairId: "p" }],
@@ -43,7 +43,7 @@ async function startProbe({ appTone = 0 } = {}) {
   }
   const metrics = { dataset: {} };
   const debug = { mode: "lossless", ctx: "running", peers: [] };
-  const window = { __mobileSoakCfg: { role: "host", freq: 440, label: "HOST", fault: "none" }, addEventListener() {}, AudioContext, RTCPeerConnection: NativePC, connectAudioDebug: () => debug };
+  const window = { __mobileSoakCfg: { role, freq, label: "HOST", fault: "none" }, addEventListener() {}, AudioContext, RTCPeerConnection: NativePC, connectAudioDebug: () => debug };
   const element = () => ({ getContext: () => ({}), style: {}, play: async () => {} });
   const sandbox = vm.createContext({
     window, navigator: { mediaDevices: {} }, AudioNode, AudioContext, MediaStream: class { addTrack() {} }, performance, console,
@@ -88,6 +88,20 @@ test("the trace shows recorded sound that was thrown away before sending", async
   const { rows } = window.__mobileSoak.joinTrace();
   assert.equal(rows[0].capture, null);
   assert.deepEqual({ ...rows[1].capture }, { expiredPackets: 433, expiredMs: 4330, rawMaxDelay: 212.5, late: 9 });
+});
+
+test("the WebKit sender trace identifies the RTP track and measures its own tone band", async () => {
+  const { window, tick } = await startProbe({ role: "ios", freq: 660, appTone: 700 });
+  const pc = new window.RTCPeerConnection();
+  pc.senders = [{ track: { kind: "audio", id: "processed-track", getSettings: () => ({ sampleRate: 44100 }) } }];
+  await tick();
+  const [out] = window.__mobileSoak.joinTrace().rows[0].peers[0].rtp;
+  assert.equal(out.trackId, "processed-track");
+  assert.equal(out.directSynthTrack, false);
+  assert.equal(out.trackSampleRate, 44100);
+  assert.equal(out.sampleRate, 48000);
+  assert.ok(Math.abs(out.tones[660].freqHz - 700) < 1);
+  assert.ok(Math.abs(out.tones[660].overallRmsDb - (-17)) < 0.2);
 });
 
 test("the trace is bounded", async () => {

@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { findDismissibleOverlayTarget } from "./android-overlays.mjs";
+import { dismissAndroidOverlays, findDismissibleOverlayTarget, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
 import { mergeSplitParts } from "./merge-split.mjs";
 
 test("findDismissibleOverlayTarget locates Chrome notification promo and immersive-mode overlay", () => {
@@ -38,6 +38,40 @@ test("findDismissibleOverlayTarget locates Chrome notification promo and immersi
       <node index="0" text="No thanks" resource-id="" class="android.widget.TextView" package="com.android.chrome" clickable="true" bounds="[10,10][100,50]" />
     </hierarchy>`;
   assert.equal(findDismissibleOverlayTarget(webContentXml), null);
+});
+
+test("emulator suppresses error popups and treats a remaining launcher ANR as a failure without tapping", async () => {
+  const commands = [];
+  const adbRun = (args) => {
+    commands.push(args);
+    if (args.includes("+%s")) return "1798868960\n";
+    if (args.includes("cat")) {
+      return `<node package="android" text="Pixel Launcher isn&apos;t responding" />
+        <node package="android" class="android.widget.Button" text="Dismiss" bounds="[10,10][100,50]" />`;
+    }
+    return "";
+  };
+  prepareAndroidEmulatorForChrome(adbRun);
+  assert.ok(commands.some((args) => args.join(" ") === "shell settings put global hide_error_dialogs 1"));
+  await assert.rejects(dismissAndroidOverlays({ adbRun }), { code: "foreign-anr-dialog" });
+  assert.ok(!commands.some((args) => args.includes("tap")));
+});
+
+test("Chrome and Connect ANRs fail from device events even with dialogs hidden", async () => {
+  for (const process of ["com.android.chrome", "com.paparafa.connect:remote"]) {
+    const adbRun = (args) => {
+      if (args.includes("+%s")) return "1798868960\n";
+      if (args[0] === "logcat") return [
+        "1798868959.100  1  2 I am_anr: [0,42,com.android.chrome,0,old]",
+        "1798868961.100  1  2 I am_anr: [0,43,com.google.android.apps.nexuslauncher,0,hidden]",
+        `1798868961.200  1  2 I am_anr: [0,44,${process},0,input timeout]`,
+      ].join("\n");
+      assert.ok(!args.includes("tap"));
+      return "";
+    };
+    prepareAndroidEmulatorForChrome(adbRun);
+    await assert.rejects(dismissAndroidOverlays({ adbRun }), { code: "tested-app-anr" });
+  }
 });
 
 function makeRows(freq, count = 91) {
