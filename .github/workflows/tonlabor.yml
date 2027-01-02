@@ -40,6 +40,13 @@ jobs:
           pactl info | sed -n "s|^Server String: /|PULSE_SERVER=unix:/|p" >> "$GITHUB_ENV"
       - name: Measure
         run: node qa/tonlabor/opus-ton.mjs node_modules/playwright-core lab-out
+      # Untouched SDP as the baseline, then one change per case.
+      - name: Measure one change at a time
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p lab-out
+          node qa/tonlabor/one-change.mjs node_modules/playwright-core lab-out/one-change.json - 10 | tee lab-out/one-change.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
