@@ -41,17 +41,18 @@ async function startProbe({ appTone = 0 } = {}) {
       ]);
     }
   }
+  const metrics = { dataset: {} };
   const debug = { mode: "lossless", ctx: "running", peers: [] };
   const window = { __mobileSoakCfg: { role: "host", freq: 440, label: "HOST", fault: "none" }, addEventListener() {}, AudioContext, RTCPeerConnection: NativePC, connectAudioDebug: () => debug };
   const element = () => ({ getContext: () => ({}), style: {}, play: async () => {} });
   const sandbox = vm.createContext({
     window, navigator: { mediaDevices: {} }, AudioNode, AudioContext, MediaStream: class { addTrack() {} }, performance, console,
-    document: { createElement: element, querySelectorAll: () => [], body: { appendChild() {}, classList: { contains: () => true } } },
+    document: { createElement: element, querySelectorAll: () => [], querySelector: (q) => (q === "#metrics" ? metrics : null), body: { appendChild() {}, classList: { contains: () => true } } },
     setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearInterval() {},
   });
   vm.runInContext(await read("./probe.js"), sandbox);
   const tick = async () => { for (const timer of timers.filter((t) => t.ms === 1000)) await timer.fn(); };
-  return { window, debug, tick, AudioNode, AudioContext };
+  return { window, debug, tick, metrics, AudioNode, AudioContext };
 }
 
 test("the trace starts with the call and shows mode, tone, message lifetime and route", async () => {
@@ -76,6 +77,17 @@ test("the trace starts with the call and shows mode, tone, message lifetime and 
   assert.deepEqual([...rows[0].peers[0].channels.map((c) => c.maxPacketLifeTime)], [60, 250]);
   assert.deepEqual({ ...rows[0].peers[0].route }, { local: "relay", remote: "srflx", protocol: "udp", rttMs: 297 });
   assert.ok(!JSON.stringify(rows).includes("203.0.113"), "no addresses in the artifact");
+});
+
+test("the trace shows recorded sound that was thrown away before sending", async () => {
+  const { window, tick, metrics } = await startProbe();
+  new window.RTCPeerConnection();
+  await tick();
+  metrics.dataset.captureSnapshot = JSON.stringify({ expiredPackets: 433, expiredMs: 4330, rawMaxDelay: 212.5, late: 9, events: [{ source: "secret" }] });
+  await tick();
+  const { rows } = window.__mobileSoak.joinTrace();
+  assert.equal(rows[0].capture, null);
+  assert.deepEqual({ ...rows[1].capture }, { expiredPackets: 433, expiredMs: 4330, rawMaxDelay: 212.5, late: 9 });
 });
 
 test("the trace is bounded", async () => {

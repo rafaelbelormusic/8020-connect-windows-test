@@ -762,6 +762,12 @@
     }));
   }
 
+  // Recorded blocks that got too old in the page are numbered but never sent: the receiver only sees a gap.
+  function traceCapture() {
+    const text = document.querySelector("#metrics")?.dataset.captureSnapshot;
+    return text ? numericFields(JSON.parse(text), ["expiredPackets", "expiredMs", "rawMaxDelay", "maxDelay", "late"]) : null;
+  }
+
   async function traceOnce() {
     const open = pcs.filter((pc) => pc.connectionState !== "closed");
     if (tracing || !open.length || joinTrace.length >= JOIN_TRACE_ROWS) return;
@@ -771,6 +777,7 @@
         atMs: Date.now(),
         source: sampleSource(),
         appAudio: sampleAppAudio(),
+        capture: traceCapture(),
         fallback: traceFallback(),
         app: appAudioTaps.filter((tap) => tap.ctx.state !== "closed").map(readTap),
         peers: [],
