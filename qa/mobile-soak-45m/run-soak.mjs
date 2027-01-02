@@ -1187,6 +1187,36 @@ function checkSiblingJobFailed(siblingJobName) {
   return checkAnySiblingJobFailed([siblingJobName]);
 }
 
+// Bounds the start of Chrome: run 53267776392 stood still for 40 minutes on an idle runner between
+// the lobby check and the first sign of the guest, most likely here.
+// Only the start of Chrome is retried, before the guest joins. Nothing that is measured is repeated.
+async function launchAndroidChrome(pw, device, options, { attempts = 3, timeoutMs = 90_000 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    let timer;
+    const launch = device.launchBrowser(options);
+    try {
+      const context = await Promise.race([
+        launch,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Chrome did not start within ${timeoutMs / 1000}s`)), timeoutMs);
+        }),
+      ]);
+      console.log(`[A884-SOAK] android Chrome started (attempt ${attempt})`);
+      return { device, context };
+    } catch (error) {
+      console.log(`[A884-SOAK] android Chrome start failed (attempt ${attempt}/${attempts}): ${error.message.split("\n")[0]}`);
+      if (attempt >= attempts) throw error;
+      launch.then((late) => late.close()).catch(() => {});
+      await Promise.race([device.close().catch(() => {}), sleep(5000)]);
+      execFileSync("adb", ["shell", "am", "force-stop", "com.android.chrome"], { timeout: 15_000 });
+      device = (await pw._android.devices())[0];
+      if (!device) throw new Error("Android emulator unavailable after a failed Chrome start.");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
 async function waitForStagingConnected(allowedOrigin, minConnected, siblingJobs, label) {
   const deadline = Date.now() + SPLIT_WAIT_FOR_PEER_MS;
   let lastLog = 0;
@@ -1935,7 +1965,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
 
   // Split role: android (dedicated Android 15 emulator runner)
   prepareAndroidEmulatorForChrome();
-  const androidDevice = (await pw._android.devices())[0];
+  let androidDevice = (await pw._android.devices())[0];
   if (!androidDevice) throw new Error("Android emulator unavailable.");
   const androidChromePackages = execFileSync("adb", ["shell", "pm", "path", "com.android.chrome"], { encoding: "utf8" })
     .trim().split(/\r?\n/).map((line) => line.replace(/^package:/, ""));
@@ -1962,7 +1992,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     // Wait until host has created the room (connected >= 1), then join and wait for all 3 connected.
     await waitForStagingConnected(allowedOrigin, 1, ["host", "webkit", "host-webkit"], "android-join");
 
-    const androidCtx = await androidDevice.launchBrowser({
+    const launchOptions = {
       permissions: ["camera", "microphone"],
       args: [
         "--autoplay-policy=no-user-gesture-required",
@@ -1971,7 +2001,10 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
         "--no-default-browser-check",
         "--disable-fre",
       ],
-    });
+    };
+    const launched = await launchAndroidChrome(pw, androidDevice, launchOptions);
+    androidDevice = launched.device;
+    const androidCtx = launched.context;
     ownedAndroidContext = androidCtx;
     const androidDiagnosticModules = await blockThirdParty(androidCtx, allowedOrigin, "android");
     await androidCtx.addInitScript(
@@ -1991,6 +2024,7 @@ async function runSplitRunner({ opts, pw, allowedOrigin, baseUrl, buildSha, veri
     androidTouchSessions.set(androidPage, await androidCtx.newCDPSession(androidPage));
 
     await dismissAndroidOverlays();
+    console.log("[A884-SOAK] android joining room...");
     await joinRoom(androidPage, { baseUrl, name: "AndroidSchueler", room: roomName, useTap: true });
     await waitForInCall(androidPage, "android", 60_000);
     await dismissAndroidOverlays();
