@@ -140,6 +140,62 @@ async function measure(name, { engine, chain, ptime, load }) {
   }
 }
 
+// Sender and receiver in one page of the same browser: on macOS WebKit hides its addresses from other browsers.
+async function measureInside(name, { engine, ptime }) {
+  const browser = await engine.launch(engine === chromium ? { args: ["--autoplay-policy=no-user-gesture-required"] } : {});
+  try {
+    const page = await browser.newPage();
+    await page.goto(origin);
+    await page.evaluate(tools);
+    await page.click("button");
+    await page.evaluate(async ({ hz, packet }) => {
+      const ctx = new AudioContext();
+      await ctx.resume();
+      const tone = ctx.createOscillator();
+      tone.frequency.value = hz;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.22;
+      tone.connect(gain);
+      const dest = ctx.createMediaStreamDestination();
+      gain.connect(dest);
+      tone.start();
+      window.meters = { source: meter(ctx, gain) };
+      const a = new RTCPeerConnection();
+      const b = window.pc = new RTCPeerConnection();
+      a.onicecandidate = ({ candidate }) => candidate && b.addIceCandidate(candidate);
+      b.onicecandidate = ({ candidate }) => candidate && a.addIceCandidate(candidate);
+      b.ontrack = async ({ track }) => {
+        const stream = new MediaStream([track]);
+        const element = window.element = new Audio();
+        element.muted = true;
+        element.srcObject = stream;
+        element.play().catch(() => {});
+        window.meters.received = meter(ctx, ctx.createMediaStreamSource(stream));
+      };
+      a.addTrack(dest.stream.getAudioTracks()[0], dest.stream);
+      await a.setLocalDescription(await a.createOffer());
+      await b.setRemoteDescription(a.localDescription);
+      await b.setLocalDescription(await b.createAnswer());
+      await a.setRemoteDescription({ type: "answer", sdp: b.localDescription.sdp.replace(/a=ptime:\d+\r\n/g, "").replace(/(a=fmtp:111 [^\r]*)/, `$1;stereo=1;sprop-stereo=1\r\na=ptime:${packet}`) });
+    }, { hz: HZ, packet: ptime });
+    for (let i = 0; (await page.evaluate(() => pc.connectionState)) !== "connected"; i++) {
+      if (i === 60) throw new Error(`not connected (${await page.evaluate(() => pc.connectionState)})`);
+      await sleep(250);
+    }
+    await sleep(2000);
+    const rows = [];
+    for (let s = 0; s < seconds; s++) {
+      rows.push(await page.evaluate(() => Object.fromEntries(Object.entries(window.meters).map(([key, analyser]) => [key, peaks(analyser)]))));
+      await sleep(1000);
+    }
+    const wrong = {};
+    for (const key of Object.keys(rows[0])) wrong[key] = rows.filter((row) => !row[key][0] || Math.abs(row[key][0].hz - HZ) > 8).length;
+    return { name, seconds: rows.length, wrong, rows };
+  } finally {
+    await browser.close();
+  }
+}
+
 const server = createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><button>start</button>"));
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -153,9 +209,14 @@ const cases = [
   ["webkit 10ms chain, busy machine", { engine: webkit, chain: true, ptime: 10, load: 4 }],
   ["chromium 10ms chain, busy machine", { engine: chromium, chain: true, ptime: 10, load: 4 }],
 ];
+const inside = [
+  ["chromium 10ms inside one page", { engine: chromium, ptime: 10 }],
+  ["webkit 20ms inside one page", { engine: webkit, ptime: 20 }],
+  ["webkit 10ms inside one page", { engine: webkit, ptime: 10 }],
+];
 const results = [];
-for (const [name, options] of cases) {
-  const result = await measure(name, options).catch((error) => ({ name, error: String(error?.message || error) }));
+for (const [name, options] of [...inside, ...(process.platform === "darwin" ? [] : cases)]) {
+  const result = await (inside.some(([other]) => other === name) ? measureInside : measure)(name, options).catch((error) => ({ name, error: String(error?.message || error) }));
   results.push(result);
   if (result.error) console.log(`${name}: NOT MEASURED ${result.error}`);
   else {
