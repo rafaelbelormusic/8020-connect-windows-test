@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 import { SOAK_LIMITS } from "./limits.mjs";
 import { evaluateSoakReport } from "./evaluate.mjs";
+import { measureSettledTile } from "./tile-baseline.mjs";
 import { dismissAndroidOverlays, prepareAndroidEmulatorForChrome } from "./android-overlays.mjs";
 
 const rootDir = resolve(fileURLToPath(new URL("../../", import.meta.url)));
@@ -185,16 +186,13 @@ async function captureScreen(page, path, device = null) {
   }
 }
 
-async function performTouchFullscreen(page, outDir, prefix, tickFn = null, device = null) {
+async function performTouchFullscreen(page, outDir, prefix, tickFn = null, device = null, tiles = 3) {
   const hostCard = page.locator("#videos .video-card").filter({ hasText: "LehrerHost" }).first();
   const videoEl = hostCard.locator("video").first();
   console.log(`[A884-SOAK] ${prefix} fullscreen: wait for teacher video`);
   await videoEl.waitFor({ state: "visible", timeout: 15_000 });
-  // Wait for all 3 call tiles to settle before capturing baseline layout dimensions.
-  await page.waitForFunction(() => document.querySelectorAll("#videos .video-card").length >= 3, null, { timeout: 45_000 }).catch(() => {});
-  await sleep(500);
   if (device) await dismissAndroidOverlays();
-  const beforeBox = await videoEl.boundingBox();
+  const { box: beforeBox, tilesReady: tilesReadyBefore } = await measureSettledTile(page, videoEl, { tiles });
   const beforeShot = `${prefix}-before-fullscreen.png`;
   console.log(`[A884-SOAK] ${prefix} fullscreen: capture teacher tile before fullscreen`);
   await captureScreen(page, join(outDir, beforeShot), device);
@@ -258,6 +256,7 @@ async function performTouchFullscreen(page, outDir, prefix, tickFn = null, devic
   return {
     enteredFullscreen: isFocused,
     exitedFullscreen: !stillFocused,
+    tilesReadyBefore,
     fullscreenWidthBefore: Math.round(beforeBox?.width || 0),
     fullscreenHeightBefore: Math.round(beforeBox?.height || 0),
     fullscreenWidthDuring: Math.round(duringBox?.width || 0),
@@ -438,7 +437,7 @@ async function runPairwiseLeg({
 
       if (!didFullscreen && opts.fault === "none" && elapsedMs >= Math.min(targetMs * 0.25, 8_000)) {
         didFullscreen = true;
-        const fs = await performTouchFullscreen(guestPage, opts.outDir, platform, collectPairTick);
+        const fs = await performTouchFullscreen(guestPage, opts.outDir, platform, collectPairTick, null, 2);
         Object.assign(touch, fs);
         touch.screenshots.push(...fs.fullscreenScreenshots);
         console.log(

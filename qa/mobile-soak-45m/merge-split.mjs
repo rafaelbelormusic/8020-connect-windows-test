@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { SOAK_LIMITS } from "./limits.mjs";
-import { evaluateSoakReport } from "./evaluate.mjs";
+import { evaluateSoakReport, sourcesFromRows } from "./evaluate.mjs";
 
 export function mergeSplitParts(hostPart, androidPart, {
   webkitPart = null,
@@ -11,6 +11,7 @@ export function mergeSplitParts(hostPart, androidPart, {
   profile = "release-45m",
   minDurationSec,
   requireWebKitPcm = false,
+  sampleRows = null,
 } = {}) {
   const iosSource = webkitPart || hostPart;
   if (!hostPart || !androidPart || !iosSource) {
@@ -88,6 +89,7 @@ export function mergeSplitParts(hostPart, androidPart, {
       },
     },
     directions,
+    ...(sampleRows ? { sources: sourcesFromRows(sampleRows) } : {}),
   };
 
   const evaluation = evaluateSoakReport(report, {
@@ -165,18 +167,20 @@ async function cli() {
   const androidPart = JSON.parse(await readFile(join(outDir, "android-part.json"), "utf8"));
   const minDurationSec = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : hostPart.requestedDurationSec;
 
+  const hostRows = await readNdjson(join(outDir, threeWay ? "host-samples.ndjson" : "host-webkit-samples.ndjson"));
+  const webkitRows = threeWay ? await readNdjson(join(outDir, "webkit-samples.ndjson")) : [];
+  const androidRows = await readNdjson(join(outDir, "android-samples.ndjson"));
+  const mergedRows = mergeSampleRows(hostRows, webkitRows, androidRows);
+
   const { report, evaluation, interactionReceipt } = mergeSplitParts(hostPart, androidPart, {
     webkitPart,
     expectedBuild,
     profile: hostPart.profile ?? "release-45m",
     minDurationSec,
     requireWebKitPcm,
+    sampleRows: mergedRows,
   });
 
-  const hostRows = await readNdjson(join(outDir, threeWay ? "host-samples.ndjson" : "host-webkit-samples.ndjson"));
-  const webkitRows = threeWay ? await readNdjson(join(outDir, "webkit-samples.ndjson")) : [];
-  const androidRows = await readNdjson(join(outDir, "android-samples.ndjson"));
-  const mergedRows = mergeSampleRows(hostRows, webkitRows, androidRows);
   await writeFile(join(outDir, "samples.ndjson"), mergedRows.map((r) => JSON.stringify(r)).join("\n") + (mergedRows.length ? "\n" : ""));
   await writeFile(join(outDir, "report.json"), JSON.stringify(report, null, 2));
   await writeFile(join(outDir, "evaluation.json"), JSON.stringify(evaluation, null, 2));

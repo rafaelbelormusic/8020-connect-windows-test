@@ -205,6 +205,22 @@ function evaluateDirection(name, rows, { expectedHz, requiredDurationSec }) {
   };
 }
 
+// What arrives at the receiver says nothing about Connect while the synthetic source itself stands still.
+function evaluateSource(name, rows) {
+  const measured = rows.filter(Boolean);
+  if (!measured.length) return [`${name}:test-source-unmeasured`];
+  const stopped = measured.filter((row, i) => row.clockState !== "running" || !isNum(row.clockSec) ||
+    (i > 0 && isNum(measured[i - 1].clockSec) && row.clockSec <= measured[i - 1].clockSec)).length;
+  return stopped ? [`${name}:test-source-not-running:${stopped}/${measured.length}`] : [];
+}
+
+export function sourcesFromRows(rows) {
+  return Object.fromEntries(["host", "ios-profile", "android"].map((name) => [name, rows.map((row) => {
+    const source = row.endpoints?.[name]?.source;
+    return source ? { clockState: source.clockState, clockSec: source.clockSec } : null;
+  })]));
+}
+
 function hasFullscreenTransition(rows) {
   if (!Array.isArray(rows)) return false;
   const visible = rows.filter((r) => r?.inCall === true && r?.video?.width > 0);
@@ -272,6 +288,7 @@ function evaluatePlatform(platform, info, report, { strictRelease, expectedBuild
   if (
     touch.enteredFullscreen !== true ||
     touch.exitedFullscreen !== true ||
+    touch.tilesReadyBefore === false ||
     touch.appAliveAfterFullscreen !== true ||
     !fullscreenEvidence
   ) {
@@ -357,6 +374,10 @@ export function evaluateSoakReport(report, options = {}) {
     }
   } else {
     add("missing-platform-timestamps", true);
+  }
+
+  for (const [name, rows] of Object.entries(report.sources ?? {})) {
+    for (const f of evaluateSource(name, rows)) add(f);
   }
 
   const directionResults = {};

@@ -119,12 +119,19 @@
     return track;
   }
 
+  // WebKit can leave the synthetic source suspended after the first request (run 53181781953: clock 0 -> 0).
+  // This touches only the probe's own context, never one of Connect's.
+  function keepSourceRunning() {
+    if (outCtx && outCtx.state !== "running" && outCtx.state !== "closed") outCtx.resume().catch(() => {});
+  }
+
   // ---- Synthetic microphone track (full WebRTC track metadata, no .clone() issues) ----
   function makeMicTrack() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!outCtx) {
       outCtx = new AC();
       outCtx.__isSoakSynth = true;
+      setInterval(keepSourceRunning, 1000);
     }
     outCtx.resume().catch(() => {});
     const osc = outCtx.createOscillator();
@@ -531,12 +538,14 @@
         ...measureSingleBand(timeBuf, outCtx.sampleRate, cfg.freq),
       };
     });
-    return {
+    const evidence = {
       capturedAtMs,
       clockState: outCtx?.state ?? null,
       clockSec: outCtx?.currentTime ?? null,
       tracks,
     };
+    keepSourceRunning(); // after recording the state that was really found
+    return evidence;
   }
 
   // PCM uses an RTC data channel, so this path may legitimately have no audio RTP counters.
